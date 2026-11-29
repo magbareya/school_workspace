@@ -1,0 +1,368 @@
+\documentclass[14pt]{extarticle}
+\input{../../../scripts/tex_preamble.tex}
+
+\title{ملخص: تطبيقات أساسية على الحلقات في لغة \textenglish{C\#}}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+% ==============================================================
+% القسم الأول: تحليل العدد إلى خاناته وتكوين عدد من خانات
+% ==============================================================
+\section{تحليل العدد إلى خاناته وتكوين عدد من خانات}
+
+\subsection{تفكيك العدد إلى خاناته بحلقة \textenglish{while}}
+لمسح جميع خانات عدد صحيح موجب $n$ من اليمين إلى اليسار، نعتمد على عمليّتين أساسيتين مع العدد $10$:
+\begin{itemize}[nosep]
+    \item \textenglish{n \% 10} — استخراج منزلة الآحاد (الخانة اليمنى).
+    \item \textenglish{n /= 10} — حذف منزلة الآحاد والانتقال إلى الخانة التالية.
+\end{itemize}
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+while (n > 0)
+{
+    int digit = n % 10; // Extract the rightmost digit
+    // Process digit here...
+    n /= 10;            // Remove the rightmost digit
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+\begin{boxExample}[1: حساب مجموع خانات عدد صحيح موجب]
+\begin{english}
+\begin{minted}{csharp}
+public static int DigitsSum(int n)
+{
+    int sum = 0;
+    while (n > 0)
+    {
+        int d = n % 10;
+        sum += d;
+        n /= 10;
+    }
+    return sum;
+}
+\end{minted}
+\end{english}
+\end{boxExample}
+
+\filbreak
+\noindent \textbf{جدول متابعة لاستدعاء \textenglish{DigitsSum(482)}:}
+{\begin{english}
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|C{2cm}|C{2.2cm}|C{2cm}|C{2.2cm}|}
+\hline
+\textbf{n} & \textbf{n > 0} & \textbf{d} & \textbf{sum} \\
+\hline
+$482$ & \textenglish{true} & $2$ & $2$ \\ \hline
+$48$ & \textenglish{true} & $8$ & $10$ \\ \hline
+$4$ & \textenglish{true} & $4$ & $14$ \\ \hline
+$0$ & \textenglish{false} & — & $14$ \\ \hline
+\end{longtable}
+\end{english}}
+في النهاية تُعيد العملية القيمة $14$ (لأنّ $4 + 8 + 2 = 14$).
+
+\begin{boxWarning}
+\begin{itemize}[nosep]
+    \item إذا احتجتَ إلى قيمة العدد الأصلي $n$ بعد انتهاء الحلقة (لمقارنته بنتيجة معيّنة مثلاً)، فاحفظ نسخةً منه قبلها (\textenglish{int copy = n;}) وأجرِ العمليات على هذه النسخة.
+    \item عندما يكون $n = 0$ لا يتنفّذ جسم الحلقة \textenglish{while (n > 0)} ولا مرّة؛ لذا عالج الحالة \textenglish{if (n == 0)} منفصلةً متى دعت الحاجة (كما في حساب عدد الخانات حيث للعدد $0$ خانة واحدة).
+\end{itemize}
+\end{boxWarning}
+
+% --------------------------------------------------------------
+\filbreak
+\subsection{تكوين عدد جديد من منازل معطاة}
+لإضافة خانة $d$ إلى يمين العدد المتراكم \textenglish{result}، نضرب \textenglish{result} في $10$ لإفساح منزلة الآحاد، ثم نجمع إليها $d$:
+\[ \text{result} = \text{result} \cdot 10 + d \]
+
+\begin{boxExample}[2: تكوين عدد من أرقام مُدخلة حتى القيمة $-1$]
+يستقبل البرنامج أرقامًا (كلّ رقم مكوّن من منزلة واحدة) حتى يُدخل المستخدم $-1$، ويكوّن منها عددًا واحدًا ويطبعه:
+\begin{english}
+\begin{minted}{csharp}
+int result = 0;
+int d = int.Parse(Console.ReadLine());
+while (d != -1)
+{
+    result = result * 10 + d;
+    d = int.Parse(Console.ReadLine());
+}
+Console.WriteLine(result);
+\end{minted}
+\end{english}
+\end{boxExample}
+
+\filbreak
+\noindent \textbf{جدول متابعة عند إدخال الأرقام $5$ ثم $2$ ثم $7$ ثم $-1$:}
+{\begin{english}
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|C{2cm}|C{2.4cm}|C{3.5cm}|}
+\hline
+\textbf{d} & \textbf{d != -1} & \textbf{result} \\
+\hline
+$5$ & \textenglish{true} & $0 \cdot 10 + 5 = 5$ \\ \hline
+$2$ & \textenglish{true} & $5 \cdot 10 + 2 = 52$ \\ \hline
+$7$ & \textenglish{true} & $52 \cdot 10 + 7 = 527$ \\ \hline
+$-1$ & \textenglish{false} & \textarabic{يطبع } $527$ \\ \hline
+\end{longtable}
+\end{english}}
+
+\filbreak
+% ==============================================================
+% القسم الثاني: القواسم (العوامل) والأعداد الأوّلية
+% ==============================================================
+\section{تحليل العدد إلى عوامله (قواسمه) والأعداد الأوّلية}
+
+\subsection{إيجاد قواسم العدد}
+يكون العدد الصحيح الموجب $d$ \textbf{قاسمًا (عاملاً)} للعدد $n$ إذا كان باقي قسمة $n$ على $d$ يساوي صفرًا (\textenglish{n \% d == 0}). نمسح الأعداد من $1$ حتى $n$ (أو حتى $n - 1$ إذا أردنا استثناء العدد نفسه) ونفحص شرط القسمة.
+
+\begin{boxExample}[1: طباعة جميع قواسم عدد صحيح موجب]
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintDivisors(int n)
+{
+    for (int d = 1; d <= n; d++)
+    {
+        if (n % d == 0)
+        {
+            Console.WriteLine(d);
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxExample}
+\noindent مثلاً: عند استدعاء \textenglish{PrintDivisors(12)} تطبع العملية الأعداد: $1, 2, 3, 4, 6, 12$.
+
+% --------------------------------------------------------------
+\filbreak
+\subsection{العدد الأوّلي والتحليل إلى العوامل الأوّلية}
+\begin{boxDef}[العدد الأوّلي]
+العدد الأوّلي هو عدد صحيح \textbf{أكبر من $1$} لا يقبل القسمة بدون باقٍ إلا على $1$ وعلى نفسه فقط (مثل: $2, 3, 5, 7, 11, 13, 17$). لاحظ أنّ العدد $1$ ليس أوّليًّا، والعدد $2$ هو العدد الأوّلي الزوجي الوحيد.
+\end{boxDef}
+
+\noindent للتحقّق من كون العدد $n$ أوّليًّا، نبحث عن قاسمٍ له من $2$ حتى $n - 1$؛ فإن عثرنا على قاسمٍ له نُعيد \textenglish{false} فورًا، وإن انتهت الحلقة دون قاسمٍ نُعيد \textenglish{true}:
+
+\begin{boxExample}[2: فحص ما إذا كان العدد أوّليًّا]
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsPrime(int n)
+{
+    if (n < 2)
+    {
+        return false;
+    }
+    for (int d = 2; d < n; d++)
+    {
+        if (n % d == 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxExample}
+\noindent مثلاً: \textenglish{IsPrime(17)} تُعيد \textenglish{true}، بينما \textenglish{IsPrime(15)} تُعيد \textenglish{false} (عند $d = 3$).
+
+\filbreak
+\noindent \textbf{مثال متقدّم — التحليل الكامل إلى العوامل الأوّلية:} يمكن تحليل أيّ عدد صحيح أكبر من $1$ إلى حاصل ضرب عوامله الأوّلية بالبدء من $d = 2$؛ فطالما يقبل $n$ القسمة على $d$ نطبع $d$ ونقسم $n$ على $d$، وحين لا يقبل القسمة عليه نزيد $d$ بمقدار $1$:
+
+\begin{boxExample}[3 (متقدّم): طباعة التحليل الكامل للعدد إلى عوامله الأوّلية]
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintPrimeFactorization(int n)
+{
+    int d = 2;
+    while (n > 1)
+    {
+        if (n % d == 0)
+        {
+            Console.WriteLine(d);
+            n /= d;
+        }
+        else
+        {
+            d++;
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxExample}
+
+\filbreak
+\noindent \textbf{جدول متابعة لاستدعاء \textenglish{PrintPrimeFactorization(60)}:}
+{\begin{english}
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|C{1.8cm}|C{1.8cm}|C{2.5cm}|C{2.5cm}|}
+\hline
+\textbf{n} & \textbf{d} & \textbf{n \% d == 0} & \textarabic{\textbf{المُخرَج}} \\
+\hline
+$60$ & $2$ & \textenglish{true} & $2$ \\ \hline
+$30$ & $2$ & \textenglish{true} & $2$ \\ \hline
+$15$ & $2$ & \textenglish{false} & — \\ \hline
+$15$ & $3$ & \textenglish{true} & $3$ \\ \hline
+$5$ & $3$ & \textenglish{false} & — \\ \hline
+$5$ & $4$ & \textenglish{false} & — \\ \hline
+$5$ & $5$ & \textenglish{true} & $5$ \\ \hline
+$1$ & $5$ & \textarabic{تتوقف الحلقة} & ($60 = 2 \cdot 2 \cdot 3 \cdot 5$) \\ \hline
+\end{longtable}
+\end{english}}
+
+\filbreak
+% ==============================================================
+% القسم الثالث: مقارنة كل عدد بالعدد السابق في الحلقة
+% ==============================================================
+\section{مقارنة العدد الحالي بالعدد السابق}
+
+تتطلّب مسائل كثيرة مقارنة القيمة التي نستقبلها في التكرار الحالي (\textenglish{curr}) بالقيمة التي استقبلناها في التكرار السابق (\textenglish{prev})، ولتنفيذ ذلك نتّبع الخطوات الآتية:
+\begin{enumerate}[nosep]
+    \item نستقبل العدد الأوّل \textbf{قبل} الحلقة ونحفظه في المتغيّر \textenglish{prev}.
+    \item نبدأ الحلقة من العدد الثاني (مثلاً \textenglish{for (int i = 1; i < n; i++)}).
+    \item داخل الحلقة: نستقبل العدد الحالي \textenglish{curr}، نُقارن بين \textenglish{curr} و \textenglish{prev}، ثم نُحدّث قيمة السابق (\textenglish{prev = curr;}) في نهاية التكرار.
+\end{enumerate}
+
+\begin{boxExample}[عدّ الأعداد التي كانت أكبر من العدد الذي سبقها مباشرة]
+برنامج يستقبل $10$ أعداد صحيحة، ويطبع عدد الأعداد التي كانت أكبر تمامًا من العدد الذي أُدخل قبلها مباشرة:
+\begin{english}
+\begin{minted}{csharp}
+int prev = int.Parse(Console.ReadLine());
+int count = 0;
+
+for (int i = 1; i < 10; i++)
+{
+    int curr = int.Parse(Console.ReadLine());
+    if (curr > prev)
+    {
+        count++;
+    }
+    prev = curr; // Remember current value for the next iteration
+}
+Console.WriteLine("Count = " + count);
+\end{minted}
+\end{english}
+\end{boxExample}
+
+\filbreak
+\noindent \textbf{جدول متابعة لأوّل $5$ أعداد مدخلة: $5, 8, 3, 10, 7$:}
+{\begin{english}
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|C{1.5cm}|C{2.2cm}|C{2cm}|C{2.6cm}|C{2cm}|}
+\hline
+\textbf{i} & \textbf{prev} & \textbf{curr} & \textbf{curr > prev} & \textbf{count} \\
+\hline
+\textarabic{قبل} & $5$ & — & — & $0$ \\ \hline
+$1$ & $5 \rightarrow 8$ & $8$ & \textenglish{true} & $1$ \\ \hline
+$2$ & $8 \rightarrow 3$ & $3$ & \textenglish{false} & $1$ \\ \hline
+$3$ & $3 \rightarrow 10$ & $10$ & \textenglish{true} & $2$ \\ \hline
+$4$ & $10 \rightarrow 7$ & $7$ & \textenglish{false} & $2$ \\ \hline
+\end{longtable}
+\end{english}}
+
+\begin{boxAttention}[- تنبيه مهم]
+\begin{itemize}[nosep]
+    \item إذا نسيتَ السطر \textenglish{prev = curr;} في نهاية الحلقة، فستظلّ تقارن جميع الأعداد بالعدد الأوّل وحده!
+    \item إذا احتجتَ إلى تذكّر \textbf{آخر عددين} سابقين (مثل $a$ و $b$)، فاستقبل أوّل عددين قبل الحلقة، وحدّثهما في نهايتها: \textenglish{a = b; b = curr;}.
+\end{itemize}
+\end{boxAttention}
+
+\clearpage
+% ==============================================================
+% القسم الرابع: أفكار أساسية إضافية في مسائل الحلقات
+% ==============================================================
+\section{أفكار أساسية إضافية}
+
+\subsection{العلم المنطقي (\textenglish{bool}) لفحص شرط على سلسلة كاملة}
+للتحقّق من خاصّية تتعلّق بسلسلة كاملة من المُدخلات، نستخدم متغيّرًا من نمط \textenglish{bool}:
+\begin{itemize}[nosep]
+    \item \textbf{شرط «لجميع الحدود»:} نُهيّئ المتغيّر بالقيمة \textenglish{true} (\textenglish{bool ok = true;})، وعند أوّل حدّ \textbf{يُخالف} الشرط نُبدّله إلى \textenglish{false} دون أن نُعيده إلى \textenglish{true} لاحقًا.
+    \item \textbf{شرط «يوجد على الأقل»:} نُهيّئ المتغيّر بالقيمة \textenglish{false} (\textenglish{bool found = false;})، وعند أوّل حدّ \textbf{يُحقّق} الشرط نُبدّله إلى \textenglish{true}.
+\end{itemize}
+
+\begin{boxExample}[التحقّق مما إذا كانت جميع الأعداد الـ $10$ المدخلة موجبة]
+\begin{english}
+\begin{minted}{csharp}
+bool allPositive = true;
+for (int i = 0; i < 10; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x <= 0)
+    {
+        allPositive = false;
+    }
+}
+Console.WriteLine(allPositive);
+\end{minted}
+\end{english}
+\end{boxExample}
+
+% --------------------------------------------------------------
+\filbreak
+\subsection{مجموع السلاسل العددية والكسور}
+عند حساب مجموع سلسلة كسور، يجب أن يكون متغيّر المجموع من نمط \textenglish{double}، وأن نحرص على إجراء \textbf{قسمة عشرية} (باستخدام \textenglish{1.0 / ...} أو التحويل \textenglish{(double)}) لأنّ قسمة عددين من نمط \textenglish{int} تُسقط الجزء العشري وتُعطي نتيجةً غير دقيقة.
+
+\begin{boxExample}[حساب مجموع السلسلة $1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n}$]
+\begin{english}
+\begin{minted}{csharp}
+public static double SeriesSum(int n)
+{
+    double sum = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        sum += 1.0 / i;
+    }
+    return sum;
+}
+\end{minted}
+\end{english}
+\end{boxExample}
+\noindent مثلاً: إذا تلقّت العملية $n = 3$ فإنّها تعيد $1 + \frac{1}{2} + \frac{1}{3} \approx 1.8333$.
+
+% --------------------------------------------------------------
+\filbreak
+\subsection{تتبّع طول أطول سلسلة متتالية (مثال متقدّم)}
+لإيجاد طول أطول تتابعٍ متّصل يحقّق شرطًا معيّنًا، نُعرّف متغيّرين: \textenglish{currLen} لطول التتابع الجاري، و \textenglish{maxLen} لأطول تتابعٍ بلغناه حتى الآن:
+\begin{itemize}[nosep]
+    \item عند تحقّق الشرط: نزيد \textenglish{currLen} بمقدار $1$، ونُحدّث \textenglish{maxLen} متى تجاوزه \textenglish{currLen}.
+    \item عند عدم تحقّق الشرط: نُعيد \textenglish{currLen} إلى $0$ لانقطاع التتابع.
+\end{itemize}
+
+\begin{boxExample}[(متقدّم): طول أطول سلسلة متتالية من الأعداد الزوجية بين $20$ عددًا]
+\begin{english}
+\begin{minted}{csharp}
+int currLen = 0, maxLen = 0;
+for (int i = 0; i < 20; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x % 2 == 0)
+    {
+        currLen++;
+        if (currLen > maxLen)
+        {
+            maxLen = currLen;
+        }
+    }
+    else
+    {
+        currLen = 0;
+    }
+}
+Console.WriteLine("Longest even streak = " + maxLen);
+\end{minted}
+\end{english}
+\end{boxExample}
+
+\vspace{1cm}
+\begin{flushleft}
+أرجو لكم وقتًا ممتعًا.
+
+الأستاذ محمود اغبارية.
+\end{flushleft}
+
+\end{document}

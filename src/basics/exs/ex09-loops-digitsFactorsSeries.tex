@@ -20,7 +20,7 @@
 \begin{enumerate}[itemsep=2em]
 
 % --- أ: استخراج خانات ثابتة (الآحاد والعشرات) ---
-\item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا $n$، وتطبع الأعداد من $1$ حتى $n$ التي تكون منزلة آحادها $5$ فقط.
+\item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا $n$، وتطبع جميع الأعداد من $1$ حتى $n$ التي تكون منزلة آحادها $5$.
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -41,7 +41,7 @@ public static void PrintEndingWith5(int n)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا $n$، وتعيد مجموع كل الأعداد بين $1$ و $n$ التي تكون منزلة آحادها $3$.
+\item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا $n$، وتعيد مجموع جميع الأعداد من $1$ حتى $n$ التي تكون منزلة آحادها $3$.
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -64,7 +64,8 @@ public static int SumEnding3(int n)
 \fi
 \filbreak
 
-\item اكتب برنامجًا يستقبل من المستخدم $20$ عددًا صحيحًا، ويطبع عدد الأعداد التي كانت منزلة آحادها أكبر من منزلة عشراتها.
+\item اكتب برنامجًا يستقبل من المستخدم $20$ عددًا صحيحًا موجبًا (كل عدد مكوّن من منزلتين على الأقل)، ويطبع عدد الأعداد التي تكون منزلة آحادها أكبر من منزلة عشراتها. \\
+\textbf{مثال:} في العدد $37$ منزلة الآحاد ($7$) أكبر من منزلة العشرات ($3$) فنعدّه، أمّا في العدد $52$ فلا نعدّه.
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -73,7 +74,6 @@ int cnt = 0;
 for (int i = 0; i < 20; i++)
 {
     int x = int.Parse(Console.ReadLine());
-    x = Math.Abs(x);
     int ones = x % 10;
     int tens = (x / 10) % 10;
     if (ones > tens)
@@ -88,8 +88,8 @@ Console.WriteLine(cnt);
 \fi
 \filbreak
 
-\item اكتب برنامجًا يستقبل من المستخدم أعدادًا صحيحة غير سالبة، ويعدّ الأعداد التي تكون منزلة العشرات فيها زوجية ويطبع عددها. \\
-ينتهي الاستقبال عندما يُدخل المستخدم عددًا سالبًا.
+\item اكتب برنامجًا يستقبل من المستخدم أعدادًا صحيحة \textbf{غير سالبة}، ويعدّ الأعداد التي تكون منزلة العشرات فيها زوجية ويطبع عددها (في العدد أحادي المنزلة تُعتبر منزلة العشرات $0$، وهو زوجي). \\
+ينتهي الاستقبال عندما يُدخل المستخدم عددًا \textbf{سالبًا}.
 \ifwithsols
 \begin{boxSolution}[1]
 \begin{english}
@@ -134,7 +134,7 @@ Console.WriteLine(cnt);
 \filbreak
 
 % --- ب: تفكيك العدد بحلقة while (العدّ، الجمع، الضرب، الأكبر) ---
-\item \label{item:digitCount} اكتب عملية خارجية باسم \textenglish{DigitsCount} تتلقى عددًا صحيحًا غير سالب، وتعيد عدد خاناته.
+\item \label{item:digitCount} اكتب عملية خارجية باسم \textenglish{DigitsCount} تتلقى عددًا صحيحًا \textbf{غير سالب}، وتعيد عدد خاناته (مثلاً: للعدد $5042$ تعيد $4$، وللعدد $0$ تعيد $1$).
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -159,17 +159,21 @@ public static int DigitsCount(int n)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية باسم \textenglish{DigitsSum} تتلقى عددًا صحيحًا غير سالب، وتعيد مجموع خاناته.
+\item \label{item:evenDigitsSum} اكتب عملية خارجية باسم \textenglish{EvenDigitsSum} تتلقى عددًا صحيحًا \textbf{غير سالب}، وتعيد مجموع خاناته \textbf{الزوجية} فقط (مثلاً: للعدد $4728$ تعيد $14$ لأنّ $4 + 2 + 8 = 14$).
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
 \begin{minted}{csharp}
-public static int DigitsSum(int n)
+public static int EvenDigitsSum(int n)
 {
     int sum = 0;
     while (n > 0)
     {
-        sum += (n % 10);
+        int d = n % 10;
+        if (d % 2 == 0)
+        {
+            sum += d;
+        }
         n /= 10;
     }
     return sum;
@@ -180,8 +184,8 @@ public static int DigitsSum(int n)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية تتلقى عددًا صحيحًا غير سالب، وتعيد حاصل ضرب خاناته. \\
-\textbf{مثال:} إذا كان العدد $234$، تكون النتيجة $2 \times 3 \times 4 = 24$.
+\item اكتب عملية خارجية تتلقى عددًا صحيحًا \textbf{غير سالب}، وتعيد حاصل ضرب خاناته. \\
+\textbf{مثال:} إذا تلقّت العملية العدد $234$ فإنّها تعيد $2 \times 3 \times 4 = 24$، وإذا تلقّت العدد $0$ فإنّها تعيد $0$.
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -206,10 +210,11 @@ public static int ProductOfDigits(int n)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا وتطبع: عدد خاناته، ومجموع خاناته، ومعدّل خاناته. \\
-لا تستخدم العمليات من الأسئلة السابقة، واكتب حلقة \textenglish{while} واحدة فقط. \\
-\textbf{مثال:} إذا تلقّت العملية العدد $762945$، فإنّها تطبع:
-\begin{boxCode}
+\item اكتب عملية خارجية تتلقى عددًا صحيحًا \textbf{موجبًا} وتطبع: عدد خاناته، ومجموع خاناته، ومعدّل خاناته. \\
+لا تستخدم العمليات من الأسئلة السابقة، واكتب حلقة \textenglish{while} واحدة فقط.
+\ifdetailed
+\begin{boxExample}
+إذا تلقّت العملية العدد $762945$، فإنّها تطبع:
 \begin{english}
 \begin{minted}{text}
 Digits count = 6
@@ -217,7 +222,8 @@ Digits sum = 33
 Digits average = 5.5
 \end{minted}
 \end{english}
-\end{boxCode}
+\end{boxExample}
+\fi
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -243,7 +249,8 @@ public static void PrintDigitsStats(int n)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية تتلقى عددًا صحيحًا غير سالب، وتطبع عدد الخانات الزوجية فيه وعدد الخانات الفردية فيه.
+\item اكتب عملية خارجية تتلقى عددًا صحيحًا \textbf{غير سالب}، وتطبع عدد الخانات الزوجية فيه وعدد الخانات الفردية فيه. \\
+\textbf{مثال:} للعدد $40732$ توجد $3$ خانات زوجية ($4, 0, 2$) وخانتان فرديتان ($7, 3$).
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -277,7 +284,7 @@ public static void PrintEvenOddDigitsCount(int n)
 \fi
 \filbreak
 
-\item اكتب برنامجًا يستقبل من المستخدم $100$ عدد صحيح موجب، وفي النهاية يطبع العدد الذي له أكبر مجموع خانات (يمكنك الاستعانة بالعملية \textenglish{DigitsSum} التي كتبتها في الأسئلة السابقة).
+\item اكتب برنامجًا يستقبل من المستخدم $100$ عدد صحيح موجب، وفي النهاية يطبع العدد الذي له أكبر مجموع خانات \textbf{زوجية} (يمكنك الاستعانة بالعملية \textenglish{EvenDigitsSum} من السؤال \ref{item:evenDigitsSum}).
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -286,7 +293,7 @@ int bestNum = 0, bestSum = -1;
 for (int i = 0; i < 100; i++)
 {
     int x = int.Parse(Console.ReadLine());
-    int s = DigitsSum(x);
+    int s = EvenDigitsSum(x);
     if (s > bestSum)
     {
         bestSum = s;
@@ -421,7 +428,7 @@ public static bool AreDigitsAscending(int n)
     \item اكتب عملية خارجية باسم \textenglish{SumSquares} تتلقى عددًا صحيحًا موجبًا، وتعيد مجموع \textbf{تربيع} خاناته. \\
     \textbf{مثال:} إذا تلقّت العملية العدد $123$، فإنّها تعيد: $1^2 + 2^2 + 3^2 = 1 + 4 + 9 = 14$.
     \item في البرنامج الرئيسي، استدعِ العملية مع العدد $23$ واطبع النتيجة.
-    \item اكتب مقطع برنامج في \textenglish{Main} يطبع جميع الأعداد بين $1$ و $10000$ التي تساوي مجموع تربيع خاناتها.
+    \item اكتب مقطع برنامج في \textenglish{Main} يطبع جميع الأعداد من $1$ حتى $10000$ التي تساوي مجموع تربيع خاناتها.
 \end{enumerate}
 \ifwithsols
 \begin{boxSolution}
@@ -505,48 +512,12 @@ public static void Main(string[] args)
 \fi
 \filbreak
 
-% --- هـ: بناء عدد، عكس عدد، والعدد المتماثل (Palindrome) ---
-\item
-\begin{enumerate}
-    \item اكتب عملية خارجية باسم \textenglish{AppendDigit} تتلقى عددًا صحيحًا غير سالب، ورقمًا مكوّنًا من منزلة واحدة. \\
-    العملية تلصق المنزلة في يمين العدد الأوّل وتعيد النتيجة. \\
-    \textbf{مثال:} إذا تلقّت العملية العدد $12$ والمنزلة $5$ فإنّها تعيد $125$.
-    \item اكتب برنامجًا يستقبل من المستخدم أرقامًا (كل منها مكوّن من منزلة واحدة) ويكوّن عددًا صحيحًا من هذه الأرقام ويطبعه. \\
-    ينتهي استقبال الأرقام عندما يُدخل المستخدم عددًا سالبًا. \\
-    \textbf{مثال:} إذا أدخل المستخدم الأرقام $5$ ثم $1$ ثم $2$ ثم $4$ ثم $-1$ فعلى البرنامج أن يطبع $5124$. \\
-    عليك استخدام العملية \textenglish{AppendDigit} من الفرع السابق (لا حاجة للتحقق من صحة المدخلات).
-\end{enumerate}
-\ifwithsols
-\begin{boxSolution}
-\begin{english}
-\begin{minted}{csharp}
-public static int AppendDigit(int n, int d)
-{
-    return n * 10 + d;
-}
-
-public static void Main(string[] args)
-{
-    int res = 0;
-    int d = int.Parse(Console.ReadLine());
-    while (d >= 0)
-    {
-        res = AppendDigit(res, d);
-        d = int.Parse(Console.ReadLine());
-    }
-    Console.WriteLine(res);
-}
-\end{minted}
-\end{english}
-\end{boxSolution}
-\fi
-\filbreak
-
+% --- هـ: عكس عدد، العدد المتماثل، وإلصاق خانة من اليسار ---
 \item
 \begin{enumerate}
     \item اكتب عملية خارجية باسم \textenglish{ReverseNumber} تتلقى عددًا صحيحًا غير سالب $n$، وتعيد العدد الناتج من عكس ترتيب خاناته. \\
     \textbf{مثال:} إذا تلقّت العملية العدد $1234$ فإنّها تعيد $4321$.
-    \item نسمّي العدد «متماثلاً» (بوليندروم) إذا كان يقرأ من اليمين إلى اليسار كما يقرأ من اليسار إلى اليمين (مثل: $12321$، $4554$، $7$). \\
+    \item نسمّي العدد «متماثلاً» إذا كان يُقرأ من اليمين إلى اليسار كما يُقرأ من اليسار إلى اليمين (مثل: $12321$، $4554$، $7$). \\
     اكتب عملية خارجية باسم \textenglish{IsPalindrome} تتلقى عددًا صحيحًا غير سالب، وتعيد \textenglish{true} إذا كان العدد متماثلاً، و \textenglish{false} خلاف ذلك (استعن بالعملية \textenglish{ReverseNumber}).
 \end{enumerate}
 \ifwithsols
@@ -621,7 +592,7 @@ public static int AppendDigitToLeft(int n, int d)
 \begin{enumerate}[resume, itemsep=2em]
 
 % --- أ: إيجاد القواسم، عددها، مجموعها، والأعداد الكاملة والصديقة ---
-\item اكتب برنامجًا يستقبل من المستخدم عددًا صحيحًا موجبًا، ويطبع جميع عوامله (قواسمه)، أي كل الأعداد الموجبة التي يقبل هذا العدد القسمة عليها بدون باقٍ.
+\item اكتب برنامجًا يستقبل من المستخدم عددًا صحيحًا موجبًا، ويطبع جميع عوامله (قواسمه) \textbf{الفردية} فقط (مثلاً: للعدد $18$ يطبع $1, 3, 9$).
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -629,7 +600,7 @@ public static int AppendDigitToLeft(int n, int d)
 int n = int.Parse(Console.ReadLine());
 for (int d = 1; d <= n; d++)
 {
-    if (n % d == 0)
+    if (n % d == 0 && d % 2 != 0)
     {
         Console.WriteLine(d);
     }
@@ -691,7 +662,7 @@ public static int DivisorsSum(int n)
 
 \item \textbf{العدد الكامل:} هو عدد موجب يساوي مجموع قواسمه باستثناء نفسه. \\
 \textbf{مثال:} العدد $6$ هو عدد كامل لأنّ $1 + 2 + 3 = 6$. \\
-اكتب عملية خارجية باسم \textenglish{IsPerfectNumber} تتلقى عددًا صحيحًا موجبًا وتعيد \textenglish{true} إذا كان عددًا كاملاً، و \textenglish{false} وإلا (يمكنك الاستعانة بالعملية \textenglish{DivisorsSum} من السؤال \ref{item:divisors_sum}).
+اكتب عملية خارجية باسم \textenglish{IsPerfectNumber} تتلقى عددًا صحيحًا موجبًا وتعيد \textenglish{true} إذا كان عددًا كاملاً، و \textenglish{false} خلاف ذلك (يمكنك الاستعانة بالعملية \textenglish{DivisorsSum} من السؤال \ref{item:divisors_sum}).
 \ifwithsols
 \begin{boxSolution}[1]
 \begin{english}
@@ -729,7 +700,7 @@ public static bool IsPerfectNumber(int n)
 
 \item \textbf{عددان صديقان:} هما عددان موجبان يحقّقان أنّ مجموع قواسم الأوّل (باستثناء نفسه) يساوي العدد الثاني، ومجموع قواسم الثاني (باستثناء نفسه) يساوي العدد الأوّل. \\
 \textbf{مثال:} العددان $220$ و $284$ هما عددان صديقان، لأنّ مجموع قواسم $220$ (بدون نفسه) يساوي $284$، ومجموع قواسم $284$ (بدون نفسه) يساوي $220$. \\
-اكتب عملية خارجية باسم \textenglish{AreAmicable} تتلقى عددين صحيحين موجبين وتعيد \textenglish{true} إذا كانا عددين صديقين، و \textenglish{false} وإلا (يمكنك الاستعانة بالعملية \textenglish{DivisorsSum} من السؤال \ref{item:divisors_sum}).
+اكتب عملية خارجية باسم \textenglish{AreAmicable} تتلقى عددين صحيحين موجبين وتعيد \textenglish{true} إذا كانا عددين صديقين، و \textenglish{false} خلاف ذلك (يمكنك الاستعانة بالعملية \textenglish{DivisorsSum} من السؤال \ref{item:divisors_sum}).
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -752,36 +723,17 @@ public static bool AreAmicable(int a, int b)
 \filbreak
 
 % --- ب: الأعداد الأوّلية وتطبيقاتها ---
-\item \textbf{تذكير:} العدد الأوّلي هو عدد صحيح أكبر من $1$ لا يقبل القسمة إلا على نفسه وعلى $1$.
+\item بالاستعانة بالعملية \textenglish{IsPrime} (التي تعلّمناها في الملخّص):
 \begin{enumerate}
-    \item اكتب عملية خارجية باسم \textenglish{IsPrime} تتلقى عددًا صحيحًا وتعيد \textenglish{true} إذا كان هذا العدد أوّليًّا، وإلا تعيد \textenglish{false}.
-    \item في البرنامج الرئيسي، استدعِ العملية \textenglish{IsPrime} مع العدد $17$ واطبع النتيجة، ثم مع العدد $20$ واطبع النتيجة.
-    \item اكتب عملية خارجية أخرى باسم \textenglish{PrintPrimes} تتلقى عددًا صحيحًا $n$ وتطبع كل الأعداد الأوّلية من $2$ حتى $n$ (بالاستعانة بالعملية \textenglish{IsPrime}). \\
+    \item اكتب عملية خارجية باسم \textenglish{PrintPrimes} تتلقى عددًا صحيحًا $n$ وتطبع جميع الأعداد الأوّلية من $2$ حتى $n$. \\
     \textbf{مثال:} إذا تلقّت العملية العدد $20$ فإنّها تطبع: $2, 3, 5, 7, 11, 13, 17, 19$.
     \item في البرنامج الرئيسي، استدعِ العملية \textenglish{PrintPrimes} مع العدد $100$.
 \end{enumerate}
 \ifwithsols
-\begin{boxSolution}[فرع أ و ج]
+\begin{boxSolution}
 \begin{english}
 \begin{minted}{csharp}
 // a
-public static bool IsPrime(int n)
-{
-    if (n < 2)
-    {
-        return false;
-    }
-    for (int i = 2; i < n; i++)
-    {
-        if (n % i == 0)
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
-// c
 public static void PrintPrimes(int n)
 {
     for (int i = 2; i <= n; i++)
@@ -792,22 +744,10 @@ public static void PrintPrimes(int n)
         }
     }
 }
-\end{minted}
-\end{english}
-\end{boxSolution}
 
-\filbreak
-
-\begin{boxSolution}[فرع ب و د]
-\begin{english}
-\begin{minted}{csharp}
+// b
 public static void Main(string[] args)
 {
-    // b
-    Console.WriteLine(IsPrime(17));
-    Console.WriteLine(IsPrime(20));
-
-    // d
     PrintPrimes(100);
 }
 \end{minted}
@@ -838,8 +778,8 @@ public static void PrintTwinPrimes(int n)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا، وتطبع كل عوامله (قواسمه) \textbf{الأوّلية} (أي كل الأعداد الأوّلية التي يقبل هذا العدد القسمة عليها بدون باقٍ). \\
-يمكنك الاستعانة بالعملية \textenglish{IsPrime} التي كتبتها في الأسئلة السابقة.
+\item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا، وتطبع جميع عوامله (قواسمه) \textbf{الأوّلية} (أي جميع الأعداد الأوّلية التي يقبل هذا العدد القسمة عليها بدون باقٍ). \\
+\textbf{مثال:} إذا تلقّت العملية العدد $60$ فإنّها تطبع $2$ و $3$ و $5$ (يمكنك الاستعانة بالعملية \textenglish{IsPrime} التي كتبتها سابقًا).
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -860,8 +800,8 @@ public static void PrintPrimeFactors(int n)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية باسم \textenglish{IsPrimeSquare} تتلقى عددًا صحيحًا موجبًا وتعيد \textenglish{true} إذا كان العدد الذي تلقّته عبارة عن تربيع عدد أوّلي، وإلا تعيد \textenglish{false}. \\
-\textbf{مثال:} تعيد العملية \textenglish{true} إذا تلقّت $25$ (لأنّ $25 = 5^2$ والعدد $5$ أوّلي)، وتعيد \textenglish{false} إذا تلقّت $30$ أو $36$.
+\item اكتب عملية خارجية باسم \textenglish{IsPrimeSquare} تتلقى عددًا صحيحًا موجبًا وتعيد \textenglish{true} إذا كان العدد الذي تلقّته عبارة عن تربيع عدد أوّلي، وتعيد \textenglish{false} خلاف ذلك. \\
+\textbf{مثال:} تعيد العملية \textenglish{true} إذا تلقّت $25$ (لأنّ $25 = 5^2$ والعدد $5$ أوّلي)، وتعيد \textenglish{false} إذا تلقّت $30$ أو $36$ (لأنّ $36 = 6^2$ والعدد $6$ ليس أوّليًّا).
 \ifwithsols
 \begin{boxSolution}[1]
 \begin{english}
@@ -969,7 +909,7 @@ public static int GCDThreeNumbers(int a, int b, int c)
 \fi
 \filbreak
 
-\item \textbf{سؤال للتفكير:} معطاة العملية \textenglish{GCDThreeNumbers} التي كتبتها في السؤال السابق. كيف يمكنك باستخدامها فقط كتابة العملية \textenglish{GCD} التي تحسب القاسم المشترك الأكبر لعددين صحيحين $a$ و $b$؟
+\item \textbf{سؤال للتفكير:} معطاة العملية \textenglish{GCDThreeNumbers} التي كتبتها في السؤال السابق. كيف يمكنك باستخدامها فقط كتابة العملية \textenglish{GCD} التي تحسب القاسم المشترك الأكبر لعددين صحيحين موجبين $a$ و $b$؟
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -985,8 +925,8 @@ public static int GCD(int a, int b)
 \filbreak
 
 \item \textbf{عددان أوّليان نسبيًّا:} هما عددان القاسم المشترك الأكبر لهما يساوي $1$. \\
-\textbf{مثال:} العددان $15$ و $28$ أوّليان نسبيًّا لأنّ القاسم المشترك الأكبر لهما يساوي $1$. \\
-اكتب عملية خارجية باسم \textenglish{AreRelativelyPrime} تتلقى عددين صحيحين موجبين وتعيد \textenglish{true} إذا كانا أوّليين نسبيًّا، و \textenglish{false} وإلا (يمكنك الاستعانة بالعملية \textenglish{GCD}).
+\textbf{مثال:} العددان $15$ و $28$ أوّليان نسبيًّا لأنّ القاسم المشترك الأكبر لهما يساوي $1$، بينما العددان $12$ و $18$ ليسا أوّليين نسبيًّا لأنّ القاسم المشترك الأكبر لهما هو $6$. \\
+اكتب عملية خارجية باسم \textenglish{AreRelativelyPrime} تتلقى عددين صحيحين موجبين وتعيد \textenglish{true} إذا كانا أوّليين نسبيًّا، و \textenglish{false} خلاف ذلك (يمكنك الاستعانة بالعملية \textenglish{GCD}).
 \ifwithsols
 \begin{boxSolution}
 \begin{english}
@@ -1073,15 +1013,14 @@ public static void PrintSequence(int n)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا $n$، وتحسب وتعيد مجموع السلسلة التالية:
-\[ \text{Sum} = 1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n} \]
+\item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا $n$، وتحسب وتعيد مجموع أوّل $n$ حدود من السلسلة التالية:
+\[ \text{Sum} = 1 + \frac{1}{3} + \frac{1}{5} + \dots + \frac{1}{2n - 1} \]
 \ifdetailed
 \begin{boxExample}
 \begin{itemize}[nosep]
     \item إذا تلقّت $1$ فإنّها تعيد $1$.
-    \item إذا تلقّت $2$ فإنّها تعيد: $1 + \frac{1}{2} = 1.5$.
-    \item إذا تلقّت $3$ فإنّها تعيد: $1 + \frac{1}{2} + \frac{1}{3} = 1.8333\dots$
-    \item إذا تلقّت $10$ فإنّها تعيد: $1 + \frac{1}{2} + \frac{1}{3} + \ldots + \frac{1}{10} = 2.9289\dots$
+    \item إذا تلقّت $2$ فإنّها تعيد: $1 + \frac{1}{3} \approx 1.3333$.
+    \item إذا تلقّت $3$ فإنّها تعيد: $1 + \frac{1}{3} + \frac{1}{5} \approx 1.5333$.
 \end{itemize}
 \end{boxExample}
 \fi
@@ -1089,12 +1028,12 @@ public static void PrintSequence(int n)
 \begin{boxSolution}
 \begin{english}
 \begin{minted}{csharp}
-public static double SeriesSum(int n)
+public static double OddSeriesSum(int n)
 {
     double sum = 0;
     for (int i = 1; i <= n; i++)
     {
-        sum += 1.0 / i;
+        sum += 1.0 / (2 * i - 1);
     }
     return sum;
 }
@@ -1106,6 +1045,7 @@ public static double SeriesSum(int n)
 
 \item اكتب عملية خارجية تتلقى عددًا صحيحًا موجبًا $n$، وتحسب وتعيد مجموع السلسلة التالية:
 \[ \text{Sum} = \frac{1}{2} + \frac{2}{3} + \frac{3}{4} + \dots + \frac{n}{n+1} \]
+\textbf{مثال:} إذا تلقّت العملية العدد $3$ فإنّها تعيد: $\frac{1}{2} + \frac{2}{3} + \frac{3}{4} \approx 1.9167$.
 \ifwithsols
 \begin{boxSolution}
 \begin{english}

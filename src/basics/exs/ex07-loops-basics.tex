@@ -1660,6 +1660,33 @@ Console.WriteLine(num2);
 \fi
 \filbreak
 
+\item اكتب برنامجًا يستقبل عددًا صحيحًا يمثّل هدفًا (\textenglish{target})، ثم يستقبل $20$ عددًا صحيحًا، وفي النهاية يطبع العدد الأقرب إلى \textenglish{target} من بين الأعداد الـ $20$ (أي العدد الذي تكون القيمة المطلقة للفرق بينه وبين \textenglish{target} هي الأصغر). \\
+\textbf{مثال:} إذا كان الهدف $50$ ومن بين الأعداد المدخلة ظهر $47$ و $55$، فإنّ $47$ أقرب إلى $50$ لأنّ $|47 - 50| = 3$ بينما $|55 - 50| = 5$.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int target = int.Parse(Console.ReadLine());
+int closest = int.Parse(Console.ReadLine());
+int minDiff = Math.Abs(closest - target);
+
+for (int i = 1; i < 20; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    int diff = Math.Abs(x - target);
+    if (diff < minDiff)
+    {
+        minDiff = diff;
+        closest = x;
+    }
+}
+Console.WriteLine("Closest number = " + closest);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
 \item اكتب برنامجًا يستقبل من المستخدم $20$ عددًا صحيحًا، ويطبع أكبر عددين أدخلهما المستخدم (أكبر عدد وثاني أكبر عدد).
 \ifwithsols
 \begin{boxSolution}
@@ -1716,6 +1743,25 @@ Console.WriteLine(min2);
 \fi
 \filbreak
 
+\item اكتب برنامجًا يستقبل من المستخدم $20$ عددًا صحيحًا الواحد تلو الآخر، ويطبع مجموع كل عددين متتاليين (أي مجموع الأوّل والثاني، ثم مجموع الثاني والثالث، وهكذا). \\
+\textbf{مثال:} إذا كانت أوّل $4$ أعداد مدخلة هي $5, 8, 2, 10$، يطبع البرنامج $13$ (وهو $5 + 8$)، ثم $10$ (وهو $8 + 2$)، ثم $12$ (وهو $2 + 10$).
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int prev = int.Parse(Console.ReadLine());
+for (int i = 1; i < 20; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    Console.WriteLine(prev + x);
+    prev = x;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
 \item اكتب برنامجًا يستقبل $20$ عددًا صحيحًا من المستخدم، ويطبع عدد المرات التي أدخل فيها المستخدم عددين متتاليين متساويين. \\
 \textbf{مثال:} إذا كانت المدخلات $5, 3, \mathbf{4, 4}, 7, \mathbf{9, 9} \dots$ $\leftarrow$ العداد هنا يساوي $2$.
 \ifwithsols
@@ -1740,14 +1786,15 @@ Console.WriteLine(count);
 \fi
 \filbreak
 
-\item اكتب برنامجًا يستقبل من المستخدم $10$ أعداد صحيحة، ويطبع عدد الأعداد التي كانت أكبر من العدد الذي أُدخل قبلها مباشرة.
+\item اكتب برنامجًا يستقبل من المستخدم $10$ درجات حرارة يومية (أعدادًا صحيحة)، ويطبع عدد الأيّام التي انخفضت فيها درجة الحرارة بمقدار $5$ درجات على الأقل مقارنةً باليوم الذي سبقها مباشرة.
 \ifdetailed
 \begin{boxExample}
-إذا كانت الأعداد العشرة المدخلة هي: $5, 8, 3, 10, 7, 12, 6, 15, 9, 20$:
+إذا كانت أوّل $5$ درجات حرارة مدخلة هي: $28, 25, 19, 21, 14$:
 \begin{itemize}[nosep]
-    \item الأعداد التي كانت أكبر من العدد الذي سبقها مباشرة هي: $8$ (أكبر من $5$)، $10$ (أكبر من $3$)، $12$ (أكبر من $7$)، $15$ (أكبر من $6$)، و $20$ (أكبر من $9$).
-    \item يطبع البرنامج في النهاية $5$.
+    \item اليوم $19$ أقلّ من $25$ بمقدار $6$ $\leftarrow$ نعدّه.
+    \item اليوم $14$ أقلّ من $21$ بمقدار $7$ $\leftarrow$ نعدّه.
 \end{itemize}
+النتيجة في هذا المثال: $2$.
 \end{boxExample}
 \fi
 \ifwithsols
@@ -1759,13 +1806,48 @@ int count = 0;
 for (int i = 1; i < 10; i++)
 {
     int current = int.Parse(Console.ReadLine());
-    if (current > prev)
+    if (prev - current >= 5)
     {
         count++;
     }
     prev = current;
 }
 Console.WriteLine(count);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل من المستخدم $15$ عددًا صحيحًا غير صفري، ويطبع عدد الأعداد التي تقبل القسمة على العدد الذي سبقها مباشرة بدون باقٍ.
+\ifdetailed
+\begin{boxExample}
+إذا كانت أوّل $4$ أعداد مدخلة هي: $4, 12, 5, 10$:
+\begin{itemize}[nosep]
+    \item العدد $12$ يقبل القسمة على $4$ $\leftarrow$ نعدّه.
+    \item العدد $5$ لا يقبل القسمة على $12$.
+    \item العدد $10$ يقبل القسمة على $5$ $\leftarrow$ نعدّه.
+\end{itemize}
+النتيجة في هذا المثال: $2$.
+\end{boxExample}
+\fi
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int prev = int.Parse(Console.ReadLine());
+int cnt = 0;
+
+for (int i = 1; i < 15; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (prev != 0 && x % prev == 0)
+    {
+        cnt++;
+    }
+    prev = x;
+}
+Console.WriteLine(cnt);
 \end{minted}
 \end{english}
 \end{boxSolution}
