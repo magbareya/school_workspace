@@ -1,0 +1,1479 @@
+\documentclass[14pt]{extarticle}
+\input{../../../scripts/tex_preamble.tex}
+
+\ifwithsols
+\title{حل أسئلة تحضيرية للاختبار الفصلي للصف العاشر}
+\else
+\title{أسئلة تحضيرية للاختبار الفصلي للصف العاشر}
+\fi
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+% ==============================================================
+% القسم الأوّل: أسئلة متابعة (حلقات for)
+% ==============================================================
+\section*{القسم الأوّل: أسئلة متابعة (حلقات \textenglish{for})}
+
+\begin{enumerate}[itemsep=2.2em]
+
+% 1. من v1 س1
+\item أمامكم قطعة برنامج، مكتوبة بلغة \textenglish{C\#}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int sum = 0;
+int count = 0;
+
+for (int i = 1; i <= n; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x % 2 == 0)
+    {
+        sum += x;
+    }
+    else
+    {
+        if (x > 10)
+        {
+            count++;
+        }
+    }
+}
+
+Console.WriteLine(sum);
+Console.WriteLine(count);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item تتبّعوا بواسطة جدول متابعة تنفيذ قطعة البرنامج عندما تكون المُدخلات على الترتيب التالي: $n = 5$، ثمّ الأعداد: $12, 7, 15, 4, 21$. \\
+    يجب أن يشمل جدول المتابعة عمودًا لكلّ واحد من المتغيّرات والشرطَين: $i$، $x$، \textenglish{x \% 2 == 0}، \textenglish{x > 10}، \textenglish{sum}، \textenglish{count}، وعمودًا للمُخرجات. اكتبوا بوضوح ماذا تطبع قطعة البرنامج في النهاية.
+
+    \item اكتبوا مثالاً لمُدخلات فيها $n = 4$ (أربعة أعداد صحيحة موجبة) بحيث تطبع قطعة البرنامج العدد $10$ ثمّ العدد $1$ (لا حاجة لعرض متابعة).
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\textbf{حل الفرع أ:} جدول المتابعة (قبل الدخول إلى الحلقة: $n = 5$، $\text{sum} = 0$، $\text{count} = 0$):
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|C{1.1cm}|C{1.2cm}|C{2.4cm}|C{1.8cm}|C{1.5cm}|C{1.6cm}|C{2.2cm}|}
+\hline
+\textbf{i} & \textbf{x} & \textbf{x \% 2 == 0} & \textbf{x > 10} & \textbf{sum} & \textbf{count} & \textarabic{\textbf{المُخرجات}} \\
+\hline
+ & & & & 0 & 0 & \\
+\hline
+1 & 12 & true & --- & 12 & 0 & \\
+\hline
+2 & 7 & false & false & 12 & 0 & \\
+\hline
+3 & 15 & false & true & 12 & 1 & \\
+\hline
+4 & 4 & true & --- & 16 & 1 & \\
+\hline
+5 & 21 & false & true & 16 & 2 & \\
+\hline
+6 & & & & & & 16 \\
+ & & & & & & 2 \\
+\hline
+\end{tabular}
+\end{english}
+\end{center}
+تطبع قطعة البرنامج في النهاية: $16$ في السطر الأوّل، و $2$ في السطر الثاني.
+
+\vspace{0.3em}
+\textbf{حل الفرع ب (مثال لإجابة صحيحة):} $n = 4$، والأعداد هي: $4, 6, 15, 3$.
+\end{boxSolution}
+\fi
+\filbreak
+
+% 2. من v3 س1
+\item أمامكم قطعة برنامج، مكتوبة بلغة \textenglish{C\#}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int best = 0;
+int streak = 0;
+
+for (int i = 1; i <= n; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x > 0)
+    {
+        streak++;
+        if (streak > best)
+        {
+            best = streak;
+        }
+    }
+    else
+    {
+        streak = 0;
+    }
+}
+
+Console.WriteLine(best);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item تتبّعوا بواسطة جدول متابعة تنفيذ قطعة البرنامج عندما تكون المُدخلات على الترتيب التالي: $n = 6$، ثمّ الأعداد: $4, 9, -2, 5, 1, 7$. \\
+    يجب أن يشمل جدول المتابعة عمودًا لكلّ واحد من المتغيّرات والشرطَين: $i$، $x$، \textenglish{x > 0}، \textenglish{streak}، \textenglish{streak > best}، \textenglish{best}، وعمودًا للمُخرجات. اكتبوا ماذا تطبع قطعة البرنامج في النهاية.
+
+    \item
+    \begin{enumerate}[label=(\arabic*), itemsep=0.6em]
+        \item اكتبوا مثالاً لمُدخلات فيها $n = 5$ بحيث تطبع قطعة البرنامج العدد $2$، وتكون قيمة \textenglish{streak} في نهاية الحلقة مساوية لِـ $0$ (لا حاجة لعرض متابعة).
+        \item ما هو هدف قطعة البرنامج بشكل عام؟
+    \end{enumerate}
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\textbf{حل الفرع أ:} جدول المتابعة (قبل الحلقة: $n = 6$، $\text{best} = 0$، $\text{streak} = 0$):
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|C{1.1cm}|C{1.2cm}|C{1.6cm}|C{1.6cm}|C{2.4cm}|C{1.4cm}|C{2.1cm}|}
+\hline
+\textbf{i} & \textbf{x} & \textbf{x > 0} & \textbf{streak} & \textbf{streak > best} & \textbf{best} & \textarabic{\textbf{المُخرجات}} \\
+\hline
+ & & & 0 & & 0 & \\
+\hline
+1 & 4 & true & 1 & true & 1 & \\
+\hline
+2 & 9 & true & 2 & true & 2 & \\
+\hline
+3 & -2 & false & 0 & --- & 2 & \\
+\hline
+4 & 5 & true & 1 & false & 2 & \\
+\hline
+5 & 1 & true & 2 & false & 2 & \\
+\hline
+6 & 7 & true & 3 & true & 3 & \\
+\hline
+7 & & & & & & 3 \\
+\hline
+\end{tabular}
+\end{english}
+\end{center}
+تطبع قطعة البرنامج في النهاية العدد $3$.
+
+\vspace{0.3em}
+\textbf{حل الفرع ب:} (1) مثال ($n = 5$): الأعداد $3, 8, -1, 5, 0$. \\
+(2) هدف قطعة البرنامج: تستقبل $n$ أعداد صحيحة، وتطبع طول أطول تسلسل متتالي من الأعداد الموجبة (الأكبر من $0$).
+\end{boxSolution}
+\fi
+\filbreak
+
+% 3. من v4 س1
+\item أمامكم قطعة برنامج، مكتوبة بلغة \textenglish{C\#}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int a = 3;
+int b = 20;
+int count = 0;
+
+for (int i = 1; i <= 5; i++)
+{
+    if (a < b)
+    {
+        a = a + i * 2;
+        b = b - i;
+        count++;
+    }
+    else
+    {
+        b = b + 3;
+    }
+}
+
+Console.WriteLine(a);
+Console.WriteLine(b);
+Console.WriteLine(count);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item تتبّعوا بواسطة جدول متابعة تنفيذ قطعة البرنامج، واكتبوا الأعداد التي تطبعها قطعة البرنامج بالترتيب. \\
+    يجب أن يشمل جدول المتابعة عمودًا لكلّ واحد من المتغيّرات والشرط: $i$، \textenglish{a < b}، $a$، $b$، \textenglish{count}، وعمودًا للمُخرجات.
+
+    \item اكتبوا مثالاً لعددَين صحيحَين موجبَين موضوعَين في $a$ وَ $b$ (في بداية قطعة البرنامج)، بالنسبة لهما تكون قيمة المتغيّر \textenglish{count} في نهاية قطعة البرنامج مساوية لِـ $0$ (لا حاجة لعرض متابعة).
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\textbf{حل الفرع أ:} جدول المتابعة:
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|C{1.2cm}|C{1.8cm}|C{1.4cm}|C{1.4cm}|C{1.7cm}|C{2.4cm}|}
+\hline
+\textbf{i} & \textbf{a < b} & \textbf{a} & \textbf{b} & \textbf{count} & \textarabic{\textbf{المُخرجات}} \\
+\hline
+ & & 3 & 20 & 0 & \\
+\hline
+1 & true & 5 & 19 & 1 & \\
+\hline
+2 & true & 9 & 17 & 2 & \\
+\hline
+3 & true & 15 & 14 & 3 & \\
+\hline
+4 & false & 15 & 17 & 3 & \\
+\hline
+5 & true & 25 & 12 & 4 & \\
+\hline
+6 & & & & & 25 \\
+ & & & & & 12 \\
+ & & & & & 4 \\
+\hline
+\end{tabular}
+\end{english}
+\end{center}
+تطبع قطعة البرنامج بالترتيب: $25$، ثمّ $12$، ثمّ $4$.
+
+\vspace{0.3em}
+\textbf{حل الفرع ب (مثال لإجابة صحيحة):} $a = 30$ وَ $b = 10$ (يكفي اختيار $a \ge b + 12$ لأنّ $b$ تزداد بِـ $3$ في كلّ دورة).
+\end{boxSolution}
+\fi
+\filbreak
+
+% 4. من v5 س1
+\item أمامكم قطعة برنامج، مكتوبة بلغة \textenglish{C\#}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int num = 5832;
+int res = 0;
+int p = 1;
+
+for (int i = 1; i <= 4; i++)
+{
+    int d = num % 10;
+    if (d % 2 == 0)
+    {
+        res = res + d * p;
+        p = p * 10;
+    }
+    num = num / 10;
+}
+
+Console.WriteLine(res);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item تتبّعوا بواسطة جدول متابعة تنفيذ قطعة البرنامج، واكتبوا العدد الذي تطبعه قطعة البرنامج. \\
+    يجب أن يشمل جدول المتابعة عمودًا لكلّ واحد من المتغيّرات التالية: $i$، \textenglish{num}، $d$، \textenglish{res}، $p$، وعمودًا للمُخرجات.
+
+    \item اكتبوا مثالاً لعدد صحيح موجب مكوّن من $4$ خانات موضوع في \textenglish{num} (في بداية القطعة)، بالنسبة له تطبع قطعة البرنامج العدد $0$ (لا حاجة لعرض متابعة).
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\textbf{حل الفرع أ:} جدول المتابعة:
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|C{1.2cm}|C{1.8cm}|C{1.3cm}|C{1.6cm}|C{1.6cm}|C{2.4cm}|}
+\hline
+\textbf{i} & \textbf{num} & \textbf{d} & \textbf{res} & \textbf{p} & \textarabic{\textbf{المُخرجات}} \\
+\hline
+ & 5832 & & 0 & 1 & \\
+\hline
+1 & 583 & 2 & 2 & 10 & \\
+\hline
+2 & 58 & 3 & 2 & 10 & \\
+\hline
+3 & 5 & 8 & 82 & 100 & \\
+\hline
+4 & 0 & 5 & 82 & 100 & \\
+\hline
+5 & & & & & 82 \\
+\hline
+\end{tabular}
+\end{english}
+\end{center}
+تطبع قطعة البرنامج العدد $82$.
+
+\vspace{0.3em}
+\textbf{حل الفرع ب (مثال لإجابة صحيحة):} $\text{num} = 1357$ (جميع خاناته فرديّة).
+\end{boxSolution}
+\fi
+\filbreak
+
+% 5. من v6 س1
+\item أمامكم قطعة برنامج، مكتوبة بلغة \textenglish{C\#}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int x = 1;
+int y = 0;
+
+for (int i = 1; i <= 5; i++)
+{
+    int val = int.Parse(Console.ReadLine());
+    y = y + val;
+    if (y < 0)
+    {
+        y = 0;
+    }
+    x = Math.Max(x, y);
+}
+
+Console.WriteLine(x);
+Console.WriteLine(y);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item تتبّعوا بواسطة جدول متابعة تنفيذ قطعة البرنامج عندما تكون المُدخلات على الترتيب التالي: $4, -6, 5, 3, -2$، واكتبوا ماذا تطبع قطعة البرنامج. \\
+    يجب أن يشمل جدول المتابعة عمودًا لكلّ واحد من المتغيّرات التالية: $i$، \textenglish{val}، $y$، $x$، وعمودًا للمُخرجات.
+
+    \item اكتبوا مثالاً لخمسة أعداد صحيحة مُدخَلة بحيث تطبع قطعة البرنامج العدد $1$ ثمّ العدد $0$ (لا حاجة لعرض متابعة).
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\textbf{حل الفرع أ:} جدول المتابعة:
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|C{1.3cm}|C{1.8cm}|C{1.8cm}|C{1.8cm}|C{2.6cm}|}
+\hline
+\textbf{i} & \textbf{val} & \textbf{y} & \textbf{x} & \textarabic{\textbf{المُخرجات}} \\
+\hline
+ & & 0 & 1 & \\
+\hline
+1 & 4 & 4 & 4 & \\
+\hline
+2 & -6 & $-2 \rightarrow 0$ & 4 & \\
+\hline
+3 & 5 & 5 & 5 & \\
+\hline
+4 & 3 & 8 & 8 & \\
+\hline
+5 & -2 & 6 & 8 & \\
+\hline
+6 & & & & 8 \\
+ & & & & 6 \\
+\hline
+\end{tabular}
+\end{english}
+\end{center}
+تطبع قطعة البرنامج العدد $8$ في السطر الأوّل، ثمّ العدد $6$ في السطر الثاني.
+
+\vspace{0.3em}
+\textbf{حل الفرع ب (مثال لإجابة صحيحة):} $-3, -1, 0, -5, -2$ (جميعها $\le 0$).
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{enumerate}
+
+% ==============================================================
+% القسم الثاني: عمليات خارجيّة وحلقات
+% ==============================================================
+\clearpage
+\section*{القسم الثاني: عمليات خارجيّة وحلقات}
+
+\begin{enumerate}[resume, itemsep=2.2em]
+
+% 6. من v1 س2 (مُعدّل ليعيد int بدل bool)
+\item في اختبار لياقة بدنيّة، يُنفّذ المتدرّب عددًا من جولات الركض، وفي كلّ جولة يحصل على علامة هي عدد صحيح من $0$ حتّى $100$ (بما في ذلك $0$ وَ $100$). \\
+يجتاز المتدرّب الاختبار إذا تحقّقت \textbf{على الأقلّ واحدة} من الحالات الثلاث التالية:
+\begin{itemize}[nosep]
+    \item معدّل علاماته في جميع الجولات هو $75.0$ أو أعلى.
+    \item في \textbf{أكثر من نصف} الجولات، حصل على $80$ نقطة فصاعدًا.
+    \item أعلى علامة حصل عليها هي $95$ نقطة على الأقلّ، \textbf{وفي الوقت نفسه} لم يحصل في أي جولة على أقلّ من $50$ نقطة.
+\end{itemize}
+\textbf{أمثلة:}
+\begin{itemize}[nosep]
+    \item العلامات $70, 80, 72, 78$: المعدّل $75.0$ $\leftarrow$ اجتاز الاختبار.
+    \item العلامات $82, 85, 80, 40, 45$: في $3$ جولات من أصل $5$ حصل على $80$ فصاعدًا $\leftarrow$ اجتاز الاختبار.
+    \item العلامات $96, 55, 60$: أعلى علامة $96 \ge 95$ وأدنى علامة $55 \ge 50$ $\leftarrow$ اجتاز الاختبار.
+    \item العلامات $98, 45, 60$: لم يتحقّق أي شرط (رغم وجود $98$ إلّا أنّه حصل على $45 < 50$) $\leftarrow$ لم يجتز.
+\end{itemize}
+اكتبوا عمليّة خارجيّة باسم \textenglish{PassFitness} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{num} يمثّل عدد الجولات. تستقبل العمليّة علامة كلّ جولة، وتُعيد $1$ إذا اجتاز المتدرّب الاختبار، خلاف ذلك تُعيد $0$.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int PassFitness(int num)
+{
+    int sum = 0;
+    int highCount = 0;
+    int maxScore = -1;
+    int lowCount = 0;
+
+    for (int i = 1; i <= num; i++)
+    {
+        int score = int.Parse(Console.ReadLine());
+        sum += score;
+
+        if (score >= 80)
+        {
+            highCount++;
+        }
+        if (score > maxScore)
+        {
+            maxScore = score;
+        }
+        if (score < 50)
+        {
+            lowCount++;
+        }
+    }
+
+    double avg = (double)sum / num;
+    if (avg >= 75.0 || highCount > num / 2.0 || (maxScore >= 95 && lowCount == 0))
+    {
+        return 1;
+    }
+
+    return 0;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 7. من v2 س2
+\item قرّرت كليّة جامعيّة منح الطلاب ثلاثة أنواع من المنح الماليّة حسب المعايير التالية:
+\begin{itemize}[nosep]
+    \item الطالب الذي معدّله $90.0$ فصاعدًا يستحقّ \textbf{منحة تفوّق}.
+    \item الطالب الذي يبعد سكنه عن الكليّة $40$ كم فصاعدًا يستحقّ \textbf{منحة سكن}.
+    \item الطالب الذي يتطوّع في المجتمع يستحقّ \textbf{منحة تطوّع}.
+\end{itemize}
+تُرمَّز حالة استحقاق الطالب بواسطة عدد صحيح مكوّن من ثلاث خانات، مركّب من الرقمَين $1$ وَ $2$ فقط ($1$ = يستحقّ، $2$ = لا يستحقّ): خانة المئات لمنحة التفوّق، خانة العشرات لمنحة السكن، وخانة الآحاد لمنحة التطوّع. \\
+\textbf{مثال:} الرمز $121$ يشير إلى استحقاق منحة التفوّق ومنحة التطوّع، وعدم استحقاق منحة السكن.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{ScholarshipCode} بلغة \textenglish{C\#}، تتلقّى ثلاثة معطيات: \textenglish{avg} (عدد عشريّ يمثّل المعدّل)، \textenglish{distance} (عدد صحيح يمثّل البُعد بالكيلومتر)، وپارامترًا بوليانيًّا – \textenglish{volunteers} يشير إذا كان الطالب يتطوّع (\textenglish{true}) أو لا يتطوّع (\textenglish{false}). تُعيد العمليّة العدد ثلاثيّ الخانات الذي يمثّل الاستحقاق.
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CountFullScholarship} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – $n$ يمثّل عدد الطلاب. لكلّ طالب تستقبل العمليّة معدّله (عدد عشريّ)، بُعد سكنه (عدد صحيح)، وقيمة بوليانيّة تشير إذا كان يتطوّع. تُعيد العمليّة عدد الطلاب الذين يستحقّون \textbf{جميع المنح الثلاث معًا}. \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ]
+\begin{english}
+\begin{minted}{csharp}
+public static int ScholarshipCode(double avg, int distance, bool volunteers)
+{
+    int hundreds = 2;
+    if (avg >= 90.0)
+    {
+        hundreds = 1;
+    }
+
+    int tens = 2;
+    if (distance >= 40)
+    {
+        tens = 1;
+    }
+
+    int ones = 2;
+    if (volunteers)
+    {
+        ones = 1;
+    }
+
+    return hundreds * 100 + tens * 10 + ones;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static int CountFullScholarship(int n)
+{
+    int count = 0;
+
+    for (int i = 1; i <= n; i++)
+    {
+        double avg = double.Parse(Console.ReadLine());
+        int distance = int.Parse(Console.ReadLine());
+        bool volunteers = bool.Parse(Console.ReadLine());
+
+        if (ScholarshipCode(avg, distance, volunteers) == 111)
+        {
+            count++;
+        }
+    }
+
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 8. من v3 س2 (مُعدّل ليطبع بدل إرجاع bool)
+\item تُسجِّل محطّة أرصاد جويّة درجة الحرارة اليوميّة (عدد صحيح) على مدار \textenglish{days} يومًا متتاليًا ($\text{days} \ge 2$). \\
+نُعرّف \textbf{«الانخفاض الحادّ»} بأنّه يوم تكون فيه درجة الحرارة أقلّ بِـ $5$ درجات على الأقلّ من درجة حرارة اليوم الذي سبقه مباشرةً ($\text{today} \le \text{yesterday} - 5$). \\
+اكتبوا عمليّة خارجيّة باسم \textenglish{AnalyzeTemps} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا – \textenglish{days} ($\text{days} \ge 2$). \\
+تستقبل العمليّة درجة الحرارة لكلّ يوم من الأيام الـ \textenglish{days} بالترتيب، وتقوم بما يلي (كلّ طباعة في سطر جديد):
+\begin{itemize}[nosep]
+    \item تطبع أعلى درجة حرارة تمّ تسجيلها، ثمّ أدنى درجة حرارة تمّ تسجيلها، ثمّ عدد الأيام التي حدث فيها «انخفاض حادّ».
+    \item تُعيد $1$ إذا كان معدّل درجات الحرارة في جميع الأيام أقلّ من $20.0$ \textbf{وكذلك} حدث «انخفاض حادّ» واحد على الأقلّ؛ خلاف ذلك تُعيد $0$.
+\end{itemize}
+\textbf{مثال:} بالنسبة لِـ $\text{days} = 5$ ودرجات الحرارة $24, 18, 19, 12, 15$: تطبع $24$ ثمّ $12$ ثمّ $2$ (انخفاض حادّ في اليومَين $2$ وَ $4$)، والمعدّل $17.6 < 20.0$ لذا تُعيد $1$.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int AnalyzeTemps(int days)
+{
+    int firstTemp = int.Parse(Console.ReadLine());
+    int prev = firstTemp;
+    int maxTemp = firstTemp;
+    int minTemp = firstTemp;
+    int sum = firstTemp;
+    int sharpDrops = 0;
+
+    for (int i = 2; i <= days; i++)
+    {
+        int curr = int.Parse(Console.ReadLine());
+        sum += curr;
+
+        if (curr > maxTemp)
+        {
+            maxTemp = curr;
+        }
+        if (curr < minTemp)
+        {
+            minTemp = curr;
+        }
+        if (curr <= prev - 5)
+        {
+            sharpDrops++;
+        }
+
+        prev = curr;
+    }
+
+    Console.WriteLine(maxTemp);
+    Console.WriteLine(minTemp);
+    Console.WriteLine(sharpDrops);
+
+    double avg = (double)sum / days;
+    if (avg < 20.0 && sharpDrops >= 1)
+    {
+        return 1;
+    }
+
+    return 0;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 9. من v5 س2
+\item في لعبة محاكاة، يقف روبوت في البداية عند النقطة $0$ على محور الأعداد. يتلقّى الروبوت سلسلة من \textenglish{n} تعليمات حركة؛ كلّ تعليمة مكوّنة من:
+\begin{itemize}[nosep]
+    \item رمز الاتّجاه (من نمط \textenglish{char}): الرمز \textenglish{'R'} للحركة نحو اليمين (إضافة)، أو الرمز \textenglish{'L'} للحركة نحو اليسار (طرح).
+    \item عدد الخطوات (عدد صحيح موجب).
+\end{itemize}
+\textbf{مثال:} إذا كانت $\text{n} = 4$ وكانت التعليمات: \textenglish{'R'} ثمّ $5$ ($\leftarrow 5$)، \textenglish{'L'} ثمّ $8$ ($\leftarrow -3$)، \textenglish{'L'} ثمّ $2$ ($\leftarrow -5$)، \textenglish{'R'} ثمّ $6$ ($\leftarrow 1$)، فالموقع النهائيّ هو $1$، وعدد التعليمات التي كان موقع الروبوت بعدها سالبًا هو $2$، وأكبر بُعد عن $0$ (بالقيمة المطلقة) هو $5$. \\
+اكتبوا عمليّة خارجيّة باسم \textenglish{SimulateRobot} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{n} يُشير إلى عدد التعليمات. تستقبل العمليّة التعليمات الـ \textenglish{n}، وتطبع الموقع النهائيّ للروبوت ثمّ عدد التعليمات التي كان موقعه بعدها سالبًا (أصغر من $0$)، وتُعيد \textbf{أكبر بُعد} (بالقيمة المطلقة) وصل إليه عن $0$.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int SimulateRobot(int n)
+{
+    int pos = 0;
+    int negCount = 0;
+    int maxDist = 0;
+
+    for (int i = 1; i <= n; i++)
+    {
+        char dir = char.Parse(Console.ReadLine());
+        int steps = int.Parse(Console.ReadLine());
+
+        if (dir == 'R')
+        {
+            pos += steps;
+        }
+        else
+        {
+            pos -= steps;
+        }
+
+        if (pos < 0)
+        {
+            negCount++;
+        }
+
+        int dist = Math.Abs(pos);
+        if (dist > maxDist)
+        {
+            maxDist = dist;
+        }
+    }
+
+    Console.WriteLine(pos);
+    Console.WriteLine(negCount);
+    return maxDist;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 10. من v6 س2
+\item يُمثَّل زمن في اليوم بواسطة عددَين صحيحَين: الساعة (من $0$ حتّى $23$) والدقيقة (من $0$ حتّى $59$).
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{DiffMinutes} بلغة \textenglish{C\#}، تتلقّى أربعة أعداد صحيحة: \textenglish{h1}، \textenglish{m1} (تمثّل الزمن الأوّل) وَ \textenglish{h2}، \textenglish{m2} (تمثّل الزمن الثاني). تُعيد العمليّة الفرق بالدقائق \textbf{بالقيمة المطلقة} بين الزمنَين. \\
+    \textbf{مثال:} بين $08:45$ ($525$ دقيقة) وَ $10:15$ ($615$ دقيقة)، تُعيد العمليّة $|615 - 525| = 90$.
+    \item في محطّة قطارات، تُسجَّل أزمنة وصول \textenglish{n} قطارات في يوم معيّن، ويُقارَن زمن وصول كلّ قطار بزمن وصوله المخطّط له. \\
+    اكتبوا عمليّة خارجيّة باسم \textenglish{AvgDelay} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{n}. لكلّ قطار، تستقبل العمليّة أربعة أعداد صحيحة: ساعة ودقيقة الوصول المخطّط، ثمّ ساعة ودقيقة الوصول الفعليّ. تطبع العمليّة عدد القطارات التي وصلت \textbf{في الوقت تمامًا} (الفرق يساوي $0$)، وتُعيد \textbf{معدّل} الفرق بالدقائق لجميع القطارات (من نمط \textenglish{double}). \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static int DiffMinutes(int h1, int m1, int h2, int m2)
+{
+    int total1 = h1 * 60 + m1;
+    int total2 = h2 * 60 + m2;
+    return Math.Abs(total1 - total2);
+}
+
+public static double AvgDelay(int n)
+{
+    int sumDiff = 0;
+    int onTimeCount = 0;
+
+    for (int i = 1; i <= n; i++)
+    {
+        int h1 = int.Parse(Console.ReadLine());
+        int m1 = int.Parse(Console.ReadLine());
+        int h2 = int.Parse(Console.ReadLine());
+        int m2 = int.Parse(Console.ReadLine());
+
+        int diff = DiffMinutes(h1, m1, h2, m2);
+        sumDiff += diff;
+
+        if (diff == 0)
+        {
+            onTimeCount++;
+        }
+    }
+
+    Console.WriteLine(onTimeCount);
+    return (double)sumDiff / n;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{enumerate}
+
+% ==============================================================
+% القسم الثالث: تحليل العدد إلى خاناته
+% ==============================================================
+\clearpage
+\section*{القسم الثالث: تحليل العدد إلى خاناته}
+
+\begin{enumerate}[resume, itemsep=2.2em]
+
+% 11. من v2 س3 (مُعدّل ليعيد int بدل bool)
+\item نسمّي العدد الصحيح الموجب المكوّن من خانتَين على الأقلّ ($\ge 10$) \textbf{«عددًا متناوبًا»} إذا كانت كلّ خانتَين متجاورتَين فيه مختلفتَين في الزوجيّة (إحداهما زوجيّة والأخرى فرديّة). \\
+\textbf{أمثلة:} الأعداد $2749$، $58$، $1036$ هي أعداد متناوبة؛ بينما $247$، $358$، $11$ ليست متناوبة.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CheckAlternating} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا – \textenglish{num} أكبر أو يساوي $10$. تُعيد العمليّة $1$ إذا كان \textenglish{num} عددًا متناوبًا، خلاف ذلك تُعيد $0$.
+
+    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل من المستخدم $30$ عددًا صحيحًا (كلّ عدد $\ge 10$)، ويطبع في النهاية \textbf{أكبر} عدد متناوب تمّ استقباله. إذا لم يتمّ استقبال أي عدد متناوب، يطبع البرنامج $0$. \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static int CheckAlternating(int num)
+{
+    int prevDigit = num % 10;
+    num /= 10;
+
+    while (num > 0)
+    {
+        int currDigit = num % 10;
+        if (currDigit % 2 == prevDigit % 2)
+        {
+            return 0;
+        }
+        prevDigit = currDigit;
+        num /= 10;
+    }
+
+    return 1;
+}
+
+public static void Main(string[] args)
+{
+    int maxAlt = 0;
+
+    for (int i = 1; i <= 30; i++)
+    {
+        int num = int.Parse(Console.ReadLine());
+        if (CheckAlternating(num) == 1 && num > maxAlt)
+        {
+            maxAlt = num;
+        }
+    }
+
+    Console.WriteLine(maxAlt);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 12. من v3 س3 (مُعدّل ليعيد int بدل bool)
+\item معطاة عمليّة خارجيّة باسم \textenglish{CountDigit} بلغة \textenglish{C\#}، تعريفها:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int CountDigit(int num, int digit)
+\end{minted}
+\end{english}
+\end{boxCode}
+تتلقّى العمليّة عددًا صحيحًا موجبًا – \textenglish{num} وخانة – \textenglish{digit} ($0 \le \text{digit} \le 9$)، وتُعيد عدد مرّات ظهور الخانة \textenglish{digit} في العدد \textenglish{num}. \textbf{يمكن استعمال العمليّة بدون تطبيقها.}
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CountSharedDigits} بلغة \textenglish{C\#}، تتلقّى عددَين صحيحَين موجبَين \textenglish{num1} وَ \textenglish{num2}. تُعيد العمليّة عدد الخانات من \textenglish{num1} التي تظهر مرّة واحدة على الأقلّ في \textenglish{num2}. \\
+    \textbf{مثال:} بالنسبة لِـ $\text{num1} = 472$ وَ $\text{num2} = 8372$: الخانتان $7$ وَ $2$ تظهران في \textenglish{num2}، لذا تُعيد العمليّة $2$.
+
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CountCommonPairs} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – $n$. تستقبل العمليّة $n$ أزواج من الأعداد الصحيحة الموجبة، وتُعيد عدد الأزواج التي يوجد بين عددَيها خانة مشتركة واحدة على الأقلّ. \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static int CountSharedDigits(int num1, int num2)
+{
+    int count = 0;
+
+    while (num1 > 0)
+    {
+        int digit = num1 % 10;
+        if (CountDigit(num2, digit) > 0)
+        {
+            count++;
+        }
+        num1 /= 10;
+    }
+
+    return count;
+}
+
+public static int CountCommonPairs(int n)
+{
+    int pairs = 0;
+
+    for (int i = 1; i <= n; i++)
+    {
+        int a = int.Parse(Console.ReadLine());
+        int b = int.Parse(Console.ReadLine());
+
+        if (CountSharedDigits(a, b) > 0)
+        {
+            pairs++;
+        }
+    }
+
+    return pairs;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 13. من v4 س3
+\item «العدد المُكمِّل للتسعة» لعدد صحيح موجب – \textenglish{num} هو العدد الصحيح الذي ينتج عندما نستبدل كلّ خانة $d$ في العدد \textenglish{num} بالخانة $9 - d$. \\
+\textbf{أمثلة:} للعدد $274$ ينتج $725$؛ للعدد $905$ ينتج $94$ (الأصفار في أقصى اليسار لا تُكتب)؛ للعدد $6$ ينتج $3$.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item طبّقوا العمليّة الخارجيّة التي أمامكم: \textenglish{public static int ComplementNine(int num)}، التي تُعيد «العدد المُكمِّل للتسعة» للعدد \textenglish{num}.
+
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{PrintLargerComplements} بلغة \textenglish{C\#}، تتلقّى عددَين صحيحَين موجبَين \textenglish{low} وَ \textenglish{high} ($\text{low} \le \text{high}$). تطبع العمليّة جميع الأعداد من \textenglish{low} حتّى \textenglish{high} (بما في ذلك الطرفَين) التي يكون «العدد المُكمِّل للتسعة» لها \textbf{أكبر} من العدد الأصليّ نفسه (كلّ طباعة في سطر جديد). \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static int ComplementNine(int num)
+{
+    int res = 0;
+    int p = 1;
+
+    while (num > 0)
+    {
+        int digit = num % 10;
+        int newDigit = 9 - digit;
+        res = res + newDigit * p;
+        p = p * 10;
+        num = num / 10;
+    }
+
+    return res;
+}
+
+public static void PrintLargerComplements(int low, int high)
+{
+    for (int i = low; i <= high; i++)
+    {
+        if (ComplementNine(i) > i)
+        {
+            Console.WriteLine(i);
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 14. من v5 س3 (السؤال الذي كان في exam02.tex سابقًا)
+\item يُحسَب «المجموع الموزون» لعدد صحيح موجب – \textenglish{num} على النحو التالي: نبدأ من خانة الآحاد (موقعها $1$) ونتقدّم نحو اليسار (موقع $2$، موقع $3$، وهكذا)، نضرب كلّ خانة في رقم موقعها، ثمّ نجمع جميع النواتج. \\
+\textbf{مثال:} للعدد $415$: «المجموع الموزون» هو $5 \times 1 + 1 \times 2 + 4 \times 3 = 19$.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item طبّقوا العمليّة الخارجيّة التي أمامكم: \textenglish{public static int WeightedSum(int num)}، التي تُعيد «المجموع الموزون» للعدد \textenglish{num}.
+
+    \item عدد صحيح موجب يُسمّى \textbf{«عددًا متطابق الوزن»} إذا كان باقي قسمة «المجموع الموزون» له على $10$ مساويًا لخانة الآحاد في العدد الأصليّ (مثلاً: $227$ مجموعه الموزون $17$ وباقيه $7$، و $613$ مجموعه الموزون $23$ وباقيه $3$؛ بينما $415$ باقيه $9 \neq 5$). \\
+    اكتبوا عمليّة خارجيّة باسم \textenglish{CountMatchingWeight} بلغة \textenglish{C\#}، تتلقّى عددَين صحيحَين موجبَين \textenglish{low} وَ \textenglish{high} ($\text{low} \le \text{high}$)، وتُعيد عدد الأعداد «متطابقة الوزن» من \textenglish{low} حتّى \textenglish{high} (بما في ذلك الطرفَين). \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static int WeightedSum(int num)
+{
+    int sum = 0;
+    int pos = 1;
+
+    while (num > 0)
+    {
+        int digit = num % 10;
+        sum += digit * pos;
+        pos++;
+        num /= 10;
+    }
+
+    return sum;
+}
+
+public static int CountMatchingWeight(int low, int high)
+{
+    int count = 0;
+
+    for (int i = low; i <= high; i++)
+    {
+        int wSum = WeightedSum(i);
+        if (wSum % 10 == i % 10)
+        {
+            count++;
+        }
+    }
+
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 15. من v6 س3
+\item معطاة عمليّة خارجيّة باسم \textenglish{DigitCount} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{num}، وتُعيد عدد الخانات في العدد \textenglish{num} (مثلاً للعدد $4082$ تُعيد $4$). \textbf{يمكن استعمال العمليّة بدون تطبيقها.}
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item طبّقوا العمليّة الخارجيّة التي أمامكم: \textenglish{public static int SwapEnds(int num)}. \\
+    \textenglish{num} هو عدد صحيح موجب مكوّن من خانتَين على الأقلّ ($\text{num} \ge 10$) وخانة آحاده ليست $0$. تُعيد العمليّة العدد الجديد الذي ينتج عند \textbf{تبديل} الخانة الأولى من اليسار بالخانة الأخيرة من اليمين (خانة الآحاد)، مع إبقاء بقيّة الخانات كما هي. \\
+    \textbf{أمثلة:} $2749 \leftarrow 9742$؛ $53 \leftarrow 35$؛ $401 \leftarrow 104$.
+
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CountIncreased} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{n}. تستقبل العمليّة \textenglish{n} أعداد صحيحة موجبة (كلّ عدد $\ge 10$ وخانة آحاده ليست $0$)، وتُعيد عدد الأعداد التي تكون قيمتها بعد تبديل خانتَي طرفَيها \textbf{أكبر} من قيمتها الأصليّة. \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static int SwapEnds(int num)
+{
+    int len = DigitCount(num);
+    int pow = (int)Math.Pow(10, len - 1);
+
+    int first = num / pow;
+    int last = num % 10;
+    int middle = (num % pow) / 10;
+
+    return last * pow + middle * 10 + first;
+}
+
+public static int CountIncreased(int n)
+{
+    int count = 0;
+
+    for (int i = 1; i <= n; i++)
+    {
+        int num = int.Parse(Console.ReadLine());
+        if (SwapEnds(num) > num)
+        {
+            count++;
+        }
+    }
+
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{enumerate}
+
+% ==============================================================
+% القسم الرابع: مسائل شاملة (عمليّة خارجيّة + برنامج رئيسي Main)
+% ==============================================================
+\clearpage
+\section*{القسم الرابع: مسائل شاملة (عمليّة خارجيّة + برنامج رئيسي \textenglish{Main})}
+
+\begin{enumerate}[resume, itemsep=2.2em]
+
+% 16. من v1 س4 — مُعدّل لمحاكاة استدعاء نفس العملية بقيمتَين مختلفتَين لأحد الپارامترات!
+\item تُحدِّد شركة شحن تكلفة إرسال كلّ طرد بناءً على \textbf{وزن الطرد} بالكيلوغرام (عدد صحيح موجب) و\textbf{نوع الشحن} (رمز من نمط \textenglish{char}: الرمز \textenglish{'R'} للشحن العاديّ، أو الرمز \textenglish{'E'} للشحن السريع):
+\begin{itemize}[nosep]
+    \item \textbf{الشحن العاديّ (\textenglish{'R'}):} التكلفة الأساسيّة $15$ شيكلاً للوزن حتّى $5$ كغم (بما في ذلك $5$)، وكلّ كيلوغرام إضافيّ فوق الـ $5$ يكلّف $4$ شواكل.
+    \item \textbf{الشحن السريع (\textenglish{'E'}):} التكلفة الأساسيّة $30$ شيكلاً للوزن حتّى $5$ كغم (بما في ذلك $5$)، وكلّ كيلوغرام إضافيّ فوق الـ $5$ يكلّف $7$ شواكل.
+    \item \textbf{رسوم الوزن الثقيل:} إذا زاد وزن الطرد عن $20$ كغم، تُضاف رسوم ثابتة قدرها $25$ شيكلاً (بغضّ النظر عن نوع الشحن).
+\end{itemize}
+\textbf{أمثلة:} وزن $4$ بشحن \textenglish{'R'} $\leftarrow 15$؛ وزن $8$ بشحن \textenglish{'E'} $\leftarrow 30 + 3 \times 7 = 51$؛ وزن $22$ بشحن \textenglish{'R'} $\leftarrow 15 + 17 \times 4 + 25 = 108$.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CalcDeliveryCost} بلغة \textenglish{C\#}، تتلقّى وزن الطرد – \textenglish{weight} (عدد صحيح موجب) ونوع الشحن – \textenglish{type} (من نمط \textenglish{char}: \textenglish{'R'} أو \textenglish{'E'})، وتُعيد التكلفة النهائيّة للشحن (عدد صحيح).
+
+    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل من المستخدم أوزان طرود (أعداد صحيحة موجبة) واحدًا تلو الآخر، حتّى يتمّ إدخال الوزن $0$ (العدد $0$ يُشير إلى نهاية الاستقبال ولا يُحتسب طردًا). \\
+    بالنسبة لكلّ طرد، يحسب البرنامج ويطبع \textbf{الفرق في التكلفة} بين إرساله بالشحن السريع (\textenglish{'E'}) وبين إرساله بالشحن العاديّ (\textenglish{'R'}). \\
+    بعد انتهاء الاستقبال، يطبع البرنامج \textbf{أكبر فرق} في التكلفة تمّ حسابه (افترِضوا أنّه تمّ إدخال طرد واحد على الأقلّ). \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ» (باستدعائها مرّتَين لكلّ طرد مع قيمتَين مختلفتَين للپارامتر \textenglish{type}).
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ]
+\begin{english}
+\begin{minted}{csharp}
+public static int CalcDeliveryCost(int weight, char type)
+{
+    int cost = 0;
+
+    if (type == 'R')
+    {
+        if (weight <= 5)
+        {
+            cost = 15;
+        }
+        else
+        {
+            cost = 15 + (weight - 5) * 4;
+        }
+    }
+    else
+    {
+        if (weight <= 5)
+        {
+            cost = 30;
+        }
+        else
+        {
+            cost = 30 + (weight - 5) * 7;
+        }
+    }
+
+    if (weight > 20)
+    {
+        cost += 25;
+    }
+
+    return cost;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int maxDiff = 0;
+    int weight = int.Parse(Console.ReadLine());
+
+    while (weight != 0)
+    {
+        int expressCost = CalcDeliveryCost(weight, 'E');
+        int regularCost = CalcDeliveryCost(weight, 'R');
+        int diff = expressCost - regularCost;
+
+        Console.WriteLine(diff);
+
+        if (diff > maxDiff)
+        {
+            maxDiff = diff;
+        }
+
+        weight = int.Parse(Console.ReadLine());
+    }
+
+    Console.WriteLine(maxDiff);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 17. من v2 س4
+\item يحتسب موقف سيارات أجرة الوقوف لكلّ سيارة بناءً على \textbf{عدد الدقائق} (عدد صحيح موجب) وما إذا كان السائق \textbf{مشتركًا شهريًّا} (قيمة بوليانيّة):
+\begin{itemize}[nosep]
+    \item $30$ دقيقة أو أقلّ: الوقوف مجّاني ($0$ شيكل).
+    \item أكثر من $30$ دقيقة وحتّى $120$ دقيقة (بما في ذلك $120$): أجرة ثابتة قدرها $20$ شيكلاً.
+    \item أكثر من $120$ دقيقة: $20$ شيكلاً لأوّل $120$ دقيقة، بالإضافة إلى $0.5$ شيكل عن كلّ دقيقة إضافيّة فوق الـ $120$.
+    \item إذا كان السائق مشتركًا (\textenglish{isMember} هو \textenglish{true})، يحصل على تخفيض بنسبة $20\%$ من المبلغ المحسوب.
+\end{itemize}
+\textbf{أمثلة:} $25$ دقيقة (غير مشترك) $\leftarrow 0$؛ $90$ دقيقة (مشترك) $\leftarrow 20 \times 0.8 = 16$؛ $150$ دقيقة (غير مشترك) $\leftarrow 20 + 30 \times 0.5 = 35$؛ $160$ دقيقة (مشترك) $\leftarrow 40 \times 0.8 = 32$.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CalcParkingFee} بلغة \textenglish{C\#}، تتلقّى عدد الدقائق – \textenglish{minutes} وپارامترًا بوليانيًّا – \textenglish{isMember} يشير إذا كان السائق مشتركًا (\textenglish{true}) أو غير مشترك (\textenglish{false})، وتُعيد المبلغ النهائيّ للدفع (من نمط \textenglish{double}).
+
+    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل في البداية الهدف الماليّ اليوميّ للموقف – \textenglish{target} (عدد عشريّ موجب). بعد ذلك يستقبل لكلّ سيارة خارجة عدد الدقائق ثمّ هل السائق مشترك، ويطبع المبلغ الذي يجب دفعه (\textbf{يجب استعمال العمليّة من البند «أ»}). يتوقّف البرنامج فور وصول مجموع المبالغ المدفوعة إلى \textenglish{target} أو تجاوزه، ويطبع في النهاية (كلّ طباعة في سطر جديد): (1) العدد الكلّيّ للسيارات، (2) عدد السيارات التي وقفت مجّانًا، (3) معدّل المبلغ المدفوع لكلّ سيارة.
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ]
+\begin{english}
+\begin{minted}{csharp}
+public static double CalcParkingFee(int minutes, bool isMember)
+{
+    double fee = 0;
+
+    if (minutes <= 30)
+    {
+        fee = 0;
+    }
+    else if (minutes <= 120)
+    {
+        fee = 20;
+    }
+    else
+    {
+        fee = 20 + (minutes - 120) * 0.5;
+    }
+
+    if (isMember)
+    {
+        fee = fee * 0.8;
+    }
+
+    return fee;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    double target = double.Parse(Console.ReadLine());
+    double totalIncome = 0;
+    int totalCars = 0;
+    int freeCars = 0;
+
+    while (totalIncome < target)
+    {
+        int minutes = int.Parse(Console.ReadLine());
+        bool isMember = bool.Parse(Console.ReadLine());
+
+        double fee = CalcParkingFee(minutes, isMember);
+        Console.WriteLine(fee);
+
+        totalIncome += fee;
+        totalCars++;
+
+        if (fee == 0)
+        {
+            freeCars++;
+        }
+    }
+
+    double avgFee = totalIncome / totalCars;
+    Console.WriteLine(totalCars);
+    Console.WriteLine(freeCars);
+    Console.WriteLine(avgFee);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 18. من v3 س4
+\item في مجمع سينما يوجد نوعان من القاعات:
+\begin{itemize}[nosep]
+    \item \textbf{قاعة عاديّة} (رمزها $1$): سعر التذكرة الواحدة $40$ شيكلاً. إذا شملت الطلبيّة $5$ تذاكر أو أكثر، يُمنح تخفيض بنسبة $10\%$ من السعر الكلّيّ للطلبيّة.
+    \item \textbf{قاعة \textenglish{VIP}} (رمزها $2$): سعر التذكرة الواحدة $75$ شيكلاً. إذا شملت الطلبيّة $4$ تذاكر أو أكثر، يُخصم $50$ شيكلاً من السعر الكلّيّ للطلبيّة.
+\end{itemize}
+\textbf{أمثلة:} $3$ تذاكر قاعة $1$ $\leftarrow 120$؛ $5$ تذاكر قاعة $1$ $\leftarrow 200 \times 0.9 = 180$؛ $4$ تذاكر قاعة $2$ $\leftarrow 300 - 50 = 250$.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CalcOrderPrice} بلغة \textenglish{C\#}، تتلقّى رمز القاعة – \textenglish{hall} ($1$ أو $2$) وعدد التذاكر – \textenglish{tickets} (عدد صحيح موجب)، وتُعيد السعر النهائيّ للطلبيّة (من نمط \textenglish{double}).
+
+    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل في البداية العدد الكلّيّ للمقاعد المتاحة – \textenglish{seatsLeft} (عدد صحيح موجب). طالما $\text{seatsLeft} > 0$، يستقبل لكلّ طلبيّة رمز القاعة ثمّ عدد التذاكر المطلوبة (\textenglish{tickets}): إذا كان $\text{tickets} > \text{seatsLeft}$ يطبع \textenglish{"Not enough seats"} ولا تُنفَّذ الطلبيّة؛ وإلّا يحسب سعرها ويطبعه (\textbf{يجب استعمال العمليّة من البند «أ»}) ويُنقِص التذاكر من \textenglish{seatsLeft}. عند نفاد المقاعد ($\text{seatsLeft} == 0$)، يطبع (كلّ طباعة في سطر جديد): (1) مجموع المبيعات الكلّيّ، (2) عدد الطلبيّات المرفوضة.
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ]
+\begin{english}
+\begin{minted}{csharp}
+public static double CalcOrderPrice(int hall, int tickets)
+{
+    double price = 0;
+
+    if (hall == 1)
+    {
+        price = tickets * 40;
+        if (tickets >= 5)
+        {
+            price = price * 0.9;
+        }
+    }
+    else
+    {
+        price = tickets * 75;
+        if (tickets >= 4)
+        {
+            price = price - 50;
+        }
+    }
+
+    return price;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int seatsLeft = int.Parse(Console.ReadLine());
+    double totalSales = 0;
+    int rejectedOrders = 0;
+
+    while (seatsLeft > 0)
+    {
+        int hall = int.Parse(Console.ReadLine());
+        int tickets = int.Parse(Console.ReadLine());
+
+        if (tickets > seatsLeft)
+        {
+            Console.WriteLine("Not enough seats");
+            rejectedOrders++;
+        }
+        else
+        {
+            double price = CalcOrderPrice(hall, tickets);
+            Console.WriteLine(price);
+            totalSales += price;
+            seatsLeft -= tickets;
+        }
+    }
+
+    Console.WriteLine(totalSales);
+    Console.WriteLine(rejectedOrders);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 19. من v4 س4 (المصعد)
+\item في برج مكوّن من الطابق $0$ حتّى الطابق $20$ (بما في ذلك $0$ وَ $20$)، يعمل مصعد يبدأ عمله في الطابق $0$. يُحدَّد زمن الرحلة (بالثواني) من طابق البداية – \textenglish{fromFloor} إلى طابق الوجهة – \textenglish{toFloor} على النحو التالي:
+\begin{itemize}[nosep]
+    \item إذا كان \textenglish{fromFloor} مساويًا لِـ \textenglish{toFloor}، فالزمن $0$ ثوانٍ.
+    \item خلاف ذلك: في \textbf{الوضع العاديّ} يستغرق $3$ ثوانٍ لكلّ طابق يتحرّكه بالإضافة إلى $4$ ثوانٍ للأبواب؛ وفي \textbf{الوضع السريع} يستغرق ثانيتَين ($2$) لكلّ طابق يتحرّكه بالإضافة إلى ثانيتَين ($2$) للأبواب.
+\end{itemize}
+\textbf{أمثلة:} من $2$ إلى $7$ (عاديّ) $\leftarrow 5 \times 3 + 4 = 19$؛ من $10$ إلى $4$ (سريع) $\leftarrow 6 \times 2 + 2 = 14$.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{TravelTime} بلغة \textenglish{C\#}، تتلقّى \textenglish{fromFloor}، \textenglish{toFloor}، وپارامترًا بوليانيًّا – \textenglish{isExpress} يشير إذا كانت الرحلة في الوضع السريع (\textenglish{true}) أو العاديّ (\textenglish{false})، وتُعيد عدد الثواني التي تستغرقها الرحلة.
+
+    \item اكتبوا برنامجًا (\textenglish{Main}) يتتبّع رحلات المصعد بدءًا من الطابق $0$. يستقبل عدد الرحلات – \textenglish{n}، ثمّ لكلّ رحلة يستقبل طابق الوجهة ووضع التشغيل (\textenglish{true} أو \textenglish{false}) وينتقل المصعد إليه. في النهاية يطبع (كلّ طباعة في سطر جديد): (1) الزمن الكلّيّ بالثواني، (2) العدد الكلّيّ للطوابق المقطوعة، (3) الطابق النهائيّ. \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ والفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static int TravelTime(int fromFloor, int toFloor, bool isExpress)
+{
+    int floors = Math.Abs(toFloor - fromFloor);
+    if (floors == 0)
+    {
+        return 0;
+    }
+    if (isExpress)
+    {
+        return floors * 2 + 2;
+    }
+    else
+    {
+        return floors * 3 + 4;
+    }
+}
+
+public static void Main(string[] args)
+{
+    int n = int.Parse(Console.ReadLine());
+    int currFloor = 0;
+    int totalTime = 0;
+    int totalFloors = 0;
+
+    for (int i = 1; i <= n; i++)
+    {
+        int targetFloor = int.Parse(Console.ReadLine());
+        bool isExpress = bool.Parse(Console.ReadLine());
+
+        totalTime += TravelTime(currFloor, targetFloor, isExpress);
+        totalFloors += Math.Abs(targetFloor - currFloor);
+        currFloor = targetFloor;
+    }
+
+    Console.WriteLine(totalTime);
+    Console.WriteLine(totalFloors);
+    Console.WriteLine(currFloor);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 20. من v5 س4 (كرة السلة)
+\item في دوري كرة سلّة، يحصل الفريق بعد كلّ مباراة على نقاط دوري حسب النتيجة:
+\begin{itemize}[nosep]
+    \item \textbf{فوز:} $3$ نقاط، وإذا كان فارق الفوز $15$ نقطة على الأقلّ يحصل على نقطة إضافيّة ($+1$).
+    \item \textbf{تعادل:} نقطة واحدة ($1$).
+    \item \textbf{خسارة:} $0$ نقاط، إلّا إذا كان فارق الخسارة $3$ نقاط أو أقلّ فيحصل على نقطة واحدة ($1$).
+    \item إذا أُقيمت المباراة خارج ملعب الفريق وفاز فيها، يحصل على نقطة إضافيّة أخرى ($+1$).
+\end{itemize}
+\textbf{أمثلة:} $88$ مقابل $70$ خارج ملعبه $\leftarrow 3 + 1 + 1 = 5$؛ $74$ مقابل $76$ على ملعبه $\leftarrow 1$؛ $60$ مقابل $72$ خارج ملعبه $\leftarrow 0$.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{MatchPoints} بلغة \textenglish{C\#}، تتلقّى \textenglish{teamScore}، \textenglish{oppScore}، وپارامترًا بوليانيًّا – \textenglish{isAway} يشير إذا كانت المباراة خارج ملعب الفريق (\textenglish{true}) أو على ملعبه (\textenglish{false})، وتُعيد عدد نقاط الدوري.
+
+    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل نتائج مباريات فريق (نقاط الفريق، نقاط الخصم، و \textenglish{isAway}) حتّى إدخال $-1$ في نقاط الفريق (لا تُحتسب مباراة). في النهاية يطبع (كلّ طباعة في سطر جديد): (1) المجموع الكلّيّ للنقاط، (2) عدد المباريات التي حصل فيها على $4$ نقاط على الأقلّ، (3) معدّل النقاط للمباراة (افترِضوا أنّه لعب مباراة واحدة على الأقلّ). \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ]
+\begin{english}
+\begin{minted}{csharp}
+public static int MatchPoints(int teamScore, int oppScore, bool isAway)
+{
+    int points = 0;
+
+    if (teamScore > oppScore)
+    {
+        points = 3;
+        if (teamScore - oppScore >= 15)
+        {
+            points++;
+        }
+        if (isAway)
+        {
+            points++;
+        }
+    }
+    else if (teamScore == oppScore)
+    {
+        points = 1;
+    }
+    else
+    {
+        if (oppScore - teamScore <= 3)
+        {
+            points = 1;
+        }
+    }
+
+    return points;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int totalPoints = 0;
+    int gamesCount = 0;
+    int highPointGames = 0;
+
+    int teamScore = int.Parse(Console.ReadLine());
+    while (teamScore != -1)
+    {
+        int oppScore = int.Parse(Console.ReadLine());
+        bool isAway = bool.Parse(Console.ReadLine());
+
+        int pts = MatchPoints(teamScore, oppScore, isAway);
+        totalPoints += pts;
+        gamesCount++;
+
+        if (pts >= 4)
+        {
+            highPointGames++;
+        }
+
+        teamScore = int.Parse(Console.ReadLine());
+    }
+
+    double avg = (double)totalPoints / gamesCount;
+    Console.WriteLine(totalPoints);
+    Console.WriteLine(highPointGames);
+    Console.WriteLine(avg);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% 21. من v6 س4 (لعبة فيديو)
+\item في لعبة فيديو، تُحسب نقاط كلّ مرحلة بناءً على عدد العملات الذهبيّة، الزمن بالثواني، وما إذا أنهاها اللاعب بدون خسارة حياة:
+\begin{itemize}[nosep]
+    \item كلّ عملة تمنح $10$ نقاط.
+    \item \textbf{مكافأة السرعة:} حتّى $60$ ثانية $\leftarrow +150$؛ فوق $60$ وحتّى $120$ ثانية $\leftarrow +50$؛ فوق $120$ ثانية $\leftarrow 0$.
+    \item إذا أنهى اللاعب المرحلة بدون خسارة حياة (\textenglish{noDamage} هو \textenglish{true})، يتضاعف مجموع النقاط (يُضرب بِـ $2$).
+\end{itemize}
+\textbf{أمثلة:} $12$ عملة، $55$ ثانية، \textenglish{true} $\leftarrow (120 + 150) \times 2 = 540$؛ $20$ عملة، $100$ ثانية، \textenglish{false} $\leftarrow 250$.
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{RoundScore} بلغة \textenglish{C\#}، تتلقّى \textenglish{coins}، \textenglish{seconds}، وپارامترًا بوليانيًّا – \textenglish{noDamage}، وتُعيد مجموع نقاط المرحلة (من نمط صحيح).
+
+    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل تفاصيل المراحل واحدةً تلو الأخرى (\textenglish{coins}، \textenglish{seconds}، \textenglish{noDamage})، ويطبع نقاط كلّ مرحلة (\textbf{يجب استعمال العمليّة من البند «أ»}). يتوقّف البرنامج فور حصول اللاعب على أقلّ من $100$ نقطة في إحدى المراحل (تُحتسب هذه المرحلة). بعد التوقّف يطبع (كلّ طباعة في سطر جديد): (1) عدد المراحل الكلّيّ، (2) مجموع النقاط الكلّيّ، (3) أعلى نتيجة في مرحلة واحدة.
+
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}[الفرع أ]
+\begin{english}
+\begin{minted}{csharp}
+public static int RoundScore(int coins, int seconds, bool noDamage)
+{
+    int score = coins * 10;
+
+    if (seconds <= 60)
+    {
+        score += 150;
+    }
+    else if (seconds <= 120)
+    {
+        score += 50;
+    }
+
+    if (noDamage)
+    {
+        score = score * 2;
+    }
+
+    return score;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int rounds = 0;
+    int totalScore = 0;
+    int maxScore = -1;
+    int score = 100;
+
+    while (score >= 100)
+    {
+        int coins = int.Parse(Console.ReadLine());
+        int seconds = int.Parse(Console.ReadLine());
+        bool noDamage = bool.Parse(Console.ReadLine());
+
+        score = RoundScore(coins, seconds, noDamage);
+        Console.WriteLine(score);
+
+        rounds++;
+        totalScore += score;
+
+        if (score > maxScore)
+        {
+            maxScore = score;
+        }
+    }
+
+    Console.WriteLine(rounds);
+    Console.WriteLine(totalScore);
+    Console.WriteLine(maxScore);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{enumerate}
+
+\vspace{1cm}
+\begin{flushleft}
+أرجو لكم وقتًا ممتعًا.
+
+الأستاذ محمود اغبارية.
+\end{flushleft}
+
+\end{document}
