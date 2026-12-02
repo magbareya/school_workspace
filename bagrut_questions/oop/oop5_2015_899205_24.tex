@@ -1,0 +1,99 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $24$ امتحان $\mathrm{899205}$ سنة $2015$}{سؤال 24 امتحان 899205 سنة 2015}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop5_2015_899205_24.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $24$ امتحان $\mathrm{899205}$ سنة $2015$ - فرع أ}{سؤال 24 امتحان 899205 سنة 2015 - فرع أ}]
+\textbf{أ.} المخطّط الهرميّ (مخطّط الفئات) بعد نقل الصفات والعمليّات المشتركة إلى الفئة المجرّدة \textenglish{Toy}:
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    umlbox/.style={rectangle, draw, thick, align=left, font=\ttfamily\footnotesize, inner sep=5pt, minimum width=5.4cm},
+    inherit/.style={-{Triangle[open, length=2.6mm, width=2.6mm]}, thick, shorten >=1pt}
+]
+    \node[umlbox] (toy) at (0, 0) {
+        \textbf{abstract Toy}\\
+        \rule{5.2cm}{0.4pt}\\
+        \# basePrice: double\\
+        \rule{5.2cm}{0.4pt}\\
+        + Toy(basePrice: double)\\
+        + UpdatePrice(percent: double): void\\
+        + \textit{abstract} Price(): double
+    };
+
+    \node[umlbox] (doll) at (-3.3, -3.5) {
+        \textbf{Doll}\\
+        \rule{5.2cm}{0.4pt}\\
+        - clothesPrice: double\\
+        \rule{5.2cm}{0.4pt}\\
+        + Doll(basePrice: double,\\
+        \quad clothesPrice: double)\\
+        + Price(): double
+    };
+
+    \node[umlbox] (car) at (3.3, -3.5) {
+        \textbf{Car}\\
+        \rule{5.2cm}{0.4pt}\\
+        - isRemote: bool\\
+        \rule{5.2cm}{0.4pt}\\
+        + Car(basePrice: double,\\
+        \quad isRemote: bool)\\
+        + Price(): double
+    };
+
+    \draw[inherit] (doll.north) -- ([xshift=-0.8cm]toy.south);
+    \draw[inherit] (car.north) -- ([xshift=0.8cm]toy.south);
+\end{tikzpicture}
+\end{english}
+\end{center}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $24$ امتحان $\mathrm{899205}$ سنة $2015$ - فرع ب}{سؤال 24 امتحان 899205 سنة 2015 - فرع ب}]
+\textbf{ب.} تعريف وتطبيق العمليّة \textenglish{Price} في الفئات التي تظهر فيها (\textenglish{Toy}، \textenglish{Doll}، \textenglish{Car}):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// In abstract class Toy:
+public abstract double Price();
+
+// In class Doll:
+public override double Price()
+{
+    return this.basePrice + this.clothesPrice;
+}
+
+// In class Car:
+public override double Price()
+{
+    if (this.isRemote)
+    {
+        return this.basePrice + 50;
+    }
+    return this.basePrice;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $24$ امتحان $\mathrm{899205}$ سنة $2015$ - فرع ج}{سؤال 24 امتحان 899205 سنة 2015 - فرع ج}]
+\textbf{ج.} العمليّة الرئيسيّة \textenglish{Main} التي تنشئ كائنًا من نمط \textenglish{Doll} وكائنًا من نمط \textenglish{Car} وتطبع مجموع سعريهما للمستهلك:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    Toy d = new Doll(80.0, 25.0);
+    Toy c = new Car(120.0, true);
+    double total = d.Price() + c.Price();
+    Console.WriteLine(total);
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

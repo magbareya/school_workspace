@@ -1,0 +1,34 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $23$ امتحان $\mathrm{899205}$ سنة $2017$}{سؤال 23 امتحان 899205 سنة 2017}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop5_2017_899205_23.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $23$ امتحان $\mathrm{899205}$ سنة $2017$ - فرع أ وب}{سؤال 23 امتحان 899205 سنة 2017 - فرع أ وب}]
+\textbf{أ.} العمليّات التي يجب على كل فئة تطبيقها لكي يكون تعريفها سليمًا:
+\begin{itemize}[itemsep=0.3em]
+    \item الفئة \textenglish{Alpha} تطبّق \textenglish{IOne} و \textenglish{ITwo}: يجب عليها تطبيق العمليّتين \textenglish{First()} و \textenglish{Second()}.
+    \item الفئة \textenglish{Beta} ترث من \textenglish{Alpha} وتطبّق \textenglish{IThree} (التي ترث من \textenglish{IOne}): بما أنّها ورثت تطبيق \textenglish{First()} من \textenglish{Alpha}، يجب عليها تطبيق \textenglish{Third()} (ويمكنها إعادة تعريف ما تشاء إذا كان \textenglish{virtual}).
+    \item الفئة \textenglish{Gamma} تطبّق \textenglish{IFour} (التي ترث من \textenglish{ITwo} و \textenglish{IThree}، وهذه بدورها ترث من \textenglish{IOne}): يجب عليها تطبيق جميع العمليّات الأربع: \textenglish{First()} و \textenglish{Second()} و \textenglish{Third()} و \textenglish{Fourth()}.
+\end{itemize}
+
+\textbf{ب.} التعريف \textenglish{class Omega : IFour, Beta \{\}} \textbf{غير سليم} (خطأ في التجميع)، لأنّه في لغة \textenglish{C\#} عند الوراثة من فئة أب وتطبيق واجهة تطبيق في آن واحد، يجب كتابة \textbf{اسم الفئة الأب أوّلًا} ثم واجهات التطبيق بعد ذلك: \textenglish{class Omega : Beta, IFour \{\}}.
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $23$ امتحان $\mathrm{899205}$ سنة $2017$ - فرع ج ود}{سؤال 23 امتحان 899205 سنة 2017 - فرع ج ود}]
+\textbf{ج.} فحص سلامة المقاطع البرمجيّة في \textenglish{Main}:
+\begin{enumerate}[label=\textbf{(\roman*)}, itemsep=0.35em]
+    \item \textenglish{IOne a = new Alpha();} — \textbf{سليم}: الفئة \textenglish{Alpha} تطبّق واجهة التطبيق \textenglish{IOne} (تحويل لأعلى).
+    \item \textenglish{IThree b = new Alpha();} — \textbf{خطأ في التجميع}: الفئة \textenglish{Alpha} لا تطبّق \textenglish{IThree}.
+    \item \textenglish{ITwo c = new Gamma();} — \textbf{سليم}: الفئة \textenglish{Gamma} تطبّق \textenglish{IFour} التي ترث من \textenglish{ITwo}.
+    \item \textenglish{IFour d = new IFour();} — \textbf{خطأ في التجميع}: لا يمكن إنشاء كائن مباشر من واجهة تطبيق بواسطة \textenglish{new}.
+\end{enumerate}
+
+\textbf{د.}
+\begin{enumerate}[label=\textbf{(\roman*)}, itemsep=0.35em]
+    \item \textbf{نعم، يمكن استدعاء \textenglish{Second()} على كائن من نمط \textenglish{Beta}}: لأنّ \textenglish{Beta} ترث من \textenglish{Alpha}، والفئة \textenglish{Alpha} تطبّق \textenglish{ITwo} التي تحتوي على \textenglish{Second()}.
+    \item \textbf{لا، لا يمكن تحويل مؤشر من نمط \textenglish{Gamma} إلى \textenglish{Alpha}}: لا توجد أي علاقة توريث بين الفئتين \textenglish{Gamma} و \textenglish{Alpha}، لذا فإنّ التحويل غير ممكن ويؤدّي إلى خطأ في التجميع.
+\end{enumerate}
+\end{boxSolution}
+\fi\filbreak

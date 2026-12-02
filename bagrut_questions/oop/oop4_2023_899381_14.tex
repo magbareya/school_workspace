@@ -1,0 +1,49 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $14$ امتحان $\mathrm{899381}$ سنة $2023$}{سؤال 14 امتحان 899381 سنة 2023}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop4_2023_899381_14.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $14$ امتحان $\mathrm{899381}$ سنة $2023$ - فرع أ}{سؤال 14 امتحان 899381 سنة 2023 - فرع أ}]
+\textbf{أ.} الكائنات التي تكوّنت في \textenglish{Main} (علماً أنّ \textenglish{First.count = 5}):
+\begin{itemize}[itemsep=0.2em]
+    \item \textenglish{f1}: كائن \textenglish{First} ($x = 40$، $y = 40$).
+    \item \textenglish{f2}: كائن \textenglish{First} ($x = 40$، $y = 50$).
+    \item \textenglish{f3}: مؤشّر من نمط ساكن \textenglish{First} يشير إلى كائن فعلي \textenglish{Second} ($x = 100$، $y = 100$، $z = 100$).
+    \item \textenglish{s1}: كائن \textenglish{Second} ($x = 100$، $y = 100$، $z = 100$).
+    \item \textenglish{s2}: كائن \textenglish{Second} ($x = 100$، $y = 100$، $z = 100$).
+\end{itemize}
+\textbf{مُخرَج العمليّة \textenglish{Main}:}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{text}
+First 1
+First 2
+First 1
+Second
+First 1
+Second
+First 1
+Second
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $14$ امتحان $\mathrm{899381}$ سنة $2023$ - فرع ب}{سؤال 14 امتحان 899381 سنة 2023 - فرع ب}]
+\textbf{ب.} فحص الأوامر $1$--$10$ (كلّ أمر بشكل مستقلّ):
+\begin{enumerate}[itemsep=0.25em]
+    \item \textbf{سليم} — المُخرَج: \textenglish{Total = 5}.
+    \item \textbf{سليم} — العمليّة الساكنة \textenglish{GetCount()} موروثة في \textenglish{Second}؛ المُخرَج: \textenglish{Total = 5}.
+    \item \textbf{سليم} — تستدعى \textenglish{Second.Sum()}؛ المُخرَج: \textenglish{sum = 300}.
+    \item \textbf{سليم} — \textenglish{Sum()} معرّفة \textenglish{virtual}/\textenglish{override} والنمط الفعلي لـ \textenglish{f3} هو \textenglish{Second}؛ المُخرَج: \textenglish{sum = 300}.
+    \item \textbf{غير سليم (خطأ في التجميع)} — لا يجوز تعيين كائن من الفئة الأب \textenglish{First} في متغيّر من الفئة الابنة \textenglish{Second}.
+    \item \textbf{سليم} — تستدعى \textenglish{First.Add(s2)}؛ المُخرَج: \textenglish{x = 140 y = 140}.
+    \item \textbf{سليم} — تستدعى \textenglish{Second.Add(s2)} والشرط \textenglish{s2 is Second} صحيح؛ المُخرَج: \textenglish{x = 200 y =200 z =200}.
+    \item \textbf{سليم} — تستدعى \textenglish{Second.Add(f3)} والنمط الفعلي لـ \textenglish{f3} هو \textenglish{Second}؛ المُخرَج: \textenglish{x = 200 y =200 z =200}.
+    \item \textbf{سليم} — \textenglish{Add} هي \textenglish{virtual}/\textenglish{override} فيُنفّذ كود \textenglish{Second.Add(f1)} (و\textenglish{f1 is Second} خاطئ)؛ المُخرَج: \textenglish{x = 140 y =140 z =100}.
+    \item \textbf{غير سليم (خطأ في التجميع)} — العمليّات البنائية لا تُورَّث، ولا توجد في \textenglish{Second} عمليّة بنائية تتلقّى معطيين.
+\end{enumerate}
+\end{boxSolution}
+\fi\filbreak

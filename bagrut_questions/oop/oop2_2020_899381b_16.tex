@@ -1,0 +1,88 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ موعد ب سنة $2020$}{سؤال 16 امتحان 899381 موعد ب سنة 2020}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop2_2020_899381b_16.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ موعد ب سنة $2020$ - فرع أ}{سؤال 16 امتحان 899381 موعد ب سنة 2020 - فرع أ}]
+\textbf{أ.} المخطّط الهرميّ للعلاقة بين الفئات (توريث + احتواء):
+\begin{itemize}[itemsep=0.3em]
+    \item الفئتان \textenglish{FoodItem} و \textenglish{ElectronicItem} ترثان من الفئة \textenglish{Item}.
+    \item الفئة \textenglish{FoodRefrigerated} ترث من الفئة \textenglish{FoodItem}.
+    \item الفئة \textenglish{FoodItem} تحوي كائنين من نمط \textenglish{ItemDate} (تاريخ الإنتاج وتاريخ انتهاء الصلاحية).
+\end{itemize}
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    classbox/.style={rectangle, draw, thick, minimum width=2.8cm, minimum height=0.75cm, font=\ttfamily\bfseries},
+    inherit/.style={-{Triangle[open, length=2.6mm, width=2.6mm]}, thick, shorten >=1pt},
+    contain/.style={-{Diamond[length=3.2mm, width=2.2mm]}, thick}
+]
+    \node[classbox] (item) at (0, 0) {Item};
+    \node[classbox] (food) at (-2.4, -1.6) {FoodItem};
+    \node[classbox] (elec) at (2.4, -1.6) {ElectronicItem};
+    \node[classbox] (date) at (-6.4, -1.6) {ItemDate};
+    \node[classbox] (refrig) at (-2.4, -3.2) {FoodRefrigerated};
+
+    \draw[inherit] (food.north) -- ([xshift=-0.5cm]item.south);
+    \draw[inherit] (elec.north) -- ([xshift=0.5cm]item.south);
+    \draw[inherit] (refrig.north) -- (food.south);
+    \draw[contain] (date.east) -- (food.west);
+\end{tikzpicture}
+\end{english}
+\end{center}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ موعد ب سنة $2020$ - فرع ب}{سؤال 16 امتحان 899381 موعد ب سنة 2020 - فرع ب}]
+\textbf{ب.} تعريف وتطبيق العملية \textenglish{IsMissing} في الفئة \textenglish{Item}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public bool IsMissing()
+{
+    if (this.quantity <= this.minQuantity)
+    {
+        return true;
+    }
+    return false;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ موعد ب سنة $2020$ - فرع ج}{سؤال 16 امتحان 899381 موعد ب سنة 2020 - فرع ج}]
+\textbf{ج.} لكي تتمكّن العمليّة \textenglish{CanBeStored(int temp)} من العمل بتعدّد الأشكال على كل كائن من نمط \textenglish{Item}، نعرّفها كعمليّة \textenglish{virtual} في الفئة \textenglish{Item} (فتعيد \textenglish{true} لكل منتج لا يتطلّب تبريدًا)، ونعيد تعريفها بـ \textenglish{override} في الفئة \textenglish{FoodRefrigerated} فقط:
+
+في الفئة \textenglish{Item}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public virtual bool CanBeStored(int temp)
+{
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+في الفئة \textenglish{FoodRefrigerated}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public override bool CanBeStored(int temp)
+{
+    if (temp >= this.minTemperature && temp <= this.maxTemperature)
+    {
+        return true;
+    }
+    return false;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

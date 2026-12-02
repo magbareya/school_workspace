@@ -1,0 +1,108 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2018$}{سؤال 16 امتحان 899381 سنة 2018}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop5_2018_899381_16.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2018$ - فرع أ}{سؤال 16 امتحان 899381 سنة 2018 - فرع أ}]
+\textbf{أ.} تعريف الفئة \textenglish{Resident} وصفاتها (تطبّق واجهة التطبيق \textenglish{IData}، وتعرّف ثابت الضريبة الأساسية والصفات المشتركة لكل ساكن):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Resident : IData
+{
+    public const double BASE_TAX = 100.0;
+    protected string id;
+    protected string name;
+    protected double area;
+
+    public virtual double GetPropertyTax()
+    {
+        return this.area * BASE_TAX;
+    }
+
+    public string GetID()
+    {
+        return this.id;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+(يمكن أيضًا جعل \textenglish{Resident} فئة مجرّدة \textenglish{abstract} مع عمليّة مجرّدة \textenglish{GetPropertyTax} أو تعريفها كـ \textenglish{virtual} وإعادة تعريفها في الفئات الابنة).
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2018$ - فرع ب}{سؤال 16 امتحان 899381 سنة 2018 - فرع ب}]
+\textbf{ب.} تعريف الفئات الابنة الثلاث وتطبيق العمليّة \textenglish{GetPropertyTax} في كل منها:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class CityResident : Resident
+{
+    private double buildingFee;
+
+    public override double GetPropertyTax()
+    {
+        return base.GetPropertyTax() + this.buildingFee;
+    }
+}
+
+public class SeniorCityResident : CityResident
+{
+    private double discount;
+
+    public override double GetPropertyTax()
+    {
+        return base.GetPropertyTax() * (1 - this.discount / 100.0);
+    }
+
+    public double GetDiscount()
+    {
+        return this.discount;
+    }
+}
+
+public class VillageResident : Resident
+{
+    private double landArea;
+    private double landRate;
+
+    public override double GetPropertyTax()
+    {
+        return base.GetPropertyTax() + this.landArea * this.landRate;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2018$ - فرع ج}{سؤال 16 امتحان 899381 سنة 2018 - فرع ج}]
+\textbf{ج.} فحص تعريفات العمليّة \textenglish{Print} الثلاثة:
+\begin{enumerate}[itemsep=0.4em]
+    \item \textbf{\textenglish{Print(Object[] a)}:} يوجد \textbf{خطأ في التجميع} عند استدعاء \textenglish{a[i].GetID()} و \textenglish{a[i].GetPropertyTax()} لأنّ النمط الساكن لـ \textenglish{a[i]} هو \textenglish{Object} ولا يعرّف هاتين العمليّتين. التصحيح يكون بإجراء تحويل لأسفل إلى \textenglish{IData} أو \textenglish{SeniorCityResident} بعد الفحص بـ \textenglish{is}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static void Print(Object[] a)
+{
+    for (int i = 0; i < a.Length; i++)
+    {
+        if (a[i] is SeniorCityResident)
+        {
+            SeniorCityResident s = (SeniorCityResident)a[i];
+            Console.WriteLine(s.GetID() + " " + s.GetPropertyTax());
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+    \item \textbf{\textenglish{Print(IData[] a)}:} \textbf{سليم تمامًا} — لأنّ واجهة التطبيق \textenglish{IData} تعرّف العمليّتين \textenglish{GetID} و \textenglish{GetPropertyTax}، ويمكن أيضًا فحص \textenglish{a[i] is SeniorCityResident}.
+    \item \textbf{\textenglish{Print(Resident[] a)}:} \textbf{سليم تمامًا} — لأنّ \textenglish{Resident} تطبّق \textenglish{IData} فتحتوي على العمليّتين \textenglish{GetID} و \textenglish{GetPropertyTax}، وكل كائن من نمط \textenglish{SeniorCityResident} هو أيضًا من نمط \textenglish{Resident}.
+\end{enumerate}
+\end{boxSolution}
+\fi\filbreak

@@ -1,0 +1,75 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $22$ امتحان $\mathrm{899205}$ سنة $2014$}{سؤال 22 امتحان 899205 سنة 2014}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop2_2014_899205_22.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $22$ امتحان $\mathrm{899205}$ سنة $2014$ - فرع أ}{سؤال 22 امتحان 899205 سنة 2014 - فرع أ}]
+\textbf{أ.} مُخرَج العمليّة الرئيسيّة \textenglish{Main} في \textenglish{UseCD}:
+\begin{itemize}[itemsep=0.2em]
+    \item \textenglish{new C(3)}: تنشئ $3$ كائنات بـ \textenglish{C()} فتطبع \textenglish{C} ثلاث مرّات ثم \textenglish{CC}.
+    \item \textenglish{new D(1)}: تستدعي أوّلًا \textenglish{base(1)} فتطبع \textenglish{C} ثم \textenglish{CC}، ثم في الحلقة تنشئ \textenglish{new D()} مرّة واحدة فتطبع \textenglish{C} ثم \textenglish{D}.
+    \item \textenglish{new D(4)}: تستدعي \textenglish{base(4)} فتطبع \textenglish{C} أربع مرّات ثم \textenglish{CC}، ثم في الحلقة تنشئ \textenglish{new D()} أربع مرّات فتطبع الزوج \textenglish{C} ثم \textenglish{D} أربع مرّات.
+\end{itemize}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{text}
+***
+C
+C
+C
+CC
+---
+C
+CC
+C
+D
+###
+C
+C
+C
+C
+CC
+C
+D
+C
+D
+C
+D
+C
+D
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $22$ امتحان $\mathrm{899205}$ سنة $2014$ - فرع ب}{سؤال 22 امتحان 899205 سنة 2014 - فرع ب}]
+\textbf{ب.} المتابعة النهائيّة للكائنات والصفة الساكنة \textenglish{AA.count = 4}:
+\begin{itemize}[itemsep=0.2em]
+    \item \textenglish{f1}: كائن \textenglish{AA} (\textenglish{num1 = 10, num2 = 10}).
+    \item \textenglish{s1} و \textenglish{f2}: يشيران بعد \textenglish{f2 = s1} إلى نفس الكائن \textenglish{BB} (\textenglish{num1 = 1, num2 = 1, num3 = 2} بعد التعديل).
+    \item \textenglish{f3}: كائن \textenglish{BB} (\textenglish{num1 = 2, num2 = 2, num3 = 2}).
+\end{itemize}
+\textbf{المُخرَج النهائي:}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{text}
+AA ctor1
+sum1 = 20
+count = 1
+AA ctor2
+count = 2
+AA ctor1
+BB ctor1
+AA ctor1
+BB ctor1
+count = 4
+sum = 3
+sum = 4
+sum = 4
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

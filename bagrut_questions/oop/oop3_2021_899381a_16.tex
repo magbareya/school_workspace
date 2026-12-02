@@ -1,0 +1,78 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2021$}{سؤال 16 امتحان 899381 سنة 2021}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop3_2021_899381a_16.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2021$ - فرع أ وب}{سؤال 16 امتحان 899381 سنة 2021 - فرع أ وب}]
+\textbf{أ.} نضيف الفئة \textenglish{Date} إلى المخطّط بسهم احتواء (معيّن ممتلئ عند \textenglish{Event}) لأنّ كل حدث يحوي تاريخًا. تعريف الفئة \textenglish{Event} وصفاتها المشتركة:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Event
+{
+    protected Date date;
+    protected int hour;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\textbf{ب.} العمليّة \textenglish{AllCalls} في الفئة \textenglish{Diary} تمسح المصفوفة \textenglish{arr} وتعيد مصفوفة بطول $100$ من \textenglish{PhoneCall} في التاريخ \textenglish{date}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public PhoneCall[] AllCalls(Date date)
+{
+    PhoneCall[] res = new PhoneCall[100];
+    int k = 0;
+    for (int i = 0; i < this.arr.Length; i++)
+    {
+        if (this.arr[i] is PhoneCall && this.arr[i].GetDate().Same(date))
+        {
+            res[k] = (PhoneCall)this.arr[i];
+            k++;
+        }
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2021$ - فرع ج}{سؤال 16 امتحان 899381 سنة 2021 - فرع ج}]
+\textbf{ج.} تطبيق العمليّة \textenglish{Match(string name)} بتعدّد الأشكال دون استعمال \textenglish{is} أو \textenglish{as} (تُضاف إلى \textenglish{Event} و \textenglish{PhoneCall} و \textenglish{Meeting}؛ أمّا \textenglish{Task} فترث النسخة الافتراضيّة من \textenglish{Event} التي تعيد \textenglish{false}):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// In class Event:
+public virtual bool Match(string name)
+{
+    return false;
+}
+
+// In class PhoneCall:
+public override bool Match(string name)
+{
+    return this.name.Equals(name);
+}
+
+// In class Meeting:
+public override bool Match(string name)
+{
+    for (int i = 0; i < this.arrNames.Length; i++)
+    {
+        if (this.arrNames[i].Equals(name))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

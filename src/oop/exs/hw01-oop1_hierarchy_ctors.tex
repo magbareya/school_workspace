@@ -1,0 +1,163 @@
+\documentclass[14pt]{extarticle}
+\input{../../../scripts/tex_preamble.tex}
+
+\ifwithsols
+\title{حل وظيفة بيتيّة $1$: التوريث، الاحتواء، والعمليات البنائية}
+\else
+\title{وظيفة بيتيّة $1$: التوريث، الاحتواء، والعمليات البنائية}
+\fi
+
+\begin{document}
+\maketitle
+
+تدير شركة طيران منظومة حجز تذاكر، وبنت لذلك الفئات الأربع التالية:
+\begin{itemize}[itemsep=0.35em]
+    \item الفئة \textenglish{FlightDate}: تمثّل تاريخ الرحلة، ولها الصفات \textenglish{day}، \textenglish{month}، \textenglish{year} (من نمط \textenglish{int}). افترض أنّ لها عمليّة بنائية وعمليّة بنائية ناسخة وعمليّة \textenglish{ToString}.
+    \item الفئة \textenglish{Ticket}: تمثّل تذكرة طيران أساسيّة، ولها الصفات:
+    \begin{itemize}[itemsep=0.2em]
+        \item \textenglish{passengerName} — اسم المسافر (من نمط \textenglish{string}).
+        \item \textenglish{flightDate} — تاريخ الرحلة (من نمط \textenglish{FlightDate}).
+        \item \textenglish{basePrice} — السعر الأساسيّ للتذكرة (من نمط \textenglish{double}).
+    \end{itemize}
+    \item الفئة \textenglish{EconomyTicket}: ترث من \textenglish{Ticket}، ولها صفتان إضافيّتان: \textenglish{luggageKg} (وزن الحقيبة بالكيلوغرام، من نمط \textenglish{int}) و \textenglish{kgFee} (رسوم الكيلوغرام الإضافيّ، من نمط \textenglish{double}). إذا تجاوز وزن الحقيبة $20$ كغم، يُضاف إلى السعر الأساسيّ رسوم الكيلوغرامات الزائدة فوق $20$ كغم فقط.
+    \item الفئة \textenglish{BusinessTicket}: ترث من \textenglish{Ticket}، ولها صفة إضافيّة واحدة: \textenglish{loungeAccess} (من نمط \textenglish{bool} — هل تشمل دخول الصالة الخاصّة). إذا كانت \textenglish{true}، يُضاف $250$ إلى السعر الأساسيّ.
+\end{itemize}
+
+أجب عن الفروع التالية:
+\begin{enumerate}[itemsep=1em]
+    \item[\textbf{أ.}] ارسم المخطّط الهرميّ للعلاقة بين الفئات الأربع (توريث واحتواء).
+    \filbreak
+    \item[\textbf{ب.}] اكتب تعريف الفئة \textenglish{Ticket} وصفاتها (بأذونات الوصول الملائمة)، وعمليّتها البنائية (دون تشارك في المؤشّر مع كائن التاريخ)، وعمليّة \textenglish{ToString}.
+    \filbreak
+    \item[\textbf{ج.}] اكتب تعريف الفئة \textenglish{EconomyTicket}، وعمليّتها البنائية، والعمليّة الداخليّة \textenglish{GetTotalPrice} التي تعيد السعر النهائيّ للتذكرة.
+    \filbreak
+    \item[\textbf{د.}] اكتب تعريف الفئة \textenglish{BusinessTicket}، وعمليّتها البنائية، والعمليّة الداخليّة \textenglish{GetTotalPrice}، وكذلك \textenglish{ToString} بالاستعانة بـ \textenglish{base.ToString()}.
+    \filbreak
+\end{enumerate}
+
+\ifwithsols
+\begin{boxSolution}[حل وظيفة بيتيّة $1$ - فرع أ وب]
+\textbf{أ.} المخطّط الهرميّ للفئات:
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    classbox/.style={rectangle, draw, thick, minimum width=2.8cm, minimum height=0.72cm, font=\ttfamily\bfseries},
+    inherit/.style={-{Triangle[open, length=2.6mm, width=2.6mm]}, thick, shorten >=1pt},
+    contain/.style={-{Diamond[length=3.2mm, width=2.2mm]}, thick}
+]
+    \node[classbox] (t) at (0, 0) {Ticket};
+    \node[classbox] (d) at (4.4, 0) {FlightDate};
+    \node[classbox] (e) at (-2.4, -1.7) {EconomyTicket};
+    \node[classbox] (b) at (2.4, -1.7) {BusinessTicket};
+
+    \draw[contain] (d.west) -- (t.east);
+    \draw[inherit] (e.north) -- ([xshift=-0.5cm]t.south);
+    \draw[inherit] (b.north) -- ([xshift=0.5cm]t.south);
+\end{tikzpicture}
+\end{english}
+\end{center}
+
+\textbf{ب.} الفئة \textenglish{Ticket}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Ticket
+{
+    protected string passengerName;
+    protected FlightDate flightDate;
+    protected double basePrice;
+
+    public Ticket(string passengerName, FlightDate flightDate, double basePrice)
+    {
+        this.passengerName = passengerName;
+        this.flightDate = new FlightDate(flightDate);
+        this.basePrice = basePrice;
+    }
+
+    public override string ToString()
+    {
+        return "Passenger: " + this.passengerName + ", Date: "
+            + this.flightDate + ", BasePrice: " + this.basePrice;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[حل وظيفة بيتيّة $1$ - فرع ج ود]
+\textbf{ج.} الفئة \textenglish{EconomyTicket}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class EconomyTicket : Ticket
+{
+    private int luggageKg;
+    private double kgFee;
+
+    public EconomyTicket(string passengerName, FlightDate flightDate,
+        double basePrice, int luggageKg, double kgFee)
+        : base(passengerName, flightDate, basePrice)
+    {
+        this.luggageKg = luggageKg;
+        this.kgFee = kgFee;
+    }
+
+    public double GetTotalPrice()
+    {
+        if (this.luggageKg > 20)
+        {
+            return this.basePrice + (this.luggageKg - 20) * this.kgFee;
+        }
+        return this.basePrice;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\textbf{د.} الفئة \textenglish{BusinessTicket}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class BusinessTicket : Ticket
+{
+    private bool loungeAccess;
+
+    public BusinessTicket(string passengerName, FlightDate flightDate,
+        double basePrice, bool loungeAccess)
+        : base(passengerName, flightDate, basePrice)
+    {
+        this.loungeAccess = loungeAccess;
+    }
+
+    public double GetTotalPrice()
+    {
+        if (this.loungeAccess)
+        {
+            return this.basePrice + 250;
+        }
+        return this.basePrice;
+    }
+
+    public override string ToString()
+    {
+        return base.ToString() + ", Lounge: " + this.loungeAccess;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak
+
+\vspace{1cm}
+\begin{flushleft}
+أرجو لكم وقتًا ممتعًا.
+
+الأستاذ محمود اغبارية.
+\end{flushleft}
+
+\end{document}

@@ -1,0 +1,355 @@
+[
+  {
+    "exam_id": "2004_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2004_899205_22.jpg",
+          "oop_2004_899205_23.jpg"
+        ],
+        "level": "oop4",
+        "question_num": "21",
+        "reason": "Part أ tests inheritance (B from A) and composition (C contains B). Parts ب and ج test compile-time access permissions for private fields and calling hidden base methods (A::f()). Part د(ii) explicitly asks whether the call c.func(b) in main is valid ('هل استدعاء الدالة func من داخل الـ main هو سليم؟')—requiring compile-time upcasting validity checking—and asks what is printed when a.f() runs, which traces static type A / non-virtual method hiding ('inside A') vs B's f()."
+      },
+      {
+        "files": [
+          "oop_2004_899205_24.jpg"
+        ],
+        "level": "oop1",
+        "question_num": "22",
+        "reason": "Tracing program output involving basic inheritance (B : A), protected fields (x, y), constructor overloading and base constructor initialization (: A(...)), and destructor execution order, with no polymorphism/upcasting/casting/error checking/abstract/interface."
+      },
+      {
+        "files": [
+          "oop_2004_899205_26.jpg",
+          "oop_2004_899205_27.jpg",
+          "oop_2004_899205_28.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "24",
+        "reason": "Defines two subclasses (HumanPlayer and ComputerPlayer) inheriting from Player (part أ), implements a method in Player using composed Collection objects (part ب), and requires declaring variables to manage the 2-8 mixed human/computer players in the game (part ج), which uses a polymorphic Player[] array (upcasting), with no downcasting/is/as, error-checking, or abstract/interface."
+      }
+    ]
+  },
+  {
+    "exam_id": "2005_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2005_899205_30.jpg",
+          "oop_2005_899205_31.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "25",
+        "reason": "Tests inheritance (B : Stam, C : Stam), member visibility across base/derived classes, constructors (B(int x) vs missing default B()), static method call (C.g()), and upcasting in part ג (Stam obj = new B(7) valid vs B obj = new Stam() invalid). Involves upcasting (oop2) with no is/as/downcasting (oop3), no compile-time vs runtime error analysis or Equals/overloading-vs-overriding tracing (oop4), and no abstract/interface (oop5)."
+      },
+      {
+        "files": [
+          "oop_2005_899205_32.jpg",
+          "oop_2005_899205_33.jpg"
+        ],
+        "level": "oop3",
+        "question_num": "26",
+        "reason": "Tracing question with multi-level inheritance (NameC : NameB : NameA), : base(...) constructors, ToString and virtual/override Display(), a polymorphic NameA[] array, explicit cast (NameA)people[2], and the type-checking operator `is` (people[i] is NameC). Uses `is` type checking (oop3), with no oop4 error/overloading/Equals tracing and no abstract/interface (oop5)."
+      }
+    ]
+  },
+  {
+    "exam_id": "2006_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2006_899205_25.jpg",
+          "oop_2006_899205_26.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "21",
+        "reason": "Tracing a program with inheritance (SingleOne and MultiOne inheriting from Basis), virtual/override Print() methods, base.Print(), upcasting via Add(Basis b), and a polymorphic array Basis[] arr in MultiOne. No downcasting (is/as/cast), no compile/runtime error checking, and no abstract classes or interfaces."
+      },
+      {
+        "files": [
+          "oop_2006_899205_27.jpg",
+          "oop_2006_899205_28.jpg"
+        ],
+        "level": "oop5",
+        "question_num": "22",
+        "reason": "Defines and uses custom interfaces (IFirst, ISecond : IFirst, IThird) implemented by classes AAA, BBB, and CCC, asking about required method implementations, legality of interface instantiation and assignments, and cross-class casting."
+      }
+    ]
+  },
+  {
+    "exam_id": "2007_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2007_899205_30.jpg",
+          "oop_2007_899205_31.jpg"
+        ],
+        "level": "oop3",
+        "question_num": "22",
+        "reason": "Involves inheritance, constructors (: base), virtual/override polymorphism and base.ExhibitionSpace() (oop1-oop2), plus a polymorphic Exhibit[] array in Room with a method counting Painting objects requiring type checking (is Painting) (oop3)."
+      },
+      {
+        "files": [
+          "oop_2007_899205_32.jpg",
+          "oop_2007_899205_33.jpg"
+        ],
+        "level": "oop5",
+        "question_num": "23",
+        "reason": "Involves interfaces (InterA and InterB) in the class hierarchy diagram and designing a shared base class for code reuse across Phone, CellPhone, Type1, and Type2."
+      },
+      {
+        "files": [
+          "oop_2007_899205_34.jpg",
+          "oop_2007_899205_35.jpg",
+          "oop_2007_899205_36.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "24",
+        "reason": "Involves inheritance with protected/static members, upcasting via SetSuccessor(Base b), and tracing virtual/override polymorphic dispatch of Opp() across Base and Derived1-Derived3 without downcasting, error checking, overloading, or abstract/interface."
+      }
+    ]
+  },
+  {
+    "exam_id": "2008_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2008_899205_35.jpg",
+          "oop_2008_899205_36.jpg",
+          "oop_2008_899205_37.jpg"
+        ],
+        "level": "oop3",
+        "question_num": "21",
+        "reason": "Parts A and B involve a polymorphic Vehicle[] array in TransportationCompany and virtual/override ToString() with base.ToString() (oop2), while Part C requires scanning the Vehicle[] array, checking object types (e.g. with is/as) and downcasting to Train to call incNumOfCarriages(n) (oop3), with no oop4 or oop5 topics."
+      },
+      {
+        "files": [
+          "oop_2008_899205_40.jpg",
+          "oop_2008_899205_41.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "23",
+        "reason": "Requires designing an OOP class hierarchy for MP3, MP4, wireless headphones, Store, and Chain using encapsulation, inheritance, composition, and polymorphism (polymorphic collection of products in each store and polymorphic methods for store/chain inventory value and low-stock model list), without requiring downcasting, error/overloading tracing, abstract classes, or interfaces."
+      },
+      {
+        "files": [
+          "oop_2008_899205_42.jpg",
+          "oop_2008_899205_43.jpg",
+          "oop_2008_899205_44.jpg"
+        ],
+        "level": "oop3",
+        "question_num": "24",
+        "reason": "Involves tracing a polymorphic Base[] array with virtual/override DoSomeWork() and base.DoSomeWork() calls (oop2), as well as runtime type checking with the `is` operator (`arr[2] is Derived3`, `arr[3] is Derived2`) in Main (oop3), with no compile/runtime error checking, overloading vs. overriding conflicts, Equals tracing, abstract classes, or interfaces."
+      }
+    ]
+  },
+  {
+    "exam_id": "2010_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2010_899205_3.jpg"
+        ],
+        "level": "other",
+        "question_num": "2",
+        "reason": "Pure data structures / linked list question (CreateRangeList on List<int> returning List<RangeNode>) with no OOP inheritance, polymorphism, or interfaces."
+      },
+      {
+        "files": [
+          "oop_2010_899205_45.jpg",
+          "oop_2010_899205_46.jpg",
+          "oop_2010_899205_47.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "21",
+        "reason": "Involves class hierarchy (Animal, Reptile, Snake, Crocodile, Marine, GoldFish), composition with a polymorphic array (Animal[] in ZooZoo), virtual/override methods (Caretaker, Satisfied), and base.Method() calls, with no downcasting (is/as/explicit cast), compile/runtime error checking, or abstract/interface concepts."
+      },
+      {
+        "files": [
+          "oop_2010_899205_48.jpg",
+          "oop_2010_899205_49.jpg"
+        ],
+        "level": "oop5",
+        "question_num": "22",
+        "reason": "Involves an interface (WhatOp) implemented by subclass WhatIn1 alongside inheritance from WhatClass, including whether a superclass method satisfies the interface contract, constructor/private access checks, and overloaded Calculate3 tracing."
+      },
+      {
+        "files": [
+          "oop_2010_899205_50.jpg",
+          "oop_2010_899205_51.jpg",
+          "oop_2010_899205_52.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "23",
+        "reason": "Involves inheritance (Davar : Stam), constructor overloading, ToString() overriding with base.ToString(), a polymorphic Stam[] array calling Print() -> virtual ToString(), and implementing IsSame1/IsSame2 (value vs reference equality using GetStam() returning this), with no downcasting (is/as/explicit cast), Equals(object) override, compile/runtime error checking, or abstract/interface concepts."
+      }
+    ]
+  },
+  {
+    "exam_id": "2011_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2011_899205_46.jpg",
+          "oop_2011_899205_47.jpg"
+        ],
+        "level": "oop4",
+        "question_num": "21",
+        "reason": "Parts c and d ask whether code snippets are valid and whether errors occur at compile time or runtime, plus which IsLike(Object) version (AA vs BB) is invoked via static vs runtime type; parts a, b, and e also involve virtual/override IsLike(Object) (analogous to Equals) and Object[]/is/downcasting."
+      },
+      {
+        "files": [
+          "oop_2011_899205_48.jpg",
+          "oop_2011_899205_49.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "22",
+        "reason": "Traces inheritance (D : B), constructor chaining (: base(...)), static counters, composition (A holding B), and upcasting in Main (B w2 = new D(...); B w3 = new D(...);), with no downcasting, error analysis, abstract classes, or interfaces."
+      },
+      {
+        "files": [
+          "oop_2011_899205_50.jpg",
+          "oop_2011_899205_51.jpg",
+          "oop_2011_899205_52.jpg",
+          "oop_2011_899205_53.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "23",
+        "reason": "Refactors ASeq and GSeq to inherit from a concrete Sequence base class (representing a constant sequence) with virtual/override methods (TheNElement, DisplayNElements, Sum) and a static Check method, without requiring downcasting, compile/runtime error tracing, abstract classes, or interfaces."
+      }
+    ]
+  },
+  {
+    "exam_id": "2012_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2012_899205_37.jpg",
+          "oop_2012_899205_38.jpg"
+        ],
+        "level": "oop4",
+        "question_num": "21",
+        "reason": "Part ج asks to determine whether code statements involving polymorphic references (A code = new B(...); A num = new A(...);) and casts are valid or cause a compile-time error (خطأ تجميع) vs runtime error (خطأ تشغيل), and Part د asks about distinguishing runtime type A (not B) vs B during execution of F()."
+      },
+      {
+        "files": [
+          "oop_2012_899205_39.jpg",
+          "oop_2012_899205_40.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "22",
+        "reason": "Involves inheritance (B : A) combined with composition (private A a), constructors chaining with : base(...), virtual/override methods (Inc, ToString), and upcasting B to A in new B(b1, 1), without downcasting/is/as or compile/runtime error checks."
+      },
+      {
+        "files": [
+          "oop_2012_899205_41.jpg",
+          "oop_2012_899205_42.jpg"
+        ],
+        "level": "oop5",
+        "question_num": "23",
+        "reason": "Explicitly involves three C# interfaces (IReadable, IRankable, IApprovable) to be placed on the class hierarchy diagram and designed across classes."
+      },
+      {
+        "files": [
+          "oop_2012_899205_43.jpg",
+          "oop_2012_899205_44.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "24",
+        "reason": "Design question requiring a class hierarchy with inheritance and composition in Part أ, followed in Part ب by adding a subclass for workshops with paid materials and overriding the price/income calculation (using virtual/override and base.) without modifying the original classes, with no abstract/interface or downcasting."
+      }
+    ]
+  },
+  {
+    "exam_id": "2013_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2013_899205_4.jpg",
+          "oop_2013_899205_5.jpg"
+        ],
+        "level": "other",
+        "question_num": "1",
+        "reason": "Data structures question (tracing Sod1, Sod2, Sod3 on List<int>/Node<int> linked lists and analyzing their time complexity); not an OOP question."
+      },
+      {
+        "files": [
+          "oop_2013_899205_37.jpg",
+          "oop_2013_899205_38.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "21",
+        "reason": "Part A tests constructor overloading on Node<T>. Part B uses inheritance (Node1<T>, Node2<T> : Node<T>), : base(...), override ToString() calling base.ToString(), and upcasting subclasses into Node<int> nd for polymorphic ToString() output, with no downcasting, error checking, or abstract/interface."
+      },
+      {
+        "files": [
+          "oop_2013_899205_39.jpg",
+          "oop_2013_899205_40.jpg"
+        ],
+        "level": "oop5",
+        "question_num": "22",
+        "reason": "Part A involves interfaces (IOne, ITwo, IThree) and compile-time vs. runtime error checking across interface/class assignments and casts; Part B covers constructor chaining error and fixing it. Interfaces make oop5 the highest level."
+      },
+      {
+        "files": [
+          "oop_2013_899205_41.jpg",
+          "oop_2013_899205_42.jpg"
+        ],
+        "level": "oop4",
+        "question_num": "23",
+        "reason": "Part A traces upcasting/casting (AAA)s3 and overridden ToString() with static vs. runtime types. Part B traces field hiding (A.x vs B.x), virtual/override M(), downcasting b = (B)a, and static vs. runtime type behavior (a.x vs a.M() when a = new B()), with no abstract/interface."
+      },
+      {
+        "files": [
+          "oop_2013_899205_43.jpg"
+        ],
+        "level": "oop5",
+        "question_num": "24",
+        "reason": "Hierarchy diagram includes interfaces (IHall, IGroup), requires writing C# class and interface headers, and writing Count(Sport[] sp) checking interface implementation with 'is'. Interfaces make oop5 the highest level."
+      }
+    ]
+  },
+  {
+    "exam_id": "2014_899205",
+    "questions": [
+      {
+        "files": [
+          "oop_2014_899205_47.jpg",
+          "oop_2014_899205_48.jpg",
+          "oop_2014_899205_49.jpg"
+        ],
+        "level": "oop4",
+        "question_num": "21",
+        "reason": "Part A requires determining whether each of seven code snippets involving A and B:A (with virtual/override One/Two, base.Two(), upcasting, and explicit downcasting) is valid or has a compile-time vs. runtime error and tracing output. Part B requires implementing constructors (: base(...)) for AAA and BBB:AAA from an object diagram. No abstract classes or interfaces are involved, so the highest level is oop4."
+      },
+      {
+        "files": [
+          "oop_2014_899205_50.jpg",
+          "oop_2014_899205_51.jpg",
+          "oop_2014_899205_52.jpg"
+        ],
+        "level": "oop2",
+        "question_num": "22",
+        "reason": "Part A traces constructors with : base(...) across C and D:C. Part B traces AA and BB:AA using static members, : base(...), upcasting (AA f3 = new BB(2); f2 = s1;), and virtual/override Sum() with base.Sum(). There is no downcasting (is/as/cast), no error checking, no overloading-vs-overriding ambiguity, and no abstract classes or interfaces, so the highest level is oop2."
+      },
+      {
+        "files": [
+          "oop_2014_899205_53.jpg"
+        ],
+        "level": "oop5",
+        "question_num": "23",
+        "reason": "Involves a UML diagram with interfaces Inter1, Inter2, and Inter3 implemented by classes A, B, and C:B, completing variable types to satisfy interface/class constraints, and writing a C# method scanning an Inter1[] array (using downcasting/type checking for G3()). Because it directly uses interfaces, the highest level is oop5."
+      },
+      {
+        "files": [
+          "oop_2014_899205_54.jpg",
+          "oop_2014_899205_55.jpg"
+        ],
+        "level": "oop5",
+        "question_num": "24",
+        "reason": "Requires designing a class hierarchy and interfaces (واجهات التطبيق) for three mobile phone types with overlapping capabilities, writing class and interface declarations in C#, and implementing the Bill method. Because it explicitly involves interfaces, the highest level is oop5."
+      }
+    ]
+  }
+]

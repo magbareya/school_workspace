@@ -1,0 +1,4032 @@
+[
+  {
+    "exam_id": "2004_899205",
+    "files": [
+      {
+        "filename": "oop_2004_899205_22.jpg",
+        "language": "unknown",
+        "notes": "Q21 (C++): OOP section start; inheritance (B : public A), composition (C has B), upcasting/hiding",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2004_899205_23.jpg",
+        "language": "unknown",
+        "notes": "Q21 continuation (C++): sub-questions a-d on inheritance, composition, access modifiers, and func(b)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2004_899205_24.jpg",
+        "language": "unknown",
+        "notes": "Q22 (C++): trace table with inheritance (B : public A), constructors, destructors, protected",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2004_899205_25.jpg",
+        "language": "unknown",
+        "notes": "Q23 (C++): class design and ClientsPerDevice for cellular operators/users, no inheritance",
+        "question_num": "23",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2004_899205_26.jpg",
+        "language": "unknown",
+        "notes": "Q24 (C++): card game problem description with human and computerized players",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2004_899205_27.jpg",
+        "language": "unknown",
+        "notes": "Q24 continuation (C++): partial class declarations for Card, Collection, and Player",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2004_899205_28.jpg",
+        "language": "unknown",
+        "notes": "Q24 continuation (C++): sub-questions a-c defining HumanPlayer and ComputerPlayer subclasses",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": false,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2005_899205",
+    "files": [
+      {
+        "filename": "oop_2005_899205_23.jpg",
+        "language": "java",
+        "notes": "Q21 Stam/B/C inheritance & access (Java, p.1/2)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2005_899205_24.jpg",
+        "language": "java",
+        "notes": "Continuation of Q21 sub-questions a-e (Java, p.2/2)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2005_899205_25.jpg",
+        "language": "java",
+        "notes": "Q22 NameA/NameB/NameC inheritance & polymorphism trace (Java, p.1/2)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2005_899205_26.jpg",
+        "language": "java",
+        "notes": "Continuation of Q22 Test.main trace with instanceof & polymorphic array (Java, p.2/2)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2005_899205_27.jpg",
+        "language": "java",
+        "notes": "Q23 Taxi class constructors & taxiBusy method, no inheritance (Java, p.1/2)",
+        "question_num": "23",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2005_899205_28.jpg",
+        "language": "java",
+        "notes": "Continuation of Q23 TaxiStation class with Taxi array, no inheritance (Java, p.2/2)",
+        "question_num": "23",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2005_899205_29.jpg",
+        "language": "java",
+        "notes": "Q24 Rational & G collection classes, no inheritance (Java)",
+        "question_num": "24",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2005_899205_30.jpg",
+        "language": "csharp",
+        "notes": "Q25 C# duplicate of Q21 (Stam/B/C inheritance, p.1/2)",
+        "question_num": "25",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2005_899205_31.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q25 sub-questions a-e (C# duplicate of Q21, p.2/2)",
+        "question_num": "25",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2005_899205_32.jpg",
+        "language": "csharp",
+        "notes": "Q26 C# duplicate of Q22 (NameA/NameB/NameC virtual/override inheritance, p.1/2)",
+        "question_num": "26",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2005_899205_33.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q26 Test.Main trace with is operator (C# duplicate of Q22, p.2/2)",
+        "question_num": "26",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2005_899205_34.jpg",
+        "language": "csharp",
+        "notes": "Q27 C# duplicate of Q23 (Taxi class, no inheritance, p.1/2)",
+        "question_num": "27",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2005_899205_35.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q27 TaxiStation class (C# duplicate of Q23, p.2/2)",
+        "question_num": "27",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2005_899205_36.jpg",
+        "language": "csharp",
+        "notes": "Q28 C# duplicate of Q24 (Rational & G classes, no inheritance, p.1/2)",
+        "question_num": "28",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2005_899205_37.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q28 BuildG & Sum methods (C# duplicate of Q24, p.2/2)",
+        "question_num": "28",
+        "topic": "classes"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2006_899205",
+    "files": [
+      {
+        "filename": "oop_2006_899205_17.jpg",
+        "language": "java",
+        "notes": "Q17 page 1: Basis and SingleOne inheritance/overriding trace in Java",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2006_899205_18.jpg",
+        "language": "java",
+        "notes": "Q17 page 2 (cont.): MultiOne and Test.main trace in Java",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2006_899205_19.jpg",
+        "language": "java",
+        "notes": "Q18 page 1: Interfaces IFirst/ISecond/IThird and classes AAA/BBB/CCC in Java",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2006_899205_20.jpg",
+        "language": "java",
+        "notes": "Q18 page 2 (cont.): Interface implementation, upcasting/casting questions in Java",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2006_899205_21.jpg",
+        "language": "java",
+        "notes": "Q19 page 1: Point, Line, Drawing classes (composition & arrays, no inheritance) in Java",
+        "question_num": "19",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2006_899205_22.jpg",
+        "language": "java",
+        "notes": "Q19 page 2 (cont.): Implementing Drawing class methods in Java",
+        "question_num": "19",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2006_899205_23.jpg",
+        "language": "java",
+        "notes": "Q20 page 1: Player, Team, Union classes (composition & arrays, no inheritance) in Java",
+        "question_num": "20",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2006_899205_24.jpg",
+        "language": "java",
+        "notes": "Q20 page 2 (cont.): Union method PrintTeamsDetails and additional method signatures in Java",
+        "question_num": "20",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2006_899205_25.jpg",
+        "language": "csharp",
+        "notes": "Q21 page 1: C# duplicate of Q17 (Basis and SingleOne inheritance/virtual-override trace)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2006_899205_26.jpg",
+        "language": "csharp",
+        "notes": "Q21 page 2 (cont.): C# duplicate of Q17 (MultiOne and Test.Main trace)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2006_899205_27.jpg",
+        "language": "csharp",
+        "notes": "Q22 page 1: C# duplicate of Q18 (Interfaces IFirst/ISecond/IThird and classes AAA/BBB/CCC)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2006_899205_28.jpg",
+        "language": "csharp",
+        "notes": "Q22 page 2 (cont.): C# duplicate of Q18 (Interface implementation, upcasting/casting questions)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2006_899205_29.jpg",
+        "language": "csharp",
+        "notes": "Q23 page 1: C# duplicate of Q19 (Point, Line, Drawing classes, no inheritance)",
+        "question_num": "23",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2006_899205_30.jpg",
+        "language": "csharp",
+        "notes": "Q23 page 2 (cont.): C# duplicate of Q19 (Implementing Drawing class methods)",
+        "question_num": "23",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2006_899205_31.jpg",
+        "language": "csharp",
+        "notes": "Q24 page 1: C# duplicate of Q20 (Player, Team, Union classes, no inheritance)",
+        "question_num": "24",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2006_899205_32.jpg",
+        "language": "csharp",
+        "notes": "Q24 page 2 (cont.): C# duplicate of Q20 (Union.PrintTeamsDetails and method signatures)",
+        "question_num": "24",
+        "topic": "classes"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2007_899205",
+    "files": [
+      {
+        "filename": "oop_2007_899205_4.jpg",
+        "language": "both",
+        "notes": "Q2 Course and Menu classes (Pascal/C and C#/Java), no inheritance",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2007_899205_18.jpg",
+        "language": "java",
+        "notes": "Java Q17 (p.1) Weekly Poll classes and management, no inheritance",
+        "question_num": "17",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2007_899205_19.jpg",
+        "language": "java",
+        "notes": "Java Q17 (p.2) continuation: methods for Weekly Poll classes, no inheritance",
+        "question_num": "17",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2007_899205_20.jpg",
+        "language": "java",
+        "notes": "Java Q18 (p.1) Exhibit/Painting/Statue inheritance hierarchy",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_21.jpg",
+        "language": "java",
+        "notes": "Java Q18 (p.2) Photograph, overriding/super, Room with polymorphic Exhibits",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_22.jpg",
+        "language": "java",
+        "notes": "Java Q18 (p.3) Exhibition class managing rooms of polymorphic Exhibits",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_23.jpg",
+        "language": "java",
+        "notes": "Java Q19 (p.1) Phone/CellPhone/Type1/Type2 inheritance and interfaces InterA/InterB",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_24.jpg",
+        "language": "java",
+        "notes": "Java Q19 (p.2) continuation: base class refactoring, hierarchy diagram, repair center class",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_25.jpg",
+        "language": "java",
+        "notes": "Java Q20 (p.1) Base and Derived1 classes with polymorphic successor",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_26.jpg",
+        "language": "java",
+        "notes": "Java Q20 (p.2) Derived2 and Derived3 classes extending Base",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_27.jpg",
+        "language": "java",
+        "notes": "Java Q20 (p.3) MainApp trace and cyclic successor analysis",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_28.jpg",
+        "language": "csharp",
+        "notes": "C# Q21 (p.1) Weekly Poll classes (C# duplicate of Q17), no inheritance",
+        "question_num": "21",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2007_899205_29.jpg",
+        "language": "csharp",
+        "notes": "C# Q21 (p.2) continuation: methods for Weekly Poll classes (C# duplicate of Q17)",
+        "question_num": "21",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2007_899205_30.jpg",
+        "language": "csharp",
+        "notes": "C# Q22 (p.1) Exhibit/Painting/Statue inheritance (C# duplicate of Q18)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_31.jpg",
+        "language": "csharp",
+        "notes": "C# Q22 (p.2) Photograph, Room, and Exhibition (C# duplicate of Q18)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_32.jpg",
+        "language": "csharp",
+        "notes": "C# Q23 (p.1) Phone/CellPhone/Type1/Type2 hierarchy & interfaces (C# duplicate of Q19)",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_33.jpg",
+        "language": "csharp",
+        "notes": "C# Q23 (p.2) continuation: base class refactoring & repair center (C# duplicate of Q19)",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_34.jpg",
+        "language": "csharp",
+        "notes": "C# Q24 (p.1) Base and Derived1 classes (C# duplicate of Q20)",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_35.jpg",
+        "language": "csharp",
+        "notes": "C# Q24 (p.2) Derived2 and Derived3 classes (C# duplicate of Q20)",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2007_899205_36.jpg",
+        "language": "csharp",
+        "notes": "C# Q24 (p.3) MainApp trace and cyclic successor analysis (C# duplicate of Q20)",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2008_899205",
+    "files": [
+      {
+        "filename": "oop_2008_899205_7.jpg",
+        "language": "both",
+        "notes": "Q3 (p.1/3) Game/GamesData class design (Pascal/C on p.7, Java or C# on pp.8-9), no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2008_899205_8.jpg",
+        "language": "both",
+        "notes": "Q3 (p.2/3) Game/GamesData classes in Java or C# (and end of Pascal/C part), no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2008_899205_9.jpg",
+        "language": "both",
+        "notes": "Q3 (p.3/3) Game/GamesData methods in Java or C# using Node<T>/List<T>, no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2008_899205_25.jpg",
+        "language": "java",
+        "notes": "Q17 (p.1/3) Java OOP: Vehicle base class and Train subclass",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_26.jpg",
+        "language": "java",
+        "notes": "Q17 (p.2/3) Java OOP: Boat, Airplane subclasses and TransportationCompany (Vehicle[])",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_27.jpg",
+        "language": "java",
+        "notes": "Q17 (p.3/3) Java OOP: Program main, polymorphic display/toString, adding carriages to Trains",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_28.jpg",
+        "language": "java",
+        "notes": "Q18 (p.1/2) Java Book and Library classes UML, composition without inheritance",
+        "question_num": "18",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2008_899205_29.jpg",
+        "language": "java",
+        "notes": "Q18 (p.2/2) Java Book and Library methods for returning a book, no inheritance",
+        "question_num": "18",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2008_899205_30.jpg",
+        "language": "java",
+        "notes": "Q19 (p.1/2) Java OOP: Gadgeton store chain (MP3, MP4, wireless headphones) requirements",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_31.jpg",
+        "language": "java",
+        "notes": "Q19 (p.2/2) Java OOP: Class hierarchy diagram (inheritance & composition) and method signatures",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_32.jpg",
+        "language": "java",
+        "notes": "Q20 (p.1/3) Java OOP trace: Base and Derived1 classes",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_33.jpg",
+        "language": "java",
+        "notes": "Q20 (p.2/3) Java OOP trace: Derived2 and Derived3 classes",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_34.jpg",
+        "language": "java",
+        "notes": "Q20 (p.3/3) Java OOP trace: Derived3.division and Program.main with Base[] and instanceof",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_35.jpg",
+        "language": "csharp",
+        "notes": "Q21 (p.1/3) C# duplicate of Q17: Vehicle base class and Train subclass",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_36.jpg",
+        "language": "csharp",
+        "notes": "Q21 (p.2/3) C# duplicate of Q17: Boat, Airplane subclasses and TransportationCompany",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_37.jpg",
+        "language": "csharp",
+        "notes": "Q21 (p.3/3) C# duplicate of Q17: Program Main, polymorphic Display/ToString, Train carriages",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_38.jpg",
+        "language": "csharp",
+        "notes": "Q22 (p.1/2) C# duplicate of Q18: Book and Library classes UML, no inheritance",
+        "question_num": "22",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2008_899205_39.jpg",
+        "language": "csharp",
+        "notes": "Q22 (p.2/2) C# duplicate of Q18: Book and Library methods for returning a book, no inheritance",
+        "question_num": "22",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2008_899205_40.jpg",
+        "language": "csharp",
+        "notes": "Q23 (p.1/2) C# duplicate of Q19: Gadgeton store chain requirements",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_41.jpg",
+        "language": "csharp",
+        "notes": "Q23 (p.2/2) C# duplicate of Q19: Class hierarchy diagram (inheritance & composition) in C#",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_42.jpg",
+        "language": "csharp",
+        "notes": "Q24 (p.1/3) C# duplicate of Q20: Base (virtual) and Derived1 (override) classes",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_43.jpg",
+        "language": "csharp",
+        "notes": "Q24 (p.2/3) C# duplicate of Q20: Derived2 and Derived3 classes",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2008_899205_44.jpg",
+        "language": "csharp",
+        "notes": "Q24 (p.3/3) C# duplicate of Q20: Derived3.Division and Program.Main with Base[] and is operator",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2010_899205",
+    "files": [
+      {
+        "filename": "oop_2010_899205_3.jpg",
+        "language": "both",
+        "notes": "Q2 Data structures: createRangeList/CreateRangeList operating on List<Integer/int> and given RangeNode class, both Java and C# signatures",
+        "question_num": "2",
+        "topic": "other"
+      },
+      {
+        "filename": "oop_2010_899205_4.jpg",
+        "language": "java",
+        "notes": "Q3 Java version: MessageBox class specification and method table, no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2010_899205_5.jpg",
+        "language": "java",
+        "notes": "Q3 Java version continuation: subquestions for Message and MessageBox classes",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2010_899205_6.jpg",
+        "language": "csharp",
+        "notes": "Q3 C# version (duplicate of Java Q3): MessageBox class specification and method table, no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2010_899205_7.jpg",
+        "language": "csharp",
+        "notes": "Q3 C# version continuation: subquestions for Message and MessageBox classes",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2010_899205_33.jpg",
+        "language": "java",
+        "notes": "Q17 Java OOP: ZooZoo Animal/Reptile inheritance hierarchy",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_34.jpg",
+        "language": "java",
+        "notes": "Q17 Java OOP continuation: Snake, Crocodile, Marine, GoldFish subclasses",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_35.jpg",
+        "language": "java",
+        "notes": "Q17 Java OOP continuation: ZooZoo, Test.main, hierarchy diagram and polymorphism trace",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_36.jpg",
+        "language": "java",
+        "notes": "Q18 Java OOP: UML with WhatOp interface, WhatClass, and WhatIn1 subclass",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_37.jpg",
+        "language": "java",
+        "notes": "Q18 Java OOP continuation: calculate2, WhatIn2 extends WhatIn1, overloading/trace",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_38.jpg",
+        "language": "java",
+        "notes": "Q19 Java OOP: OOP principles and Stam base class",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_39.jpg",
+        "language": "java",
+        "notes": "Q19 Java OOP continuation: Davar extends Stam, overloading and overriding questions",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_40.jpg",
+        "language": "java",
+        "notes": "Q19 Java OOP continuation: Program.main polymorphic Stam[] array trace and isSame1/isSame2",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_41.jpg",
+        "language": "java",
+        "notes": "Q20 Java (OOP section): CandleKind, Factory, Run classes description, pure classes & composition without inheritance",
+        "question_num": "20",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2010_899205_42.jpg",
+        "language": "java",
+        "notes": "Q20 Java continuation: CandleKind class and Factory design questions, no inheritance",
+        "question_num": "20",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2010_899205_43.jpg",
+        "language": "java",
+        "notes": "Q20 Java continuation: Run.main code completion using Factory and CandleKind",
+        "question_num": "20",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2010_899205_44.jpg",
+        "language": "csharp",
+        "notes": "Section divider page stating C# OOP section begins on page 45 (no question on page)",
+        "question_num": "none",
+        "topic": "other"
+      },
+      {
+        "filename": "oop_2010_899205_45.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# OOP (duplicate of Q17): ZooZoo Animal/Reptile inheritance with virtual/override",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_46.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# OOP continuation: Snake, Crocodile, Marine, GoldFish subclasses with base/override",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_47.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# OOP continuation: ZooZoo, Test.Main, hierarchy diagram and polymorphism trace",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_48.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# OOP (duplicate of Q18): UML with WhatOp interface, WhatClass, and WhatIn1 subclass",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_49.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# OOP continuation: Calculate2, WhatIn2: WhatIn1, overloading/trace",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_50.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# OOP (duplicate of Q19): OOP principles and Stam base class",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_51.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# OOP continuation: Davar: Stam, overloading and overriding questions",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_52.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# OOP continuation: Program.Main polymorphic Stam[] array trace and IsSame1/IsSame2",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2010_899205_53.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# (duplicate of Q20): CandleKind, Factory, Run classes description, pure classes & composition without inheritance",
+        "question_num": "24",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2010_899205_54.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# continuation: CandleKind class and Factory design questions, no inheritance",
+        "question_num": "24",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2010_899205_55.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# continuation: Run.Main code completion using Factory and CandleKind",
+        "question_num": "24",
+        "topic": "classes"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2011_899205",
+    "files": [
+      {
+        "filename": "oop_2011_899205_2.jpg",
+        "language": "java",
+        "notes": "Q1 Java version (pages 2-3): One, Two (with Queue<One>) classes, no inheritance",
+        "question_num": "1",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_3.jpg",
+        "language": "java",
+        "notes": "Q1 Java version continuation: Together (composition), Program.main trace, part ب",
+        "question_num": "1",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_4.jpg",
+        "language": "csharp",
+        "notes": "Q1 C# version (pages 4-5), C# duplicate of Q1: One, Two classes, no inheritance",
+        "question_num": "1",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_5.jpg",
+        "language": "csharp",
+        "notes": "Q1 C# version continuation: Together, Program.Main trace, part ب",
+        "question_num": "1",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_10.jpg",
+        "language": "java",
+        "notes": "Q3 Java version (pages 10-11): UndoQueue class interface/specification, no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_11.jpg",
+        "language": "java",
+        "notes": "Q3 Java version continuation: UndoQueue trace table and class design/implementation (fields, insert, remove, undo)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_12.jpg",
+        "language": "csharp",
+        "notes": "Q3 C# version (pages 12-13), C# duplicate of Q3: UndoQueue class specification, no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_13.jpg",
+        "language": "csharp",
+        "notes": "Q3 C# version continuation: UndoQueue trace table and class design/implementation",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_36.jpg",
+        "language": "java",
+        "notes": "Q17 Java: AA and BB extends AA, overriding isLike(Object obj)",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_37.jpg",
+        "language": "java",
+        "notes": "Q17 Java continuation: upcasting/downcasting, compile vs runtime errors, static longString(Object[])",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_38.jpg",
+        "language": "java",
+        "notes": "Q18 Java: B and D extends B with static counters and super constructor calls",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_39.jpg",
+        "language": "java",
+        "notes": "Q18 Java continuation: class A and OopTest.main trace and output",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_40.jpg",
+        "language": "java",
+        "notes": "Q19 Java: ASeq and GSeq classes (multi-stage OOP refactoring into Sequence hierarchy on p.42)",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_41.jpg",
+        "language": "java",
+        "notes": "Q19 Java continuation: ASeq.displayNElements and GSeq class",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_42.jpg",
+        "language": "java",
+        "notes": "Q19 Java continuation: trace, Sequence superclass, ASeq inheriting Sequence, extending hierarchy",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_43.jpg",
+        "language": "java",
+        "notes": "Q19 Java continuation: static check(int n, ASeq, GSeq) method",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_44.jpg",
+        "language": "java",
+        "notes": "Q20 Java: Veterinary clinic class diagram (Clinic, Vet, Animal, Appointment), composition only, no inheritance",
+        "question_num": "20",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_45.jpg",
+        "language": "java",
+        "notes": "Q20 Java continuation: define fields/methods for Clinic/Vet/Animal/Appointment and implement addAppointment",
+        "question_num": "20",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_46.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# (duplicate of Java Q17): AA and BB : AA, virtual/override IsLike(Object obj)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_47.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# continuation (duplicate of Java Q17): upcasting/downcasting, LongString(Object[])",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_48.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# (duplicate of Java Q18): B and D : B with static counters and base(...) calls",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_49.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# continuation (duplicate of Java Q18): class A and OopTest.Main trace and output",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_50.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# (duplicate of Java Q19): ASeq and GSeq classes (Sequence inheritance on p.52)",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_51.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# continuation (duplicate of Java Q19): ASeq.DisplayNElements and GSeq class",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_52.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# continuation (duplicate of Java Q19): trace, Sequence superclass, ASeq : Sequence, extending hierarchy",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_53.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# continuation (duplicate of Java Q19): static Check(int n, ASeq, GSeq) method",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2011_899205_54.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# (duplicate of Java Q20): Veterinary clinic class diagram (Clinic, Vet, Animal, Appointment), composition only, no inheritance",
+        "question_num": "24",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2011_899205_55.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# continuation (duplicate of Java Q20): define fields/methods and implement AddAppointment",
+        "question_num": "24",
+        "topic": "classes"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2012_899205",
+    "files": [
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_6.jpg",
+        "language": "java",
+        "notes": "Q3 Java version: static methods using RealSet class (no inheritance)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_7.jpg",
+        "language": "csharp",
+        "notes": "Q3 C# version: static methods using RealSet class (no inheritance)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_8.jpg",
+        "language": "java",
+        "notes": "Q4 Java version (page 1/2): Card, Deck, Test classes, no inheritance",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_9.jpg",
+        "language": "java",
+        "notes": "Q4 Java version (page 2/2): Deck and Test implementation, no inheritance",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_10.jpg",
+        "language": "csharp",
+        "notes": "Q4 C# version (page 1/2): Card, Deck, Test classes, no inheritance",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_11.jpg",
+        "language": "csharp",
+        "notes": "Q4 C# version (page 2/2): Deck and Test implementation, no inheritance",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_30.jpg",
+        "language": "java",
+        "notes": "Q17 Java OOP (page 1/2): inheritance A/B, upcasting and downcasting",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_31.jpg",
+        "language": "java",
+        "notes": "Q17 Java OOP (page 2/2): part d, distinguishing A vs B calls to f",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_32.jpg",
+        "language": "java",
+        "notes": "Q18 Java OOP (page 1/2): A/B inheritance, super, overriding, composition",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_33.jpg",
+        "language": "java",
+        "notes": "Q18 Java OOP (page 2/2): Run.main trace with A/B inheritance",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_34.jpg",
+        "language": "java",
+        "notes": "Q19 Java OOP (page 1/2): virtual library hierarchy problem description",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_35.jpg",
+        "language": "java",
+        "notes": "Q19 Java OOP (page 2/2): class hierarchy diagram and Java interfaces",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_36.jpg",
+        "language": "java",
+        "notes": "Q20 Java OOP: art workshops class hierarchy design and extension",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_37.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# OOP (page 1/2): C# equivalent of Q17 (A/B inheritance, casting)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_38.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# OOP (page 2/2): part d, distinguishing A vs B calls to F",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_39.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# OOP (page 1/2): C# equivalent of Q18 (A/B inheritance, virtual/override)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_40.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# OOP (page 2/2): Run.Main trace with A/B inheritance",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_41.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# OOP (page 1/2): C# equivalent of Q19 (virtual library description)",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_42.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# OOP (page 2/2): class hierarchy diagram and C# interfaces",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_43.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# OOP (page 1/2): C# equivalent of Q20 (art workshops hierarchy)",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "c:\\dev\\workspace\\school_workspace\\bagrut_questions\\oop\\oop_2012_899205_44.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# OOP (page 2/2): extending art workshops hierarchy in C#",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2013_899205",
+    "files": [
+      {
+        "filename": "oop_2013_899205_2.jpg",
+        "language": "java",
+        "notes": "Q1 Java version (page 1 of 2): linked lists sod1 and sod2 using Node<Integer> and List<Integer>",
+        "question_num": "1",
+        "topic": "other"
+      },
+      {
+        "filename": "oop_2013_899205_3.jpg",
+        "language": "java",
+        "notes": "Q1 Java version (page 2 of 2): sod3, trace and time complexity of sod1-sod3",
+        "question_num": "1",
+        "topic": "other"
+      },
+      {
+        "filename": "oop_2013_899205_4.jpg",
+        "language": "csharp",
+        "notes": "Q1 C# version (page 1 of 2): linked lists Sod1 and Sod2 using Node<int> and List<int>",
+        "question_num": "1",
+        "topic": "other"
+      },
+      {
+        "filename": "oop_2013_899205_5.jpg",
+        "language": "csharp",
+        "notes": "Q1 C# version (page 2 of 2): Sod3, trace and time complexity of Sod1-Sod3",
+        "question_num": "1",
+        "topic": "other"
+      },
+      {
+        "filename": "oop_2013_899205_8.jpg",
+        "language": "both",
+        "notes": "Q3 (Java or C#): BiStone and Stones classes without inheritance, plus a list method in part B",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2013_899205_30.jpg",
+        "language": "java",
+        "notes": "Q17 Java OOP (page 1 of 2): Node class interface, method overloading and constructors (continues to inheritance in part B)",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_31.jpg",
+        "language": "java",
+        "notes": "Q17 Java OOP (page 2 of 2): Node1<T> and Node2<T> extending Node<T>, super, toString, Test.main completion",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_32.jpg",
+        "language": "java",
+        "notes": "Q18 Java OOP (page 1 of 2): interfaces IOne/ITwo/IThree and classes C1-C4 inheritance/casting validity checks",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_33.jpg",
+        "language": "java",
+        "notes": "Q18 Java OOP (page 2 of 2): B extends A constructor compilation error and fixes",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_34.jpg",
+        "language": "java",
+        "notes": "Q19 Java OOP (page 1 of 2): AAA and BBB extends AAA tracing with super, toString override, and casting",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_35.jpg",
+        "language": "java",
+        "notes": "Q19 Java OOP (page 2 of 2): A and B extends A tracing with field hiding, m() override, super/this, and casting",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_36.jpg",
+        "language": "java",
+        "notes": "Q20 Java OOP: Sport/Ball/Judo/RelayRace/TableTennis/Basketball and IHall/IGroup hierarchy, headers, and count method",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_37.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# OOP (page 1 of 2): C# duplicate of Q17A (Node interface, overloading and constructors)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_38.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# OOP (page 2 of 2): C# duplicate of Q17B (Node1<T>/Node2<T> : Node<T>, override ToString, base, Test.Main)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_39.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# OOP (page 1 of 2): C# duplicate of Q18A (interfaces IOne/ITwo/IThree and classes C1-C4 validity checks)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_40.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# OOP (page 2 of 2): C# duplicate of Q18B (B : A constructor compilation error and fixes)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_41.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# OOP (page 1 of 2): C# duplicate of Q19A (AAA and BBB : AAA tracing with base, override ToString, and casting)",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_42.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# OOP (page 2 of 2): C# duplicate of Q19B (A and B : A tracing with field hiding, virtual/override M(), base/this, and casting)",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2013_899205_43.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# OOP: C# duplicate of Q20 (Sport hierarchy, IHall/IGroup interfaces, C# headers, and Count method)",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2014_899205",
+    "files": [
+      {
+        "filename": "oop_2014_899205_3.jpg",
+        "language": "java",
+        "notes": "Q2 Collec class (Java version), no inheritance",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2014_899205_4.jpg",
+        "language": "csharp",
+        "notes": "Q2 Collec class (C# duplicate), no inheritance",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2014_899205_5.jpg",
+        "language": "both",
+        "notes": "Q3 Birth/Student/School classes (old curriculum List<Student>), both languages",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2014_899205_6.jpg",
+        "language": "both",
+        "notes": "Q3 Birth/Student/School classes (new curriculum Node<Student>), both languages",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2014_899205_38.jpg",
+        "language": "java",
+        "notes": "Q17a (Java) classes A and B extends A, inheritance/polymorphism",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_39.jpg",
+        "language": "java",
+        "notes": "Q17a continuation (Java), 7 snippets testing casting and polymorphism",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_40.jpg",
+        "language": "java",
+        "notes": "Q17b (Java) AAA and BBB extends AAA constructors and object diagram",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_41.jpg",
+        "language": "java",
+        "notes": "Q18a (Java) classes C and D extends C constructor tracing",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_42.jpg",
+        "language": "java",
+        "notes": "Q18b (Java) classes AA and BB extends AA with static count and overriding",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_43.jpg",
+        "language": "java",
+        "notes": "Q18b continuation (Java), Run.main tracing for AA/BB",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_44.jpg",
+        "language": "java",
+        "notes": "Q19 (Java) UML with interfaces Inter1..3 and classes A, B, C",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_45.jpg",
+        "language": "java",
+        "notes": "Q20 (Java) cellular phones OOP design problem (continued on p. 46)",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_46.jpg",
+        "language": "java",
+        "notes": "Q20 continuation (Java), hierarchy, interfaces, and bill method",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_47.jpg",
+        "language": "csharp",
+        "notes": "Q21a (C# duplicate of Q17a) classes A and B : A, virtual/override",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_48.jpg",
+        "language": "csharp",
+        "notes": "Q21a continuation (C# duplicate of Q17a), 7 snippets testing casting and polymorphism",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_49.jpg",
+        "language": "csharp",
+        "notes": "Q21b (C# duplicate of Q17b) AAA and BBB : AAA constructors and object diagram",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_50.jpg",
+        "language": "csharp",
+        "notes": "Q22a (C# duplicate of Q18a) classes C and D : C constructor tracing",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_51.jpg",
+        "language": "csharp",
+        "notes": "Q22b (C# duplicate of Q18b) classes AA and BB : AA with static count and virtual/override",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_52.jpg",
+        "language": "csharp",
+        "notes": "Q22b continuation (C# duplicate of Q18b), Run.Main tracing for AA/BB",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_53.jpg",
+        "language": "csharp",
+        "notes": "Q23 (C# duplicate of Q19) UML with interfaces Inter1..3 and classes A, B, C",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_54.jpg",
+        "language": "csharp",
+        "notes": "Q24 (C# duplicate of Q20) cellular phones OOP design problem (continued on p. 55)",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2014_899205_55.jpg",
+        "language": "csharp",
+        "notes": "Q24 continuation (C# duplicate of Q20), hierarchy, interfaces, and Bill method",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": []
+  },
+  {
+    "exam_id": "2015_899205",
+    "files": [
+      {
+        "filename": "oop_2015_899205_8.jpg",
+        "language": "both",
+        "notes": "Q3 BusRoute and Station classes (no inheritance, Java and C#)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2015_899205_9.jpg",
+        "language": "both",
+        "notes": "Q3 continuation: BusRoute methods in Java and C# (no inheritance)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2015_899205_10.jpg",
+        "language": "both",
+        "notes": "Q4 TaskManager class using Task objects and stacks/queues in O(1) (Java and C#, no inheritance)",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2015_899205_31.jpg",
+        "language": "java",
+        "notes": "Java OOP Q17 (parts a-b): hierarchy deduction, casting, interface vs class; duplicate of C# Q21",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_32.jpg",
+        "language": "java",
+        "notes": "Java OOP Q17 (part c): constructor calling overridden method; duplicate of C# Q21",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_33.jpg",
+        "language": "java",
+        "notes": "Java OOP Q18 (code): inheritance hierarchy AA/BB/CC/DD; duplicate of C# Q22",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_34.jpg",
+        "language": "java",
+        "notes": "Java OOP Q18 (parts a-d): tracing, compile/runtime errors, dynamic binding; duplicate of C# Q22",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_35.jpg",
+        "language": "java",
+        "notes": "Java OOP Q19 (part 1): IThing interface and classes A, B; duplicate of C# Q23",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_36.jpg",
+        "language": "java",
+        "notes": "Java OOP Q19 (part 2): classes C and D; duplicate of C# Q23",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_37.jpg",
+        "language": "java",
+        "notes": "Java OOP Q19 (part 3): Run main tracing polymorphic IThing array and part b; duplicate of C# Q23",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_38.jpg",
+        "language": "java",
+        "notes": "Java OOP Q20 (part 1): Toy/Doll/Car problem description; duplicate of C# Q24",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_39.jpg",
+        "language": "java",
+        "notes": "Java OOP Q20 (part 2): UML class diagrams for Doll and Car in Java; duplicate of C# Q24",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_40.jpg",
+        "language": "java",
+        "notes": "Java OOP Q20 (part 3): Toy hierarchy refactoring, price() implementation, Main in Java; duplicate of C# Q24",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_41.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q21 (parts a-b): class hierarchy deduction, casting, interface vs class",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_42.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q21 (part c): virtual/override method called from base constructor",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_43.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q22 (code): inheritance hierarchy AA/BB/CC/DD with virtual/override What",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_44.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q22 (parts a-d): hierarchy drawing, tracing, compile/runtime errors, dynamic binding",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_45.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q23 (part 1): IThing interface and classes A, B",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_46.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q23 (part 2): classes C and D implementing IThing",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_47.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q23 (part 3): Run tracing polymorphic IThing array and part b infinite recursion",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_48.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q24 (part 1): Toy/Doll/Car problem description",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_49.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q24 (part 2): UML class diagrams for Doll and Car in C#",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2015_899205_50.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q24 (part 3): Toy hierarchy refactoring, Price() implementation, Main in C#",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2015_899205_41.jpg",
+          "oop_2015_899205_42.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "الواجهات (interface / IComparable)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "21",
+        "summary": "ثلاثة بنود مستقلة تفحص استنتاج هرمية الفئات من أوامر التحويل واستدعاء عملية، والتمييز بين الفئة والواجهة، وتتبع استدعاء عملية معاد تعريفها داخل العملية البنائية للأب."
+      },
+      {
+        "files": [
+          "oop_2015_899205_43.jpg",
+          "oop_2015_899205_44.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "أذونات الوصول (protected / private / public)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)"
+        ],
+        "question_num": "22",
+        "summary": "رسم هرمية الفئات AA وBB وCC وDD وتتبع العمليات البنائية وقيم الصفات، وفحص أخطاء التجميع وزمن التشغيل لأوامر التعيين والتحويل، وإيجاد مخرجات العمليات المحملة والمعاد تعريفها What."
+      },
+      {
+        "files": [
+          "oop_2015_899205_45.jpg",
+          "oop_2015_899205_46.jpg",
+          "oop_2015_899205_47.jpg"
+        ],
+        "ideas": [
+          "الواجهات (interface / IComparable)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "أذونات الوصول (protected / private / public)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)"
+        ],
+        "question_num": "23",
+        "summary": "تتبع برنامج يضم الواجهة IThing وأربع فئات ومصفوفة متعددة الأشكال تحسب قيما حسابية ومركبة، وشرح أثر تغيير حد التكرار في الفئة D الذي يؤدي إلى استدعاء تراجعي لا نهائي."
+      },
+      {
+        "files": [
+          "oop_2015_899205_48.jpg",
+          "oop_2015_899205_49.jpg",
+          "oop_2015_899205_50.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "أذونات الوصول (protected / private / public)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "الفئة المجردة والعمليات المجردة (abstract)"
+        ],
+        "question_num": "24",
+        "summary": "إعادة تصميم فئتي الألعاب Doll وCar لإدخال فئة أب مشتركة Toy في مخطط الفئات وفق مبادئ الاحتواء والتوريث وتعدد الأشكال، وتطبيق العملية Price وتكوين كائنات في العملية الرئيسية."
+      }
+    ]
+  },
+  {
+    "exam_id": "2016_899205",
+    "files": [
+      {
+        "filename": "oop_2016_899205_6.jpg",
+        "language": "both",
+        "notes": "Q3 page 1: Ring class shown side-by-side in Java and C#, no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899205_7.jpg",
+        "language": "both",
+        "notes": "Q3 page 2: Pole class API in Java and C#, implement Sort() and complexity using Ring and Pole",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899205_31.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q21 part A: compilation error analysis with inheritance and Object/B parameters",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_32.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q21 part B: inferring superclass Artist from Singer extends Artist implements IPerform",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_33.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q22 parts A-B: Zoo animal hierarchy design (Animal, Mammal, Reptile, interfaces)",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_34.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q22 parts C-D: implementing details() and toString() across the hierarchy",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_35.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q23 page 1: Bill and PhoneBill classes for code tracing",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_36.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q23 page 2: Shopping and MyBills classes using instanceof, downcasting, and copy constructors",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_37.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q23 page 3: MyBills total/print methods and Tester.main",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_38.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q24 page 1: classes A and B extends A definitions",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_39.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q24 page 2: parts A-B compilation error fix and Object[] array tracing",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_40.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q24 page 3: part C snippet validity, output, and compile/runtime error analysis",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_41.jpg",
+        "language": "csharp",
+        "notes": "Q21 part A: C# compilation error analysis with inheritance and Object/B parameters",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_42.jpg",
+        "language": "csharp",
+        "notes": "Q21 part B: inferring superclass Artist from Singer : Artist, IPerform in C#",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_43.jpg",
+        "language": "csharp",
+        "notes": "Q22 parts A-B: Zoo hierarchy and interface design and C# class/interface headers",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_44.jpg",
+        "language": "csharp",
+        "notes": "Q22 parts C-D: implementing Details() and ToString() in C# zoo hierarchy",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_45.jpg",
+        "language": "csharp",
+        "notes": "Q23 page 1: Bill and PhoneBill classes in C# for tracing Main",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_46.jpg",
+        "language": "csharp",
+        "notes": "Q23 page 2: Shopping and MyBills classes in C# with is operator, downcasting, and copy constructors",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_47.jpg",
+        "language": "csharp",
+        "notes": "Q23 page 3: MyBills Total/Print methods and Tester.Main in C#",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_48.jpg",
+        "language": "csharp",
+        "notes": "Q24 page 1: C# classes A and B : A with virtual/override methods and shadowed private field x",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_49.jpg",
+        "language": "csharp",
+        "notes": "Q24 page 2: parts A-B fixing downcasting compilation error and tracing Object[] array objects",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205_50.jpg",
+        "language": "csharp",
+        "notes": "Q24 page 3: part C analyzing snippets (i)-(vi) for validity, output, or compile/runtime errors",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2016_899205_41.jpg",
+          "oop_2016_899205_42.jpg"
+        ],
+        "ideas": [
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "الواجهات (interface / IComparable)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "أذونات الوصول (protected / private / public)",
+          "صفات وعمليات ساكنة (static) مع الوراثة"
+        ],
+        "question_num": "21",
+        "summary": "سؤال من بندين: الأول يفحص حدوث أخطاء تجميع عند استدعاء عملية في فئات وراثية أو عبر مؤشر Object، والثاني يطلب استنتاج تعريف الفئة الأب Artist وصفاتها وعناوين عملياتها انطلاقًا من الفئة الوارثة Singer والواجهة IPerform."
+      },
+      {
+        "files": [
+          "oop_2016_899205_43.jpg",
+          "oop_2016_899205_44.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "الواجهات (interface / IComparable)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "أذونات الوصول (protected / private / public)",
+          "إعادة تعريف ToString",
+          "الاستدعاء عبر base (base.Details / base.ToString)"
+        ],
+        "question_num": "22",
+        "summary": "تصميم هرمية فئات وواجهات تطبيق لمنظومة حديقة حيوانات (Animal وMammal وReptile وحيوانات تضع بيضًا مثل Platypus)، وكتابة تعاريف الفئات والواجهات وتطبيق العمليتين Details وToString وفق مبادئ التغليف والوراثة وتعدد الأشكال."
+      },
+      {
+        "files": [
+          "oop_2016_899205_45.jpg",
+          "oop_2016_899205_46.jpg",
+          "oop_2016_899205_47.jpg"
+        ],
+        "ideas": [
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "العملية البنائية الناسخة (Copy Constructor) مع الوراثة",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "إعادة تعريف ToString",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "صفات وعمليات ساكنة وثوابت (static / const) في الوراثة"
+        ],
+        "question_num": "23",
+        "summary": "تتبّع تنفيذ العملية الرئيسية Tester.Main وكتابة المخرجات وقيم صفات الكائنات لنظام فواتير يضم الفئة الأب Bill والفئتين الوارثتين PhoneBill وShopping والفئة المجمّعة MyBills."
+      },
+      {
+        "files": [
+          "oop_2016_899205_48.jpg",
+          "oop_2016_899205_49.jpg",
+          "oop_2016_899205_50.jpg"
+        ],
+        "ideas": [
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "إعادة تعريف ToString",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "تظليل الصفات في الوراثة (نفس اسم الصفة الخاصة x في الأب والابن)"
+        ],
+        "question_num": "24",
+        "summary": "تحليل الفئتين A وB (حيث B ترث A) عبر تصحيح خطأ تجميع في التحويل لأسفل، وتتبع إنشاء كائنات داخل مصفوفة Object[]، وفحص صحة ستة مقاطع كود وتحديد مخرجاتها أو نوع الخطأ (تجميع أو زمن تشغيل)."
+      }
+    ]
+  },
+  {
+    "exam_id": "2016_899205B",
+    "files": [
+      {
+        "filename": "oop_2016_899205B_8.jpg",
+        "language": "java",
+        "notes": "Q4 Java version: Card/Deck/Test classes, no inheritance",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899205B_9.jpg",
+        "language": "java",
+        "notes": "Q4 Java version continuation (Deck methods and Test.game)",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899205B_10.jpg",
+        "language": "csharp",
+        "notes": "Q4 C# version: Card/Deck/Test classes, no inheritance",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899205B_11.jpg",
+        "language": "csharp",
+        "notes": "Q4 C# version continuation (Deck methods and Test.Game)",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899205B_30.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q21 (Vehicle, Train)",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_31.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q21 continuation (Boat, Airplane, TransportationCompany)",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_32.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q21 continuation (parts a-c)",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_33.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q22 (AA, BB extends AA, isLike)",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_34.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q22 continuation (parts c-e)",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_35.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q23 (ASeq, GSeq)",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_36.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q23 continuation (displayNElements, GSeq)",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_37.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q23 continuation (parts a-c: Sequence hierarchy)",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_38.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q23 continuation (part d: check)",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_39.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q24 (UML: WhatOp, WhatClass, WhatIn1)",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_40.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q24 continuation (parts c-d: WhatIn2)",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_41.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# OOP: Vehicle and Train : Vehicle",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_42.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# continuation: Boat, Airplane, TransportationCompany",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_43.jpg",
+        "language": "csharp",
+        "notes": "Q21 C# continuation: parts a-c (Program, ToString/Display, Train carriage update)",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_44.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# OOP: AA, BB : AA, ToString, IsLike(Object)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_45.jpg",
+        "language": "csharp",
+        "notes": "Q22 C# continuation: parts c-e (code validity/output, LongString)",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_46.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# OOP: ASeq and GSeq classes",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_47.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# continuation: DisplayNElements, GSeq",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_48.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# continuation: parts a-c (trace, Sequence superclass, sum extension)",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_49.jpg",
+        "language": "csharp",
+        "notes": "Q23 C# continuation: part d (static Check method)",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_50.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# OOP: UML with WhatOp interface, WhatClass, WhatIn1",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899205B_51.jpg",
+        "language": "csharp",
+        "notes": "Q24 C# continuation: parts c-d (Calculate2 fix, WhatIn2, Calculate3 trace)",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2016_899205B_41.jpg",
+          "oop_2016_899205B_42.jpg",
+          "oop_2016_899205B_43.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "إعادة تعريف ToString",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أذونات الوصول (protected / private / public)"
+        ],
+        "question_num": "21",
+        "summary": "مشروع شركة مواصلات (TransportationCompany) يضم مصفوفة وسائل مواصلات من الفئة العليا Vehicle والفئات الفرعية Train وBoat وAirplane، يتضمن بناء كائنات وإضافتها، وتطبيق عمليات ToString لتعمل Display بشكل سليم وفق مبادئ OOP، وتحديث عدد عربات القطارات فقط."
+      },
+      {
+        "files": [
+          "oop_2016_899205B_44.jpg",
+          "oop_2016_899205B_45.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "إعادة تعريف Equals أو مقارنة كائنات",
+          "إعادة تعريف ToString",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "كتابة عملية خارجية تعمل على مصفوفة/مبنى كائنات متعدد الأشكال"
+        ],
+        "question_num": "22",
+        "summary": "فئتان AA وBB ترث ثانيتهما من الأولى، تتضمن تعريف وإعادة تعريف عملية IsLike(Object) للمقارنة، وتحليل مقطعي كود لاكتشاف أخطاء التجميع أو مخرجات الربط الديناميكي، وكتابة عملية خارجية LongString تمسح مصفوفة من نمط Object."
+      },
+      {
+        "files": [
+          "oop_2016_899205B_46.jpg",
+          "oop_2016_899205B_47.jpg",
+          "oop_2016_899205B_48.jpg",
+          "oop_2016_899205B_49.jpg"
+        ],
+        "ideas": [
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "الفئة المجردة والعمليات المجردة (abstract)",
+          "أذونات الوصول (protected / private / public)",
+          "تحديث وتوسيع منظومة فئات قائمة وفق مبادئ البرمجة كائنية التوجه"
+        ],
+        "question_num": "23",
+        "summary": "تطوير منظومة متواليات أعداد صحيحة (ASeq وGSeq) على مراحل: تتبّع تنفيذ، استخلاص فئة عليا Sequence لتُورّث لها، توسيع المشروع لإضافة عملية تحسب مجموع أول n حدود، وكتابة عملية ستاتية Check تقارن بين متواليتين."
+      },
+      {
+        "files": [
+          "oop_2016_899205B_50.jpg",
+          "oop_2016_899205B_51.jpg"
+        ],
+        "ideas": [
+          "الواجهات (interface / IComparable)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "أذونات الوصول (protected / private / public)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "التحميل الزائد للعمليات (Overloading) في الوراثة",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "24",
+        "summary": "مخطط UML جزئي يضم الواجهة WhatOp والفئات WhatClass وWhatIn1 وWhatIn2، يختبر شروط تطبيق الواجهة، تصحيح أخطاء الوصول للصفات الخاصة والعمليات البنائية في الوراثة، العملية البنائية الافتراضية، وتتبع استدعاء العمليات المحمّلة زائدًا Calculate3."
+      }
+    ]
+  },
+  {
+    "exam_id": "2016_899381a",
+    "files": [
+      {
+        "filename": "oop_2016_899381a_23.jpg",
+        "language": "java",
+        "notes": "Java Q13 part A (1-4): inheritance, Object/B static type method call compilation errors",
+        "question_num": "13",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381a_24.jpg",
+        "language": "java",
+        "notes": "Java Q13 part B: Singer extends Artist implements IPerform, deduce Artist class signature and members",
+        "question_num": "13",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381a_25.jpg",
+        "language": "java",
+        "notes": "Java Q14 intro: classes A and B extends A definitions",
+        "question_num": "14",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381a_26.jpg",
+        "language": "java",
+        "notes": "Java Q14 parts A-B: fix upcasting/downcasting error, trace Object[] array and object states",
+        "question_num": "14",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381a_27.jpg",
+        "language": "java",
+        "notes": "Java Q14 part C (i-vi): compile/runtime error detection, instanceof, casting, dynamic binding output tracing",
+        "question_num": "14",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381a_28.jpg",
+        "language": "csharp",
+        "notes": "C# Q15 part A (1-4): inheritance, Object/B static type Foo() call compilation errors (C# version of Q13)",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381a_29.jpg",
+        "language": "csharp",
+        "notes": "C# Q15 part B: Singer : Artist, IPerform; deduce Artist header, fields, and method signatures (C# version of Q13)",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381a_30.jpg",
+        "language": "csharp",
+        "notes": "C# Q16 intro: classes A and B : A definitions with virtual/override (C# version of Q14)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381a_31.jpg",
+        "language": "csharp",
+        "notes": "C# Q16 parts A-B: fix compilation error, trace Object[] array and object states (C# version of Q14)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381a_32.jpg",
+        "language": "csharp",
+        "notes": "C# Q16 part C (i-vi): compile/runtime error detection, is operator, casting, dynamic binding output tracing (C# version of Q14)",
+        "question_num": "16",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2016_899381a_28.jpg",
+          "oop_2016_899381a_29.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "الواجهات (interface / IComparable)",
+          "أذونات الوصول (protected / private / public)",
+          "صفات وعمليات ساكنة (static) مع الوراثة"
+        ],
+        "question_num": "15",
+        "summary": "سؤال من بندين: الأول يفحص حدوث أخطاء تجميع عند استدعاء عملية Foo على مُعطى من نمط Object أو B في سيناريوهات وراثة مختلفة، والثاني يطلب استنتاج تعريف الفئة الأب Artist وصفاتها وعناوين عملياتها انطلاقًا من الفئة الابنة Singer والواجهة IPerform."
+      },
+      {
+        "files": [
+          "oop_2016_899381a_30.jpg",
+          "oop_2016_899381a_31.jpg",
+          "oop_2016_899381a_32.jpg"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "إعادة تعريف ToString",
+          "أذونات الوصول (protected / private / public)",
+          "تضليل/إخفاء صفة خاصة في الفئة الابنة بنفس الاسم (Shadowing fields)"
+        ],
+        "question_num": "16",
+        "summary": "تحليل وتتبع الفئتين A و B (حيث B ترث A ولكل منهما صفة x خاصة) عبر تصحيح خطأ تجميع في التعيين، وعرض الكائنات الناتجة وقيم صفاتها في مصفوفة من نمط Object[]، وتحديد سلامة عدة مقاطع شيفرة (أخطاء تجميع أو زمن تشغيل) ومخرجاتها."
+      }
+    ]
+  },
+  {
+    "exam_id": "2016_899381b",
+    "files": [
+      {
+        "filename": "oop_2016_899381b_3.jpg",
+        "language": "both",
+        "notes": "Q2 class A (n1, n2), constructors, Get/Set, Add, ToString, and Main tracing; no inheritance",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899381b_4.jpg",
+        "language": "both",
+        "notes": "Continuation of Q2 (parts أ and ب): defining class A and tracing objects/output",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899381b_5.jpg",
+        "language": "both",
+        "notes": "Q3 class Button interface (Java & C#) and parts أ-ج; no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899381b_6.jpg",
+        "language": "both",
+        "notes": "Continuation of Q3 (part د): tracing Button objects and output in Java & C#",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899381b_14.jpg",
+        "language": "csharp",
+        "notes": "Unnumbered p.14 (C#): Card & Deck classes for card game (classes/data structures, no inheritance)",
+        "question_num": "unknown",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899381b_15.jpg",
+        "language": "csharp",
+        "notes": "Continuation of p.14 (C#): parts أ-د implementing Deck class and Test.Game",
+        "question_num": "unknown",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2016_899381b_27.jpg",
+        "language": "java",
+        "notes": "Java OOP Q13: Vehicle hierarchy (Train, Boat, Airplane) & TransportationCompany",
+        "question_num": "13",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381b_28.jpg",
+        "language": "java",
+        "notes": "Java continuation of Q13: Boat, Airplane, and TransportationCompany classes",
+        "question_num": "13",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381b_29.jpg",
+        "language": "java",
+        "notes": "Java continuation of Q13 (parts أ-ج): Main, polymorphic display/toString, adding carriages to Trains",
+        "question_num": "13",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381b_30.jpg",
+        "language": "java",
+        "notes": "Java OOP Q14: classes AA and BB, overriding isLike(Object)",
+        "question_num": "14",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381b_31.jpg",
+        "language": "java",
+        "notes": "Java continuation of Q14 (parts ج-هـ): upcasting/downcasting legality, output, external method on Object[]",
+        "question_num": "14",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381b_32.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q15 (C# version of Q13): Vehicle hierarchy (Train, Boat, Airplane) & TransportationCompany",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381b_33.jpg",
+        "language": "csharp",
+        "notes": "C# continuation of Q15: Boat, Airplane, and TransportationCompany classes",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381b_34.jpg",
+        "language": "csharp",
+        "notes": "C# continuation of Q15 (parts أ-ج): Program/Main, Display/ToString polymorphism, adding carriages to Trains",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381b_35.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q16 (C# version of Q14): classes AA and BB, overriding IsLike(Object)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2016_899381b_36.jpg",
+        "language": "csharp",
+        "notes": "C# continuation of Q16 (parts ج-هـ): upcasting/downcasting legality, output, LongString(Object[])",
+        "question_num": "16",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2016_899381b_32.jpg",
+          "oop_2016_899381b_33.jpg",
+          "oop_2016_899381b_34.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "إعادة تعريف ToString",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "أذونات الوصول (protected / private / public)",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)"
+        ],
+        "question_num": "15",
+        "summary": "نظام شركة مواصلات (TransportationCompany) يضم مصفوفة وسائل مواصلات (Vehicle) بفئاتها الفرعية (Train وBoat وAirplane)، يُطلب فيه بناء كائنات وإضافتها في Main، وتطبيق عمليات طباعة متعددة الأشكال (ToString) تدعم Display()، وكتابة عملية تزيد عدد عربات القطارات فقط في الشركة."
+      },
+      {
+        "files": [
+          "oop_2016_899381b_35.jpg",
+          "oop_2016_899381b_36.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "إعادة تعريف Equals أو مقارنة كائنات",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "كتابة عملية خارجية تعمل على مصفوفة/مبنى كائنات متعدد الأشكال",
+          "إعادة تعريف ToString"
+        ],
+        "question_num": "16",
+        "summary": "فئتان AA وBB (ترث BB من AA)، يُطلب فيهما تعريف وإعادة تعريف عملية مقارنة IsLike(Object)، وفحص سلامة مقاطع تحويل لأعلى ولأسفل وتحديد المخرجات أو وقت ظهور الأخطاء، وكتابة عملية خارجية LongString تتلقى مصفوفة Object وتدمج نصوص كائنات AA وBB حسب نمطها الفعلي."
+      }
+    ]
+  },
+  {
+    "exam_id": "2017_899205",
+    "files": [
+      {
+        "filename": "oop_2017_899205_7.jpg",
+        "language": "both",
+        "notes": "Q4 Pixel and Pic50 classes (composition, 2D array of objects), no inheritance",
+        "question_num": "4",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2017_899205_25.jpg",
+        "language": "java",
+        "notes": "Q17 (Java) part 1: class hierarchy A-E, method overriding and overloading",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_26.jpg",
+        "language": "java",
+        "notes": "Q17 (Java) part 2: validity/compilation errors, output tracing, completing code",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_27.jpg",
+        "language": "java",
+        "notes": "Q18 (Java) part 1: Dessert and FrozenDessert inheritance hierarchy",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_28.jpg",
+        "language": "java",
+        "notes": "Q18 (Java) part 2: Cake, IceCream, and external method printDesserts",
+        "question_num": "18",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_29.jpg",
+        "language": "java",
+        "notes": "Q19 (Java) part 1: interfaces IOne-IFour and implementing classes Alpha, Beta, Gamma",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_30.jpg",
+        "language": "java",
+        "notes": "Q19 (Java) part 2: interface rules, instantiation, upcasting to interface, casting",
+        "question_num": "19",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_31.jpg",
+        "language": "java",
+        "notes": "Q20 (Java) part 1: upcasting/downcasting statements and deducing inheritance hierarchy",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_32.jpg",
+        "language": "java",
+        "notes": "Q20 (Java) part 2: access modifiers in inheritance (City/School) and static field (Quest)",
+        "question_num": "20",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_33.jpg",
+        "language": "csharp",
+        "notes": "Q21 (C#, parallel to Q17) part 1: class hierarchy A-E with virtual/override",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_34.jpg",
+        "language": "csharp",
+        "notes": "Q21 (C#, parallel to Q17) part 2: validity/compilation errors, output tracing, completing code",
+        "question_num": "21",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_35.jpg",
+        "language": "csharp",
+        "notes": "Q22 (C#, parallel to Q18) part 1: Dessert and FrozenDessert inheritance hierarchy",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_36.jpg",
+        "language": "csharp",
+        "notes": "Q22 (C#, parallel to Q18) part 2: Cake, IceCream, and external method PrintDesserts",
+        "question_num": "22",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_37.jpg",
+        "language": "csharp",
+        "notes": "Q23 (C#, parallel to Q19) part 1: interfaces IOne-IFour and implementing classes Alpha, Beta, Gamma",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_38.jpg",
+        "language": "csharp",
+        "notes": "Q23 (C#, parallel to Q19) part 2: interface rules, instantiation, upcasting to interface, casting",
+        "question_num": "23",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_39.jpg",
+        "language": "csharp",
+        "notes": "Q24 (C#, parallel to Q20) part 1: upcasting/downcasting statements and deducing inheritance hierarchy",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_40.jpg",
+        "language": "csharp",
+        "notes": "Q24 (C#, parallel to Q20) part 2: access modifiers in inheritance (City/School)",
+        "question_num": "24",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899205_41.jpg",
+        "language": "csharp",
+        "notes": "Q24 (C#, parallel to Q20) part 3: static field and instance field in Quest class",
+        "question_num": "24",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2017_899205_33.jpg",
+          "oop_2017_899205_34.jpg"
+        ],
+        "ideas": [
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "إكمال كود ناقص لتحقيق مخرجات محددة"
+        ],
+        "question_num": "21",
+        "summary": "تحليل هرمية الفئات A-E مع عمليات virtual وoverride والتحميل الزائد، وفحص سلامة أوامر، وتتبع المخرجات وإكمال كود ناقص."
+      },
+      {
+        "files": [
+          "oop_2017_899205_35.jpg",
+          "oop_2017_899205_36.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "إعادة تعريف ToString",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "كتابة عملية خارجية تعمل على مصفوفة/مبنى كائنات متعدد الأشكال"
+        ],
+        "question_num": "22",
+        "summary": "بناء هرمية فئات الحلويات (Dessert وFrozenDessert وCake وIceCream) مع عمليات بنائية وToString وعملية خارجية PrintDesserts على مصفوفة متعددة الأشكال."
+      },
+      {
+        "files": [
+          "oop_2017_899205_37.jpg",
+          "oop_2017_899205_38.jpg"
+        ],
+        "ideas": [
+          "الواجهات (interface / IComparable)",
+          "ترتيب الوراثة وتطبيق الواجهات في تعريف الفئة",
+          "التحويل لأعلى (Upcasting)",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)"
+        ],
+        "question_num": "23",
+        "summary": "تحليل واجهات IOne-IFour والفئات التي تطبقها (Alpha وBeta وGamma)، وتحديد العمليات المطلوب تطبيقها وسلامة التعريفات وأوامر الإنشاء والتحويل."
+      },
+      {
+        "files": [
+          "oop_2017_899205_39.jpg",
+          "oop_2017_899205_40.jpg",
+          "oop_2017_899205_41.jpg"
+        ],
+        "ideas": [
+          "التحويل لأعلى (Upcasting)",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "أذونات الوصول (protected / private / public)",
+          "الصفات والعمليات الساكنة (static)"
+        ],
+        "question_num": "24",
+        "summary": "أربعة بنود مستقلة حول الحاجة للتحويل الصريح (casting)، واستنتاج مخطط الوراثة من أوامر Main، وأذونات الوصول في الوراثة، والصفات الساكنة في الفئة Quest."
+      }
+    ]
+  },
+  {
+    "exam_id": "2017_899381",
+    "files": [
+      {
+        "filename": "oop_2017_899381_2.jpg",
+        "language": "both",
+        "notes": "Q1 array Big method; Q2 Game and Country classes (composition, no inheritance)",
+        "question_num": "1-2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2017_899381_22.jpg",
+        "language": "csharp",
+        "notes": "Q15 C# OOP: interfaces IOne..IFour and implementing classes Alpha, Beta, Gamma (part A)",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899381_23.jpg",
+        "language": "csharp",
+        "notes": "Q15 cont. (parts B-D): class+interface inheritance order, interface instantiation, upcasting, casting",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899381_24.jpg",
+        "language": "csharp",
+        "notes": "Q16 C# OOP (parts A-B): upcasting/downcasting statements and deducing inheritance hierarchy from Main",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899381_25.jpg",
+        "language": "csharp",
+        "notes": "Q16 cont. (part C): City and School inheritance with access modifiers (public/protected/private)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2017_899381_26.jpg",
+        "language": "csharp",
+        "notes": "Q16 cont. (part D): Quest class with static field count and instance field num",
+        "question_num": "16",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2017_899381_22.jpg",
+          "oop_2017_899381_23.jpg"
+        ],
+        "ideas": [
+          "الواجهات (interface / IComparable)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)"
+        ],
+        "question_num": "15",
+        "summary": "تحليل واجهات تطبيق (IOne–IFour) وفئات تطبّقها (Alpha, Beta, Gamma, Omega)، وتحديد صحّة مقاطع برمجية تشمل تكوين كائن من واجهة، ترتيب الوراثة والواجهات، والتحويل بين الفئات والواجهات بلغة C#."
+      },
+      {
+        "files": [
+          "oop_2017_899381_24.jpg",
+          "oop_2017_899381_25.jpg",
+          "oop_2017_899381_26.jpg"
+        ],
+        "ideas": [
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "أذونات الوصول (protected / private / public)",
+          "الصفات والعمليات الساكنة (static)"
+        ],
+        "question_num": "16",
+        "summary": "سؤال مكوّن من أربعة بنود مستقلة بلغة C# تفحص التحويل لأعلى ولأسفل، استنتاج شجرة الوراثة من أوامر في Main، أذونات الوصول في الوراثة (City وSchool)، والصفات الساكنة (static) في الفئة Quest."
+      }
+    ]
+  },
+  {
+    "exam_id": "2018_899381",
+    "files": [
+      {
+        "filename": "oop_2018_899381_4.jpg",
+        "language": "both",
+        "notes": "Q3 Time, Flight, Airport classes (composition and array of objects, no inheritance)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2018_899381_5.jpg",
+        "language": "both",
+        "notes": "Q3 continuation (part ج sub-questions 1-3 on Airport.isFly/IsFly)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2018_899381_20.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q15 (inheritance tree A-E, Z, casting and compilation/runtime errors)",
+        "question_num": "13",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2018_899381_21.jpg",
+        "language": "java",
+        "notes": "Java Q13 continuation (part ج, class Y in hierarchy)",
+        "question_num": "13",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2018_899381_22.jpg",
+        "language": "java",
+        "notes": "Java duplicate of Q16 (IData interface and Resident hierarchy for property tax)",
+        "question_num": "14",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2018_899381_23.jpg",
+        "language": "java",
+        "notes": "Java Q14 continuation (part ج, instanceof and Object[]/IData[]/Resident[] signatures)",
+        "question_num": "14",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2018_899381_24.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q15 (inheritance tree A-E, Z, casting and compilation/runtime errors)",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2018_899381_25.jpg",
+        "language": "csharp",
+        "notes": "C# Q15 continuation (part ج, class Y in hierarchy)",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2018_899381_26.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q16 (IData interface and Resident hierarchy for property tax)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2018_899381_27.jpg",
+        "language": "csharp",
+        "notes": "C# Q16 continuation (part ج, is operator and Object[]/IData[]/Resident[] signatures)",
+        "question_num": "16",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": true,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2018_899381_24.jpg",
+          "oop_2018_899381_25.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "15",
+        "summary": "استنتاج شجرة الوراثة للفئات A و B و C و D و E وإضافة الفئتين Z و Y، وفحص صحّة أوامر التحويل واستدعاء العمليات وتحديد أخطاء التجميع وزمن التشغيل."
+      },
+      {
+        "files": [
+          "oop_2018_899381_26.jpg",
+          "oop_2018_899381_27.jpg"
+        ],
+        "ideas": [
+          "الواجهات (interface / IComparable)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "أذونات الوصول (protected / private / public)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "كتابة عملية خارجية تعمل على مصفوفة/مبنى كائنات متعدد الأشكال",
+          "الصفات الثابتة (const / static)"
+        ],
+        "question_num": "16",
+        "summary": "تطبيق واجهة IData وبناء هرمية فئات السكان (Resident و CityResident و SeniorCityResident و VillageResident) لحساب ضريبة الأرنونا، وفحص وتصحيح عملية تستقبل مصفوفة من نمط Object أو IData أو Resident وتتحقّق من النمط باستخدام is."
+      }
+    ]
+  },
+  {
+    "exam_id": "2019_899381",
+    "files": [
+      {
+        "filename": "oop_2019_899381_2.jpg",
+        "language": "both",
+        "notes": "Q1 string array static method, Q2 Flashlight class (no inheritance), Java/C#",
+        "question_num": "1-2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2019_899381_3.jpg",
+        "language": "both",
+        "notes": "Q3 Car and AllCars classes (composition, array of objects, no inheritance), Java/C#",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2019_899381_21.jpg",
+        "language": "csharp",
+        "notes": "Q15 part 1: C# OOP classes A and B (inheritance, Equals override and overloads)",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2019_899381_22.jpg",
+        "language": "csharp",
+        "notes": "Q15 part 2: C# Driver Main and 8 Equals calls tracing",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2019_899381_23.jpg",
+        "language": "csharp",
+        "notes": "Q16 part 1: C# OOP classes First and Second (inheritance, static count, copy constructor, composition, virtual/override)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2019_899381_24.jpg",
+        "language": "csharp",
+        "notes": "Q16 part 2: C# OOP Third and Driver classes, hierarchy/composition diagram and execution tracing",
+        "question_num": "16",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2019_899381_21.jpg",
+          "oop_2019_899381_22.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "إعادة تعريف Equals أو مقارنة كائنات",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "15",
+        "summary": "تحليل شيفرة فئتين (A و B) ترث إحداهما من الأخرى وتعرّفان عمليات Equals مختلفة، ورسم الكائنات وتتبّع مُخرجات استدعاءات مقارنة مختلفة في Main."
+      },
+      {
+        "files": [
+          "oop_2019_899381_23.jpg",
+          "oop_2019_899381_24.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "العملية البنائية الناسخة (Copy Constructor)",
+          "الصفات الساكنة (static)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "16",
+        "summary": "رسم مخطط هرمية الفئات (الوراثة والتركيب) للفئات First و Second و Third، وتتبّع تنفيذ برنامج Main يدمج بين الصفات الساكنة والعملية البنائية الناسخة والتركيب وتعدد الأشكال مع عرض حالة الكائنات والمُخرجات."
+      }
+    ]
+  },
+  {
+    "exam_id": "2020_899381a",
+    "files": [
+      {
+        "filename": "oop_2020_899381a_4.jpg",
+        "language": "both",
+        "notes": "Q2 Weight class specification and interface table (Java and C#), no inheritance",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2020_899381a_5.jpg",
+        "language": "both",
+        "notes": "Q2 continuation: Weight implementation and AllWeights class with Weight[] array (Java and C#)",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2020_899381a_6.jpg",
+        "language": "both",
+        "notes": "Q3 Room class and Hostel class containing Room[] array (Java and C#), no inheritance",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2020_899381a_7.jpg",
+        "language": "both",
+        "notes": "Q3 continuation: Hostel methods OrderRoom and FloorIncome (Java and C#)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2020_899381a_10.jpg",
+        "language": "both",
+        "notes": "Q5 Competitor and Race classes with O(n) complexity interface (Java and C#), no inheritance",
+        "question_num": "5",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2020_899381a_11.jpg",
+        "language": "both",
+        "notes": "Q5 continuation: Race class fields and methods implementation with complexity constraints (Java and C#)",
+        "question_num": "5",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2020_899381a_26.jpg",
+        "language": "csharp",
+        "notes": "Q15 C# OOP section: classes A, B, C, D, E with protected field, base constructors, virtual/override methods",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2020_899381a_27.jpg",
+        "language": "csharp",
+        "notes": "Q15 continuation: hierarchy diagram, GetType(Object m) without is/as, and Main trace output",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2020_899381a_28.jpg",
+        "language": "csharp",
+        "notes": "Q16 C# OOP section: telecom company employee types and voting score rules",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2020_899381a_29.jpg",
+        "language": "csharp",
+        "notes": "Q16 continuation: hierarchy/composition diagram, Employee/UnionMember/Technician/Supervisor GetScore, and IsAccepted(Object[] arr)",
+        "question_num": "16",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2020_899381a_26.jpg",
+          "oop_2020_899381a_27.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "أذونات الوصول (protected / private / public)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "15",
+        "summary": "تحليل هرمية من خمس فئات متوارثة (A إلى E) بلغة C#، وتحديد النمط الفعلي لكائن من نمط Object عبر استدعاء العمليات الافتراضية دون استخدام is/as، وتتبع مخرجات تسلسل استدعاء العمليات البنائية."
+      },
+      {
+        "files": [
+          "oop_2020_899381a_28.jpg",
+          "oop_2020_899381a_29.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "كتابة عملية خارجية تعمل على مصفوفة/مبنى كائنات متعدد الأشكال"
+        ],
+        "question_num": "16",
+        "summary": "بناء مخطط وراثة واحتواء لأربع فئات عاملين في شركة اتصالات (Employee وUnionMember وTechnician وSupervisor)، وتطبيق عملية GetScore لكل فئة، وكتابة عملية خارجية IsAccepted لفحص نتيجة تصويت على مصفوفة Object[]."
+      }
+    ]
+  },
+  {
+    "exam_id": "2020_899381b",
+    "files": [
+      {
+        "filename": "oop_2020_899381b_4.jpg",
+        "language": "csharp",
+        "notes": "Q1 (question number not printed, precedes Q2) Pencil class with fields, constructor, IsLonger, IsSharpened, and Main trace in C#; no inheritance",
+        "question_num": "1",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2020_899381b_5.jpg",
+        "language": "both",
+        "notes": "Q2 Doctor class constructor and static method doctorRating/DoctorRating over Doctor array (Java and C#); no inheritance",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2020_899381b_20.jpg",
+        "language": "csharp",
+        "notes": "Q15 (part 1) C# OOP gym domain specification: Trainer, Training, SpecialT, Client, Management",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2020_899381b_21.jpg",
+        "language": "csharp",
+        "notes": "Q15 (part 2) hierarchy/composition diagram, class headers/fields, and polymorphic Training[] scan in Client and Management",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2020_899381b_22.jpg",
+        "language": "csharp",
+        "notes": "Q16 (part 1) C# OOP store inventory domain specification: Item, FoodItem, FoodRefrigerated, ElectronicItem, ItemDate",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2020_899381b_23.jpg",
+        "language": "csharp",
+        "notes": "Q16 (part 2) hierarchy/composition diagram, IsMissing() in Item, and virtual/override CanBeStored(int temp)",
+        "question_num": "16",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2020_899381b_20.jpg",
+          "oop_2020_899381b_21.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "أذونات الوصول (protected / private / public)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)"
+        ],
+        "question_num": "15",
+        "summary": "تصميم هرمية فئات لنادي لياقة بدنية (Trainer، Training، SpecialT، Client، Management) مع وراثة وتركيب، وكتابة عمليات داخلية لحساب مجموع دقائق التمرين الخاص وعدد الزبائن عبر مصفوفة متعددة الأشكال."
+      },
+      {
+        "files": [
+          "oop_2020_899381b_22.jpg",
+          "oop_2020_899381b_23.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "وضع عملية مشتركة في الفئة الأب لتوريثها للفئات الابنة (IsMissing)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)"
+        ],
+        "question_num": "16",
+        "summary": "تصميم هرمية فئات لمخزون محل (Item، FoodItem، FoodRefrigerated، ElectronicItem، ItemDate) مع وراثة وتركيب، وتحديد الفئة المناسبة لوضع العملية IsMissing()، وتطبيق تعدد الأشكال (virtual/override) في العملية CanBeStored(int temp)."
+      }
+    ]
+  },
+  {
+    "exam_id": "2021_899381a",
+    "files": [
+      {
+        "filename": "oop_2021_899381a_6.jpg",
+        "language": "csharp",
+        "notes": "C# version of Q2 (Subject and ReportCard classes, composition with Subject[], no inheritance)",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2021_899381a_7.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q2 C# (implement ReportCard constructor, IsExcellent, and external PrintExcellent)",
+        "question_num": "2",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2021_899381a_8.jpg",
+        "language": "java",
+        "notes": "Java version of Q3 (MyString class interface, no inheritance)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2021_899381a_9.jpg",
+        "language": "java",
+        "notes": "Continuation of Q3 Java (external method special using MyString interface)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2021_899381a_10.jpg",
+        "language": "csharp",
+        "notes": "C# duplicate of Q3 (MyString class interface, no inheritance)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2021_899381a_11.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q3 C# (external method Special using MyString interface)",
+        "question_num": "3",
+        "topic": "classes"
+      },
+      {
+        "filename": "oop_2021_899381a_28.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q16 (Date, Event, Meeting, PhoneCall, Task, Diary classes specification)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2021_899381a_29.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q16 C# OOP (UML diagram, Diary.AllCalls with downcasting, virtual/override Event.Match)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2021_899381a_30.jpg",
+        "language": "csharp",
+        "notes": "C# OOP Q17 (classes A, B : A, Tester with virtual/override, overloading, base.Foo)",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2021_899381a_31.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q17 C# OOP (15 code snippets testing compilation/runtime errors, polymorphism, overloading, tracing)",
+        "question_num": "17",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2021_899381a_28.jpg",
+          "oop_2021_899381a_29.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)"
+        ],
+        "question_num": "16",
+        "summary": "نظام إدارة أحداث لشركة يضم الفئات Date وEvent والفئات الوارثة Meeting وPhoneCall وTask بالإضافة إلى الفئة Diary التي تحتوي مصفوفة أحداث متعددة الأشكال، مع رسم مخطط هرمية وتطبيق عمليات تعتمد على فحص النمط وإعادة التعريف."
+      },
+      {
+        "files": [
+          "oop_2021_899381a_30.jpg",
+          "oop_2021_899381a_31.jpg"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "التحويل لأعلى (Upcasting)",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "17",
+        "summary": "فحص 15 مقطع كود ضمن الفئتين A وB لاختبار سلامتها من أخطاء التجميع وزمن التشغيل وتتبع مخرجات استدعاءات العمليات البنائية والمتعددة الأشكال والمحمّلة زائدًا واستدعاء base."
+      }
+    ]
+  },
+  {
+    "exam_id": "2021_899381b",
+    "files": [
+      {
+        "filename": "oop_2021_899381b_20.jpg",
+        "language": "csharp",
+        "notes": "Q16 C# OOP classes A, B, C, D (inheritance, composition, virtual/override, is, static field)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2021_899381b_21.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q16 (hierarchy diagram, object memory diagram, and output tracing in Tester.Main)",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2021_899381b_22.jpg",
+        "language": "csharp",
+        "notes": "Q17 part A C# OOP (overloading vs overriding, static vs dynamic type, downcasting, Object parameter, compilation errors)",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2021_899381b_23.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q17 part B C# OOP (constructor chaining with base/this and constructor overloading)",
+        "question_num": "17",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2021_899381b_20.jpg",
+          "oop_2021_899381b_21.jpg"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting)",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أذونات الوصول (protected / private / public)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "تمثيل الكائنات في الذاكرة (رسم الكائنات والمؤشرات)",
+          "الصفات الساكنة (static) مع الوراثة"
+        ],
+        "question_num": "16",
+        "summary": "تحليل علاقات الوراثة والتركيب بين الفئات A وB وC وD، ورسم مخطط الهرمية والكائنات في الذاكرة وتتبع مخرجات برنامج بلغة C#."
+      },
+      {
+        "files": [
+          "oop_2021_899381b_22.jpg",
+          "oop_2021_899381b_23.jpg"
+        ],
+        "ideas": [
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting)",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "العمليات البنائية في الوراثة (استدعاء base وthis والتحميل الزائد للعمليات البنائية)"
+        ],
+        "question_num": "17",
+        "summary": "سؤال من بندين مستقلين بلغة C# يختبر صلاحية ومخرجات استدعاء عمليات محمّلة ومعاد تعريفها (بما في ذلك مع Object)، واستنتاج استدعاءات العمليات البنائية في الوراثة."
+      }
+    ]
+  },
+  {
+    "exam_id": "2022_899381",
+    "files": [
+      {
+        "filename": "oop_2022_899381_16.pdf",
+        "language": "csharp",
+        "notes": "Q16 C# OOP (pages 28-29): Clothing/Shirt/Pants/Book/Product/Cart hierarchy, refactoring, and virtual/override GetDiscountPrice",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2022_899381_16.tex",
+        "language": "csharp",
+        "notes": "LaTeX wrapper and C# solutions for Q16",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2022_899381_30.jpg",
+        "language": "csharp",
+        "notes": "Q17 C# OOP (page 30): Mammal, Antelope, Beaver class definitions with protected weight, virtual/override vs overloaded IsSame, and downcasting",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2022_899381_31.jpg",
+        "language": "csharp",
+        "notes": "Continuation of Q17 C# OOP (page 31): Program.Main with 10 statements testing compilation/runtime errors and polymorphic dispatch outputs",
+        "question_num": "17",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2022_899381_16.pdf",
+          "oop_2022_899381_16.tex"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "إعادة هيكلة هرمية الوراثة (إضافة فئة أساسية مشتركة ونقل الصفات)",
+          "استدعاء عملية الفئة الأساسية عبر base"
+        ],
+        "question_num": "16",
+        "summary": "تصميم وتعديل مخطط هرمية وراثة واحتواء لمتجر إلكتروني (الفئات Clothing وShirt وPants وBook وProduct وCart)، مع تطبيق عملية افتراضية وإعادة تعريفها لحساب السعر بعد التخفيض."
+      },
+      {
+        "files": [
+          "oop_2022_899381_30.jpg",
+          "oop_2022_899381_31.jpg"
+        ],
+        "ideas": [
+          "أذونات الوصول (protected / private / public)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "17",
+        "summary": "تحليل فئات في هرمية وراثة (Mammal وAntelope وBeaver) وفحص عشرة أسطر في Main لتحديد سلامتها من أخطاء التجميع وزمن التشغيل واستنتاج مخرجاتها."
+      }
+    ]
+  },
+  {
+    "exam_id": "2023_899381",
+    "files": [
+      {
+        "filename": "oop_2023_899381_18.jpg",
+        "language": "csharp",
+        "notes": "Q13 C# restaurant payment system using IPayment interface, Cash, App, Credit, Reservation, and Restaurant classes (part 1)",
+        "question_num": "13",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2023_899381_19.jpg",
+        "language": "csharp",
+        "notes": "Q13 C# continuation: hierarchy diagram, GetPrice implementation, CashTotal, and PrintDetails/GetDetails polymorphism (part 2)",
+        "question_num": "13",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2023_899381_20.jpg",
+        "language": "csharp",
+        "notes": "Q14 C# First and Second classes with inheritance, base constructor, protected fields, static count, virtual/override, and is/downcasting (part 1)",
+        "question_num": "14",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2023_899381_21.jpg",
+        "language": "csharp",
+        "notes": "Q14 C# continuation: Tester Main tracing, compilation validity checks, static method calls, casting, and dynamic binding (part 2)",
+        "question_num": "14",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2023_899381_18.jpg",
+          "oop_2023_899381_19.jpg"
+        ],
+        "ideas": [
+          "الواجهات (interface / IPayment)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)"
+        ],
+        "question_num": "13",
+        "summary": "منظومة دفع وحجوزات لمطعم تضم واجهة التطبيق IPayment والفئات Cash وApp وCredit وReservation وRestaurant مع رسم مخطط هرمي وتطبيق حساب السعر ومجموع الدفع النقدي وطباعة تفاصيل الدفع."
+      },
+      {
+        "files": [
+          "oop_2023_899381_20.jpg",
+          "oop_2023_899381_21.jpg"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "أذونات الوصول (protected / private / public)",
+          "صفات وعمليات ساكنة (static) مع الوراثة",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "التحويل لأعلى (Upcasting)",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)"
+        ],
+        "question_num": "14",
+        "summary": "تتبّع تنفيذ كود وفحص صلاحية أوامر للفئتين First وSecond والفئة Tester بما يشمل العمليات البنائية والعمليات المعاد تعريفها والخصائص الساكنة والتحويل لأعلى ولأسفل."
+      }
+    ]
+  },
+  {
+    "exam_id": "2024_899271",
+    "files": [
+      {
+        "filename": "oop_2024_899271_15.pdf",
+        "language": "csharp",
+        "notes": "Q15 Vehicle/Car/Truck/Motorcycle hierarchy + Contract composition, constructors, virtual/override Payment",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2024_899271_15.tex",
+        "language": "csharp",
+        "notes": "LaTeX wrapper and C# solution for Q15",
+        "question_num": "15",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2024_899271_16.pdf",
+        "language": "csharp",
+        "notes": "Q16 AA/BB constructors (default, parameterized, copy), inheritance + composition, object memory diagram",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2024_899271_16.tex",
+        "language": "csharp",
+        "notes": "LaTeX wrapper and C# solution for Q16",
+        "question_num": "16",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2024_899271_17.pdf",
+        "language": "csharp",
+        "notes": "Q17 AA/BB polymorphic array tracing, memory diagram, virtual/override, overloading vs overriding, ToString",
+        "question_num": "17",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2024_899271_17.tex",
+        "language": "csharp",
+        "notes": "LaTeX wrapper and C# solution for Q17",
+        "question_num": "17",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2024_899271_15.pdf",
+          "oop_2024_899271_15.tex"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "استدعاء عملية الفئة الأب عبر base (base.Payment())"
+        ],
+        "question_num": "15",
+        "summary": "تصميم منظومة فئات لشركة تأجير مركبات (Vehicle وCar وTruck وMotorcycle بالوراثة وفئة Contract بالاحتواء)، وتطبيق عمليات بنائية وعملية Payment متعددة الأشكال لحساب سعر الاستئجار."
+      },
+      {
+        "files": [
+          "oop_2024_899271_16.pdf",
+          "oop_2024_899271_16.tex"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "العملية البنائية الناسخة (Copy Constructor) والنسخ العميق مقابل السطحي (Aliasing)",
+          "التحميل الزائد للعمليات البنائية (Constructor Overloading)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "تتبّع رسم الكائنات في الذاكرة (مخطط الكائنات والمؤشرات)"
+        ],
+        "question_num": "16",
+        "summary": "كتابة العمليات البنائية للفئتين AA وBB (وراثة مع احتواء كائن من الفئة الأب AA) انطلاقًا من كود إنشاء الكائنات ومخطّط الكائنات في الذاكرة، وتحديد العملية البنائية الملائمة لكل كائن."
+      },
+      {
+        "files": [
+          "oop_2024_899271_17.pdf",
+          "oop_2024_899271_17.tex"
+        ],
+        "ideas": [
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "تتبّع رسم الكائنات في الذاكرة (مخطط الكائنات والمؤشرات)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "إعادة تعريف ToString",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "المرجعية المشتركة في الذاكرة (Aliasing)"
+        ],
+        "question_num": "17",
+        "summary": "تتبّع مقطعَي كود برمجة على مصفوفة متعددة الأشكال من الفئتين AA وBB لرسم الكائنات المتكوّنة في الذاكرة وتحديد المخرجات الناتجة عن الربط الديناميكي واستدعاء العمليات."
+      }
+    ]
+  },
+  {
+    "exam_id": "2025_899271",
+    "files": [
+      {
+        "filename": "oop_2025_899271_10.pdf",
+        "language": "csharp",
+        "notes": "Q10 C# OOP: Animal/Bird/Parrot/Fish/Snake hierarchy, constructors, override ToString, polymorphic Animal[] array, fixing arr[i].Zoo() with is Bird and downcasting",
+        "question_num": "10",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271_10.tex",
+        "language": "csharp",
+        "notes": "Q10 C# OOP LaTeX wrapper including oop_2025_899271_10.pdf and C# solutions",
+        "question_num": "10",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271_11.pdf",
+        "language": "csharp",
+        "notes": "Q11 C# OOP: One/Two/Three hierarchy, static count, constructor chaining, override ToString, completing One[] array, changing Three : Two to Three : One",
+        "question_num": "11",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271_11.tex",
+        "language": "csharp",
+        "notes": "Q11 C# OOP LaTeX wrapper including oop_2025_899271_11.pdf and C# solutions",
+        "question_num": "11",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271_12.pdf",
+        "language": "csharp",
+        "notes": "Q12 C# OOP: A/B/C/D hierarchy, protected field, Foo overloading vs virtual/override, Object parameter with is/downcast, upcasting/downcasting trace",
+        "question_num": "12",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271_12.tex",
+        "language": "csharp",
+        "notes": "Q12 C# OOP LaTeX wrapper including oop_2025_899271_12.pdf and C# solutions",
+        "question_num": "12",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2025_899271_10.pdf",
+          "oop_2025_899271_10.tex"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "إعادة تعريف ToString",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "كتابة عملية خارجية تعمل على مصفوفة/مبنى كائنات متعدد الأشكال",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "10",
+        "summary": "إعادة تصميم فئات حيوانات حديقة الحيوانات (Animal، Bird، Parrot، Fish، Snake) بالوراثة، ورسم المخطط الهرمي، وكتابة العمليات البنائية وToString، وتصحيح عملية تمسح مصفوفة متعددة الأشكال مع التحويل لأسفل واستخلاص المخرجات."
+      },
+      {
+        "files": [
+          "oop_2025_899271_11.pdf",
+          "oop_2025_899271_11.tex"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "إعادة تعريف ToString",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "صفات وعمليات ساكنة (static) مع الوراثة",
+          "تأثير تغيير هيكلية الوراثة على تسلسل الاستدعاءات والمخرجات"
+        ],
+        "question_num": "11",
+        "summary": "تحليل تسلسل وراثة ثلاث فئات (One، Two، Three) مع متغيّر static وعمليات بنائية وToString، وإكمال إنشاء كائنات في مصفوفة متعددة الأشكال لتوليد مُخرج محدّد، ثم فحص أثر تغيير الأب المباشر للفئة Three إلى One."
+      },
+      {
+        "files": [
+          "oop_2025_899271_12.pdf",
+          "oop_2025_899271_12.tex"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "أذونات الوصول (protected / private / public)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "الكائنات من نمط Object (تعدد الأشكال عبر Object)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "12",
+        "summary": "رسم المخطط الهرمي لفئات متوارثة (A، B، C، D) تحتوي على صفة protected وعمليات Foo محمّلة زائدًا ومعاد تعريفها، ورسم الكائنات المتكوّنة في Main، وتتبّع مخرجات استدعاءات تعتمد على النمط الساكن والفعلي والتحويل."
+      }
+    ]
+  },
+  {
+    "exam_id": "2025_899271B",
+    "files": [
+      {
+        "filename": "oop_2025_899271B_10.pdf",
+        "language": "csharp",
+        "notes": "Q10 C# inheritance (Z : Y), virtual/override, upcasting/downcasting, 12 code snippets compilation/runtime/output",
+        "question_num": "10",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271B_10.tex",
+        "language": "csharp",
+        "notes": "TeX wrapper and C# solution for Q10",
+        "question_num": "10",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271B_11.pdf",
+        "language": "csharp",
+        "notes": "Q11 C# section (pages 21-22): Chair hierarchy, Date & Order composition, constructor with base, TotalPrice with is/downcasting",
+        "question_num": "11",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271B_11.tex",
+        "language": "csharp",
+        "notes": "TeX wrapper and C# solution for Q11",
+        "question_num": "11",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271B_12.pdf",
+        "language": "csharp",
+        "notes": "Q12 C# inheritance (Two : One), static/protected fields, constructors with base, virtual/override, overloading, 10 statements analysis",
+        "question_num": "12",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2025_899271B_12.tex",
+        "language": "csharp",
+        "notes": "TeX wrapper and C# solution for Q12",
+        "question_num": "12",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2025_899271B_10.pdf",
+          "oop_2025_899271B_10.tex"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base الضمني لبنائي الأب)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting)",
+          "التحويل لأسفل وفحص النمط (Downcasting)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات"
+        ],
+        "question_num": "10",
+        "summary": "تحليل الفئتين Y و Z مع وراثة وإعادة تعريف، وفحص صلاحية 12 قطعة كود في Main وتحديد مخرجات السليمة منها أو شرح أخطاء الترجمة وزمن التشغيل في غير السليمة."
+      },
+      {
+        "files": [
+          "oop_2025_899271B_11.pdf",
+          "oop_2025_899271B_11.tex"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is)"
+        ],
+        "question_num": "11",
+        "summary": "تصميم هرمية فئات لمنظومة محل كراسٍ (Date و Chair و ComputerChair و GardenChair و BarStool)، وكتابة عملية بنائية في ComputerChair وعملية TotalPrice في الفئة Order لحساب الثمن مع تخفيضات وطباعة تفاصيل كل كرسي."
+      },
+      {
+        "files": [
+          "oop_2025_899271B_12.pdf",
+          "oop_2025_899271B_12.tex"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "أذونات الوصول (protected / private / public)",
+          "الصفات الساكنة (static) مع الوراثة",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "التحويل لأعلى (Upcasting)",
+          "التحويل لأسفل وفحص النمط (Downcasting / is)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة / رسم الكائنات)"
+        ],
+        "question_num": "12",
+        "summary": "تتبّع الفئتين One و Two (مع صفة static وصفة protected وعمليات بنائية وتحميل زائد وإعادة تعريف) لرسم الكائنات المتكونة وإيجاد المخرج، وفحص 10 أوامر إضافية لتحديد صلاحيتها ومخرجاتها أو أخطائها."
+      }
+    ]
+  },
+  {
+    "exam_id": "2026_899271",
+    "files": [
+      {
+        "filename": "oop_2026_899271_10.pdf",
+        "language": "csharp",
+        "notes": "Q10 C# version: Instrum/Bow/Wind/Perc inheritance, Musician & Orchestra composition, WithSticks & Insert with is/downcasting",
+        "question_num": "10",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271_10.tex",
+        "language": "csharp",
+        "notes": "LaTeX wrapper and C# solution for Q10",
+        "question_num": "10",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271_11.pdf",
+        "language": "csharp",
+        "notes": "Q11 C# version: Father/Son constructors & ToString with static field, 6 inheritance diagrams with up/downcasting, AAA/BBB access modifiers & virtual override",
+        "question_num": "11",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271_11.tex",
+        "language": "csharp",
+        "notes": "LaTeX wrapper and C# solution for Q11",
+        "question_num": "11",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271_12.pdf",
+        "language": "csharp",
+        "notes": "Q12 C# version: A/B/C hierarchy code tracing with constructors, overloading vs virtual/override, upcasting & downcasting",
+        "question_num": "12",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271_12.tex",
+        "language": "csharp",
+        "notes": "LaTeX wrapper and C# solution for Q12",
+        "question_num": "12",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2026_899271_10.pdf",
+          "oop_2026_899271_10.tex"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)"
+        ],
+        "question_num": "10",
+        "summary": "تصميم منظومة فئات لأكاديمية موسيقى تشمل وراثة آلات العزف (Instrum, Bow, Wind, Perc) وتركيبها مع العازف والفرقة (Musician, Orchestra)، وتطبيق عمليتي عدّ وإدراج مرتّب باستخدام فحص النمط والتحويل لأسفل."
+      },
+      {
+        "files": [
+          "oop_2026_899271_11.pdf",
+          "oop_2026_899271_11.tex"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "إعادة تعريف ToString",
+          "الصفات والعمليات الساكنة (static) مع الوراثة",
+          "أذونات الوصول (protected / private / public)",
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)"
+        ],
+        "question_num": "11",
+        "summary": "ثلاثة بنود مستقلة تتناول تطبيق العمليات البنائية وToString في Father/Son مع صفة static، وتحليل ستة مخططات وراثة مع التحويل لأعلى ولأسفل، واستنتاج صفات وأذونات الوصول وعناوين العمليات في الفئة الأب AAA."
+      },
+      {
+        "files": [
+          "oop_2026_899271_12.pdf",
+          "oop_2026_899271_12.tex"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "تعدد الأشكال وإعادة تعريف العمليات (virtual / override)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)"
+        ],
+        "question_num": "12",
+        "summary": "تتبّع بناء كائنات من هرمية الفئات A وB وC وتنفيذ استدعاءات لعمليات Func محمّلة زائدًا ومعادًا تعريفها مع تحويلات لأسفل، وإيجاد حالة الكائنات في الذاكرة والمخرجات."
+      }
+    ]
+  },
+  {
+    "exam_id": "2026_899271B",
+    "files": [
+      {
+        "filename": "oop_2026_899271B_10.pdf",
+        "language": "csharp",
+        "notes": "Q10 (BB, CC): constructors with base, copy constructor, polymorphic array, downcasting, Foo/Goo from output & compile errors",
+        "question_num": "10",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271B_10.tex",
+        "language": "csharp",
+        "notes": "Q10 C# solution (BB, CC constructors, Foo, Goo)",
+        "question_num": "10",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271B_11.pdf",
+        "language": "csharp",
+        "notes": "Q11 (Game hierarchy & Store): hierarchy diagram, class design, base constructor, AvgRate on Game[] using is",
+        "question_num": "11",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271B_11.tex",
+        "language": "csharp",
+        "notes": "Q11 C# solution (Game hierarchy diagram, classes, ComputerGame constructor, Store.AvgRate)",
+        "question_num": "11",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271B_12.pdf",
+        "language": "csharp",
+        "notes": "Q12 (E, F, G, H): object tracing, static count, base calls, static vs actual types, 10 statements compile/runtime error & output check",
+        "question_num": "12",
+        "topic": "oop"
+      },
+      {
+        "filename": "oop_2026_899271B_12.tex",
+        "language": "csharp",
+        "notes": "Q12 C# solution (object table, Main output, analysis of 10 statements)",
+        "question_num": "12",
+        "topic": "oop"
+      }
+    ],
+    "has_csharp_oop": true,
+    "has_java_oop": false,
+    "oop_questions_2015_plus": [
+      {
+        "files": [
+          "oop_2026_899271B_10.pdf",
+          "oop_2026_899271B_10.tex"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "العملية البنائية الناسخة مع الوراثة (Copy Constructor)",
+          "أذونات الوصول (protected / private / public)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "استدعاء عملية الأب عبر base"
+        ],
+        "question_num": "10",
+        "summary": "تطبيق عمليات بنائية (افتراضية، مع معطيات، وناسخة) وعمليات داخلية (Foo و Goo) في الفئتين BB و CC استناداً إلى مخطّط كائنات، ومُخرج معطى، وأخطاء ترجمة."
+      },
+      {
+        "files": [
+          "oop_2026_899271B_11.pdf",
+          "oop_2026_899271B_11.tex"
+        ],
+        "ideas": [
+          "الوراثة وبناء الهرمية (تصميم فئات / مخطط وراثة)",
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "التركيب (Composition) مع الوراثة (كائن أو مصفوفة كائنات داخل فئة)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)"
+        ],
+        "question_num": "11",
+        "summary": "رسم مخطّط هرمي وتصميم فئات منظومة ألعاب (Game، ComputerGame، VRGame، BoardGame)، وتطبيق عملية بنائية والعملية الداخلية AvgRate في الفئة Store باستخدام العامل is."
+      },
+      {
+        "files": [
+          "oop_2026_899271B_12.pdf",
+          "oop_2026_899271B_12.tex"
+        ],
+        "ideas": [
+          "العمليات البنائية في الوراثة (استدعاء base)",
+          "أذونات الوصول (protected / private / public)",
+          "صفات ساكنة في الوراثة (static)",
+          "التحويل لأعلى (Upcasting) ومصفوفة/مبنى معطيات متعدد الأشكال",
+          "التحويل لأسفل وفحص النمط (Downcasting / is / as)",
+          "أخطاء التجميع وأخطاء زمن التشغيل (Compilation / Runtime Errors)",
+          "النمط الساكن مقابل النمط الفعلي (التحميل الزائد مقابل إعادة التعريف / ربط ديناميكي)",
+          "تتبّع تنفيذ كود وإيجاد المخرجات (جدول متابعة)",
+          "إخفاء عملية (Method Hiding) واستدعاء عملية الأب عبر base"
+        ],
+        "question_num": "12",
+        "summary": "تتبّع تنفيذ كود لفئات هرمية (E، F، G، H) مع صفة ساكنة وتحديد الكائنات ومُخرج Main، ثمّ فحص $10$ أوامر للتحقّق من سلامتها وتحديد أخطاء الترجمة أو زمن التشغيل والمخرجات."
+      }
+    ]
+  }
+]

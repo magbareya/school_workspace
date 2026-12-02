@@ -1,0 +1,72 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $15$ امتحان $\mathrm{899381}$ سنة $2019$}{سؤال 15 امتحان 899381 سنة 2019}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop4_2019_899381_15.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $15$ امتحان $\mathrm{899381}$ سنة $2019$ - فرع أ}{سؤال 15 امتحان 899381 سنة 2019 - فرع أ}]
+\textbf{أ.} مخطّط الكائنات الناتج عن تنفيذ أوامر الإنشاء الخمسة في العمليّة الرئيسيّة \textenglish{Main}:
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    varbox/.style={rectangle, draw, thick, minimum width=1.2cm, minimum height=0.6cm, font=\ttfamily\bfseries},
+    objbox/.style={rectangle, draw, thick, align=left, font=\ttfamily\small, inner sep=4pt, minimum width=2.4cm},
+    arr/.style={-{Stealth[length=2.4mm]}, thick}
+]
+    \node[varbox] (va1) at (0, 0) {a1};
+    \node[objbox] (oa1) at (3.2, 0) {\textbf{A}\\ val = 1};
+    \draw[arr] (va1.east) -- (oa1.west);
+
+    \node[varbox] (va2) at (0, -1.3) {a2};
+    \node[objbox] (oa2) at (3.2, -1.3) {\textbf{A}\\ val = 5};
+    \draw[arr] (va2.east) -- (oa2.west);
+
+    \node[varbox] (vab) at (0, -2.7) {ab};
+    \node[objbox] (oab) at (3.2, -2.7) {\textbf{B}\\ val = 1\\ st = "B"};
+    \draw[arr] (vab.east) -- (oab.west);
+
+    \node[varbox] (vb1) at (6.6, -0.5) {b1};
+    \node[objbox] (ob1) at (9.8, -0.5) {\textbf{B}\\ val = 1\\ st = "B"};
+    \draw[arr] (vb1.east) -- (ob1.west);
+
+    \node[varbox] (vb2) at (6.6, -2.2) {b2};
+    \node[objbox] (ob2) at (9.8, -2.2) {\textbf{B}\\ val = 5\\ st = "B"};
+    \draw[arr] (vb2.east) -- (ob2.west);
+\end{tikzpicture}
+\end{english}
+\end{center}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $15$ امتحان $\mathrm{899381}$ سنة $2019$ - فرع ب (تتبّع التفصيل)}{سؤال 15 امتحان 899381 سنة 2019 - فرع ب (تتبّع التفصيل)}]
+\textbf{ب.} تتبّع الأوامر الثمانية في \textenglish{Main} (ننتبه للنمط الساكن للوسيط عند التحميل الزائد، وللنمط الفعلي عند إعادة التعريف \textenglish{override}):
+\begin{enumerate}[itemsep=0.35em]
+    \item \textenglish{a1.Equals(b1)}: النمط الساكن لـ \textenglish{a1} هو \textenglish{A} فتستدعى \textenglish{A.Equals(Object)}، تطبع \textenglish{AObject}، الشرط \textenglish{b1 is A} صحيح و$1 = 1$، فتعيد \textenglish{true} ويُطبع $1$.
+    \item \textenglish{b1.Equals(a1)}: النمط الساكن لـ \textenglish{b1} هو \textenglish{B} والوسيط \textenglish{a1} نمطه الساكن \textenglish{A}، فتستدعى \textenglish{B.Equals(A)}، تطبع \textenglish{BA}، الشرط \textenglish{a1 is B} خاطئ، فتعيد \textenglish{false}.
+    \item \textenglish{a1.Equals(ab)}: تستدعى \textenglish{A.Equals(Object)}، تطبع \textenglish{AObject}، الشرط \textenglish{ab is A} صحيح و$1 = 1$، فتعيد \textenglish{true} ويُطبع $3$.
+    \item \textenglish{ab.Equals(a1)}: النمط الساكن لـ \textenglish{ab} هو \textenglish{A} فتُربَط بـ \textenglish{Equals(Object)} (وهي \textenglish{virtual})، وفي زمن التشغيل تُنفَّذ \textenglish{B.Equals(Object)} لأنّ النمط الفعلي هو \textenglish{B}، تطبع \textenglish{BObject }، الشرط \textenglish{a1 is B} خاطئ، فتعيد \textenglish{false}.
+    \item \textenglish{b1.Equals(ab)}: النمط الساكن لـ \textenglish{b1} هو \textenglish{B} والوسيط \textenglish{ab} نمطه الساكن \textenglish{A}، فتستدعى \textenglish{B.Equals(A)}، تطبع \textenglish{BA}، الشرط \textenglish{ab is B} صحيح والقيم متساوية، فتعيد \textenglish{true} ويُطبع $5$.
+    \item \textenglish{ab.Equals(b1)}: تُربَط بـ \textenglish{Equals(Object)} وفي زمن التشغيل تُنفَّذ \textenglish{B.Equals(Object)}، تطبع \textenglish{BObject }، الشرط \textenglish{b1 is B} صحيح والقيم متساوية، فتعيد \textenglish{true} ويُطبع $6$.
+    \item \textenglish{a1.Equals(a2)}: تستدعى \textenglish{A.Equals(Object)}، تطبع \textenglish{AObject}، لكن $1 \neq 5$ فتعيد \textenglish{false}.
+    \item \textenglish{b1.Equals(b2)}: النمط الساكن للوسيط \textenglish{b2} هو \textenglish{B} فتستدعى \textenglish{B.Equals(B)}، تطبع \textenglish{BB}، لكن $1 \neq 5$ فتعيد \textenglish{false}.
+\end{enumerate}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $15$ امتحان $\mathrm{899381}$ سنة $2019$ - فرع ب (المُخرَج النهائي)}{سؤال 15 امتحان 899381 سنة 2019 - فرع ب (المُخرَج النهائي)}]
+\textbf{المُخرَج النهائي الكامل للبرنامج:}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{text}
+AObject1
+BAAObject3
+BObject BA5
+BObject 6
+AObjectBB
+\end{minted}
+\end{english}
+\end{boxCode}
+(لاحظ أنّ \textenglish{Console.Write} لا تنزل سطرًا، بينما \textenglish{Console.WriteLine} تنزل سطرًا بعد طباعة الرقم).
+\end{boxSolution}
+\fi\filbreak

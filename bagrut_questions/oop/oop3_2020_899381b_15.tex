@@ -1,0 +1,107 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $15$ امتحان $\mathrm{899381}$ موعد خاص سنة $2020$}{سؤال 15 امتحان 899381 موعد خاص سنة 2020}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop3_2020_899381b_15.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $15$ امتحان $\mathrm{899381}$ موعد خاص سنة $2020$ - فرع أ وب}{سؤال 15 امتحان 899381 موعد خاص سنة 2020 - فرع أ وب}]
+\textbf{أ.} المخطّط الهرميّ للفئات (توريث + احتواء):
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    classbox/.style={rectangle, draw, thick, minimum width=2.4cm, minimum height=0.72cm, font=\ttfamily\bfseries},
+    inherit/.style={-{Triangle[open, length=2.6mm, width=2.6mm]}, thick, shorten >=1pt},
+    contain/.style={-{Diamond[length=3.2mm, width=2.2mm]}, thick}
+]
+    \node[classbox] (train) at (0, 0) {Training};
+    \node[classbox] (client) at (4.0, 0) {Client};
+    \node[classbox] (mgmt) at (8.0, 0) {Management};
+    \node[classbox] (spec) at (0, -1.8) {SpecialT};
+    \node[classbox] (trainer) at (4.0, -1.8) {Trainer};
+
+    \draw[inherit] (spec.north) -- (train.south);
+    \draw[contain] (train.east) -- (client.west);
+    \draw[contain] (client.east) -- (mgmt.west);
+    \draw[contain] (trainer.west) -- (spec.east);
+    \draw[contain] (trainer.east) -| (mgmt.south);
+\end{tikzpicture}
+\end{english}
+\end{center}
+
+\textbf{ب.} عناوين الفئات وصفاتها (دون تكرار \textenglish{num} في \textenglish{SpecialT}):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Trainer
+{
+    private string name;
+    private int wid;
+}
+public class Training
+{
+    protected int num;
+}
+public class SpecialT : Training
+{
+    private Trainer trainer;
+    private int time;
+}
+public class Client
+{
+    private string id;
+    private string name;
+    private Training[] visits;
+}
+public class Management
+{
+    private Trainer[] staff;
+    private Client[] clients;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $15$ امتحان $\mathrm{899381}$ موعد خاص سنة $2020$ - فرع ج ود}{سؤال 15 امتحان 899381 موعد خاص سنة 2020 - فرع ج ود}]
+\textbf{ج.} عمليّة داخليّة في الفئة \textenglish{Client} تعيد مجموع دقائق التمرينات الخاصّة:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public int TotalSpecialTime()
+{
+    int sum = 0;
+    for (int i = 0; i < this.visits.Length; i++)
+    {
+        if (this.visits[i] != null && this.visits[i] is SpecialT)
+        {
+            sum += ((SpecialT)this.visits[i]).GetTime();
+        }
+    }
+    return sum;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\textbf{د.} عمليّة داخليّة في الفئة \textenglish{Management} تعيد عدد الزبائن الذين تمرّنوا تمرينًا خاصًّا مرّة واحدة على الأقلّ:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public int CountSpecialClients()
+{
+    int count = 0;
+    for (int i = 0; i < this.clients.Length; i++)
+    {
+        if (this.clients[i] != null && this.clients[i].TotalSpecialTime() > 0)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

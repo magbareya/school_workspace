@@ -1,0 +1,168 @@
+﻿\documentclass[14pt]{extarticle}
+\input{../../../scripts/tex_preamble.tex}
+
+\ifwithsols
+\title{حل ورقة تمرّن $1$: أساسيات التوريث، المخطّط الهرميّ، والعمليات البنائية}
+\else
+\title{ورقة تمرّن $1$: أساسيات التوريث، المخطّط الهرميّ، والعمليات البنائية}
+\fi
+
+\begin{document}
+\maketitle
+
+\section*{السؤال الأوّل: نادي اللياقة البدنيّة (بنمط البجروت)}
+
+يدير نادٍ رياضيّ منظومة اشتراكات للأعضاء، ويعرّف الفئات الأربع التالية:
+\begin{itemize}[itemsep=0.35em]
+    \item الفئة \textenglish{Address}: تمثّل عنوان السكن، ولها الصفتان \textenglish{city} (اسم البلدة، من نمط \textenglish{string}) و \textenglish{street} (اسم الشارع، من نمط \textenglish{string}). افترض أنّ لهذه الفئة عمليّة بنائية تتلقّى الصفتين، وعمليّة بنائية ناسخة، وعمليّة \textenglish{ToString}.
+    \item الفئة \textenglish{Member}: تمثّل مشتركًا عاديًّا في النادي، ولها الصفات:
+    \begin{itemize}[itemsep=0.2em]
+        \item \textenglish{id} — رقم المشترك التسلسليّ (من نمط \textenglish{int})، يُحدَّد تلقائيًّا ابتداءً من $1001$ ويزداد بـ $1$ لكل مشترك جديد يُنشأ عبر العمليّة البنائية العاديّة (باستخدام صفة \textenglish{static}).
+        \item \textenglish{name} — اسم المشترك (من نمط \textenglish{string}).
+        \item \textenglish{baseFee} — رسوم الاشتراك الشهريّة الأساسيّة (من نمط \textenglish{double}).
+        \item \textenglish{address} — عنوان المشترك (من نمط \textenglish{Address}).
+    \end{itemize}
+    \item الفئة \textenglish{StudentMember}: ترث من \textenglish{Member} وتمثّل مشتركًا طالبًا، ولها صفتان إضافيّتان: \textenglish{schoolName} (اسم المدرسة، من نمط \textenglish{string}) و \textenglish{discountPercent} (نسبة الخصم، عدد صحيح من نمط \textenglish{int} بين $0$ و $100$).
+    \item الفئة \textenglish{VipMember}: ترث من \textenglish{Member} وتمثّل مشتركًا متميّزًا، ولها صفتان إضافيّتان: \textenglish{personalTrainings} (عدد التدريبات الشخصيّة في الشهر، من نمط \textenglish{int}) و \textenglish{trainingCost} (تكلفة التدريب الشخصيّ الواحد، من نمط \textenglish{double}).
+\end{itemize}
+
+أجب عن الفروع التالية:
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1em]
+    \item[\textbf{أ.}] ارسم المخطّط الهرميّ الذي يصف علاقة التوريث والاحتواء بين الفئات الأربع.
+    \filbreak
+    \item[\textbf{ب.}] اكتب تعريف الفئة \textenglish{Member}، وصفاتها، وعمليّتها البنائية التي تتلقّى \textenglish{name} و \textenglish{baseFee} و \textenglish{address} (احرص على عدم خلق تشارك في المؤشر مع كائن العنوان المُرسَل)، وكذلك العمليّة البنائية الناسخة للفئة \textenglish{Member} (التي تنسخ جميع الصفات بما في ذلك رقم المشترك \textenglish{id}).
+    \filbreak
+    \item[\textbf{ج.}] اكتب تعريف الفئة \textenglish{StudentMember}، وعمليّتها البنائية، والعمليّة الداخليّة \textenglish{GetFinalFee} التي تعيد رسوم الاشتراك النهائيّة بعد الخصم. وضّح لماذا يُفضَّل تعريف الصفة \textenglish{baseFee} في الفئة \textenglish{Member} بإذن الوصول \textenglish{protected} بدلاً من \textenglish{private}.
+    \filbreak
+    \item[\textbf{د.}] اكتب تعريف الفئة \textenglish{VipMember}، وعمليّتها البنائية، والعمليّة الداخليّة \textenglish{GetFinalFee} (الرسوم الأساسيّة مضافًا إليها تكلفة جميع التدريبات الشخصيّة)، وكذلك العمليّة \textenglish{ToString} التي تعيد تفاصيل المشترك الموروثة مضافًا إليها عدد التدريبات الشخصيّة (استعن بعمليّة \textenglish{ToString} في الفئة الأب).
+    \filbreak
+\end{enumerate}
+
+\ifwithsols
+\begin{boxSolution}[حل السؤال الأوّل - فرع أ وب]
+\textbf{أ.} المخطّط الهرميّ للفئات (توريث + احتواء):
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    classbox/.style={rectangle, draw, thick, minimum width=2.8cm, minimum height=0.75cm, font=\ttfamily\bfseries},
+    inherit/.style={-{Triangle[open, length=2.6mm, width=2.6mm]}, thick, shorten >=1pt},
+    contain/.style={-{Diamond[length=3.2mm, width=2.2mm]}, thick}
+]
+    \node[classbox] (member) at (0, 0) {Member};
+    \node[classbox] (addr) at (4.4, 0) {Address};
+    \node[classbox] (stu) at (-2.4, -1.7) {StudentMember};
+    \node[classbox] (vip) at (2.4, -1.7) {VipMember};
+
+    \draw[contain] (addr.west) -- (member.east);
+    \draw[inherit] (stu.north) -- ([xshift=-0.5cm]member.south);
+    \draw[inherit] (vip.north) -- ([xshift=0.5cm]member.south);
+\end{tikzpicture}
+\end{english}
+\end{center}
+
+\textbf{ب.} الفئة \textenglish{Member}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Member
+{
+    private static int nextId = 1001;
+    protected int id;
+    protected string name;
+    protected double baseFee;
+    protected Address address;
+
+    public Member(string name, double baseFee, Address address)
+    {
+        this.id = nextId;
+        nextId++;
+        this.name = name;
+        this.baseFee = baseFee;
+        this.address = new Address(address);
+    }
+
+    public Member(Member other)
+    {
+        this.id = other.id;
+        this.name = other.name;
+        this.baseFee = other.baseFee;
+        this.address = new Address(other.address);
+    }
+
+    public override string ToString()
+    {
+        return "ID: " + this.id + ", Name: " + this.name
+            + ", BaseFee: " + this.baseFee + ", Address: " + this.address;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[حل السؤال الأوّل - فرع ج ود]
+\textbf{ج.} الفئة \textenglish{StudentMember}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class StudentMember : Member
+{
+    private string schoolName;
+    private int discountPercent;
+
+    public StudentMember(string name, double baseFee, Address address,
+        string schoolName, int discountPercent)
+        : base(name, baseFee, address)
+    {
+        this.schoolName = schoolName;
+        this.discountPercent = discountPercent;
+    }
+
+    public double GetFinalFee()
+    {
+        return this.baseFee * (1 - this.discountPercent / 100.0);
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{توضيح أذونات الوصول:} تعريف \textenglish{baseFee} بـ \textenglish{protected} يسمح للفئات الابنة (\textenglish{StudentMember} و \textenglish{VipMember}) بالوصول المباشر إلى الصفة داخل عمليّاتها، بينما تبقى محميّة من التعديل الخارجيّ من فئات أخرى خارج سلسلة التوريث.
+
+\textbf{د.} الفئة \textenglish{VipMember}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class VipMember : Member
+{
+    private int personalTrainings;
+    private double trainingCost;
+
+    public VipMember(string name, double baseFee, Address address,
+        int personalTrainings, double trainingCost)
+        : base(name, baseFee, address)
+    {
+        this.personalTrainings = personalTrainings;
+        this.trainingCost = trainingCost;
+    }
+
+    public double GetFinalFee()
+    {
+        return this.baseFee + this.personalTrainings * this.trainingCost;
+    }
+
+    public override string ToString()
+    {
+        return base.ToString() + ", Trainings: " + this.personalTrainings;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak
+
+\input{../../../bagrut_questions/oop/oop1_2024_899271_16.tex}
+
+\end{document}

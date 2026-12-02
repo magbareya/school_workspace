@@ -1,0 +1,154 @@
+\documentclass[14pt]{extarticle}
+\input{../../../scripts/tex_preamble.tex}
+
+\ifwithsols
+\title{حل وظيفة بيتيّة $2$: العمليات البنائية الناسخة، الصفة الساكنة، ومخطّط الكائنات}
+\else
+\title{وظيفة بيتيّة $2$: العمليات البنائية الناسخة، الصفة الساكنة، ومخطّط الكائنات}
+\fi
+
+\begin{document}
+\maketitle
+
+أمامك الفئتان \textenglish{PrintJob} و \textenglish{ColorPrintJob} اللتان تمثّلان طلبات طباعة في مطبعة:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class PrintJob
+{
+    public const double BASE_PAGE_COST = 0.5;
+    protected static int totalJobs = 0;
+    protected int jobId;
+    protected int pages;
+
+    public PrintJob()
+    {
+        totalJobs++;
+        this.jobId = totalJobs;
+        this.pages = 10;
+    }
+
+    public PrintJob(int pages)
+    {
+        totalJobs++;
+        this.jobId = totalJobs;
+        this.pages = pages;
+    }
+
+    public PrintJob(PrintJob other)
+    {
+        totalJobs++;
+        this.jobId = totalJobs;
+        this.pages = other.pages;
+    }
+
+    public static int GetTotalJobs()
+    {
+        return totalJobs;
+    }
+}
+
+public class ColorPrintJob : PrintJob
+{
+    private int inkLevel;
+
+    public ColorPrintJob(int pages, int inkLevel) : base(pages)
+    {
+        this.inkLevel = inkLevel;
+    }
+
+    public ColorPrintJob(PrintJob other) : base(other)
+    {
+        this.inkLevel = 100;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+أجب عن الفروع التالية:
+\begin{enumerate}[itemsep=1em]
+    \item[\textbf{أ.}] تتبّع تنفيذ قطعة الكود التالية، وارسم مخطّط الكائنات التي تكوّنت في الذاكرة (اذكر لكلّ كائن نمطه الفعلي وقيم جميع صفاته الموروثة والخاصّة)، واكتب قيمة \textenglish{PrintJob.GetTotalJobs()} في النهاية:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+PrintJob j1 = new PrintJob();
+PrintJob j2 = new PrintJob(40);
+ColorPrintJob c1 = new ColorPrintJob(25, 80);
+ColorPrintJob c2 = new ColorPrintJob(j2);
+PrintJob j3 = new PrintJob(c1);
+\end{minted}
+\end{english}
+\end{boxCode}
+    \filbreak
+    \item[\textbf{ب.}] أضف إلى الفئة \textenglish{ColorPrintJob} عمليّة بنائية افتراضية بلا معطيات تهيّئ عدد الصفحات بـ $10$ (عبر استدعاء بنائية الأب الافتراضية) و\textenglish{inkLevel} بـ $50$، وكذلك عمليّة بنائية ناسخة تتلقّى كائنًا من نمط \textenglish{ColorPrintJob} وتنسخ جميع الصفات.
+    \filbreak
+    \item[\textbf{ج.}] إذا حذفنا العمليّة البنائية الافتراضية \textenglish{public PrintJob()} من الفئة \textenglish{PrintJob}، هل يبقى تعريف العمليّة البنائية الافتراضية التي كتبتَها في \textenglish{ColorPrintJob} سليمًا؟ فسّر إجابتك.
+    \filbreak
+\end{enumerate}
+
+\ifwithsols
+\begin{boxSolution}[حل وظيفة بيتيّة $2$ - فرع أ]
+\textbf{أ.} الكائنات التي تكوّنت في الذاكرة (وقيمة \textenglish{PrintJob.GetTotalJobs()} النهائيّة هي $5$):
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    obj/.style={rectangle, draw, thick, align=left, font=\ttfamily\footnotesize, inner sep=4pt, minimum width=2.2cm}
+]
+    \node (v1) at (0, 1.3) {\textbf{j1}};
+    \node[obj] (o1) at (0, 0) {\textbf{PrintJob}\\jobId = 1\\pages = 10};
+    \draw[->, thick] (v1) -- (o1);
+
+    \node (v2) at (2.7, 1.3) {\textbf{j2}};
+    \node[obj] (o2) at (2.7, 0) {\textbf{PrintJob}\\jobId = 2\\pages = 40};
+    \draw[->, thick] (v2) -- (o2);
+
+    \node (v3) at (5.5, 1.3) {\textbf{c1}};
+    \node[obj] (o3) at (5.5, -0.15) {\textbf{ColorPrintJob}\\jobId = 3\\pages = 25\\inkLevel = 80};
+    \draw[->, thick] (v3) -- (o3);
+
+    \node (v4) at (8.5, 1.3) {\textbf{c2}};
+    \node[obj] (o4) at (8.5, -0.15) {\textbf{ColorPrintJob}\\jobId = 4\\pages = 40\\inkLevel = 100};
+    \draw[->, thick] (v4) -- (o4);
+
+    \node (v5) at (11.5, 1.3) {\textbf{j3}};
+    \node[obj] (o5) at (11.5, 0) {\textbf{PrintJob}\\jobId = 5\\pages = 25};
+    \draw[->, thick] (v5) -- (o5);
+\end{tikzpicture}
+\end{english}
+\end{center}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[حل وظيفة بيتيّة $2$ - فرع ب وج]
+\textbf{ب.} العمليّتان البنائيتان المطلوبتان في \textenglish{ColorPrintJob}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public ColorPrintJob() : base()
+{
+    this.inkLevel = 50;
+}
+
+public ColorPrintJob(ColorPrintJob other) : base(other)
+{
+    this.inkLevel = other.inkLevel;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\textbf{ج.} \textbf{لا، سينتج خطأ في التجميع:} لأنّ \textenglish{ColorPrintJob()} تستدعي \textenglish{: base()} (البنائية الافتراضية للأب)، وبما أنّه توجد في \textenglish{PrintJob} عمليّات بنائية أخرى بمعطيات، فإنّ حذف \textenglish{PrintJob()} لا يعيد بناءً افتراضيًّا تلقائيًّا، فيفشل التجميع ما لم نغيّر الاستدعاء إلى \textenglish{: base(10)}.
+\end{boxSolution}
+\fi\filbreak
+
+\vspace{1cm}
+\begin{flushleft}
+أرجو لكم وقتًا ممتعًا.
+
+الأستاذ محمود اغبارية.
+\end{flushleft}
+
+\end{document}

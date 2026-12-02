@@ -1,0 +1,120 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $22$ امتحان $\mathrm{899205}$ سنة $2016$}{سؤال 22 امتحان 899205 سنة 2016}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop5_2016_899205_22.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $22$ امتحان $\mathrm{899205}$ سنة $2016$ - فرع أ}{سؤال 22 امتحان 899205 سنة 2016 - فرع أ}]
+\textbf{أ.} المخطّط الهرميّ للفئات وواجهة التطبيق \textenglish{ILayEggs} (الفئة \textenglish{Reptile} والفئة \textenglish{Platypus} تطبّقان \textenglish{ILayEggs}):
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    classbox/.style={rectangle, draw, thick, minimum width=2.2cm, minimum height=0.68cm, font=\ttfamily\bfseries\small, align=center},
+    inherit/.style={-{Triangle[open, length=2.4mm, width=2.4mm]}, thick, shorten >=1pt},
+    impl/.style={dashed, -{Triangle[open, length=2.4mm, width=2.4mm]}, thick, shorten >=1pt}
+]
+    \node[classbox] (animal) at (0, 0) {Animal};
+    \node[classbox] (mammal) at (-2.4, -1.4) {Mammal};
+    \node[classbox] (reptile) at (2.4, -1.4) {Reptile};
+    \node[classbox] (eggs) at (6.0, -1.4) {\scriptsize\guillemotleft interface\guillemotright\\ ILayEggs};
+    \node[classbox] (lion) at (-3.8, -2.9) {Lion};
+    \node[classbox] (plat) at (-1.0, -2.9) {Platypus};
+    \node[classbox] (snake) at (1.6, -2.9) {Snake};
+    \node[classbox] (turtle) at (4.2, -2.9) {Turtle};
+
+    \draw[inherit] (mammal.north) -- ([xshift=-0.4cm]animal.south);
+    \draw[inherit] (reptile.north) -- ([xshift=0.4cm]animal.south);
+    \draw[inherit] (lion.north) -- ([xshift=-0.4cm]mammal.south);
+    \draw[inherit] (plat.north) -- ([xshift=0.4cm]mammal.south);
+    \draw[inherit] (snake.north) -- ([xshift=-0.3cm]reptile.south);
+    \draw[inherit] (turtle.north) -- ([xshift=0.4cm]reptile.south);
+    \draw[impl] (reptile.east) -- (eggs.west);
+    \draw[impl] (plat.south) -- ++(0,-0.45) -| (eggs.south);
+\end{tikzpicture}
+\end{english}
+\end{center}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $22$ امتحان $\mathrm{899205}$ سنة $2016$ - فرع ب}{سؤال 22 امتحان 899205 سنة 2016 - فرع ب}]
+\textbf{ب.} عناوين الفئات وواجهة التطبيق وصفاتها وعناوين عمليّاتها:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public interface ILayEggs
+{
+    int GetNumOfEggs();
+}
+public class Animal
+{
+    protected string name;
+    public virtual void Move() { }
+    public virtual void Turn() { }
+    public virtual string Details() { return "Animal"; }
+}
+public class Mammal : Animal { }
+public class Reptile : Animal, ILayEggs
+{
+    protected int numOfEggs;
+    public int GetNumOfEggs() { return this.numOfEggs; }
+}
+public class Lion : Mammal { }
+public class Platypus : Mammal, ILayEggs
+{
+    private int numOfEggs;
+    public int GetNumOfEggs() { return this.numOfEggs; }
+}
+public class Snake : Reptile { }
+public class Turtle : Reptile { }
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $22$ امتحان $\mathrm{899205}$ سنة $2016$ - فرع ج ود}{سؤال 22 امتحان 899205 سنة 2016 - فرع ج ود}]
+\textbf{ج.} تطبيق العمليّة \textenglish{Details()} في الفئات الأربع باستخدام \textenglish{virtual}/\textenglish{override} و \textenglish{base.Details()}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// In class Animal:
+public virtual string Details() { return "Animal"; }
+
+// In class Mammal:
+public override string Details() { return base.Details() + " , Mammal"; }
+
+// In class Lion:
+public override string Details()
+{
+    return base.Details() + " , Lion , " + this.name;
+}
+
+// In class Platypus:
+public override string Details()
+{
+    return base.Details() + " , Platypus , " + this.name;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\textbf{د.} يكفي تطبيق العمليّة \textenglish{ToString()} مرّة واحدة فقط في الفئة \textenglish{Animal}، فترثها جميع الفئات وتتعامل بتعدّد الأشكال مع الواجهة \textenglish{ILayEggs}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// In class Animal:
+public override string ToString()
+{
+    if (this is ILayEggs)
+    {
+        return this.Details() + " Number of eggs "
+            + ((ILayEggs)this).GetNumOfEggs();
+    }
+    return this.Details();
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

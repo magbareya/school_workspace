@@ -1,0 +1,31 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $23$ امتحان $\mathrm{899205}$ سنة $2015$}{سؤال 23 امتحان 899205 سنة 2015}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop5_2015_899205_23.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $23$ امتحان $\mathrm{899205}$ سنة $2015$ - فرع أ وب}{سؤال 23 امتحان 899205 سنة 2015 - فرع أ وب}]
+\textbf{أ.} تتبّع الكائنات في المصفوفة \textenglish{things} وقيمها:
+\begin{itemize}[itemsep=0.25em]
+    \item \textenglish{things[0]}: كائن \textenglish{A} ($a = 2$) $\leftarrow$ \textenglish{Value()} تعيد $2$.
+    \item \textenglish{things[1]}: كائن \textenglish{B} ($a = \text{things}[0]$، $b = \text{things}[0]$) $\leftarrow$ \textenglish{Value()} تعيد $2 + 2 = 4$.
+    \item \textenglish{things[2]}: كائن \textenglish{C} ($a = \text{things}[0]$، $b = \text{things}[1]$) $\leftarrow$ \textenglish{Value()} تعيد $2 \times 4 = 8$.
+    \item \textenglish{things[3]}: مؤشّر لنفس الكائن في \textenglish{things[2]} $\leftarrow$ \textenglish{Value()} تعيد $8$.
+    \item \textenglish{things[4]}: كائن \textenglish{D} (\textenglish{things}، $\text{limit} = 4$) $\leftarrow$ \textenglish{Value()} تجمع الحدود $0$--$3$: $2 + 4 + 8 + 8 = 22$.
+\end{itemize}
+
+\textbf{المُخرَج النهائي:}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{text}
+2
+4
+8
+8
+22
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\textbf{ب.} عند استبدال السطر بـ \textenglish{things[4] = new D(things, 5);}، فإنّ الحلقة في \textenglish{D.Value()} ستصل إلى المؤشّر $i = 4$ وتستدعي \textenglish{this.things[4].Value()} أي تستدعي نفسها من جديد إلى ما لا نهاية (\textbf{تراجع لا نهائي})، ممّا يؤدّي إلى \textbf{خطأ في زمن التشغيل} (تجاوز المكدس \textenglish{StackOverflowException}) بعد طباعة الأعداد $2$، $4$، $8$، $8$.
+\end{boxSolution}
+\fi\filbreak

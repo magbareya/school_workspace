@@ -1,0 +1,39 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $21$ امتحان $\mathrm{899205}$ سنة $2016$}{سؤال 21 امتحان 899205 سنة 2016}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop5_2016_899205_21.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $21$ امتحان $\mathrm{899205}$ سنة $2016$ - فرع أ}{سؤال 21 امتحان 899205 سنة 2016 - فرع أ}]
+\textbf{أ.} فحص حدوث خطأ في التجميع في كل حالة:
+\begin{enumerate}[label=\textbf{(\arabic*)}, itemsep=0.3em]
+    \item \textbf{نعم، ينتج خطأ في التجميع:} النمط الساكن للمُعطى \textenglish{g} هو \textenglish{Object}، والفئة \textenglish{Object} لا تحتوي على العمليّة \textenglish{Foo()}.
+    \item \textbf{نعم، ينتج خطأ في التجميع:} النمط الساكن للمُعطى \textenglish{g} هو \textenglish{B}، لكنّ العمليّة \textenglish{Foo()} عُرّفت في الأبناء \textenglish{X, Y, Z} فقط ولم تُعرّف في الفئة \textenglish{B}.
+    \item \textbf{لا ينتج خطأ في التجميع (سليم):} النمط الساكن لـ \textenglish{g} هو \textenglish{B}، والعمليّة \textenglish{Foo()} معرّفة في الفئة \textenglish{B}.
+    \item \textbf{نعم، ينتج خطأ في التجميع:} النمط الساكن للمُعطى \textenglish{g} هو \textenglish{Object}، والفئة \textenglish{Object} لا تحتوي على العمليّة \textenglish{Foo()}.
+\end{enumerate}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $21$ امتحان $\mathrm{899205}$ سنة $2016$ - فرع ب}{سؤال 21 امتحان 899205 سنة 2016 - فرع ب}]
+\textbf{ب.} تعريف الفئة \textenglish{Artist} وصفاتها وعناوين عمليّاتها التي توجبها الفئة \textenglish{Singer} وواجهة التطبيق \textenglish{IPerform} (لاحظ وجوب وجود \textenglish{public int Train()} في \textenglish{Artist} لأنّ \textenglish{Singer} تطبّق \textenglish{IPerform} ولم تطبّق \textenglish{Train()} بنفسها):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Artist
+{
+    public static int num;
+
+    public Artist(double sal, string name) { }
+    public Artist(double d, string s1, string s2) { }
+
+    protected double Price() { return 0; }
+    public virtual double Calc(double d) { return 0; }
+    public virtual void Print() { }
+    public int Train() { return 0; }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

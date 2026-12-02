@@ -1,0 +1,109 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2020$}{سؤال 16 امتحان 899381 سنة 2020}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop3_2020_899381a_16.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2020$ - فرع أ}{سؤال 16 امتحان 899381 سنة 2020 - فرع أ}]
+\textbf{أ.} المخطّط الهرميّ للفئات (الفئات \textenglish{UnionMember} و \textenglish{Technician} و \textenglish{Supervisor} ترث من \textenglish{Employee}، والفئة \textenglish{Supervisor} تحوي أيضًا مصفوفة من \textenglish{Employee}):
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    classbox/.style={rectangle, draw, thick, minimum width=2.5cm, minimum height=0.72cm, font=\ttfamily\bfseries},
+    inherit/.style={-{Triangle[open, length=2.6mm, width=2.6mm]}, thick, shorten >=1pt},
+    contain/.style={-{Diamond[length=3.2mm, width=2.2mm]}, thick}
+]
+    \node[classbox] (emp) at (0, 0) {Employee};
+    \node[classbox] (union) at (-3.4, -1.8) {UnionMember};
+    \node[classbox] (tech) at (0, -1.8) {Technician};
+    \node[classbox] (sup) at (3.4, -1.8) {Supervisor};
+
+    \draw[inherit] (union.north) -- ([xshift=-0.6cm]emp.south);
+    \draw[inherit] (tech.north) -- (emp.south);
+    \draw[inherit] ([xshift=-0.3cm]sup.north) -- ([xshift=0.5cm]emp.south);
+    \draw[contain] (emp.east) -| ([xshift=0.3cm]sup.north);
+\end{tikzpicture}
+\end{english}
+\end{center}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2020$ - فرع ب}{سؤال 16 امتحان 899381 سنة 2020 - فرع ب}]
+\textbf{ب.} عناوين الفئات الأربع وصفاتها والعمليّة \textenglish{GetScore()}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Employee
+{
+    protected int seniority;
+    public virtual int GetScore()
+    {
+        return 4 + this.seniority;
+    }
+}
+public class UnionMember : Employee
+{
+    private int unionYears;
+    public override int GetScore()
+    {
+        return 2 * base.GetScore() + 2 * this.unionYears;
+    }
+}
+public class Technician : Employee
+{
+    private int computers;
+    public override int GetScore()
+    {
+        return base.GetScore() + this.computers;
+    }
+}
+public class Supervisor : Employee
+{
+    private Employee[] team; // length 15
+    public override int GetScore()
+    {
+        int sum = base.GetScore();
+        for (int i = 0; i < this.team.Length; i++)
+        {
+            if (this.team[i] != null)
+            {
+                sum += this.team[i].GetScore();
+            }
+        }
+        return sum;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2020$ - فرع ج}{سؤال 16 امتحان 899381 سنة 2020 - فرع ج}]
+\textbf{ج.} تطبيق العمليّة الخارجيّة \textenglish{IsAccepted(Object[] arr)} (أعضاء اللجنة والمسؤولون يعارضون، وبقيّة العاملين — العاديّون والفنّيّون — يؤيّدون):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsAccepted(Object[] arr)
+{
+    int forSum = 0;
+    int againstSum = 0;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (arr[i] is UnionMember || arr[i] is Supervisor)
+        {
+            againstSum += ((Employee)arr[i]).GetScore();
+        }
+        else if (arr[i] is Employee)
+        {
+            forSum += ((Employee)arr[i]).GetScore();
+        }
+    }
+    return forSum > againstSum;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

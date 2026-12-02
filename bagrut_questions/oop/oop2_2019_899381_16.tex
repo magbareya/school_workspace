@@ -1,0 +1,60 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2019$}{سؤال 16 امتحان 899381 سنة 2019}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop2_2019_899381_16.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2019$ - فرع أ}{سؤال 16 امتحان 899381 سنة 2019 - فرع أ}]
+\textbf{أ.} المخطّط الهرميّ بين الفئات \textenglish{First} و \textenglish{Second} و \textenglish{Third} (الفئة \textenglish{Second} ترث من \textenglish{First} وكذلك تحوي كائنًا من نمط \textenglish{First}، والفئة \textenglish{Third} تحوي مصفوفة من نمط \textenglish{First}):
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    classbox/.style={rectangle, draw, thick, minimum width=2.4cm, minimum height=0.75cm, font=\ttfamily\bfseries},
+    inherit/.style={-{Triangle[open, length=2.6mm, width=2.6mm]}, thick, shorten >=1pt},
+    contain/.style={-{Diamond[length=3.2mm, width=2.2mm]}, thick}
+]
+    \node[classbox] (first) at (0, 0) {First};
+    \node[classbox] (third) at (4.4, 0) {Third};
+    \node[classbox] (second) at (0, -1.9) {Second};
+
+    \draw[inherit] ([xshift=-0.4cm]second.north) -- ([xshift=-0.4cm]first.south);
+    \draw[contain] ([xshift=0.4cm]first.south) -- ([xshift=0.4cm]second.north);
+    \draw[contain] (first.east) -- (third.west);
+\end{tikzpicture}
+\end{english}
+\end{center}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $16$ امتحان $\mathrm{899381}$ سنة $2019$ - فرع ب}{سؤال 16 امتحان 899381 سنة 2019 - فرع ب}]
+\textbf{ب. (1)} محتوى جميع الكائنات التي تكوّنت (مع \textenglish{First.count = 4}):
+\begin{itemize}[itemsep=0.25em]
+    \item \textenglish{f1}: كائن من نمط \textenglish{First}، الصفة \textenglish{str = "One"} (ثم تتغيّر إلى \textenglish{"Five"} بعد \textenglish{f1.SetStr("Five")}).
+    \item \textenglish{f2}: كائن من نمط \textenglish{First}، الصفة \textenglish{str = "Two"}.
+    \item \textenglish{f3}: كائن من نمط \textenglish{First}، الصفة \textenglish{str = "CopyTwo"}.
+    \item \textenglish{s1}: كائن من نمط \textenglish{Second}، الصفة الموروثة \textenglish{str = "CopyOne"}، والصفة \textenglish{f} تشير إلى الكائن \textenglish{f3}.
+    \item \textenglish{t}: كائن من نمط \textenglish{Third}، الصفة \textenglish{curr = 3}، والمصفوفة \textenglish{arr} بطول $4$ تحوي \textenglish{[f1, f2, s1, null]}.
+\end{itemize}
+
+\textbf{ب. (2)} المُخرَج النهائي للعمليّة \textenglish{Main}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{text}
+4
+FirstOne
+FirstTwo
+Second
+FirstCopyOne
+FirstCopyTwo
+ ----------
+4
+FirstFive
+FirstTwo
+Second
+FirstCopyOne
+FirstCopyTwo
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

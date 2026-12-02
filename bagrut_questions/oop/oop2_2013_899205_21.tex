@@ -1,0 +1,26 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $21$ امتحان $\mathrm{899205}$ سنة $2013$}{سؤال 21 امتحان 899205 سنة 2013}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop2_2013_899205_21.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $21$ امتحان $\mathrm{899205}$ سنة $2013$ - فرع أ وب}{سؤال 21 امتحان 899205 سنة 2013 - فرع أ وب}]
+\textbf{أ.}
+\begin{enumerate}[label=\textbf{(\arabic*)}, itemsep=0.35em]
+    \item الآليّة التي تمكّن عمليّتين بنفس الاسم في نفس الفئة هي \textbf{التحميل الزائد للعمليّات} (اختلاف في عدد المعطيات أو في أنماطها).
+    \item \textbf{نعم}، يمكن إضافة عمليّة بنائية ثالثة بتوقيع مختلف، مثل عمليّة بنائية افتراضية \textenglish{public Node()} أو عمليّة بنائية ناسخة \textenglish{public Node(Node<T> other)} أو \textenglish{public Node(Node<T> next, T x)}.
+\end{enumerate}
+
+\textbf{ب.} لبناء السلسلة بحيث يكون المُخرَج من اليسار إلى اليمين \textenglish{1\$2\$\#3\#\$4\$5}، نبني العُقَد من النهاية ($5$) نحو البداية ($1$):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Node<int> nd = new Node<int>(5);          // (i)
+nd = new Node1<int>(4, nd);               // (ii)
+nd = new Node2<int>(3, nd);               // (iii)
+nd = new Node1<int>(2, nd);               // (iv)
+nd = new Node<int>(1, nd);                // (v)
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak

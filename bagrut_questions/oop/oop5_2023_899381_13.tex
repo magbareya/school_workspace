@@ -1,0 +1,128 @@
+\def\bagrutTocEntry{\phantomsection\addcontentsline{toc}{subsection}{\texorpdfstring{سؤال $13$ امتحان $\mathrm{899381}$ سنة $2023$}{سؤال 13 امتحان 899381 سنة 2023}}\global\let\bagrutTocEntry\relax}%
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}\bagrutTocEntry}]{../../../bagrut_questions/oop/oop5_2023_899381_13.pdf}
+
+
+\ifwithsols
+\begin{boxSolution}[\texorpdfstring{سؤال $13$ امتحان $\mathrm{899381}$ سنة $2023$ - فرع أ (1)}{سؤال 13 امتحان 899381 سنة 2023 - فرع أ (1)}]
+\textbf{أ. (1)} المخطّط الهرميّ للفئات وواجهة التطبيق:
+\begin{itemize}[itemsep=0.25em]
+    \item الفئات \textenglish{Cash} و \textenglish{App} و \textenglish{Credit} تطبّق واجهة التطبيق \textenglish{IPayment} (سهم متقطّع برأس مثلّث فارغ).
+    \item الفئة \textenglish{Reservation} تحوي مصفوفة من \textenglish{IPayment}، والفئة \textenglish{Restaurant} تحوي مصفوفة من \textenglish{Reservation}.
+\end{itemize}
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    classbox/.style={rectangle, draw, thick, minimum width=2.4cm, minimum height=0.75cm, font=\ttfamily\bfseries, align=center},
+    impl/.style={dashed, -{Triangle[open, length=2.6mm, width=2.6mm]}, thick, shorten >=1pt},
+    contain/.style={-{Diamond[length=3.2mm, width=2.2mm]}, thick}
+]
+    \node[classbox] (ipay) at (0, 0) {\guillemotleft interface\guillemotright\\ IPayment};
+    \node[classbox] (res) at (4.4, 0) {Reservation};
+    \node[classbox] (rest) at (8.4, 0) {Restaurant};
+    \node[classbox] (cash) at (-2.8, -1.8) {Cash};
+    \node[classbox] (app) at (0, -1.8) {App};
+    \node[classbox] (cred) at (2.8, -1.8) {Credit};
+
+    \draw[impl] (cash.north) -- ([xshift=-0.5cm]ipay.south);
+    \draw[impl] (app.north) -- (ipay.south);
+    \draw[impl] (cred.north) -- ([xshift=0.5cm]ipay.south);
+    \draw[contain] (ipay.east) -- (res.west);
+    \draw[contain] (res.east) -- (rest.west);
+\end{tikzpicture}
+\end{english}
+\end{center}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $13$ امتحان $\mathrm{899381}$ سنة $2023$ - فرع أ (2)}{سؤال 13 امتحان 899381 سنة 2023 - فرع أ (2)}]
+\textbf{أ. (2)} تطبيق العمليّة \textenglish{GetPrice} في الفئات الثلاث التي تطبّق \textenglish{IPayment}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// In class Cash:
+public double GetPrice()
+{
+    return this.sum;
+}
+
+// In class App:
+public double GetPrice()
+{
+    return this.sum * 1.015;
+}
+
+// In class Credit:
+public double GetPrice()
+{
+    if (this.numOfPayments > 1)
+    {
+        return this.sum * 1.02 + 2;
+    }
+    return this.sum * 1.02;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $13$ امتحان $\mathrm{899381}$ سنة $2023$ - فرع ب}{سؤال 13 امتحان 899381 سنة 2023 - فرع ب}]
+\textbf{ب.} العمليّة \textenglish{CashTotal} في الفئة \textenglish{Reservation} تمسح مصفوفة \textenglish{payments} وتجمع المبالغ المدفوعة نقدًا (\textenglish{Cash}):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public double CashTotal()
+{
+    double total = 0;
+    for (int i = 0; i < this.payments.Length; i++)
+    {
+        if (this.payments[i] != null && this.payments[i] is Cash)
+        {
+            total += this.payments[i].GetPrice();
+        }
+    }
+    return total;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[\texorpdfstring{سؤال $13$ امتحان $\mathrm{899381}$ سنة $2023$ - فرع ج}{سؤال 13 امتحان 899381 سنة 2023 - فرع ج}]
+\textbf{ج.} التعديلات المطلوبة دون تغيير العمليّة \textenglish{PrintDetails}:
+\begin{enumerate}[itemsep=0.35em]
+    \item نضيف تعريف العمليّة \textenglish{string GetDetails();} إلى واجهة التطبيق \textenglish{IPayment}.
+    \item نطبّق العمليّة \textenglish{GetDetails()} في كل فئة من الفئات التي تطبّق الواجهة (\textenglish{Cash}، \textenglish{App}، \textenglish{Credit}):
+\end{enumerate}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// In interface IPayment:
+string GetDetails();
+
+// In class Cash:
+public string GetDetails()
+{
+    return "Cash";
+}
+
+// In class App:
+public string GetDetails()
+{
+    return "App: " + this.appName;
+}
+
+// In class Credit:
+public string GetDetails()
+{
+    return "Credit: " + this.numOfPayments;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{boxSolution}
+\fi\filbreak
