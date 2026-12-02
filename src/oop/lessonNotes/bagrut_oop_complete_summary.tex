@@ -9,11 +9,11 @@
 \thispagestyle{fancy}
 
 \begin{boxDef}[- هدف هذا الملخّص]
-يجمع هذا الدليل بصورةٍ واضحة ومباشرة جميع مفاهيم البرمجة الموجّهة كائنات وأفكار امتحانات البجروت في لغة \textenglish{C\#}، وفق الترتيب نفسه المُعتمد في الحصص الصفّية: الفئات والمؤشّرات والصفات الساكنة، التوريث والاحتواء والعمليات البنائية، تعدّد الأشكال وتحديد العملية المُستدعاة والأخطاء الشائعة، والفئات المجرّدة وواجهات التطبيق. صيغ الشرح بعربيةٍ سلسةٍ وواضحةٍ مدعومةٍ بالأمثلة والرسوم التوضيحية.
+يجمع هذا الدليل بصورةٍ واضحة ومباشرة جميع مفاهيم البرمجة الموجّهة كائنات وأفكار امتحانات البجروت في لغة \textenglish{C\#}، وفق الترتيب الخماسي نفسه المُعتمد في الحصص الصفّية وأوراق التمرّن: تمهيد سريع للفئات والمؤشّرات، ثمّ \textbf{أساسيات التوريث والعمليات البنائية}، \textbf{تعدّد الأشكال وإعادة تعريف العمليات}، \textbf{التحويل لأسفل وفحص النمط}، \textbf{التجميع مقابل زمن التشغيل والتحليل و\textenglish{Equals}}، وأخيرًا \textbf{واجهات التطبيق والفئات المجرّدة}.
 \end{boxDef}
 
 % ==============================================================
-\section*{الجزء الأوّل: الفئات، المؤشّرات، والصفات الساكنة}
+\section*{تمهيد: مراجعة الفئات والمؤشّرات (قبل التوريث)}
 % ==============================================================
 
 \subsection*{$1$. الفئة، التغليف (\textenglish{Get}/\textenglish{Set})، العمليات البنائية، و\textenglish{ToString()}}
@@ -110,66 +110,33 @@ public class Room
 
 \textbf{تنبيه:} المقارنة \textenglish{s1 == s2} تفحص تساوي \textbf{المؤشّرين} لا تساوي القيم. كما أنّ إنشاء مصفوفة \textenglish{new Sensor[5]} يُنشئ $5$ مؤشّراتٍ قيمتها \textenglish{null} لا $5$ كائنات.
 
-\filbreak
-\subsection*{$3$. الصفات والعمليات الساكنة والثوابت (\textenglish{static} و \textenglish{const}) في الوراثة}
-\textbf{الفكرة:} الصفة العادية تتكرّر لكلّ كائنٍ على حدة، أمّا الصفة المعرّفة بـ \textenglish{static} فتُوجد منها \textbf{نسخة واحدة فقط مشتركة} بين جميع كائنات الفئة وجميع كائنات الفئات الوارثة منها؛ ولذلك تُستعمل في البجروت كثيرًا كعدّادٍ للكائنات المُنشأة. أمّا \textenglish{const} فيُعرّف قيمةً ثابتةً لا تتغيّر، والعملية الساكنة تُستدعى عبر اسم الفئة مباشرةً (\textenglish{Device.GetTotal()}).
-
-\begin{boxCode}
-\begin{english}
-\begin{minted}{csharp}
-public class Device
-{
-    public const int WARRANTY_YEARS = 2;
-    protected static int totalDevices = 0; // Shared by Device & subclasses
-    private int id;
-    public Device()
-    {
-        totalDevices++;
-        this.id = totalDevices;
-    }
-    public static int GetTotal() { return totalDevices; } // No 'this' here
-}
-public class Phone : Device
-{
-    public Phone() : base() { }
-}
-// In Main:
-Device d1 = new Device(); // totalDevices = 1, d1.id = 1
-Phone p1  = new Phone();  // Calls base() -> totalDevices = 2, p1.id = 2
-Console.WriteLine(Device.GetTotal()); // Prints: 2
-\end{minted}
-\end{english}
-\end{boxCode}
-
-\textbf{تنبيه:} داخل عملية \textenglish{static} لا يمكن استعمال \textenglish{this} ولا الوصول إلى الصفات غير الساكنة.
-
 % ==============================================================
 \clearpage
-\section*{الجزء الثاني: التوريث، مخطّط الفئات، والعمليات البنائية}
+\section*{القسم الأوّل: أساسيات التوريث، المخطّط الهرميّ، والعمليات البنائية}
 % ==============================================================
 
-\subsection*{$4$. تصميم الهرمية: التوريث مقابل الاحتواء ومخطّط الفئات}
+\subsection*{$3$. تصميم الهرمية: التوريث مقابل الاحتواء ومخطّط الفئات}
 \textbf{الفكرة:} عند تصميم منظومةٍ مُحَوسَبةٍ نُميّز بدقّة بين علاقتين أساسيتين:
 \begin{itemize}
-    \item \textbf{التوريث (علاقة «هو نوع من»):} عندما تشترك عدّة فئاتٍ في صفاتٍ وعملياتٍ متطابقة، نجمع المشترك في فئة أبٍ واحدة وترثه الفئات الابنة عبر \textenglish{class StudentMember : Member}. يُرمز له بسهم \textbf{مثلّث فارغ} يتّجه من الابن إلى الأب.
-    \item \textbf{الاحتواء / التركيب (علاقة «يحتوي على»):} عندما تحفظ فئةٌ داخلها كائنًا أو مصفوفة كائناتٍ من فئة أخرى كصفة (مثل عضوٍ يمتلك خطّة دفع \textenglish{Plan}). يُرمز له بسهم \textbf{معيّن ممتلئ} عند الفئة الحاوية.
+    \item \textbf{التوريث (علاقة «هو نوع من»):} عندما تشترك عدّة فئاتٍ في صفاتٍ وعملياتٍ متطابقة، نجمع المشترك في فئة أبٍ واحدة وترثه الفئات الابنة عبر \textenglish{class CarInsurance : Insurance}. يُرمز له بسهم \textbf{مثلّث فارغ} يتّجه من الابن إلى الأب.
+    \item \textbf{الاحتواء / التركيب (علاقة «يحتوي على»):} عندما تحفظ فئةٌ داخلها كائنًا أو مصفوفة كائناتٍ من فئة أخرى كصفة (مثل بوليصة تأمين تحوي كائن عميل \textenglish{Customer}). يُرمز له بسهم \textbf{معيّن ممتلئ} عند الفئة الحاوية.
 \end{itemize}
 
 \begin{center}
 \begin{english}
 \begin{tikzpicture}[
-    cls/.style={rectangle, rounded corners=3pt, draw=black!80, fill=gray!6, thick, text width=3.3cm, align=center, inner sep=5pt, font=\footnotesize},
+    cls/.style={rectangle, rounded corners=3pt, draw=black!80, fill=gray!6, thick, text width=3.4cm, align=center, inner sep=5pt, font=\footnotesize},
     inh/.style={-{Triangle[open, length=3.2mm, width=2.8mm]}, thick, draw=blue!75!black},
     comp/.style={{Diamond[length=3.4mm, width=2.4mm]}-, thick, draw=teal!80!black}
 ]
-    \node[cls] (M) {\textbf{\texttt{Member}}\\[-1pt]\scriptsize\texttt{\# string id}\\\scriptsize\texttt{\# Plan plan}};
-    \node[cls, right=2.2cm of M] (P) {\textbf{\texttt{Plan}}\\[-1pt]\scriptsize\texttt{- double monthlyFee}\\\scriptsize\texttt{- int months}};
-    \node[cls, below left=1.0cm and -0.4cm of M] (S) {\textbf{\texttt{StudentMember}}\\[-1pt]\scriptsize\texttt{- double discount}};
-    \node[cls, below right=1.0cm and -0.4cm of M] (V) {\textbf{\texttt{VipMember}}\\[-1pt]\scriptsize\texttt{- int extraBooks}};
+    \node[cls] (I) {\textbf{\texttt{Insurance}}\\[-1pt]\scriptsize\texttt{\# int policyNum}\\\scriptsize\texttt{\# Customer holder}};
+    \node[cls, right=2.2cm of I] (C) {\textbf{\texttt{Customer}}\\[-1pt]\scriptsize\texttt{- string id}\\\scriptsize\texttt{- string fullName}};
+    \node[cls, below left=1.0cm and -0.4cm of I] (CI) {\textbf{\texttt{CarInsurance}}\\[-1pt]\scriptsize\texttt{- string plateNumber}};
+    \node[cls, below right=1.0cm and -0.4cm of I] (HI) {\textbf{\texttt{HomeInsurance}}\\[-1pt]\scriptsize\texttt{- double areaSqm}};
 
-    \draw[comp] (M.east) -- node[above, font=\scriptsize, text=teal!80!black]{\textarabic{احتواء}} (P.west);
-    \draw[inh] (S.north) -- node[left, xshift=-2pt, font=\scriptsize, text=blue!75!black]{\textarabic{توريث}} (M.south west);
-    \draw[inh] (V.north) -- node[right, xshift=2pt, font=\scriptsize, text=blue!75!black]{\textarabic{توريث}} (M.south east);
+    \draw[comp] (I.east) -- node[above, font=\scriptsize, text=teal!80!black]{\textarabic{احتواء}} (C.west);
+    \draw[inh] (CI.north) -- node[left, xshift=-2pt, font=\scriptsize, text=blue!75!black]{\textarabic{توريث}} (I.south west);
+    \draw[inh] (HI.north) -- node[right, xshift=2pt, font=\scriptsize, text=blue!75!black]{\textarabic{توريث}} (I.south east);
 \end{tikzpicture}
 \end{english}
 \end{center}
@@ -177,20 +144,20 @@ Console.WriteLine(Device.GetTotal()); // Prints: 2
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
-public class Plan { private double monthlyFee; private int months; }
-public class Member
+public class Customer { private string id; private string fullName; }
+public class Insurance
 {
-    protected string id;
-    protected Plan plan; // Composition (has-a)
+    protected int policyNum;
+    protected Customer holder; // Composition (has-a)
 }
-public class StudentMember : Member { private double discount; }
-public class VipMember : Member     { private int extraBooks; }
+public class CarInsurance : Insurance  { private string plateNumber; }
+public class HomeInsurance : Insurance { private double areaSqm; }
 \end{minted}
 \end{english}
 \end{boxCode}
 
 \filbreak
-\subsection*{$5$. أذونات الوصول (\textenglish{private}، \textenglish{protected}، \textenglish{public}) وتظليل الصفات}
+\subsection*{$4$. أذونات الوصول (\textenglish{private}، \textenglish{protected}، \textenglish{public}) وتظليل الصفات}
 \textbf{الفكرة:} ترث الفئة الابنة جميع صفات الأب (فهي موجودةٌ فعليًا داخل كائن الابن في الذاكرة)، لكنّها \textbf{لا تستطيع الوصول مباشرةً} إلى الصفات المعرّفة كـ \textenglish{private} في الأب، بل تتعامل معها عبر عمليات \textenglish{Get}/\textenglish{Set}. أمّا إذن الوصول \textenglish{protected} فيُبقي الصفة محميةً عن الخارج مع إتاحتها مباشرةً للأبناء.
 
 {\renewcommand{\arraystretch}{1.15}
@@ -231,16 +198,16 @@ public class SpecialBox : Box
 \textbf{تنبيه (تظليل الصفات):} لا تُعد كتابة صفة موروثة من الأب داخل الابن؛ لأنّ ذلك يُنشئ \textbf{صفتين منفصلتين} داخل الكائن نفسه.
 
 \filbreak
-\subsection*{$6$. العمليات البنائية في الوراثة (\textenglish{: base(...)}) وتسلسل التنفيذ}
+\subsection*{$5$. العمليات البنائية في الوراثة (\textenglish{: base(...)}) وتسلسل التنفيذ}
 \textbf{الفكرة:} \textbf{العمليات البنائية لا تُورَّث.} عند إنشاء كائنٍ من فئةٍ ابنةٍ يبدأ التنفيذ دائمًا من \textbf{أعلى الهرمية نزولًا إلى الابن}: يُنفَّذ جسم العملية البنائية للأب أوّلًا ثم جسم الابن. نُمرّر المعطيات إلى الأب عبر \textenglish{: base(...)}، وإذا لم نكتبها فإنّ \textenglish{C\#} تضيف \textenglish{: base()} تلقائيًا.
 
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
-public class A { public A() { Console.WriteLine("A"); } }
-public class B : A { public B() : base() { Console.WriteLine("B"); } }
-public class C : B { public C() : base() { Console.WriteLine("C"); } }
-// C obj = new C();  --> Output: A, then B, then C
+public class Level1 { public Level1() { Console.WriteLine("L1"); } }
+public class Level2 : Level1 { public Level2() : base() { Console.WriteLine("L2"); } }
+public class Level3 : Level2 { public Level3() : base() { Console.WriteLine("L3"); } }
+// Level3 obj = new Level3();  --> Output: L1, then L2, then L3
 \end{minted}
 \end{english}
 \end{boxCode}
@@ -251,11 +218,11 @@ public class C : B { public C() : base() { Console.WriteLine("C"); } }
     cstep/.style={rectangle, rounded corners=4pt, draw=blue!70!black, fill=blue!7, thick, minimum width=2.9cm, minimum height=0.8cm, align=center, font=\footnotesize},
     arr/.style={-{Stealth[length=2.6mm]}, thick}
 ]
-    \node[cstep] (c1) {\texttt{new C()}\\\scriptsize\textarabic{يستدعي \textenglish{base()}}};
-    \node[cstep, right=1.1cm of c1] (b1) {\texttt{B()}\\\scriptsize\textarabic{يستدعي \textenglish{base()}}};
-    \node[cstep, right=1.1cm of b1, draw=teal!75!black, fill=teal!10] (a1) {\texttt{A()}\\\scriptsize\textarabic{يطبع \textenglish{"A"} أوّلًا}};
-    \node[cstep, below=0.7cm of b1, draw=teal!75!black, fill=teal!10] (b2) {\textarabic{يطبع \textenglish{"B"} ثانيًا}};
-    \node[cstep, below=0.7cm of c1, draw=teal!75!black, fill=teal!10] (c2) {\textarabic{يطبع \textenglish{"C"} أخيرًا}};
+    \node[cstep] (c1) {\texttt{new Level3()}\\\scriptsize\textarabic{يستدعي \textenglish{base()}}};
+    \node[cstep, right=1.1cm of c1] (b1) {\texttt{Level2()}\\\scriptsize\textarabic{يستدعي \textenglish{base()}}};
+    \node[cstep, right=1.1cm of b1, draw=teal!75!black, fill=teal!10] (a1) {\texttt{Level1()}\\\scriptsize\textarabic{يطبع \textenglish{"L1"} أوّلًا}};
+    \node[cstep, below=0.7cm of b1, draw=teal!75!black, fill=teal!10] (b2) {\textarabic{يطبع \textenglish{"L2"} ثانيًا}};
+    \node[cstep, below=0.7cm of c1, draw=teal!75!black, fill=teal!10] (c2) {\textarabic{يطبع \textenglish{"L3"} أخيرًا}};
 
     \draw[arr, blue!75!black] (c1.east) -- (b1.west);
     \draw[arr, blue!75!black] (b1.east) -- (a1.west);
@@ -292,13 +259,46 @@ public class Child : Parent
 
 \textbf{تنبيه:} إذا لم تكن في الأب عملية بنائية افتراضية بلا معطيات، وكتبنا بنائيةً في الابن دون \textenglish{: base(...)} صريحة $\leftarrow$ ينتج \textbf{خطأ في التجميع}.
 
+\filbreak
+\subsection*{$6$. الصفات والعمليات الساكنة والثوابت (\textenglish{static} و \textenglish{const}) في الوراثة}
+\textbf{الفكرة:} الصفة العادية تتكرّر لكلّ كائنٍ على حدة، أمّا الصفة المعرّفة بـ \textenglish{static} فتُوجد منها \textbf{نسخة واحدة فقط مشتركة} بين جميع كائنات الفئة وجميع كائنات الفئات الوارثة منها؛ ولذلك تُستعمل كثيرًا كعدّادٍ للكائنات المُنشأة. أمّا \textenglish{const} فيُعرّف قيمةً ثابتةً لا تتغيّر، والعملية الساكنة تُستدعى عبر اسم الفئة مباشرةً (\textenglish{Device.GetTotal()}).
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Device
+{
+    public const int WARRANTY_YEARS = 2;
+    protected static int totalDevices = 0; // Shared by Device & subclasses
+    private int id;
+    public Device()
+    {
+        totalDevices++;
+        this.id = totalDevices;
+    }
+    public static int GetTotal() { return totalDevices; } // No 'this' here
+}
+public class Phone : Device
+{
+    public Phone() : base() { }
+}
+// In Main:
+Device d1 = new Device(); // totalDevices = 1, d1.id = 1
+Phone p1  = new Phone();  // Calls base() -> totalDevices = 2, p1.id = 2
+Console.WriteLine(Device.GetTotal()); // Prints: 2
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\textbf{تنبيه:} داخل عملية \textenglish{static} لا يمكن استعمال \textenglish{this} ولا الوصول إلى الصفات غير الساكنة.
+
 % ==============================================================
 \clearpage
-\section*{الجزء الثالث: تعدّد الأشكال، تحديد العملية المُستدعاة، والتحويل، والأخطاء}
+\section*{القسم الثاني: تعدّد الأشكال وإعادة تعريف العمليات (بدون تحويل لأسفل)}
 % ==============================================================
 
-\subsection*{$7$. التحويل لأعلى، المصفوفة متعدّدة الأشكال، والفئة \textenglish{Object}}
-\textbf{الفكرة:} متغيّر من نمط الأب (أو من نمط \textenglish{Object} الذي ترث منه جميع الفئات تلقائيًا) يستطيع الإشارة إلى كائنٍ من أيّ فئةٍ ابنةٍ ترث منه؛ هذا هو \textbf{التحويل لأعلى} وهو سليمٌ دائمًا. وبفضله نجمع كائناتٍ من أنماطٍ فرعيةٍ مختلفة في مصفوفة واحدة (\textenglish{Media[]} أو \textenglish{Object[]}). ولإرجاع مصفوفةٍ مُصفّاةٍ بحجمٍ دقيق نمسح المصفوفة \textbf{مرّتين}: الأولى للعدّ وبناء المصفوفة، والثانية لنسخ المؤشّرات باستخدام مؤشّر مستقلّ $k$.
+\subsection*{$7$. التحويل لأعلى والمصفوفة متعدّدة الأشكال}
+\textbf{الفكرة:} متغيّر من نمط الأب يستطيع الإشارة إلى كائنٍ من أيّ فئةٍ ابنةٍ ترث منه؛ هذا هو \textbf{التحويل لأعلى} وهو سليمٌ دائمًا. وبفضله نجمع كائناتٍ من أنماطٍ فرعيةٍ مختلفة في مصفوفة واحدة (\textenglish{Media[]}). ولإرجاع مصفوفةٍ مُصفّاةٍ بحجمٍ دقيق نمسح المصفوفة \textbf{مرّتين}: الأولى للعدّ وبناء المصفوفة، والثانية لنسخ المؤشّرات باستخدام مؤشّر مستقلّ $k$.
 
 \begin{boxCode}
 \begin{english}
@@ -357,8 +357,86 @@ public class DroneDelivery : Delivery
 
 \textbf{تنبيه:} نسيان \textenglish{base.} داخل \textenglish{override} (كتابة \textenglish{return GetCost() + 35;}) يؤدّي إلى استدعاءٍ تراجعيٍّ لا نهائيّ (\textenglish{StackOverflowException})!
 
+% ==============================================================
+\clearpage
+\section*{القسم الثالث: التحويل لأسفل، فحص النمط، والفئة \textenglish{Object}}
+% ==============================================================
+
+\subsection*{$9$. التحويل لأسفل وفحص النمط (\textenglish{is} و \textenglish{as}) والعمليات الخارجية}
+\textbf{الفكرة:} الفئة \textenglish{Object} هي الأب الأعلى لجميع الفئات في \textenglish{C\#}، لذا يمكن لمصفوفة \textenglish{Object[]} أو \textenglish{Base[]} أن تحوي أنماطًا مختلفة. لتفعيل عمليةٍ خاصّةٍ بالابن غير موجودةٍ في النمط الساكن للمؤشّر، نحتاج إلى \textbf{تحويلٍ لأسفل}. لتفادي انهيار البرنامج نفحص النمط أوّلًا بـ \textenglish{is} ثم نحوّل بـ \textenglish{(SmartOven)x}، أو نستخدم \textenglish{x as SmartOven} التي تعيد \textenglish{null} عند عدم التوافق.
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Suppose SmartOven : SmartAppliance : Appliance
+// SmartAppliance has ConnectWifi(), SmartOven has Preheat(int deg)
+public static void ActivateSmart(Appliance[] arr)
+{
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (arr[i] is SmartOven)
+        {
+            ((SmartOven)arr[i]).Preheat(180); // Specific FIRST!
+        }
+        else if (arr[i] is SmartAppliance)
+        {
+            ((SmartAppliance)arr[i]).ConnectWifi();
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+{\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{|C{0.24\textwidth}|C{0.16\textwidth}|C{0.30\textwidth}|C{0.14\textwidth}|}
+\hline
+\textbf{الأسلوب} & \textbf{عند التوافق} & \textbf{عند عدم التوافق} & \textbf{مع \textenglish{null}} \\
+\hline
+\textenglish{is} ثم \textenglish{(SmartOven)x} & ينجح & يمنع التحويل بأمان & \textenglish{false} \\
+\hline
+\textenglish{x as SmartOven} & ينجح & يعيد \textenglish{null} & \textenglish{null} \\
+\hline
+\textenglish{(SmartOven)x} مباشرةً & ينجح & \textbf{خطأ زمن تشغيل} (\textenglish{InvalidCastException}) & \textenglish{null} \\
+\hline
+\end{longtable}}
+
+\textbf{تنبيه:} انتبه لأمرَين: (1) فحص \textbf{الفئة الأخصّ أوّلًا} في \textenglish{if / else if} لأنّ كلّ \textenglish{SmartOven} هو أيضًا \textenglish{SmartAppliance}، (2) وضع الأقواس حول التحويل قبل النقطة: \textenglish{((SmartOven)arr[i]).Preheat(180)}.
+
+% ==============================================================
+\clearpage
+\section*{القسم الرابع: التجميع مقابل زمن التشغيل، التحليل، و\textenglish{Equals}}
+% ==============================================================
+
+\subsection*{$10$. دليل التمييز بين خطأ التجميع وخطأ زمن التشغيل}
+سؤال \textbf{«هل قطعة الكود سليمة أم غير سليمة؟ وحدّد نوع الخطأ»} من أكثر أسئلة البجروت تكرارًا. افترض أنّ \textenglish{Tool} فيها \textenglish{virtual void Use()}، و\textenglish{Drill : Tool} فيها \textenglish{override void Use()} و\textenglish{void SetSpeed(int s)}، ولدينا \textenglish{Tool t1 = new Tool(); Tool t2 = new Drill();}:
+
+{\renewcommand{\arraystretch}{1.18}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.30\textwidth}|C{0.20\textwidth}|>{\raggedleft\arraybackslash}p{0.36\textwidth}|}
+\hline
+\textbf{قطعة الكود} & \textbf{الحكم} & \textbf{التفسير} \\
+\hline
+\endfirsthead
+\hline
+\textbf{قطعة الكود} & \textbf{الحكم} & \textbf{التفسير} \\
+\hline
+\endhead
+\textenglish{Drill d = new Tool();} & \textbf{خطأ تجميع} & لا يجوز تعيين أب في متغيّر ابن بدون تحويل. \\
+\hline
+\textenglish{Drill d = (Drill)t1;} & \textbf{خطأ زمن تشغيل} & الصياغة سليمة، لكن الكائن الفعلي \textenglish{Tool} ليس \textenglish{Drill}. \\
+\hline
+\textenglish{t2.SetSpeed(3);} & \textbf{خطأ تجميع} & النمط الساكن لـ \textenglish{t2} هو \textenglish{Tool} ولا يعرف \textenglish{SetSpeed}. \\
+\hline
+\textenglish{((Drill)t2).SetSpeed(3);} & \textbf{سليم} & التحويل سليم (الفعلي \textenglish{Drill}) فتُستدعى \textenglish{SetSpeed}. \\
+\hline
+\textenglish{Object o = t2; ((Tool)o).Use();} & \textbf{سليم} & الفعلي \textenglish{Drill} هو أيضًا \textenglish{Tool}، وتُنفّذ \textenglish{Drill.Use()}. \\
+\hline
+\end{longtable}}
+
 \filbreak
-\subsection*{$9$. القاعدة الذهبية لتحديد العملية المُستدعاة (زمن التجميع مقابل زمن التشغيل)}
+\subsection*{$11$. القاعدة الذهبية لتحديد العملية المُستدعاة (الساكن مقابل الفعلي)}
 \textbf{الفكرة:} عند استدعاء عملية مثل \textenglish{x.Calc(y)} يمرّ الحاسوب بـ\textbf{خطوتين منفصلتين تمامًا}:
 \begin{enumerate}[itemsep=0.35em]
     \item \textbf{في زمن التجميع (مسح الأوامر):} ينظر المُجمّع \textbf{فقط إلى النمط الساكن} لكلٍّ من المتغيّر $x$ والمُعطى $y$، ويختار أنسب توقيعٍ مطابق (وإن لم يجد $\leftarrow$ \textbf{خطأ في التجميع}).
@@ -395,14 +473,6 @@ public class DroneDelivery : Delivery
 
 \filbreak
 \textbf{لماذا نحتاج \textenglish{virtual} و\textenglish{override}؟} لاحظ الفارق عند \textenglish{P c = new Q(); c.Print();}:
-\begin{boxCode}
-\begin{english}
-\begin{minted}{csharp}
-// Case 1 (WITHOUT virtual/override): c.Print() stops at P -> prints "P"
-// Case 2 (WITH virtual/override):    c.Print() goes to Q  -> prints "Q"
-\end{minted}
-\end{english}
-\end{boxCode}
 
 \begin{center}
 \begin{english}
@@ -432,7 +502,7 @@ public class DroneDelivery : Delivery
 \end{center}
 
 \filbreak
-\textbf{مثال شامل على نمط البجروت (دمج التحميل الزائد مع \textenglish{virtual} و\textenglish{override}):}
+\textbf{مثال شامل (دمج التحميل الزائد مع \textenglish{virtual} و\textenglish{override}):}
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -458,21 +528,6 @@ R r  = new R();   // Static: R, Runtime: R
 \end{minted}
 \end{english}
 \end{boxCode}
-
-\begin{center}
-\begin{english}
-\begin{tikzpicture}[
-    cls/.style={rectangle, rounded corners=4pt, draw=black!75, fill=gray!8, thick, text width=3.7cm, align=center, inner sep=4pt, font=\footnotesize},
-    inh/.style={-{Triangle[open, length=3mm, width=2.5mm]}, thick, draw=blue!75!black}
-]
-    \node[cls] (P) {\textbf{\texttt{P}}\\\texttt{virtual Calc(Q)}};
-    \node[cls, right=1.1cm of P] (Q) {\textbf{\texttt{Q}}\\\texttt{override Calc(Q)}\\\texttt{Calc(P)}};
-    \node[cls, right=1.1cm of Q] (R) {\textbf{\texttt{R}}\\\texttt{override Calc(Q)}\\\texttt{Calc(R)}};
-    \draw[inh] (Q.west) -- (P.east);
-    \draw[inh] (R.west) -- (Q.east);
-\end{tikzpicture}
-\end{english}
-\end{center}
 
 {\renewcommand{\arraystretch}{1.2}
 \small
@@ -512,79 +567,16 @@ R r  = new R();   // Static: R, Runtime: R
 \end{boxWarning}
 
 \filbreak
-\subsection*{$10$. التحويل لأسفل وفحص النمط (\textenglish{is} و \textenglish{as}) والعمليات الخارجية}
-\textbf{الفكرة:} لتفعيل عمليةٍ خاصّةٍ بالابن عبر متغيّرٍ نمطه الساكن أب، نحتاج إلى \textbf{تحويلٍ لأسفل}. لتفادي انهيار البرنامج نفحص النمط أوّلًا بـ \textenglish{is} ثم نحوّل بـ \textenglish{(Parrot)x}، أو نستخدم \textenglish{x as Parrot} التي تعيد \textenglish{null} عند عدم التوافق.
-
-\begin{boxCode}
-\begin{english}
-\begin{minted}{csharp}
-// Suppose Parrot : Bird : Animal, Bird has Fly(), Parrot has Talk()
-public static void ShowAbilities(Animal[] arr)
-{
-    for (int i = 0; i < arr.Length; i++)
-    {
-        if (arr[i] is Parrot)    { ((Parrot)arr[i]).Talk(); } // Specific FIRST!
-        else if (arr[i] is Bird) { ((Bird)arr[i]).Fly(); }
-    }
-}
-\end{minted}
-\end{english}
-\end{boxCode}
-
-{\renewcommand{\arraystretch}{1.15}
-\small
-\begin{longtable}{|C{0.22\textwidth}|C{0.18\textwidth}|C{0.28\textwidth}|C{0.16\textwidth}|}
-\hline
-\textbf{الأسلوب} & \textbf{عند التوافق} & \textbf{عند عدم التوافق} & \textbf{مع \textenglish{null}} \\
-\hline
-\textenglish{is} ثم \textenglish{(Bird)x} & ينجح & يمنع التحويل بأمان & \textenglish{false} \\
-\hline
-\textenglish{x as Bird} & ينجح & يعيد \textenglish{null} & \textenglish{null} \\
-\hline
-\textenglish{(Bird)x} مباشرةً & ينجح & \textbf{خطأ زمن تشغيل} (\textenglish{InvalidCastException}) & \textenglish{null} \\
-\hline
-\end{longtable}}
-
-\textbf{تنبيه:} انتبه لأمرَين: (1) فحص \textbf{الفئة الأخصّ أوّلًا} في \textenglish{if / else if} لأنّ كلّ \textenglish{Parrot} هو أيضًا \textenglish{Bird}، (2) وضع الأقواس حول التحويل قبل النقطة: \textenglish{((Bird)arr[i]).Fly()}.
-
-\filbreak
-\subsection*{$11$. دليل التمييز بين خطأ التجميع وخطأ زمن التشغيل}
-سؤال \textbf{«هل قطعة الكود سليمة أم غير سليمة؟ وحدّد نوع الخطأ»} من أكثر أسئلة البجروت تكرارًا. افترض أنّ \textenglish{Y} فيها \textenglish{virtual void F1()}، و\textenglish{Z : Y} فيها \textenglish{override void F1()} و\textenglish{void F2()}، ولدينا \textenglish{Y a = new Y(); Y b = new Z();}:
-
-{\renewcommand{\arraystretch}{1.18}
-\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.28\textwidth}|C{0.20\textwidth}|>{\raggedleft\arraybackslash}p{0.38\textwidth}|}
-\hline
-\textbf{قطعة الكود} & \textbf{الحكم} & \textbf{التفسير} \\
-\hline
-\endfirsthead
-\hline
-\textbf{قطعة الكود} & \textbf{الحكم} & \textbf{التفسير} \\
-\hline
-\endhead
-\textenglish{Z z = new Y();} & \textbf{خطأ تجميع} & لا يجوز تعيين أب في متغيّر ابن بدون تحويل. \\
-\hline
-\textenglish{Z z = (Z)a;} & \textbf{خطأ زمن تشغيل} & الصياغة سليمة، لكن الكائن الفعلي \textenglish{Y} ليس \textenglish{Z}. \\
-\hline
-\textenglish{b.F2();} & \textbf{خطأ تجميع} & النمط الساكن لـ \textenglish{b} هو \textenglish{Y} ولا يعرف \textenglish{F2()}. \\
-\hline
-\textenglish{((Z)b).F2();} & \textbf{سليم} & التحويل سليم (الفعلي \textenglish{Z}) فتُستدعى \textenglish{Z.F2()}. \\
-\hline
-\textenglish{Object o = b; ((Y)o).F1();} & \textbf{سليم} & الفعلي \textenglish{Z} هو أيضًا \textenglish{Y}، وتُنفّذ \textenglish{Z.F1()}. \\
-\hline
-\end{longtable}}
-
-\filbreak
 \subsection*{$12$. رسم الكائنات والمؤشّرات في الذاكرة (مخطّط الكائنات)}
 \textbf{الفكرة:} في أسئلة البجروت الحديثة يُطلب عرض الكائنات التي تكوّنت في الذاكرة مع ذكر \textbf{النمط الفعلي للكائن، والنمط الساكن للمؤشّر (نوع التوجيه)، وقيم جميع الصفات} (الموروثة والخاصّة). انتبه خاصةً عندما يشير حدّان في المصفوفة إلى نفس الكائن!
 
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
-A[] arr = new A[3];
-arr[0] = new B(5); // Static: A, Runtime: B (fields of A + B)
-arr[1] = arr[0];   // Points to the SAME B object as arr[0]!
-arr[2] = new A(1); // Static: A, Runtime: A (fields of A only)
+Account[] arr = new Account[3];
+arr[0] = new SavingsAccount(500); // Static: Account, Runtime: SavingsAccount
+arr[1] = arr[0];                  // Points to the SAME object as arr[0]!
+arr[2] = new Account(100);        // Static: Account, Runtime: Account
 \end{minted}
 \end{english}
 \end{boxCode}
@@ -610,14 +602,60 @@ public class Product
 \end{english}
 \end{boxCode}
 
-\textbf{تنبيه:} كتابة \textenglish{public bool Equals(Product other)} هي \textbf{تحميل زائد} وليست إعادة تعريف!
+\textbf{تنبيه:} كتابة \textenglish{public bool Equals(Product other)} هي \textbf{تحميل زائد} وليست إعادة تعريف؛ فإذا استدعينا \textenglish{Equals} عبر مؤشّر نمطه الساكن \textenglish{Object} فلن تُستدعى النسخة ذات التحميل الزائد!
 
 % ==============================================================
 \clearpage
-\section*{الجزء الرابع: الفئات المجرّدة، واجهات التطبيق، والدمج الشامل}
+\section*{القسم الخامس: واجهات التطبيق والفئات المجرّدة}
 % ==============================================================
 
-\subsection*{$14$. الفئة المجرّدة والعمليات المجرّدة (\textenglish{abstract}) والمُعطى العام \textenglish{object}}
+\subsection*{$14$. واجهات التطبيق (\textenglish{interface}) وقواعد الترتيب والدمج مع التوريث}
+\textbf{الفكرة:} واجهة التطبيق هي عَقْد برمجيّ يحدّد عناوين عملياتٍ فقط (بلا صفاتٍ ولا عملياتٍ بنائية)، وتلتزم كلّ فئةٍ تطبّقها بكتابة أجسامها بإذن وصول \textenglish{public} (دون \textenglish{override}). ترث الفئة من \textbf{فئة أبٍ واحدة فقط}، لكنها تستطيع تطبيق \textbf{عدّة واجهات تطبيق معًا}، كما يمكن لواجهة تطبيق أن ترث من واجهة تطبيق أخرى. في المخطّط الهرميّ يُرمز لتطبيق الواجهة بسهم \textbf{متقطّع برأس مثلّث فارغ}.
+
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    cls/.style={rectangle, rounded corners=3pt, draw=black!80, fill=gray!6, thick, text width=3.1cm, align=center, inner sep=4pt, font=\footnotesize},
+    inh/.style={-{Triangle[open, length=3mm, width=2.6mm]}, thick, draw=blue!75!black},
+    imp/.style={dashed, -{Triangle[open, length=3mm, width=2.6mm]}, thick, draw=teal!80!black}
+]
+    \node[cls] (G) {\textbf{\texttt{Gadget}}};
+    \node[cls, right=1.4cm of G] (IC) {\scriptsize\guillemotleft interface\guillemotright\\\textbf{\texttt{IChargeable}}};
+    \node[cls, right=1.4cm of IC] (IL) {\scriptsize\guillemotleft interface\guillemotright\\\textbf{\texttt{ILoggable}}};
+    \node[cls, below=1.1cm of IC] (SW) {\textbf{\texttt{SmartWatch}}};
+
+    \draw[inh] (SW.north west) -- node[left, font=\scriptsize, text=blue!75!black]{\textarabic{توريث}} (G.south);
+    \draw[imp] (SW.north) -- node[right, font=\scriptsize, text=teal!80!black]{\textarabic{تطبيق}} (IC.south);
+    \draw[imp] (SW.north east) -- (IL.south);
+\end{tikzpicture}
+\end{english}
+\end{center}
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public interface IChargeable { int GetBattery(); }
+public interface ILoggable   { string GetLog(); }
+public class Gadget          { protected string model; }
+
+// CORRECT: base class Gadget FIRST, then interfaces!
+public class SmartWatch : Gadget, IChargeable, ILoggable
+{
+    private int battery;
+    public int GetBattery() { return this.battery; } // No 'override'!
+    public string GetLog()  { return this.model + ": " + this.battery + "%"; }
+}
+// WRONG (Compile Error): public class SmartWatch : IChargeable, Gadget { ... }
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\begin{boxWarning}[- قاعدة الترتيب الإلزامية في \textenglish{C\#}]
+عند دمج التوريث مع واجهات التطبيق، \textbf{يجب كتابة الفئة الأب أوّلًا} ثم أسماء الواجهات؛ وعكس الترتيب يسبّب \textbf{خطأ في التجميع}. كما يُمنع إنشاء كائنٍ من واجهةٍ بـ \textenglish{new IChargeable()}.
+\end{boxWarning}
+
+\filbreak
+\subsection*{$15$. الفئة المجرّدة والعمليات المجرّدة (\textenglish{abstract}) والمُعطى العام \textenglish{object}}
 \textbf{الفكرة:} الفئة المجرّدة هي فئة أساسية لا يُسمح بإنشاء كائنٍ مباشرٍ منها (\textenglish{new Notification()} خطأ تجميع)، لكن يجوز تعريف متغيّراتٍ ومصفوفاتٍ من نمطها (\textenglish{new Notification[5]} سليم!). العملية المجرّدة تُكتب بتعريفها فقط وتنتهي بـ \textenglish{;}، وتُلزم كلّ ابنٍ غير مجرّد بتطبيقها بـ \textenglish{override}. وعندما تختلف أنماط المُعطيات بين الأبناء، نوحّد التعريف بمُعطى من نمط \textenglish{object} ونفحصه بـ \textenglish{is}.
 
 \begin{boxCode}
@@ -649,34 +687,8 @@ public class SmsNotif : Notification
 \textbf{تنبيه:} عند تمرير عددٍ صحيحٍ مثل $20$ داخل \textenglish{object o}، فإنّ \textenglish{o is double} يعيد \textenglish{false} لأنّ القيمة المغلّفة هي \textenglish{int} لا \textenglish{double}.
 
 \filbreak
-\subsection*{$15$. واجهات التطبيق (\textenglish{interface}) وقواعد الترتيب والدمج مع التوريث}
-\textbf{الفكرة:} واجهة التطبيق هي عَقْد برمجيّ يحدّد عناوين عملياتٍ فقط (بلا صفاتٍ ولا عملياتٍ بنائية)، وتلتزم كلّ فئةٍ تطبّقها بكتابة أجسامها بإذن وصول \textenglish{public} (دون \textenglish{override}). ترث الفئة من \textbf{فئة أبٍ واحدة فقط}، لكنها تستطيع تطبيق \textbf{عدّة واجهات تطبيق معًا}.
-
-\begin{boxCode}
-\begin{english}
-\begin{minted}{csharp}
-public interface ITaxable   { double GetTax(); }
-public interface IPrintable { void PrintReport(); }
-public class Asset          { protected double value; }
-
-// CORRECT: base class Asset FIRST, then interfaces!
-public class Apartment : Asset, ITaxable, IPrintable
-{
-    public double GetTax()    { return this.value * 0.02; } // No 'override'!
-    public void PrintReport() { Console.WriteLine("Tax: " + this.GetTax()); }
-}
-// WRONG (Compile Error): public class Apartment : ITaxable, Asset { ... }
-\end{minted}
-\end{english}
-\end{boxCode}
-
-\begin{boxWarning}[- قاعدة الترتيب الإلزامية في \textenglish{C\#}]
-عند دمج التوريث مع واجهات التطبيق، \textbf{يجب كتابة الفئة الأب أوّلًا} ثم أسماء الواجهات؛ وعكس الترتيب يسبّب \textbf{خطأ في التجميع}. كما يُمنع إنشاء كائنٍ من واجهةٍ بـ \textenglish{new ITaxable()}.
-\end{boxWarning}
-
-\filbreak
-\subsection*{$16$. الواجهة \textenglish{IComparable}، الفرز العام، والدمج الشامل}
-\textbf{الفكرة:} الواجهة \textenglish{IComparable} تُلزم الفئة بتطبيق \textenglish{int CompareTo(object obj)} التي تعيد \textbf{عددًا سالبًا} إذا كان \textenglish{this} أصغر، و\textbf{صفرًا} عند التساوي، و\textbf{عددًا موجبًا} إذا كان أكبر؛ ممّا يتيح فرز أيّ مصفوفة \textenglish{IComparable[]} بعملية فرزٍ عامّةٍ واحدة، وكذلك تصفية كائناتٍ من نمطٍ معيّن بـ \textenglish{is} ثم فرزها دون تغيير المصفوفة الأصلية.
+\subsection*{$16$. الواجهة \textenglish{IComparable}، الفرز العام، والمقارنة الشاملة}
+\textbf{الفكرة:} الواجهة \textenglish{IComparable} تُلزم الفئة بتطبيق \textenglish{int CompareTo(object obj)} التي تعيد \textbf{عددًا سالبًا} إذا كان \textenglish{this} أصغر، و\textbf{صفرًا} عند التساوي، و\textbf{عددًا موجبًا} إذا كان أكبر؛ ممّا يتيح فرز أيّ مصفوفة \textenglish{IComparable[]} بعملية فرزٍ عامّةٍ واحدة.
 
 \begin{boxCode}
 \begin{english}
