@@ -302,7 +302,7 @@ Console.WriteLine(res);
 تطبع قطعة البرنامج العدد $82$.
 
 \vspace{0.3em}
-\textbf{حل الفرع ب (مثال لإجابة صحيحة):} $\text{num} = 1357$ (جميع خاناته فرديّة).
+\textbf{حل الفرع ب (أمثلة لإجابات صحيحة):} $\text{num} = 1357$ (جميع خاناته فرديّة)، أو $\text{num} = 1000$ أو $\text{num} = 3050$ (لأنّ الأصفار الزوجيّة تزيد $p$ لكنّها لا تغيّر \textenglish{res}). أي إجابة صحيحة بالتتبّع مقبولة.
 \end{boxSolution}
 \fi
 \filbreak
@@ -389,8 +389,8 @@ Console.WriteLine(y);
 يجتاز المتدرّب الاختبار إذا تحقّقت \textbf{على الأقلّ واحدة} من الحالات الثلاث التالية:
 \begin{itemize}[nosep]
     \item معدّل علاماته في جميع الجولات هو $75.0$ أو أعلى.
-    \item في \textbf{أكثر من نصف} الجولات، حصل على $80$ نقطة فصاعدًا.
-    \item أعلى علامة حصل عليها هي $95$ نقطة على الأقلّ، \textbf{وفي الوقت نفسه} لم يحصل في أي جولة على أقلّ من $50$ نقطة.
+    \item في \textbf{أكثر من نصف} الجولات، حصل على علامة $80$ فصاعدًا.
+    \item أعلى علامة حصل عليها هي $95$ على الأقلّ، \textbf{وفي الوقت نفسه} لم يحصل في أي جولة على علامة أقلّ من $50$.
 \end{itemize}
 \textbf{أمثلة:}
 \begin{itemize}[nosep]
@@ -585,7 +585,7 @@ public static int AnalyzeTemps(int days)
     \item رمز الاتّجاه (من نمط \textenglish{char}): الرمز \textenglish{'R'} للحركة نحو اليمين (إضافة)، أو الرمز \textenglish{'L'} للحركة نحو اليسار (طرح).
     \item عدد الخطوات (عدد صحيح موجب).
 \end{itemize}
-\textbf{مثال:} إذا كانت $\text{n} = 4$ وكانت التعليمات: \textenglish{'R'} ثمّ $5$ ($\leftarrow 5$)، \textenglish{'L'} ثمّ $8$ ($\leftarrow -3$)، \textenglish{'L'} ثمّ $2$ ($\leftarrow -5$)، \textenglish{'R'} ثمّ $6$ ($\leftarrow 1$)، فالموقع النهائيّ هو $1$، وعدد التعليمات التي كان موقع الروبوت بعدها سالبًا هو $2$، وأكبر بُعد عن $0$ (بالقيمة المطلقة) هو $5$. \\
+\textbf{مثال:} إذا كانت $\text{n} = 4$ وكانت التعليمات: \textenglish{'R'} ثمّ $5$ (فيصبح الموقع $5$)، \textenglish{'L'} ثمّ $8$ (فيصبح الموقع $-3$)، \textenglish{'L'} ثمّ $2$ (فيصبح الموقع $-5$)، \textenglish{'R'} ثمّ $6$ (فيصبح الموقع $1$)، فالموقع النهائيّ هو $1$، وعدد التعليمات التي كان موقع الروبوت بعدها سالبًا هو $2$، وأكبر بُعد عن $0$ (بالقيمة المطلقة) هو $5$. \\
 اكتبوا عمليّة خارجيّة باسم \textenglish{SimulateRobot} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{n} يُشير إلى عدد التعليمات. تستقبل العمليّة التعليمات الـ \textenglish{n}، وتطبع الموقع النهائيّ للروبوت ثمّ عدد التعليمات التي كان موقعه بعدها سالبًا (أصغر من $0$)، وتُعيد \textbf{أكبر بُعد} (بالقيمة المطلقة) وصل إليه عن $0$.
 \ifwithsols
 \begin{boxSolution}
@@ -639,7 +639,7 @@ public static int SimulateRobot(int n)
     \item اكتبوا عمليّة خارجيّة باسم \textenglish{DiffMinutes} بلغة \textenglish{C\#}، تتلقّى أربعة أعداد صحيحة: \textenglish{h1}، \textenglish{m1} (تمثّل الزمن الأوّل) وَ \textenglish{h2}، \textenglish{m2} (تمثّل الزمن الثاني). تُعيد العمليّة الفرق بالدقائق \textbf{بالقيمة المطلقة} بين الزمنَين. \\
     \textbf{مثال:} بين $08:45$ ($525$ دقيقة) وَ $10:15$ ($615$ دقيقة)، تُعيد العمليّة $|615 - 525| = 90$.
     \item في محطّة قطارات، تُسجَّل أزمنة وصول \textenglish{n} قطارات في يوم معيّن، ويُقارَن زمن وصول كلّ قطار بزمن وصوله المخطّط له. \\
-    اكتبوا عمليّة خارجيّة باسم \textenglish{AvgDelay} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{n}. لكلّ قطار، تستقبل العمليّة أربعة أعداد صحيحة: ساعة ودقيقة الوصول المخطّط، ثمّ ساعة ودقيقة الوصول الفعليّ. تطبع العمليّة عدد القطارات التي وصلت \textbf{في الوقت تمامًا} (الفرق يساوي $0$)، وتُعيد \textbf{معدّل} الفرق بالدقائق لجميع القطارات (من نمط \textenglish{double}). \\
+    اكتبوا عمليّة خارجيّة باسم \textenglish{AvgDeviation} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{n}. لكلّ قطار، تستقبل العمليّة أربعة أعداد صحيحة: ساعة ودقيقة الوصول المخطّط، ثمّ ساعة ودقيقة الوصول الفعليّ. تطبع العمليّة عدد القطارات التي وصلت \textbf{في الوقت تمامًا} (الفرق يساوي $0$)، وتُعيد \textbf{معدّل الانحراف عن الموعد} (الفرق بالدقائق بالقيمة المطلقة) لجميع القطارات (من نمط \textenglish{double}). \\
     \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
 \end{enumerate}
 \ifwithsols
@@ -653,7 +653,7 @@ public static int DiffMinutes(int h1, int m1, int h2, int m2)
     return Math.Abs(total1 - total2);
 }
 
-public static double AvgDelay(int n)
+public static double AvgDeviation(int n)
 {
     int sumDiff = 0;
     int onTimeCount = 0;
@@ -699,7 +699,7 @@ public static double AvgDelay(int n)
 \begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
     \item اكتبوا عمليّة خارجيّة باسم \textenglish{CheckAlternating} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا – \textenglish{num} أكبر أو يساوي $10$. تُعيد العمليّة $1$ إذا كان \textenglish{num} عددًا متناوبًا، خلاف ذلك تُعيد $0$.
 
-    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل من المستخدم $30$ عددًا صحيحًا (كلّ عدد $\ge 10$)، ويطبع في النهاية \textbf{أكبر} عدد متناوب تمّ استقباله. إذا لم يتمّ استقبال أي عدد متناوب، يطبع البرنامج $0$. \\
+    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل من المستخدم أعدادًا صحيحة موجبة (كلّ عدد $\ge 10$) واحدًا تلو الآخر حتّى يتمّ إدخال العدد $0$ (العدد $0$ يُشير إلى نهاية الاستقبال ولا يُفحص)، ويطبع في النهاية \textbf{أكبر} عدد متناوب تمّ استقباله. إذا لم يتمّ استقبال أي عدد متناوب، يطبع البرنامج $0$. \\
     \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
 
 \end{enumerate}
@@ -729,14 +729,15 @@ public static int CheckAlternating(int num)
 public static void Main(string[] args)
 {
     int maxAlt = 0;
+    int num = int.Parse(Console.ReadLine());
 
-    for (int i = 1; i <= 30; i++)
+    while (num != 0)
     {
-        int num = int.Parse(Console.ReadLine());
         if (CheckAlternating(num) == 1 && num > maxAlt)
         {
             maxAlt = num;
         }
+        num = int.Parse(Console.ReadLine());
     }
 
     Console.WriteLine(maxAlt);
@@ -758,8 +759,8 @@ public static int CountDigit(int num, int digit)
 \end{boxCode}
 تتلقّى العمليّة عددًا صحيحًا موجبًا – \textenglish{num} وخانة – \textenglish{digit} ($0 \le \text{digit} \le 9$)، وتُعيد عدد مرّات ظهور الخانة \textenglish{digit} في العدد \textenglish{num}. \textbf{يمكن استعمال العمليّة بدون تطبيقها.}
 \begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
-    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CountSharedDigits} بلغة \textenglish{C\#}، تتلقّى عددَين صحيحَين موجبَين \textenglish{num1} وَ \textenglish{num2}. تُعيد العمليّة عدد الخانات من \textenglish{num1} التي تظهر مرّة واحدة على الأقلّ في \textenglish{num2}. \\
-    \textbf{مثال:} بالنسبة لِـ $\text{num1} = 472$ وَ $\text{num2} = 8372$: الخانتان $7$ وَ $2$ تظهران في \textenglish{num2}، لذا تُعيد العمليّة $2$.
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{CountSharedDigits} بلغة \textenglish{C\#}، تتلقّى عددَين صحيحَين موجبَين \textenglish{num1} وَ \textenglish{num2}. تُعيد العمليّة عدد الخانات من \textenglish{num1} التي تظهر مرّة واحدة على الأقلّ في \textenglish{num2} (تُحسب كلّ خانة في \textenglish{num1} على حدة حتّى لو تكرّرت). \\
+    \textbf{أمثلة:} بالنسبة لِـ $\text{num1} = 472$ وَ $\text{num2} = 8372$ تُعيد العمليّة $2$ (الخانتان $7$ وَ $2$)؛ وبالنسبة لِـ $\text{num1} = 772$ وَ $\text{num2} = 7$ تُعيد العمليّة $2$ (لأنّ الخانة $7$ تظهر في موضعَين في \textenglish{num1}).
 
     \item اكتبوا عمليّة خارجيّة باسم \textenglish{CountCommonPairs} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – $n$. تستقبل العمليّة $n$ أزواج من الأعداد الصحيحة الموجبة، وتُعيد عدد الأزواج التي يوجد بين عددَيها خانة مشتركة واحدة على الأقلّ. \\
     \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
@@ -909,7 +910,7 @@ public static int CountMatchingWeight(int low, int high)
 \filbreak
 
 % 15. من v6 س3
-\item معطاة عمليّة خارجيّة باسم \textenglish{DigitCount} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{num}، وتُعيد عدد الخانات في العدد \textenglish{num} (مثلاً للعدد $4082$ تُعيد $4$). \textbf{يمكن استعمال العمليّة بدون تطبيقها.}
+\item معطاة عمليّة خارجيّة باسم \textenglish{NumLength} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا – \textenglish{num}، وتُعيد عدد الخانات في العدد \textenglish{num} (مثلاً للعدد $4082$ تُعيد $4$). \textbf{يمكن استعمال العمليّة بدون تطبيقها.}
 \begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
     \item طبّقوا العمليّة الخارجيّة التي أمامكم: \textenglish{public static int SwapEnds(int num)}. \\
     \textenglish{num} هو عدد صحيح موجب مكوّن من خانتَين على الأقلّ ($\text{num} \ge 10$) وخانة آحاده ليست $0$. تُعيد العمليّة العدد الجديد الذي ينتج عند \textbf{تبديل} الخانة الأولى من اليسار بالخانة الأخيرة من اليمين (خانة الآحاد)، مع إبقاء بقيّة الخانات كما هي. \\
@@ -925,7 +926,7 @@ public static int CountMatchingWeight(int low, int high)
 \begin{minted}{csharp}
 public static int SwapEnds(int num)
 {
-    int len = DigitCount(num);
+    int len = NumLength(num);
     int pow = (int)Math.Pow(10, len - 1);
 
     int first = num / pow;
@@ -978,8 +979,8 @@ public static int CountIncreased(int n)
     \item اكتبوا عمليّة خارجيّة باسم \textenglish{CalcDeliveryCost} بلغة \textenglish{C\#}، تتلقّى وزن الطرد – \textenglish{weight} (عدد صحيح موجب) ونوع الشحن – \textenglish{type} (من نمط \textenglish{char}: \textenglish{'R'} أو \textenglish{'E'})، وتُعيد التكلفة النهائيّة للشحن (عدد صحيح).
 
     \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل من المستخدم أوزان طرود (أعداد صحيحة موجبة) واحدًا تلو الآخر، حتّى يتمّ إدخال الوزن $0$ (العدد $0$ يُشير إلى نهاية الاستقبال ولا يُحتسب طردًا). \\
-    بالنسبة لكلّ طرد، يحسب البرنامج ويطبع \textbf{الفرق في التكلفة} بين إرساله بالشحن السريع (\textenglish{'E'}) وبين إرساله بالشحن العاديّ (\textenglish{'R'}). \\
-    بعد انتهاء الاستقبال، يطبع البرنامج \textbf{أكبر فرق} في التكلفة تمّ حسابه (افترِضوا أنّه تمّ إدخال طرد واحد على الأقلّ). \\
+    بالنسبة لكلّ طرد، يحسب البرنامج ويطبع \textbf{الفرق في التكلفة} (تكلفة الشحن السريع \textenglish{'E'} ناقص تكلفة الشحن العاديّ \textenglish{'R'}). \\
+    بعد انتهاء الاستقبال، يطبع البرنامج \textbf{عدد الطرود} التي كان الفرق في تكلفتها أكبر من $40$ شيكلاً. \\
     \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ» (باستدعائها مرّتَين لكلّ طرد مع قيمتَين مختلفتَين للپارامتر \textenglish{type}).
 
 \end{enumerate}
@@ -1032,7 +1033,7 @@ public static int CalcDeliveryCost(int weight, char type)
 \begin{minted}{csharp}
 public static void Main(string[] args)
 {
-    int maxDiff = 0;
+    int bigDiffCount = 0;
     int weight = int.Parse(Console.ReadLine());
 
     while (weight != 0)
@@ -1043,15 +1044,15 @@ public static void Main(string[] args)
 
         Console.WriteLine(diff);
 
-        if (diff > maxDiff)
+        if (diff > 40)
         {
-            maxDiff = diff;
+            bigDiffCount++;
         }
 
         weight = int.Parse(Console.ReadLine());
     }
 
-    Console.WriteLine(maxDiff);
+    Console.WriteLine(bigDiffCount);
 }
 \end{minted}
 \end{english}
@@ -1292,18 +1293,18 @@ public static void Main(string[] args)
 \filbreak
 
 % 20. من v5 س4 (كرة السلة)
-\item في دوري كرة سلّة، يحصل الفريق بعد كلّ مباراة على نقاط دوري حسب النتيجة:
+\item في دوري كرة سلّة، يحصل الفريق بعد كلّ مباراة على \textbf{نقاط دوري} حسب نتيجة المباراة (مجموع ما سجّله كلّ فريق):
 \begin{itemize}[nosep]
-    \item \textbf{فوز:} $3$ نقاط، وإذا كان فارق الفوز $15$ نقطة على الأقلّ يحصل على نقطة إضافيّة ($+1$).
-    \item \textbf{تعادل:} نقطة واحدة ($1$).
-    \item \textbf{خسارة:} $0$ نقاط، إلّا إذا كان فارق الخسارة $3$ نقاط أو أقلّ فيحصل على نقطة واحدة ($1$).
-    \item إذا أُقيمت المباراة خارج ملعب الفريق وفاز فيها، يحصل على نقطة إضافيّة أخرى ($+1$).
+    \item \textbf{فوز:} $3$ نقاط دوري، وإذا كان فارق النتيجة $15$ على الأقلّ يحصل على نقطة دوري إضافيّة ($+1$).
+    \item \textbf{تعادل:} نقطة دوري واحدة ($1$).
+    \item \textbf{خسارة:} $0$ نقاط دوري، إلّا إذا كان فارق الخسارة $3$ أو أقلّ فيحصل على نقطة دوري واحدة ($1$).
+    \item إذا أُقيمت المباراة خارج ملعب الفريق وفاز فيها، يحصل على نقطة دوري إضافيّة أخرى ($+1$).
 \end{itemize}
-\textbf{أمثلة:} $88$ مقابل $70$ خارج ملعبه $\leftarrow 3 + 1 + 1 = 5$؛ $74$ مقابل $76$ على ملعبه $\leftarrow 1$؛ $60$ مقابل $72$ خارج ملعبه $\leftarrow 0$.
+\textbf{أمثلة:} نتيجة $88$ مقابل $70$ خارج ملعبه $\leftarrow 3 + 1 + 1 = 5$ نقاط دوري؛ $74$ مقابل $76$ على ملعبه $\leftarrow 1$؛ $60$ مقابل $72$ خارج ملعبه $\leftarrow 0$.
 \begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.2em]
-    \item اكتبوا عمليّة خارجيّة باسم \textenglish{MatchPoints} بلغة \textenglish{C\#}، تتلقّى \textenglish{teamScore}، \textenglish{oppScore}، وپارامترًا بوليانيًّا – \textenglish{isAway} يشير إذا كانت المباراة خارج ملعب الفريق (\textenglish{true}) أو على ملعبه (\textenglish{false})، وتُعيد عدد نقاط الدوري.
+    \item اكتبوا عمليّة خارجيّة باسم \textenglish{MatchPoints} بلغة \textenglish{C\#}، تتلقّى نتيجة الفريق – \textenglish{teamScore}، ونتيجة الخصم – \textenglish{oppScore}، وپارامترًا بوليانيًّا – \textenglish{isAway} يشير إذا كانت المباراة خارج ملعب الفريق (\textenglish{true}) أو على ملعبه (\textenglish{false})، وتُعيد عدد نقاط الدوري.
 
-    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل نتائج مباريات فريق (نقاط الفريق، نقاط الخصم، و \textenglish{isAway}) حتّى إدخال $-1$ في نقاط الفريق (لا تُحتسب مباراة). في النهاية يطبع (كلّ طباعة في سطر جديد): (1) المجموع الكلّيّ للنقاط، (2) عدد المباريات التي حصل فيها على $4$ نقاط على الأقلّ، (3) معدّل النقاط للمباراة (افترِضوا أنّه لعب مباراة واحدة على الأقلّ). \\
+    \item اكتبوا برنامجًا (\textenglish{Main}) يستقبل نتائج مباريات فريق (نتيجة الفريق، نتيجة الخصم، و \textenglish{isAway}) حتّى إدخال $-1$ في نتيجة الفريق (لا تُحتسب مباراة). في النهاية يطبع (كلّ طباعة في سطر جديد): (1) المجموع الكلّيّ لنقاط الدوري، (2) عدد المباريات التي حصل فيها على $4$ نقاط دوري على الأقلّ، (3) معدّل نقاط الدوري للمباراة (افترِضوا أنّه لعب مباراة واحدة على الأقلّ). \\
     \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
 
 \end{enumerate}
@@ -1434,16 +1435,22 @@ public static int RoundScore(int coins, int seconds, bool noDamage)
 \begin{minted}{csharp}
 public static void Main(string[] args)
 {
-    int rounds = 0;
-    int totalScore = 0;
-    int maxScore = -1;
-    int score = 100;
+    int coins = int.Parse(Console.ReadLine());
+    int seconds = int.Parse(Console.ReadLine());
+    bool noDamage = bool.Parse(Console.ReadLine());
+
+    int score = RoundScore(coins, seconds, noDamage);
+    Console.WriteLine(score);
+
+    int rounds = 1;
+    int totalScore = score;
+    int maxScore = score;
 
     while (score >= 100)
     {
-        int coins = int.Parse(Console.ReadLine());
-        int seconds = int.Parse(Console.ReadLine());
-        bool noDamage = bool.Parse(Console.ReadLine());
+        coins = int.Parse(Console.ReadLine());
+        seconds = int.Parse(Console.ReadLine());
+        noDamage = bool.Parse(Console.ReadLine());
 
         score = RoundScore(coins, seconds, noDamage);
         Console.WriteLine(score);
