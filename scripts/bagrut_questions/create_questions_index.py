@@ -254,18 +254,33 @@ def build_custom_document(subject: str, doc_config: dict, filtered_records: Sequ
         grouped: Dict[str, List[QuestionRecord]] = defaultdict(list)
         for r in sorted_records:
             if group_by == "year":
-                key = texorpdfstring(f"${r.year}$")
+                raw_key = r.year
             elif group_by == "model":
-                key = texorpdfstring(rf"$\text{{{r.model}}}$")
+                raw_key = r.model
             elif group_by == "topic":
-                key = texorpdfstring(topic_title_ar(subject, r.effective_topic))
+                raw_key = r.effective_topic
             else:
-                key = "Group"
-            grouped[key].append(r)
+                raw_key = "Group"
+            grouped[raw_key].append(r)
 
-        for key, group_rows in grouped.items():
-            lines = ["\\clearpage", f"\\section{{{key}}}"]
-            lines.extend(r.latex_input for r in group_rows)
+        if group_by == "topic":
+            ordered_keys = ordered_topics(subject, set(grouped.keys()))
+        elif group_by in ("year", "model"):
+            ordered_keys = sorted(grouped.keys(), key=natural_sort_key)
+        else:
+            ordered_keys = list(grouped.keys())
+
+        for raw_key in ordered_keys:
+            if group_by == "year":
+                heading = texorpdfstring(f"${raw_key}$")
+            elif group_by == "model":
+                heading = texorpdfstring(rf"$\text{{{raw_key}}}$")
+            elif group_by == "topic":
+                heading = texorpdfstring(topic_title_ar(subject, raw_key))
+            else:
+                heading = raw_key
+            lines = ["\\clearpage", f"\\section{{{heading}}}"]
+            lines.extend(r.latex_input for r in grouped[raw_key])
             sections.append("\n".join(lines))
     else:
         sections.append("\n".join(r.latex_input for r in sorted_records))
