@@ -1,0 +1,270 @@
+\documentclass[14pt]{extarticle}
+\input{../../../scripts/tex_preamble.tex}
+\usepackage{colortbl}
+
+\title{ملخص شامل للطلاب: العمليات على السلاسل النصية}
+\author{أ. محمود اغبارية}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{fancy}
+
+\textbf{السلسلة النصية (\textenglish{String}):} هي تسلسل مرتّب من الرموز (حروف، أرقام، فراغات، وعلامات ترقيم) تُكتب بين علامتي تنصيص مفردتين \textenglish{\texttt{'...'}} أو مزدوجتين \textenglish{\texttt{"..."}}. لكل رمز \textbf{مؤشر موجب} يبدأ من $0$ من اليسار، و\textbf{مؤشر سالب} يبدأ من $-1$ من اليمين:
+
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{c|C{0.9cm}|C{0.9cm}|C{0.9cm}|C{0.9cm}|C{0.9cm}|C{0.9cm}|}
+\multicolumn{1}{c}{\small\textarabic{مؤشر موجب}} & \multicolumn{1}{c}{\small $0$} & \multicolumn{1}{c}{\small $1$} & \multicolumn{1}{c}{\small $2$} & \multicolumn{1}{c}{\small $3$} & \multicolumn{1}{c}{\small $4$} & \multicolumn{1}{c}{\small $5$} \\ \cline{2-7}
+\textbf{\texttt{s =}} & \cellcolor{gray!10}\textbf{\texttt{C}} & \cellcolor{gray!10}\textbf{\texttt{O}} & \cellcolor{gray!10}\textbf{\texttt{D}} & \cellcolor{gray!10}\textbf{\texttt{I}} & \cellcolor{gray!10}\textbf{\texttt{N}} & \cellcolor{gray!10}\textbf{\texttt{G}} \\ \cline{2-7}
+\multicolumn{1}{c}{\small\textarabic{مؤشر سالب}} & \multicolumn{1}{c}{\small $-6$} & \multicolumn{1}{c}{\small $-5$} & \multicolumn{1}{c}{\small $-4$} & \multicolumn{1}{c}{\small $-3$} & \multicolumn{1}{c}{\small $-2$} & \multicolumn{1}{c}{\small $-1$} \\
+\end{tabular}
+\end{english}
+\end{center}
+
+\begin{boxWarning}
+السلسلة النصية في بايثون \textbf{غير قابلة للتغيير}: العمليات مثل \textenglish{replace} و\textenglish{upper} و\textenglish{lower} والاقتطاع \textenglish{[:]} \textbf{لا تغيّر} النص الأصلي، بل \textbf{تعيد} سلسلة نصية جديدة؛ لذلك يجب حفظ النتيجة في متغير أو طباعتها مباشرة.
+\end{boxWarning}
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$1$. العملية \textenglish{len(text)} — طول السلسلة النصية}
+تعيد عدد جميع الرموز في السلسلة النصية، بما يشمل الفراغات وعلامات الترقيم.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+text = "a b!"
+print(len(text))        # Prints: 4
+print(len("CODING"))    # Prints: 6
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} في المثال الأول يطبع $4$ لأنّه يعدّ الحرفين والفراغ وعلامة التعجّب، وفي الثاني يطبع $6$.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$2$. الوصول إلى حدّ \textenglish{text[i]} — الفهرسة}
+تمكّننا من الوصول إلى رمز واحد معيّن في السلسلة النصية حسب مؤشره الموجب (من البداية) أو السالب (من النهاية).
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+s = "CODING"
+print(s[0])             # Prints: C
+print(s[3])             # Prints: I
+print(s[-1])            # Prints: G
+print(s[-2])            # Prints: N
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع \textenglish{\texttt{C}} (أول حرف)، ثم \textenglish{\texttt{I}} (المؤشر $3$)، ثم \textenglish{\texttt{G}} (آخر حرف)، ثم \textenglish{\texttt{N}} (قبل الأخير).
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$3$. الاقتطاع \textenglish{text[start:end:step]}}
+تعيد سلسلة نصية جزئية تبدأ من المؤشر \textenglish{start} وحتى المؤشر \textenglish{end} (\textbf{لا يشمل} \textenglish{end}) بقفزة \textenglish{step} (القيمة الافتراضية للقفزة هي $1$)، دون تغيير السلسلة النصية الأصلية.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+s = "CODING"
+print(s[1:4])           # Prints: ODI
+print(s[:3])            # Prints: COD
+print(s[3:])            # Prints: ING
+print(s[::2])           # Prints: CDN
+print(s[::-1])          # Prints: GNIDOC
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} \textenglish{\texttt{s[1:4]}} يطبع الرموز في المؤشرات $1, 2, 3$، و\textenglish{\texttt{s[::2]}} يقفز خطوتين في كل مرّة، و\textenglish{\texttt{s[::-1]}} يطبع النص معكوسًا.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$4$. العامل المنطقي \textenglish{in}}
+يفحص إذا كانت السلسلة النصية الجزئية موجودة داخل السلسلة النصية الأصلية، ويعيد \textenglish{True} إذا وُجدت أو \textenglish{False} إذا لم توجد (حسّاس لحالة الأحرف).
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+text = "catch"
+print("cat" in text)    # Prints: True
+print("Cat" in text)    # Prints: False
+print("dog" in text)    # Prints: False
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع \textenglish{True} لأنّ \textenglish{\texttt{"cat"}} موجودة داخل \textenglish{\texttt{"catch"}}، بينما يطبع \textenglish{False} لـ \textenglish{\texttt{"Cat"}} بسبب اختلاف الحرف الكبير، و\textenglish{False} لـ \textenglish{\texttt{"dog"}}.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$5$. العملية \textenglish{text.find("xx")}}
+تبحث عن السلسلة النصية الجزئية داخل النص الأصلي وتعيد مؤشر \textbf{أول ظهور} لها من اليسار؛ وإذا لم توجد تعيد $-1$.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+text = "tomato"
+print(text.find("ma"))  # Prints: 2
+print(text.find("to"))  # Prints: 0
+print(text.find("z"))   # Prints: -1
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع $2$ (مؤشر بداية \textenglish{\texttt{"ma"}})، ثم $0$ (مؤشر أول ظهور لـ \textenglish{\texttt{"to"}})، ثم $-1$ لأنّ \textenglish{\texttt{"z"}} غير موجود.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$6$. العملية \textenglish{text.count("xx")}}
+تحصي وتعيد عدد المرّات التي تظهر فيها السلسلة النصية الجزئية داخل السلسلة النصية الأصلية.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+text = "tomato"
+print(text.count("to")) # Prints: 2
+print(text.count("o"))  # Prints: 2
+print(text.count("x"))  # Prints: 0
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع $2$ لـ \textenglish{\texttt{"to"}}، و$2$ للحرف \textenglish{\texttt{"o"}}، و$0$ لـ \textenglish{\texttt{"x"}} لأنّه لم يظهر في النص.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$7$. العملية \textenglish{text.replace(old, new)}}
+تعيد سلسلة نصية جديدة بعد استبدال كل ظهور للنص \textenglish{old} بالنص \textenglish{new}، دون تغيير السلسلة النصية الأصلية. يمكن إضافة معطى ثالث لتحديد عدد مرات الاستبدال.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+text = "tea cup tea"
+print(text.replace("tea", "hot"))     # Prints: hot cup hot
+print(text.replace("tea", "hot", 1))  # Prints: hot cup tea
+print(text)                           # Prints: tea cup tea
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} في السطر الأول استُبدلت كل \textenglish{\texttt{"tea"}}، وفي الثاني استُبدل أول ظهور فقط، وفي الثالث بقي المتغير \textenglish{text} الأصلي كما هو.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$8$. العملية \textenglish{text.upper()}}
+تعيد سلسلة نصية جديدة تمّ فيها تحويل جميع الأحرف الإنجليزية إلى أحرف \textbf{كبيرة} فقط، دون تغيير النص الأصلي.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+text = "Hi Python!"
+print(text.upper())     # Prints: HI PYTHON!
+print(text)             # Prints: Hi Python!
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع \textenglish{\texttt{HI PYTHON!}}، ويبقى المتغير \textenglish{text} الأصلي دون تغيير.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$9$. العملية \textenglish{text.lower()}}
+تعيد سلسلة نصية جديدة تمّ فيها تحويل جميع الأحرف الإنجليزية إلى أحرف \textbf{صغيرة} فقط، دون تغيير النص الأصلي.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+text = "Hi Python!"
+print(text.lower())     # Prints: hi python!
+print(text)             # Prints: Hi Python!
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع \textenglish{\texttt{hi python!}}، ويبقى المتغير \textenglish{text} الأصلي دون تغيير.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$10$. العملية \textenglish{text.startswith("xx")}}
+عملية منطقية تفحص إذا كانت السلسلة النصية \textbf{تبدأ} بالسلسلة الجزئية المعطاة، وتعيد \textenglish{True} أو \textenglish{False} (حسّاسة لحالة الأحرف).
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+file_name = "data.csv"
+print(file_name.startswith("data"))   # Prints: True
+print(file_name.startswith("Data"))   # Prints: False
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع \textenglish{True} للأولى، و\textenglish{False} للثانية بسبب اختلاف الحرف الكبير \textenglish{\texttt{D}}.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$11$. العملية \textenglish{text.endswith("xx")}}
+عملية منطقية تفحص إذا كانت السلسلة النصية \textbf{تنتهي} بالسلسلة الجزئية المعطاة، وتعيد \textenglish{True} أو \textenglish{False} (حسّاسة لحالة الأحرف).
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+file_name = "data.csv"
+print(file_name.endswith(".csv"))     # Prints: True
+print(file_name.endswith(".txt"))     # Prints: False
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع \textenglish{True} لأنّ النص ينتهي بـ \textenglish{\texttt{".csv"}}، و\textenglish{False} لأنّه لا ينتهي بـ \textenglish{\texttt{".txt"}}.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$12$. العملية \textenglish{text.isdigit()}}
+عملية منطقية تفحص إذا كانت السلسلة النصية غير فارغة وتحتوي على \textbf{أرقام فقط}، وتعيد \textenglish{True} أو \textenglish{False}.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+print("2026".isdigit())     # Prints: True
+print("20a6".isdigit())     # Prints: False
+print("20 26".isdigit())    # Prints: False
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع \textenglish{True} فقط لـ \textenglish{\texttt{"2026"}}، بينما يطبع \textenglish{False} عند وجود حرف أو فراغ داخل النص.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$13$. العملية \textenglish{text.isalpha()}}
+عملية منطقية تفحص إذا كانت السلسلة النصية غير فارغة وتحتوي على \textbf{حروف فقط} (بدون أرقام أو فراغات أو رموز)، وتعيد \textenglish{True} أو \textenglish{False}.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+print("Hello".isalpha())    # Prints: True
+print("Hi 5".isalpha())     # Prints: False
+print("Hi!".isalpha())      # Prints: False
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} يطبع \textenglish{True} فقط لـ \textenglish{\texttt{"Hello"}}، ويطبع \textenglish{False} عند وجود فراغ أو رقم أو علامة ترقيم.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$14$. العملية \textenglish{text.split("xx")}}
+تحوّل السلسلة النصية إلى \textbf{قائمة} عن طريق تقسيمها حسب الفاصل \textenglish{\texttt{"xx"}} (وعند ترك القوسين فارغين تقوم بالتقسيم حسب الفراغات).
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+print("a,b,c".split(","))           # Prints: ['a', 'b', 'c']
+print("sun moon star".split())      # Prints: ['sun', 'moon', 'star']
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} في المثال الأول تفصل النص عند كل فاصلة وتنتج قائمة من $3$ حدود، وفي الثاني تفصل حسب الفراغات.
+
+% ---------------------------------------------------------------
+\filbreak
+\subsection*{$15$. العملية \textenglish{text.join(list)}}
+تحوّل \textbf{قائمة} من السلاسل النصية إلى سلسلة نصية واحدة، بحيث تضع النص \textenglish{text} كفاصل بين كل حدّين متتاليين من حدود القائمة.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+words = ["a", "b", "c"]
+print("-".join(words))              # Prints: a-b-c
+print(" ".join(words))              # Prints: a b c
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{التوضيح:} في السطر الأول تدمج حدود القائمة بوضع \textenglish{\texttt{"-"}} بينها، وفي الثاني بوضع فراغ واحد بينها.
+
+\vspace{0.8cm}
+\begin{flushleft}
+أرجو لكم وقتًا ممتعًا.
+
+الأستاذ محمود اغبارية.
+\end{flushleft}
+
+\end{document}

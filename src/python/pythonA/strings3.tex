@@ -1,0 +1,723 @@
+\documentclass[14pt]{extarticle}
+\input{../../../scripts/tex_preamble.tex}
+
+\ifwithsols
+\title{حل ورقة تمرن $3$ - السلاسل النصية \textenglish{Strings} (بايثون أ)}
+\else
+\title{ورقة تمرن $3$ - السلاسل النصية \textenglish{Strings} (بايثون أ)}
+\fi
+
+\begin{document}
+
+\maketitle
+\thispagestyle{fancy}
+
+\section*{القسم الأول: تمارين على عمليات السلاسل النصية}
+
+\begin{enumerate}[label=\textbf{تمرين \arabic*:}, wide=0pt, itemsep=2.2em]
+
+% ---------------------------------------------------------------
+\item \textbf{العملية \textenglish{len()}:}
+\begin{enumerate}[label=\alph*.]
+\item اكتبوا المُخرج الناتج من مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+print(len("Space "))
+print(len(""))
+print(len("A-B-C"))
+print(len("Hi" * 4))
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{text}
+6
+0
+5
+8
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل اسمين من المستخدم، ويطبع مجموع طوليهما، ثم يطبع \textenglish{\texttt{"Same length"}} إذا كان لهما نفس الطول، وإلّا يطبع \textenglish{\texttt{"Different length"}}.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+name1 = input("Enter first name: ")
+name2 = input("Enter second name: ")
+print(len(name1) + len(name2))
+if len(name1) == len(name2):
+    print("Same length")
+else:
+    print("Different length")
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{الفهرسة \textenglish{text[i]}:}
+\begin{enumerate}[label=\alph*.]
+\item اكتبوا المُخرج الناتج من مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+word = "planet"
+print(word[0])
+print(word[4])
+print(word[-1])
+print(word[-3])
+print(word[len(word) - 2])
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{text}
+p
+e
+t
+n
+e
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل كلمة غير فارغة من المستخدم، ويطبع \textenglish{\texttt{"Yes"}} إذا كان حرفها الأول مطابقًا لحرفها الأخير (مثل \textenglish{\texttt{"pop"}} أو \textenglish{\texttt{"level"}})، وإلّا يطبع \textenglish{\texttt{"No"}}.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+word = input("Enter a word: ")
+if word[0] == word[-1]:
+    print("Yes")
+else:
+    print("No")
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{الاقتطاع \textenglish{text[start:end:step]}:}
+\begin{enumerate}[label=\alph*.]
+\item معطى المتغير \textenglish{\texttt{s = "Digital World!"}} (طوله $14$ رمزًا). اكتبوا المُخرج الناتج لكل أمر في الجدول:
+
+{\renewcommand{\arraystretch}{1.4}
+\begin{longtable}{|p{6.5cm}|C{5.5cm}|}
+\hline
+\centering\textbf{الأمر بلغة بايثون} & \textbf{المُخرج الناتج} \\
+\hline
+\textenglish{\texttt{print(s[:7])}} & \ifwithsols \textenglish{\texttt{Digital}} \fi \\ \hline
+\textenglish{\texttt{print(s[8:13])}} & \ifwithsols \textenglish{\texttt{World}} \fi \\ \hline
+\textenglish{\texttt{print(s[-6:-1])}} & \ifwithsols \textenglish{\texttt{World}} \fi \\ \hline
+\textenglish{\texttt{print(s[::2])}} & \ifwithsols \textenglish{\texttt{DgtlWrd}} \fi \\ \hline
+\textenglish{\texttt{print(s[1:7:2])}} & \ifwithsols \textenglish{\texttt{iia}} \fi \\ \hline
+\textenglish{\texttt{print(s[::-1])}} & \ifwithsols \textenglish{\texttt{!dlroW latigiD}} \fi \\ \hline
+\end{longtable}}
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل كلمة طولها $4$ أحرف على الأقل، ويطبعها بعد حذف الحرف الأول والحرف الأخير فقط (مثلًا: للمُدخل \textenglish{\texttt{"school"}} يطبع \textenglish{\texttt{"choo"}}).
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+word = input("Enter a word: ")
+print(word[1:-1])
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{العامل المنطقي \textenglish{in}:}
+\begin{enumerate}[label=\alph*.]
+\item اكتبوا المُخرج الناتج من مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+msg = "Good morning!"
+print("Good" in msg)
+print("good" in msg)
+print("!" in msg)
+print("night" not in msg)
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{text}
+True
+False
+True
+True
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل جملة من المستخدم، ويفحص إذا كانت تحتوي على الكلمة \textenglish{\texttt{"python"}} أو \textenglish{\texttt{"Python"}}، ويطبع \textenglish{\texttt{"Found"}} أو \textenglish{\texttt{"Not found"}}.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+sentence = input("Enter a sentence: ")
+if "python" in sentence or "Python" in sentence:
+    print("Found")
+else:
+    print("Not found")
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{العملية \textenglish{find()}:}
+\begin{enumerate}[label=\alph*.]
+\item اكتبوا المُخرج الناتج من مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+s = "hello yellow"
+print(s.find("ll"))
+print(s.find("ll", 4))
+print(s.find("ow"))
+print(s.find("red"))
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{text}
+2
+8
+10
+-1
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل جملة تحتوي على فراغ واحد على الأقل (مثل \textenglish{\texttt{"Ali Ahmad"}})، ويستخرج ويطبع \textbf{الكلمة الأولى فقط} باستعمال العملية \textenglish{find} والاقتطاع.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+sentence = input("Enter a sentence: ")
+pos = sentence.find(" ")
+print(sentence[:pos])
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{العملية \textenglish{count()}:}
+\begin{enumerate}[label=\alph*.]
+\item اكتبوا المُخرج الناتج من مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+s = "abracadabra"
+print(s.count("a"))
+print(s.count("ab"))
+print(s.count("a", 4))
+print(s.count("z"))
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{text}
+5
+2
+3
+0
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل جملة من المستخدم ثم يستقبل حرفًا واحدًا، ويطبع كم مرّة يظهر هذا الحرف في الجملة.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+sentence = input("Enter a sentence: ")
+ch = input("Enter a character: ")
+print(sentence.count(ch))
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{العملية \textenglish{replace()}:}
+\begin{enumerate}[label=\alph*.]
+\item اكتبوا المُخرج الناتج من مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+s = "one-two-three"
+print(s.replace("-", " "))
+print(s.replace("-", ":", 1))
+print(s)
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{text}
+one two three
+one:two-three
+one-two-three
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل جملة من المستخدم، ويحذف منها جميع علامات التعجّب \textenglish{\texttt{'!'}} (عن طريق استبدالها بسلسلة نصية فارغة)، ثم يطبع الجملة الجديدة.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+sentence = input("Enter a sentence: ")
+clean = sentence.replace("!", "")
+print(clean)
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{العمليتان \textenglish{upper()} و \textenglish{lower()}:}
+\begin{enumerate}[label=\alph*.]
+\item اكتبوا المُخرج الناتج من مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+s = "PyThOn 3"
+print(s.upper())
+print(s.lower())
+print(s)
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{text}
+PYTHON 3
+python 3
+PyThOn 3
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل اسمين من المستخدم، ويفحص إذا كانا متطابقين \textbf{بغضّ النظر عن حالة الأحرف الكبيرة أو الصغيرة} (مثل \textenglish{\texttt{"Sami"}} و \textenglish{\texttt{"SAMI"}})، ويطبع \textenglish{\texttt{"Same"}} أو \textenglish{\texttt{"Different"}}.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+name1 = input("Enter first name: ")
+name2 = input("Enter second name: ")
+if name1.lower() == name2.lower():
+    print("Same")
+else:
+    print("Different")
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{العمليتان \textenglish{startswith()} و \textenglish{endswith()}:}
+\begin{enumerate}[label=\alph*.]
+\item اكتبوا المُخرج الناتج من مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+url = "https://school.org"
+print(url.startswith("https"))
+print(url.startswith("http:"))
+print(url.endswith(".org"))
+print(url.endswith(".com"))
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{text}
+True
+False
+True
+False
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل عنوان موقع إلكتروني من المستخدم، ويطبع \textenglish{\texttt{"Secure"}} إذا كان العنوان يبدأ بـ \textenglish{\texttt{"https://"}}، وإلّا يطبع \textenglish{\texttt{"Not secure"}}.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+url = input("Enter URL: ")
+if url.startswith("https://"):
+    print("Secure")
+else:
+    print("Not secure")
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{العمليتان \textenglish{isdigit()} و \textenglish{isalpha()}:}
+\begin{enumerate}[label=\alph*.]
+\item اكتبوا المُخرج الناتج من مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+print("9081".isdigit())
+print("90.81".isdigit())
+print("School".isalpha())
+print("Grade 9".isalpha())
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{text}
+True
+False
+True
+False
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتبوا مقطع برنامج يستقبل رمزًا بريديًا كسلسلة نصية، ويطبع \textenglish{\texttt{"Valid"}} إذا كان طوله $7$ رموز بالضبط ويحتوي على أرقام فقط، وإلّا يطبع \textenglish{\texttt{"Invalid"}}.
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+zip_code = input("Enter zip code: ")
+if len(zip_code) == 7 and zip_code.isdigit():
+    print("Valid")
+else:
+    print("Invalid")
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+\filbreak
+
+\end{enumerate}
+
+\clearpage
+\section*{القسم الثاني: أسئلة بمستوى امتحانات المفمار}
+
+\begin{enumerate}[resume, label=\textbf{تمرين \arabic*:}, wide=0pt, itemsep=2.2em]
+
+% ---------------------------------------------------------------
+\item \textbf{تتبّع مخرجات:}
+أمامكم جدول فيه أربعة مقاطع برنامج بلغة بايثون. لكل مقطع برنامج في الجدول، اكتبوا ما هو المُخرج الناتج في العمود الفارغ.
+
+{\renewcommand{\arraystretch}{1.4}
+\begin{longtable}{|C{1.4cm}|p{9cm}|C{4cm}|}
+\hline
+\textbf{البند} & \centering\textbf{كود بلغة بايثون} & \textbf{المُخرج الناتج} \\
+\hline
+$1$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{python}
+s1 = "Ha" * 3
+s2 = "!"
+print(s1 + s2)
+print(len(s1))
+\end{minted}
+\end{english}
+\end{pycell}
+& \ifwithsols \textenglish{\texttt{HaHaHa!}}\newline\textenglish{\texttt{6}} \fi \\
+\hline
+$2$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{python}
+word = "Smart Phone!"
+print(word[6])
+print(word[-2])
+print(word[len(word) - 1])
+print(word[::3])
+\end{minted}
+\end{english}
+\end{pycell}
+& \ifwithsols \textenglish{\texttt{P}}\newline\textenglish{\texttt{e}}\newline\textenglish{\texttt{!}}\newline\textenglish{\texttt{SrPn}} \fi \\
+\hline
+$3$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{python}
+text = "Computer Science"
+print(text.find("e"))
+print(text.find("Math"))
+print("Sci" in text)
+\end{minted}
+\end{english}
+\end{pycell}
+& \ifwithsols \textenglish{\texttt{6}}\newline\textenglish{\texttt{-1}}\newline\textenglish{\texttt{True}} \fi \\
+\hline
+$4$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{python}
+code = "ab-cd-ef"
+new_code = code.replace("-", "")
+print(new_code)
+print(len(code), len(new_code))
+\end{minted}
+\end{english}
+\end{pycell}
+& \ifwithsols \textenglish{\texttt{abcdef}}\newline\textenglish{\texttt{8 6}} \fi \\
+\hline
+\end{longtable}}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{اكتشاف أخطاء منطقية:}
+الهدف من كل مقطع برنامج من المقاطع الثلاثة التالية هو استقبال كلمة من المستخدم، وعدّ وطباعة كم مرّة يظهر الحرف الصغير \textenglish{\texttt{'e'}} فيها.
+حدّدوا لكل مقطع برنامج هل ينفّذ المطلوب؛ وإذا لا، اشرحوا الخطأ وكيف يجب تصحيحه.
+
+\begin{enumerate}[label=\textbf{مقطع \alph*:}, wide=0pt, itemsep=1.5em]
+
+\item \mbox{}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+word = input("Enter a word: ")
+count = 0
+for i in range(len(word)):
+    if word[i] == "e":
+        count = count + 1
+print(count)
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\textbf{نعم، ينفّذ المطلوب.} الحلقة تمسح جميع مؤشرات الكلمة من $0$ حتى $\text{len(word)} - 1$، وتزيد العداد بـ $1$ في كل مرّة يكون فيها الحرف مساويًا لـ \textenglish{\texttt{"e"}}.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \mbox{}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+word = input("Enter a word: ")
+count = 0
+for i in range(1, len(word)):
+    if word[i] == "e":
+        count = count + 1
+print(count)
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\textbf{لا ينفّذ المطلوب.} لأنّ الحلقة تبدأ من المؤشر $1$ بدل المؤشر $0$، وبذلك تهمل فحص الحرف الأول في الكلمة (مثلًا في كلمة \textenglish{\texttt{"elephant"}} لن تعدّ الـ \textenglish{\texttt{'e'}} الأولى). \\
+\textbf{التصحيح:} تغيير سطر الحلقة إلى \textenglish{\texttt{for i in range(len(word)):}}.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \mbox{}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+word = input("Enter a word: ")
+count = 0
+for i in range(len(word)):
+    if word[i] == "e":
+        print(count + 1)
+print(count)
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\begin{boxSolution}
+\textbf{لا ينفّذ المطلوب.} لأنّه لا يحدّث قيمة المتغير \textenglish{count} داخل الشرط بل يطبع \textenglish{\texttt{count + 1}} فقط، فيبقى \textenglish{count} مساويًا لـ $0$. \\
+\textbf{التصحيح:} استبدال السطر \textenglish{\texttt{print(count + 1)}} بـ \textenglish{\texttt{count = count + 1}}.
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{enumerate}
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{نصّ الهاشتاغ (إكمال فراغات):}
+\textbf{"نصّ الهاشتاغ"} هو نص جديد يُبنى من نص موجود، بحيث نضيف الرمز \textenglish{\texttt{'\#'}} \textbf{قبل} كل حرف يقع في مكان (مؤشر) \textbf{فردي} في النص الأصلي.
+\begin{itemize}
+\item \textbf{مثال $1$:} للنص \textenglish{\texttt{"Hello"}}، ينتج نصّ الهاشتاغ: \textenglish{\texttt{"H\#el\#lo"}}.
+\item \textbf{مثال $2$:} للنص \textenglish{\texttt{"Code"}}، ينتج نصّ الهاشتاغ: \textenglish{\texttt{"C\#od\#e"}}.
+\end{itemize}
+مقطع البرنامج الذي أمامكم يستقبل نصًا \textenglish{msg} من المستخدم، ويبني ويطبع نصّ الهاشتاغ. أكملوا الفراغات $(1)$–$(5)$ في المقطع:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+msg = (1)_________("Enter a word: ")
+result = ""
+for i in range((2)_________):
+    if (3)_____________:
+        result = result + (4)_________
+    result = result + (5)_________
+print(result)
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\ifwithsols
+\begin{boxSolution}
+\begin{enumerate}[label=(\arabic*)]
+\item \textenglish{\texttt{input}}
+\item \textenglish{\texttt{len(msg)}}
+\item \textenglish{\texttt{i \% 2 == 1}}
+\item \textenglish{\texttt{"\#"}}
+\item \textenglish{\texttt{msg[i]}}
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{تنقية النصّ (إكمال فراغات):}
+مقطع البرنامج الذي أمامكم يستقبل نصًا \textenglish{st} من المستخدم، ويبني نصًا جديدًا يحتوي على \textbf{الحروف فقط} (بحذف جميع الأرقام والرموز الأخرى)، ثم يطبع النص الجديد وكمية الرموز التي تمّ حذفها.
+\begin{itemize}
+\item \textbf{مثال:} للنص \textenglish{\texttt{"Py3th0n!"}}، يُطبع النص الجديد \textenglish{\texttt{"Python"}} ثم يُطبع العدد $3$ (لأنّ الرموز \textenglish{\texttt{3}}، \textenglish{\texttt{0}}، \textenglish{\texttt{!}} حُذفت).
+\end{itemize}
+أكملوا الفراغات $(1)$–$(6)$ في المقطع:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{python}
+st = input("Enter a string: ")
+clean_st = (1)_________
+removed = (2)_________
+for i in range((3)_________):
+    if st[i].(4)_________():
+        clean_st = clean_st + (5)_________
+    else:
+        removed = removed + (6)_________
+print(clean_st)
+print(removed)
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\ifwithsols
+\begin{boxSolution}
+\begin{enumerate}[label=(\arabic*)]
+\item \textenglish{\texttt{""}}
+\item $0$
+\item \textenglish{\texttt{len(st)}}
+\item \textenglish{\texttt{isalpha}}
+\item \textenglish{\texttt{st[i]}}
+\item $1$
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+% ---------------------------------------------------------------
+\item \textbf{الكلمات المتطابقة الطرفين (كتابة مقطع برنامج):}
+اكتبوا مقطع برنامج يستقبل $5$ كلمات غير فارغة من المستخدم، ويعدّ ويطبع كم كلمة منها \textbf{تبدأ وتنتهي بنفس الحرف} (بغضّ النظر عن حالة الأحرف الكبيرة أو الصغيرة).
+
+\ifdetailed
+\begin{boxExample}
+للكلمات الخمس: \textenglish{\texttt{"Anna"}}، \textenglish{\texttt{"Book"}}، \textenglish{\texttt{"level"}}، \textenglish{\texttt{"Sun"}}، \textenglish{\texttt{"Pop"}}، يطبع البرنامج $3$ (وهي: \textenglish{\texttt{Anna}}، \textenglish{\texttt{level}}، \textenglish{\texttt{Pop}}).
+\end{boxExample}
+\fi
+
+\ifwithsols
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{python}
+count = 0
+for i in range(5):
+    word = input("Enter a word: ").lower()
+    if word[0] == word[-1]:
+        count = count + 1
+print(count)
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{enumerate}
+
+\vspace{1cm}
+\begin{flushleft}
+أرجو لكم وقتًا ممتعًا.
+
+الأستاذ محمود اغبارية.
+\end{flushleft}
+
+\end{document}
