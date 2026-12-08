@@ -1,0 +1,282 @@
+\documentclass[14pt]{extarticle}
+\input{../../../scripts/tex_preamble.tex}
+\setheaderright{امتحان فصلي علوم حاسوب}
+
+\begin{document}
+
+\thispagestyle{fancy}
+
+\section*{الفصل الثاني - برمجة موجّهة كائنات}
+\subsection*{السّؤال الثاني – أجيبوا عن جميع البنود أ–د}
+في مطعم «ليأكل الجوعى» طُوّرت منظومةٌ مُحَوسَبةٌ لإدارة وجبات الحلويّات.
+تحوي المنظومة أربع فئات: \textenglish{Dessert} (وجبة حلويّات)، \textenglish{FrozenDessert} (وجبة حلويّات مجمّدة)، \textenglish{Cake} (كعكة)، و\textenglish{IceCream} (بوظة).
+
+معطاة الفئة \textenglish{Dessert} (لا تُغيّروا هذه الفئة في جميع بنود السؤال):
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Dessert
+{
+    private string name;   // Dessert name
+    private int cost;      // Price of one unit
+    private int amount;    // Number of units
+
+    public Dessert(string name, int cost, int amount)
+    {
+        this.name = name;
+        this.cost = cost;
+        this.amount = amount;
+    }
+
+    public int TotalCost()
+    {
+        return this.cost * this.amount;
+    }
+
+    public override string ToString()
+    {
+        return this.name + ", amount: " + this.amount
+             + ", total: " + this.TotalCost();
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+فيما يلي تفصيل صفات الفئات الثلاث الأخرى في المنظومة:
+\begin{itemize}[itemsep=0.25em]
+    \item \textbf{\textenglish{FrozenDessert}} (وجبة حلويّات مجمّدة): لها جميع صفات \textenglish{Dessert}، بالإضافة إلى الصفة \textenglish{temperature} (عدد صحيح) — درجة الحرارة التي يجب فيها حفظ وجبة الحلويّات.
+    \item \textbf{\textenglish{Cake}} (كعكة): لها جميع صفات \textenglish{Dessert}، بالإضافة إلى الصفة \textenglish{numPieces} (عدد صحيح) — عدد قِطع الكعكة.
+    \item \textbf{\textenglish{IceCream}} (بوظة): هي وجبة حلويّات مجمّدة، ولها جميع صفات \textenglish{FrozenDessert} إضافة إلى الصفة \textenglish{sprinkles} (بولياني) — قيمتها \textenglish{true} إذا أضافوا سكاكر إلى البوظة، وخلاف ذلك قيمتها \textenglish{false}.
+\end{itemize}
+
+افترضوا أنّ العمليّتين \textenglish{Get} و\textenglish{Set} موجودتان لجميع صفات كلّ فئة، ولا حاجة لتطبيقهما.
+
+\vspace{0.6em}
+
+\begin{enumerate}[label=\textbf{\alph*.}, wide=0pt, itemsep=1.8em]
+
+% ==================== البند أ ====================
+\item[أ.]
+\begin{enumerate}[label=(\arabic*), itemsep=0.4em]
+    \item ارسموا مخطّطًا هرميًّا يصف العلاقة بين جميع الفئات الأربع في المنظومة. يجب الإشارة إلى التوريث بواسطة السهم \textenglish{\tikz[baseline=-0.5ex]\draw[-{Triangle[open, length=2.5mm, width=2.3mm]}, thick] (0.8,0) -- (0,0);}.
+    \item اكتبوا بلغة \textenglish{C\#} تعريف كلّ واحدة من الفئات \textenglish{FrozenDessert}، \textenglish{Cake}، و\textenglish{IceCream} وصفاتها، حسب مبادئ البرمجة الموجّهة كائنات. في هذا البند لا حاجة لكتابة عمليات بنائية أو عمليات أخرى.
+\end{enumerate}
+
+\ifwithsols
+\begin{boxSolution}[بند أ]
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    cls/.style={rectangle, rounded corners=3pt, draw=black!80, fill=gray!6, thick, text width=3.1cm, align=center, inner sep=4pt, font=\footnotesize},
+    inh/.style={-{Triangle[open, length=3mm, width=2.6mm]}, thick, draw=blue!75!black}
+]
+    \node[cls] (D) {\textbf{\texttt{Dessert}}};
+    \node[cls, below left=0.95cm and -0.2cm of D] (F) {\textbf{\texttt{FrozenDessert}}};
+    \node[cls, below right=0.95cm and -0.2cm of D] (C) {\textbf{\texttt{Cake}}};
+    \node[cls, below=0.85cm of F] (I) {\textbf{\texttt{IceCream}}};
+
+    \draw[inh] (F.north) -- (D.south west);
+    \draw[inh] (C.north) -- (D.south east);
+    \draw[inh] (I.north) -- (F.south);
+\end{tikzpicture}
+\end{english}
+\end{center}
+\begin{english}
+\begin{minted}{csharp}
+public class FrozenDessert : Dessert
+{
+    private int temperature;
+}
+public class Cake : Dessert
+{
+    private int numPieces;
+}
+public class IceCream : FrozenDessert
+{
+    private bool sprinkles;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% ==================== البند ب ====================
+\item[ب.] معطاة الفئة \textenglish{Tester}:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Tester
+{
+    public static void Main(string[] args)
+    {
+        Dessert[] arr = new Dessert[5];
+        arr[0] = new Dessert("Baklava", 15, 4);
+        arr[1] = new FrozenDessert("Sorbet", 20, 3);
+        arr[2] = new Cake("Cheesecake", 120, 2, 8);
+        arr[3] = new IceCream("Vanilla", 18, 5, true);
+        arr[4] = new IceCream("Chocolate", 16, 2, false);
+        // ***
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+أضيفوا عملياتٍ بنائيةً إلى الفئات \textenglish{FrozenDessert}، \textenglish{Cake}، و\textenglish{IceCream} تبتدئ صفات الفئات، بحيث تعمل العملية \textenglish{Main} بدون أخطاء.
+\newline
+\textbf{ملاحظة:} في الفئة \textenglish{FrozenDessert} تبتدئ العملية البنائية الصفة \textenglish{temperature} بالقيمة $-4$. لا تُغيّروا العملية البنائية المعطاة للفئة \textenglish{Dessert}.
+
+\ifwithsols
+\begin{boxSolution}[بند ب]
+\begin{english}
+\begin{minted}{csharp}
+// In FrozenDessert:
+public FrozenDessert(string name, int cost, int amount)
+    : base(name, cost, amount)
+{
+    this.temperature = -4;
+}
+
+// In Cake:
+public Cake(string name, int cost, int amount, int numPieces)
+    : base(name, cost, amount)
+{
+    this.numPieces = numPieces;
+}
+
+// In IceCream:
+public IceCream(string name, int cost, int amount, bool sprinkles)
+    : base(name, cost, amount)
+{
+    this.sprinkles = sprinkles;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% ==================== البند ج ====================
+\item[ج.] في العملية \textenglish{Main} (في المكان المُشار إليه بـ \textenglish{// ***})، أُضيفت قطعة الكود التي أمامكم:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 0; i < arr.Length; i++)
+{
+    Console.WriteLine(arr[i]);
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+قطعة الكود سليمة، وتطبع المُخرَج الذي أمامكم:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{text}
+Baklava, amount: 4, total: 60
+Sorbet, amount: 3, total: 60, temp: -4
+Cheesecake, amount: 2, total: 240
+Vanilla, total: 90, temp: -4, Sprinkles are free
+Chocolate, total: 32, temp: -4
+\end{minted}
+\end{english}
+\end{boxCode}
+
+أضيفوا العملية \textenglish{ToString()} إلى الفئات (\textbf{فقط أين تدعو الحاجة}) حسب مبادئ البرمجة الموجّهة كائنات، بحيث يكون المُخرَج ملائمًا تمامًا للمُخرَج أعلاه.
+\newline
+\textbf{ملاحظة:} لا تُغيّروا العملية \textenglish{ToString()} في الفئة \textenglish{Dessert}.
+
+\ifwithsols
+\begin{boxSolution}[بند ج]
+\begin{itemize}[itemsep=0.2em]
+    \item في الفئة \textenglish{Cake}: \textbf{لا حاجة} لإضافة \textenglish{ToString()} لأنّها ترث نسخة \textenglish{Dessert} كما هي.
+    \item في الفئة \textenglish{FrozenDessert}: نُعيد تعريفها مع استدعاء \textenglish{base.ToString()}.
+    \item في الفئة \textenglish{IceCream}: نُعيد تعريفها \textbf{دون} استدعاء \textenglish{base.ToString()} لأنّ \textenglish{amount} لا يظهر في المُخرَج.
+\end{itemize}
+\begin{english}
+\begin{minted}{csharp}
+// In FrozenDessert:
+public override string ToString()
+{
+    return base.ToString() + ", temp: " + this.temperature;
+}
+
+// In IceCream:
+public override string ToString()
+{
+    string str = this.GetName() + ", total: " + this.TotalCost()
+               + ", temp: " + this.GetTemperature();
+    if (this.sprinkles)
+    {
+        str += ", Sprinkles are free";
+    }
+    return str;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% ==================== البند د ====================
+% \item[د.] أُضيفت إلى الفئة \textenglish{Cake} العملية \textenglish{public double PiecePrice()} التي تحسب وتُعيد سعر القطعة الواحدة من الكعكة (لا حاجة لتطبيقها).
+
+% عدّلوا قطعة الكود من البند «ج» بحيث تطبع بالإضافة إلى المُخرَج السابق، بالنسبة لكلّ كائنٍ من نمط \textenglish{Cake}، سعر القطعة الواحدة من الكعكة.
+% \newline
+% \textbf{ملاحظة:} لا تُغيّروا الفئات نفسها.
+
+% \ifwithsols
+% \begin{boxSolution}[بند د]
+% \begin{english}
+% \begin{minted}{csharp}
+% for (int i = 0; i < arr.Length; i++)
+% {
+%     Console.WriteLine(arr[i]);
+%     if (arr[i] is Cake)
+%     {
+%         Console.WriteLine(((Cake)arr[i]).PiecePrice());
+%     }
+% }
+% \end{minted}
+% \end{english}
+% \end{boxSolution}
+% \fi
+% \filbreak
+
+% ==================== البند د ====================
+\item[د.] عوّضوا كلّ واحد من الأوامر $1$–$4$ التالية في العمليّة \textenglish{Main} (من البند «ب») في المكان المُشار إليه بِـ \textenglish{// ***} أعلاه. \\
+اكتبوا في الدفتر رقم الأمر، واذكروا هل الكود الناتج سليم أم غير سليم. \\
+إذا كان الكود سليمًا — اكتبوا المُخرَج (إن وُجد). إذا لم يكن الكود سليمًا، اشرحوا لماذا واذكروا هل الخطأ ينتج في مرحلة التجميع أم في مرحلة التشغيل.
+\newline
+\textbf{انتبهوا:} لا علاقة بين الأوامر التالية. الأوامر لا يتعلّق أحدها بالآخر.
+
+\begin{english}
+\begin{enumerate}[label=\textbf{\arabic*.}, itemsep=0.45em]
+    \item \texttt{Console.WriteLine(((IceCream)arr[3]).GetSprinkles());}
+    \item \texttt{FrozenDessert fd = new Dessert("Baklava", 15, 4);}
+    \item \texttt{Console.WriteLine(((IceCream)arr[2]).GetSprinkles());}
+    \item \texttt{Console.WriteLine(((FrozenDessert)arr[3]).GetSprinkles());}
+\end{enumerate}
+\end{english}
+
+\ifwithsols
+\begin{boxSolution}[بند د]
+\begin{enumerate}[label=\textbf{\arabic*.}, itemsep=0.25em]
+    \item \textbf{سليم.} الكائن الفعلي في \textenglish{arr[3]} هو \textenglish{IceCream} وقيمة \textenglish{sprinkles} هي \textenglish{true}. المُخرَج: \textenglish{True}.
+    \item \textbf{غير سليم (خطأ في التجميع).} لا يمكن جعل مؤشّر من نمط الابن \textenglish{FrozenDessert} يشير إلى كائن من نمط الأب \textenglish{Dessert}.
+    \item \textbf{غير سليم (خطأ في زمن التشغيل).} الكائن الفعلي في \textenglish{arr[2]} هو \textenglish{Cake} وليس \textenglish{IceCream}، لذا يفشل التحويل لأسفل \textenglish{(IceCream)arr[2]}.
+    \item \textbf{غير سليم (خطأ في التجميع).} النمط الساكن للتعبير \textenglish{(FrozenDessert)arr[3]} هو \textenglish{FrozenDessert}، والعمليّة \textenglish{GetSprinkles()} غير معرّفة في \textenglish{FrozenDessert}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{enumerate}
+
+\end{document}
