@@ -17,8 +17,8 @@
 \else
 \begin{boxCode}
     \begin{itemize}
-        \item يحتوي الاختبار على $3$ أسئلة، \textbf{أجيبوا عنها كلّها}: السؤال الأوّل ($15$ علامة)، السؤال الثاني ($30$ علامة)، السؤال الثالث ($30$ علامة). المجموع: $75$ علامة.
-        \item الوقت المخصّص: ساعة ونصف.
+        \item يحتوي الاختبار على $4$ أسئلة، \textbf{أجيبوا عنها كلّها}: السؤال الأوّل ($10$ علامات)، السؤال الثاني ($20$ علامة)، السؤال الثالث ($20$ علامة)، السؤال الرابع ($20$ علامة). المجموع: $70$ علامة.
+        \item الوقت المخصّص: ساعتان.
         \item يُسمح باستخدام كلّ مادة مساعدة، عدا الحاسبة التي توجد فيها إمكانيّة برمجة.
         \item اكتبوا جميع البرامج بلغة \textenglish{C\#} فقط، وبقلم حبر فقط وبخطّ واضح.
         \item حلّوا \textbf{السؤال الأوّل} على ورقة التسليم المرفقة في نهاية الامتحان، وحلّوا باقي الأسئلة على ورقة الإجابة الخارجيّة (لا تنسوا كتابة اسمكم الكامل).
@@ -43,7 +43,7 @@
 % ==============================================================
 % السؤال الأوّل: تتبّع حلقة for
 % ==============================================================
-\section*{السؤال الأوّل ($15$ علامة)}
+\section*{السؤال الأوّل ($10$ علامات)}
 
 أمامكم قطعة البرنامج التالية المكتوبة بلغة \textenglish{C\#}:
 
@@ -74,13 +74,13 @@ Console.WriteLine(s);
 \end{boxCode}
 
 \begin{enumerate}[label=\textbf{\alph*.}, itemsep=2em]
-    \item ($10$ علامات) تتبّعوا بواسطة جدول متابعة تنفيذ قطعة البرنامج عندما تكون المُدخلات: $a = 13$ و $b = 18$. \\
+    \item ($7$ علامات) تتبّعوا بواسطة جدول متابعة تنفيذ قطعة البرنامج عندما تكون المُدخلات: $a = 13$ و $b = 18$. \\
     يجب أن يشمل جدول المتابعة عمودًا لكلّ واحد من المتغيّرات والشرط:
     $i$، $x$، \textenglish{x >= 5}، $s$، وعمودًا للمُخرجات. \\
     اكتبوا بوضوح جميع القيم التي تطبعها قطعة البرنامج بالترتيب.
     \filbreak
 
-    \item ($5$ علامات) اكتبوا مثالاً لعددَين صحيحَين موجبَين $a$ وَ $b$ يحقّقان $b - a = 3$ بحيث لا تطبع قطعة البرنامج شيئًا داخل حلقة \textenglish{for}، وتطبع في النهاية العدد $-4$ فقط (لا حاجة لعرض جدول متابعة).
+    \item ($3$ علامات) اكتبوا مثالاً لعددَين صحيحَين موجبَين $a$ وَ $b$ يحقّقان $b - a = 3$ بحيث لا تطبع قطعة البرنامج شيئًا داخل حلقة \textenglish{for}، وتطبع في النهاية العدد $-4$ فقط (لا حاجة لعرض جدول متابعة).
     \filbreak
 \end{enumerate}
 
@@ -128,12 +128,12 @@ $a = 20$ و $b = 23$. \\
 % السؤال الثاني: منظومة مراقبة ضغط الهواء (من نموذج 4)
 % ==============================================================
 \clearpage
-\section*{السؤال الثاني ($30$ علامة)}
+\section*{السؤال الثاني ($20$ علامة)}
 
 في مختبر معيّن يوجد خزّان هواء. الپارامتر \textenglish{maxP} هو عدد صحيح موجب يُمثِّل الضغط الأقصى المسموح به في الخزّان، والپارامتر \textenglish{minP} هو عدد صحيح موجب يُمثِّل الضغط الأدنى المسموح به في نفس الخزّان.
 
 \begin{enumerate}[label=\textbf{\alph*.}, itemsep=2em]
-    \item ($12$ علامة) اكتبوا عمليّة خارجيّة باسم \textenglish{CheckPressure} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا - \textenglish{currP} يُمثِّل قراءة الضغط الحاليّة في الخزّان، والپارامترَين \textenglish{minP} وَ \textenglish{maxP}. \\
+    \item ($8$ علامات) اكتبوا عمليّة خارجيّة باسم \textenglish{CheckPressure} بلغة \textenglish{C\#}، تتلقّى عددًا صحيحًا موجبًا - \textenglish{currP} يُمثِّل قراءة الضغط الحاليّة في الخزّان، والپارامترَين \textenglish{minP} وَ \textenglish{maxP}. \\
     تُعيد العمليّة عددًا صحيحًا حسب الشروط التالية:
     \begin{itemize}[nosep]
         \item إذا كانت قراءة الضغط أعلى بِـ $5$ وحدات أو أكثر من الضغط الأقصى المسموح به، تُعيد العمليّة $1$.
@@ -146,12 +146,12 @@ $a = 20$ و $b = 23$. \\
     \end{itemize}
     \filbreak
 
-    \item ($18$ علامة) في كلّ يوم تُسجَّل $300$ قراءة لضغط الهواء في الخزّان. \\
+    \item ($12$ علامة) في كلّ يوم تُسجَّل $300$ قراءة لضغط الهواء في الخزّان. \\
     اكتبوا عمليّة خارجيّة باسم \textenglish{LabReport} بلغة \textenglish{C\#}، تتلقّى الپارامترَين \textenglish{minP} وَ \textenglish{maxP}، وپارامترًا بوليانيًّا - \textenglish{highOnly}. \\
     تستقبل العمليّة قراءات الضغط الـ $300$ (أعداد صحيحة موجبة)، وتُعيد عددًا صحيحًا حسب الوصف الذي أمامكم:
     \begin{itemize}[nosep]
-        \item إذا كان الپارامتر \textenglish{highOnly} الذي تمّ تلقّيه هو \textenglish{true}، تُعيد العمليّة عدد القراءات التي كانت حالتها $1$.
-        \item خلاف ذلك (إذا كان \textenglish{highOnly} هو \textenglish{false})، تُعيد العمليّة العدد الكلّيّ للقراءات التي كانت حالتها $1$ أو $-1$.
+        \item إذا كان الپارامتر \textenglish{highOnly} الذي تمّ تلقّيه هو \textenglish{true}، تُعيد العمليّة عدد القراءات التي كانت أعلى بِـ $5$ وحدات أو أكثر من الضغط الأقصى المسموح به.
+        \item خلاف ذلك (إذا كان \textenglish{highOnly} هو \textenglish{false})، تُعيد العمليّة العدد الكلّيّ للقراءات التي كانت أعلى بِـ $5$ وحدات أو أكثر من الضغط الأقصى المسموح به، أو أقلّ بِـ $5$ وحدات أو أكثر من الضغط الأدنى المسموح به.
     \end{itemize}
     \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
     \filbreak
@@ -245,10 +245,10 @@ public static int LabReport(int minP, int maxP, bool highOnly)
 % السؤال الثالث: تحليل العدد إلى خاناته (مجموع الخانات حسب الزوجيّة)
 % ==============================================================
 \clearpage
-\section*{السؤال الثالث ($30$ علامة)}
+\section*{السؤال الثالث ($20$ علامة)}
 
 \begin{enumerate}[label=\textbf{\alph*.}, itemsep=2em]
-    \item ($18$ علامة) طبّقوا العمليّة الخارجيّة التي أمامكم:
+    \item ($12$ علامة) طبّقوا العمليّة الخارجيّة التي أمامكم:
     \begin{boxCode}
     \begin{english}
     \begin{minted}{csharp}
@@ -270,7 +270,7 @@ public static int LabReport(int minP, int maxP, bool highOnly)
     \end{itemize}
     \filbreak
 
-    \item ($12$ علامة) عدد صحيح موجب يُسمّى \textbf{«عددًا متوازنًا»} إذا كان مجموع خاناته الزوجيّة مساويًا لمجموع خاناته الفرديّة. \\
+    \item ($8$ علامات) عدد صحيح موجب يُسمّى \textbf{«عددًا متوازنًا»} إذا كان مجموع خاناته الزوجيّة مساويًا لمجموع خاناته الفرديّة. \\
     \textbf{أمثلة:}
     \begin{itemize}[nosep]
         \item العدد $4233$ هو عدد متوازن، لأنّ مجموع خاناته الزوجيّة ($4 + 2 = 6$) مساوٍ لمجموع خاناته الفرديّة ($3 + 3 = 6$).
@@ -371,104 +371,80 @@ public static void Main(string[] args)
 
 
 % ==============================================================
-% السؤال الرابع: محاكاة مصعد في برج (من نموذج 4، مع بونوس +5)
+% السؤال الرابع: مسابقة جمباز — العلامة الوسطى
 % ==============================================================
-% \clearpage
-% \section*{السؤال الرابع ($30$ علامة + $5$ علامات بونوس)}
+\clearpage
+\section*{السؤال الرابع ($20$ علامة)}
 
-% في برج مكوّن من الطابق $0$ حتّى الطابق $20$ (بما في ذلك $0$ وَ $20$)، يعمل مصعد يبدأ عمله في الطابق $0$. \\
-% يمكن للمصعد أن يتحرّك بين الطوابق في \textbf{وضع عاديّ} أو في \textbf{وضع سريع}. \\
-% يُحدَّد زمن الرحلة (بالثواني) من طابق البداية - \textenglish{fromFloor} إلى طابق الوجهة - \textenglish{toFloor} على النحو التالي:
-% \begin{itemize}[nosep]
-%     \item إذا كان \textenglish{fromFloor} مساويًا لِـ \textenglish{toFloor}، فإنّ زمن الرحلة هو $0$ ثوانٍ.
-%     \item خلاف ذلك:
-%     \begin{itemize}[nosep]
-%         \item في \textbf{الوضع العاديّ}: يستغرق المصعد $3$ ثوانٍ لكلّ طابق يتحرّكه، بالإضافة إلى $4$ ثوانٍ لفتح الأبواب وإغلاقها.
-%         \item في \textbf{الوضع السريع}: يستغرق المصعد ثانيتَين ($2$) لكلّ طابق يتحرّكه، بالإضافة إلى ثانيتَين ($2$) لفتح الأبواب وإغلاقها.
-%     \end{itemize}
-% \end{itemize}
+في مسابقة جمباز، يحكم على المتسابق ثلاثة حكّام بحيث يُعطي كلّ حكم علامة واحدة (عددًا صحيحًا من $0$ حتّى $10$، بما في ذلك $0$ وَ $10$). \\
+تُحسب العلامة النهائيّة للمتسابق بحذف أعلى علامة وأدنى علامة والإبقاء على \textbf{العلامة الوسطى} فقط.
 
-% \textbf{أمثلة:}
-% \begin{itemize}[nosep]
-%     \item من الطابق $2$ إلى الطابق $7$ في الوضع العاديّ: يتحرّك $5$ طوابق، فالزمن هو $5 \times 3 + 4 = 19$ ثانية.
-%     \item من الطابق $10$ إلى الطابق $4$ في الوضع السريع: يتحرّك $6$ طوابق، فالزمن هو $6 \times 2 + 2 = 14$ ثانية.
-% \end{itemize}
+\textbf{أمثلة:}
+\begin{itemize}[nosep]
+    \item للعلامات $8, 10, 6$: نحذف $10$ وَ $6$، فتكون العلامة النهائيّة $8$.
+    \item للعلامات $7, 7, 9$: نحذف $9$ وإحدى علامتَي $7$، فتكون العلامة النهائيّة $7$.
+\end{itemize}
 
-% \begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.5em]
-%     \item ($14$ علامة) اكتبوا عمليّة خارجيّة باسم \textenglish{TravelTime} بلغة \textenglish{C\#}، تتلقّى طابق البداية - \textenglish{fromFloor} (عدد صحيح من $0$ حتّى $20$)، وطابق الوجهة - \textenglish{toFloor} (عدد صحيح من $0$ حتّى $20$)، وپارامترًا بوليانيًّا - \textenglish{isExpress} يشير إذا كانت الرحلة في الوضع السريع (\textenglish{true}) أو في الوضع العاديّ (\textenglish{false}). \\
-%     تُعيد العمليّة عدد الثواني التي تستغرقها هذه الرحلة.
-%     \filbreak
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=2em]
+    \item ($8$ علامات) اكتبوا عمليّة خارجيّة باسم \textenglish{JudgeScore} بلغة \textenglish{C\#}، تتلقّى ثلاثة أعداد صحيحة – $a$، $b$، $c$ تمثّل علامات الحكّام الثلاثة، وتُعيد العلامة النهائيّة للمتسابق.
+    \filbreak
 
-%     \item ($16$ علامة) اكتبوا برنامجًا (\textenglish{Main}) يتتبّع رحلات المصعد بدءًا من الطابق $0$. \\
-%     يستقبل البرنامج في البداية عدد الرحلات - \textenglish{n} (عدد صحيح موجب). \\
-%     بالنسبة لكلّ رحلة، يستقبل البرنامج طابق الوجهة (عدد صحيح من $0$ حتّى $20$)، ثمّ قيمة بوليانيّة تشير إذا كانت الرحلة في الوضع السريع (\textenglish{true}) أو في الوضع العاديّ (\textenglish{false}). \\
-%     ينتقل المصعد في كلّ رحلة من طابقه الحاليّ إلى طابق الوجهة الجديد (ليصبح طابق الوجهة هو الطابق الحاليّ للرحلة التالية). \\
-%     في نهاية البرنامج، يطبع البرنامج (كلّ طباعة في سطر جديد):
-%     \begin{enumerate}[label=(\arabic*), nosep]
-%         \item الزمن الكلّيّ بالثواني لجميع الرحلات.
-%         \item رقم الطابق النهائيّ الذي توقّف عنده المصعد.
-%     \end{enumerate}
-%     \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ». \\
-%     \textbf{(بونوس $+5$ علامات)} في نهاية البرنامج، اطبعوا أيضًا العدد الكلّيّ للطوابق التي قطعها المصعد في جميع الرحلات.
-%     \filbreak
-% \end{enumerate}
+    \item ($12$ علامة) اكتبوا برنامجًا (\textenglish{Main}) يستقبل في البداية عدد المتسابقين – $n$ (عدد صحيح موجب). \\
+    بالنسبة لكلّ متسابق، يستقبل البرنامج اسمه (من نمط \textenglish{string})، ثمّ علامات الحكّام الثلاثة (ثلاثة أعداد صحيحة). \\
+    في نهاية البرنامج، يطبع البرنامج \textbf{اسم المتسابق} الذي حصل على أعلى علامة نهائيّة، وكذلك \textbf{علامته النهائيّة} (كلّ طباعة في سطر جديد). \\
+    افترِضوا أنّه يوجد متسابق واحد فقط حصل على أعلى علامة نهائيّة. \\
+    \textbf{ملاحظة:} يجب استعمال العمليّة التي كتبتموها في البند «أ».
+    \filbreak
+\end{enumerate}
 
-% \ifwithsols
-% \begin{boxSolution}[الفرع أ]
-% \begin{english}
-% \begin{minted}{csharp}
-% public static int TravelTime(int fromFloor, int toFloor, bool isExpress)
-% {
-%     int floors = Math.Abs(toFloor - fromFloor);
-%     if (floors == 0)
-%     {
-%         return 0;
-%     }
+\ifwithsols
+\begin{boxSolution}[الفرع أ]
+\begin{english}
+\begin{minted}{csharp}
+public static int JudgeScore(int a, int b, int c)
+{
+    int max = Math.Max(a, Math.Max(b, c));
+    int min = Math.Min(a, Math.Min(b, c));
+    return (a + b + c) - max - min;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
 
-%     if (isExpress)
-%     {
-%         return floors * 2 + 2;
-%     }
-%     else
-%     {
-%         return floors * 3 + 4;
-%     }
-% }
-% \end{minted}
-% \end{english}
-% \end{boxSolution}
+\filbreak
 
-% \filbreak
+\begin{boxSolution}[الفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int n = int.Parse(Console.ReadLine());
+    string bestName = "";
+    int maxScore = -1;
 
-% \begin{boxSolution}[الفرع ب (شامل البونوس)]
-% \begin{english}
-% \begin{minted}{csharp}
-% public static void Main(string[] args)
-% {
-%     int n = int.Parse(Console.ReadLine());
-%     int currFloor = 0;
-%     int totalTime = 0;
-%     int totalFloors = 0; // Bonus
+    for (int i = 1; i <= n; i++)
+    {
+        string name = Console.ReadLine();
+        int a = int.Parse(Console.ReadLine());
+        int b = int.Parse(Console.ReadLine());
+        int c = int.Parse(Console.ReadLine());
 
-%     for (int i = 1; i <= n; i++)
-%     {
-%         int targetFloor = int.Parse(Console.ReadLine());
-%         bool isExpress = bool.Parse(Console.ReadLine());
+        int finalScore = JudgeScore(a, b, c);
+        if (finalScore > maxScore)
+        {
+            maxScore = finalScore;
+            bestName = name;
+        }
+    }
 
-%         totalTime += TravelTime(currFloor, targetFloor, isExpress);
-%         totalFloors += Math.Abs(targetFloor - currFloor); // Bonus
-%         currFloor = targetFloor;
-%     }
-
-%     Console.WriteLine(totalTime);
-%     Console.WriteLine(currFloor);
-%     Console.WriteLine(totalFloors); // Bonus
-% }
-% \end{minted}
-% \end{english}
-% \end{boxSolution}
-% \fi
-% \filbreak
+    Console.WriteLine(bestName);
+    Console.WriteLine(maxScore);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
 
 % ==============================================================
 % ورقة تسليم للطالب — السؤال الأوّل
