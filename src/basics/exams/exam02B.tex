@@ -1,0 +1,258 @@
+\documentclass[14pt]{extarticle}
+\input{../../../scripts/tex_preamble.tex}
+
+\ifwithsols
+\title{حل الاختبار الفصلي للصف العاشر — موعد ب}
+\else
+\title{اختبار فصلي للصف العاشر — موعد ب}
+\fi
+
+\renewcommand{\DTMtoday}{14.12.2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+% ==============================================================
+% السؤال الأوّل: فحص ملوحة المياه في مزرعة أسماك
+% ==============================================================
+\section*{السؤال الأوّل ($50$ علامة)}
+
+في مزرعة لتربية الأسماك، يُقاس مستوى الملوحة في كلّ حوض بواسطة عدد صحيح موجب. لكلّ نوع من الأسماك يوجد مجال ملوحة مفضّل محصور بين حدّ أدنى \textenglish{low} وحدّ أقصى \textenglish{high}، ويُسمح بتجاوز بسيط يقلّ عن $3$ وحدات خارج هذا المجال دون خطر.
+
+تُصنَّف قراءة ملوحة حوض معيّن (\textenglish{level}) بواسطة رمز رقميّ على النحو المبيّن في الجدول التالي:
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedleft\arraybackslash}p{0.68\textwidth}|C{2.5cm}|}
+\hline
+\textbf{حالة قراءة الملوحة (\textenglish{level})} & \textbf{الرمز المُعاد} \\
+\hline
+أقلّ من الحدّ الأدنى \textenglish{low} بِـ $3$ وحدات أو أكثر & $-1$ \\
+\hline
+أعلى من الحدّ الأقصى \textenglish{high} بِـ $3$ وحدات أو أكثر & $1$ \\
+\hline
+في جميع الحالات الأخرى (ضمن المجال الآمن) & $0$ \\
+\hline
+\end{longtable}}
+
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=1.8em]
+    \item ($20$ علامة) اكتبوا عمليّة خارجيّة باسم \textenglish{CheckSalinity} تتلقّى ثلاثة أعداد صحيحة موجبة: قراءة الملوحة \textenglish{level}، الحدّ الأدنى \textenglish{low}، والحدّ الأقصى \textenglish{high}، وتُعيد الرمز المناسب حسب الجدول أعلاه. \\
+    \textbf{مثال:} عندما يكون $\text{low} = 15$ وَ $\text{high} = 30$: للقراءة $12$ تُعيد العمليّة $-1$، وللقراءة $34$ تُعيد $1$، وللقراءة $32$ تُعيد $0$.
+    \filbreak
+
+    \item ($30$ علامة) خلال فحص روتينيّ في المزرعة، يتمّ فحص $120$ حوضًا. \\
+    اكتبوا عمليّة خارجيّة باسم \textenglish{CountAlerts} تتلقّى الحدّ الأدنى \textenglish{low} والحدّ الأقصى \textenglish{high} (عددَين صحيحَين موجبَين)، ومتغيّرًا بوليانيًّا باسم \textenglish{allAlerts}. \\
+    تستقبل العمليّة قراءات الملوحة للأحواض الـ $120$ من المستخدم، وتُعيد عدد الأحواض التي تستوجب تنبيهًا كالتالي:
+    \begin{itemize}[nosep]
+        \item عندما تكون قيمة \textenglish{allAlerts} هي \textenglish{true}، يُحسَب عدد جميع الأحواض الخارجة عن المجال الآمن (سواء بالانخفاض بِـ $3$ وحدات أو أكثر عن \textenglish{low}، أو بالارتفاع بِـ $3$ وحدات أو أكثر عن \textenglish{high}).
+        \item عندما تكون قيمة \textenglish{allAlerts} هي \textenglish{false}، يُحسَب فقط عدد الأحواض التي انخفضت ملوحتها عن \textenglish{low} بِـ $3$ وحدات أو أكثر.
+    \end{itemize}
+    يجب الاستعانة بالعمليّة من البند «أ».
+    \filbreak
+\end{enumerate}
+
+\ifwithsols
+\begin{boxSolution}[الفرع أ]
+\begin{english}
+\begin{minted}{csharp}
+public static int CheckSalinity(int level, int low, int high)
+{
+    if (level <= low - 3)
+    {
+        return -1;
+    }
+    if (level >= high + 3)
+    {
+        return 1;
+    }
+    return 0;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static int CountAlerts(int low, int high, bool allAlerts)
+{
+    int alerts = 0;
+
+    for (int i = 1; i <= 120; i++)
+    {
+        int level = int.Parse(Console.ReadLine());
+        int code = CheckSalinity(level, low, high);
+
+        if (allAlerts)
+        {
+            if (code == -1 || code == 1)
+            {
+                alerts++;
+            }
+        }
+        else
+        {
+            if (code == -1)
+            {
+                alerts++;
+            }
+        }
+    }
+
+    return alerts;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع ب - حل بديل]
+\begin{english}
+\begin{minted}{csharp}
+public static int CountAlerts(int low, int high, bool allAlerts)
+{
+    int alerts = 0;
+
+    for (int i = 1; i <= 120; i++)
+    {
+        int level = int.Parse(Console.ReadLine());
+        int code = CheckSalinity(level, low, high);
+
+        if (code == -1 || (code == 1 && allAlerts))
+        {
+            alerts++;
+        }
+    }
+
+    return alerts;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+% ==============================================================
+% السؤال الثاني: الأعداد المتكافئة (عدّ الخانات حسب الزوجيّة)
+% ==============================================================
+\clearpage
+\section*{السؤال الثاني ($50$ علامة)}
+
+نُعرّف \textbf{«العدد المتكافئ»} بأنّه عدد صحيح موجب يكون فيه \textbf{عدد الخانات الزوجيّة} مساويًا لـ \textbf{عدد الخانات الفرديّة}. \\
+على سبيل المثال: العددان $4729$ وَ $8035$ هما عددان متكافئان (في كلّ منهما خانتان زوجيّتان وخانتان فرديّتان)، بينما العدد $247$ ليس متكافئًا (فيه خانتان زوجيّتان وخانة فرديّة واحدة).
+
+\begin{enumerate}[label=\textbf{\alph*.}, itemsep=2em]
+    \item ($25$ علامة) اكتبوا عمليّة خارجيّة باسم \textenglish{DigitsByParity} تتلقّى عددًا صحيحًا موجبًا \textenglish{num} وعددًا صحيحًا \textenglish{type} قيمته $0$ أو $1$. \\
+    إذا كان \textenglish{type} مساويًا لِـ $0$، تُعيد العمليّة عدد الخانات الزوجيّة في \textenglish{num}؛ وإذا كان \textenglish{type} مساويًا لِـ $1$، تُعيد العمليّة عدد الخانات الفرديّة في \textenglish{num}. \\
+    \textbf{مثال:} للعدد $54079$: عند تمرير $0$ للپارامتر \textenglish{type} تُعيد العمليّة $2$، وعند تمرير $1$ تُعيد العمليّة $3$.
+    \filbreak
+
+    \item ($25$ علامة) في مكتبة بلديّة، لكلّ مشترك \textbf{رقم بطاقة} (عدد صحيح موجب) و\textbf{اسم} (نصّ من نمط \textenglish{string}). \\
+    اكتبوا برنامجًا (\textenglish{Main}) يستقبل من المستخدم بيانات المشتركين واحدًا تلو الآخر: لكلّ مشترك يستقبل \textbf{رقم بطاقته} أوّلاً، ثمّ \textbf{اسمه}. \\
+    يتوقّف الاستقبال عندما يتمّ إدخال العدد $-1$ في رقم البطاقة (عند إدخال $-1$ لا يتمّ استقبال الاسم ولا يُحتسب مشتركًا). \\
+    يجد البرنامج المشترك الذي يحمل \textbf{أكبر رقم بطاقة متكافئ}، ويطبع في النهاية \textbf{اسمه} و\textbf{رقم بطاقته} (كلّ طباعة في سطر منفصل). \\
+    افترِضوا أنّه يوجد مشترك واحد على الأقلّ يحمل رقم بطاقة متكافئًا، ولا يوجد شخصان يحملان نفس رقم البطاقة. \\
+    يجب استعمال العمليّة التي كتبتموها في البند «أ».
+    \filbreak
+\end{enumerate}
+
+\ifwithsols
+\begin{boxSolution}[الفرع أ]
+\begin{english}
+\begin{minted}{csharp}
+public static int DigitsByParity(int num, int type)
+{
+    int count = 0;
+
+    while (num > 0)
+    {
+        int digit = num % 10;
+        if (digit % 2 == type)
+        {
+            count++;
+        }
+        num /= 10;
+    }
+
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع أ - حل بديل]
+\begin{english}
+\begin{minted}{csharp}
+public static int DigitsByParity(int num, int type)
+{
+    int count = 0;
+
+    while (num > 0)
+    {
+        int digit = num % 10;
+        if (type == 0 && digit % 2 == 0)
+        {
+            count++;
+        }
+        else if (type == 1 && digit % 2 == 1)
+        {
+            count++;
+        }
+        num /= 10;
+    }
+
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[الفرع ب]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    string bestName = "";
+    int maxCard = 0;
+
+    int cardNum = int.Parse(Console.ReadLine());
+    while (cardNum != -1)
+    {
+        string name = Console.ReadLine();
+
+        if (DigitsByParity(cardNum, 0) == DigitsByParity(cardNum, 1))
+        {
+            if (cardNum > maxCard)
+            {
+                maxCard = cardNum;
+                bestName = name;
+            }
+        }
+
+        cardNum = int.Parse(Console.ReadLine());
+    }
+
+    Console.WriteLine(bestName);
+    Console.WriteLine(maxCard);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\vspace{0.8cm}
+\begin{flushleft}
+أرجو لكم التوفيق والتفوّق.
+
+الأستاذ محمود اغبارية.
+\end{flushleft}
+
+\end{document}
