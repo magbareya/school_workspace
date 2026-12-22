@@ -262,6 +262,7 @@
 \newlist{chapterExs}{enumerate}{1}
 \setlist[chapterExs,1]{
   label=\textbf{\arabic*.},
+  ref=\arabic*,
   wide=0pt,
   leftmargin=*,
   topsep=6pt,
@@ -337,6 +338,12 @@
   pad at break*=3pt,
   title={{\emoji✅} حل\ifx\\#1\\\else ~#1\fi :}
 }
+
+% \tablekeep{n}: put right before a longtable of about n text lines. If fewer than n lines are
+% left on the page, the table moves to the next page (prevents an orphan header row).
+\newcommand{\tablekeep}[1]{\par
+  \vskip 0pt plus #1\baselineskip\penalty-100\vskip 0pt plus -#1\baselineskip
+  \vskip #1\baselineskip\penalty9999\vskip -#1\baselineskip}
 
 % For rare multi-class code listings (>36 lines) that cannot physically fit on a single page:
 \newtcolorbox{boxCodeLong}{

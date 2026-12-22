@@ -284,6 +284,92 @@ public static bool HasAdjacentEqualChars(string s)
 \end{ideaCard}
 
 \filbreak
+\subsection{رمز أم نصّ أم عدد؟ جدول الفخاخ}
+العامل \mbox{$+$} يغيّر معناه حسب ما على جانبَيه. اسأل دائمًا: هل يوجد \textbf{نصّ} على أحد الطرفين؟ إذا نعم فهو ربط، وإذا كان الطرفان من \textenglish{char} و \textenglish{int} فهو \textbf{جمع حسابي}:
+\tablekeep{14}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|G{0.24\textwidth}I O{0.18\textwidth}|o{0.46\textwidth}|}
+\hline
+\inHead{التعبير} & \outHead{النتيجة} & \outHead{لماذا؟} \\
+\hline
+\endhead
+\inCode{"a" + 1} & \outCode{"a1"} & أحد الطرفين نصّ، فهذا ربط. \\
+\hline
+\inCode{'a' + 1} & \resVal{$98$} & رمز وعدد: جمع حسابي من نمط \textenglish{int}، لأنّ رقم \textenglish{'a'} هو $97$. \\
+\hline
+\inCode{(char)('a' + 1)} & \outCode{'b'} & جمع ثمّ تحويل صريح إلى رمز. \\
+\hline
+\inCode{'1' + '2'} & \resVal{$99$} & رمزان: \mbox{$49 + 50$}، وليس $3$ ولا \textenglish{"12"}! \\
+\hline
+\inCode{"" + '1' + '2'} & \outCode{"12"} & النصّ الفارغ في البداية يحوّل كلّ ما بعده إلى ربط. \\
+\hline
+\inCode{'2' - '0'} & \resVal{$2$} & القيمة العددية للرمز. \\
+\hline
+\end{longtable}}
+
+\filbreak
+\subsection{ساعة الحروف: إزاحة دائرية بمساعدة الباقي}
+\begin{gameHook}[{الساعة $11$ وبعدها بثلاث ساعات}]
+إذا كانت الساعة الآن $11$ فبعد ثلاث ساعات ستكون $2$ وليس $14$، لأنّ العقرب يدور ويعود إلى البداية. تخيّل الآن ساعة عليها $26$ حرفًا بدل $12$ رقمًا: بعد الحرف \textenglish{'Z'} يعود العقرب إلى \textenglish{'A'}. هذه هي فكرة \textbf{شيفرة قيصر} التي تُنسب إلى يوليوس قيصر!
+\end{gameHook}
+\filbreak
+لإزاحة حرف إنجليزي كبير بمقدار $k$ خطوات نعمل بثلاث خطوات: نحوّل الحرف إلى \textbf{رقم مكانه} ($0..25$)، ثمّ نزيح ونأخذ الباقي على $26$، ثمّ نعود إلى حرف:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Precondition: 'A' <= c <= 'Z' and k >= 0
+public static char ShiftLetter(char c, int k)
+{
+    int position = c - 'A';               // 'A' -> 0, 'B' -> 1, ..., 'Z' -> 25
+    int newPosition = (position + k) % 26; // Wrap around the alphabet clock
+    return (char)('A' + newPosition);
+}
+// ShiftLetter('B', 3) -> 'E'      ShiftLetter('Y', 3) -> 'B'
+\end{minted}
+\end{english}
+\end{boxCode}
+ولفكّ الشيفرة نتابع الدوران إلى الأمام: إزاحة $26 - k$ خطوة تكمل الدورة وتعيدنا إلى الحرف الأصلي.
+
+\filbreak
+\subsection{تقطيع الجملة إلى كلمات}
+فكّر في الجملة كشريط ورق كُتبت عليه كلمات تفصلها فراغات. نبحث عن أوّل فراغ، نقصّ ما قبله، ثمّ نتابع العمل على \textbf{ما بقي من الشريط}، حتّى لا يبقى أيّ فراغ:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Precondition: words are separated by exactly one space, no space at the ends
+public static void PrintWords(string text)
+{
+    int space = text.IndexOf(' ');
+    while (space != -1)
+    {
+        Console.WriteLine(text.Substring(0, space)); // The word before the space
+        text = text.Substring(space + 1);            // Keep only the rest
+        space = text.IndexOf(' ');
+    }
+    Console.WriteLine(text);                         // The last word has no space after it
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+للجملة \mbox{\textenglish{"we love code"}}:
+\tablekeep{7}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|G{0.13\textwidth}|G{0.29\textwidth}I O{0.18\textwidth}|O{0.24\textwidth}|}
+\hline
+\inHead{الدورة} & \inHead{الشريط قبل القصّ} & \outHead{مؤشر الفراغ} & \outHead{ما يُطبع} \\
+\hline
+\endhead
+$1$ & \inCode{"we love code"} & \resVal{$2$} & \outCode{we} \\
+\hline
+$2$ & \inCode{"love code"} & \resVal{$4$} & \outCode{love} \\
+\hline
+بعد الحلقة & \inCode{"code"} & \resVal{$-1$} & \outCode{code} \\
+\hline
+\end{longtable}}
+\filbreak
+
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{التحويل الحسابي للرموز:} قيمة رقم حرفي \textenglish{ch} كعدد صحيح هي \textenglish{ch - '0'}، وفحص كونه رقمًا هو \textenglish{ch >= '0' \&\& ch <= '9'}.
@@ -491,6 +577,68 @@ public static int CommonPrefixLength(string s1, string s2)
 \fi
 \filbreak
 
+\item اكتب قيمة كلّ تعبير ونمطه (\textenglish{int}، \textenglish{char}، أو \textenglish{string}):
+\begin{enumerate}
+    \item \mbox{\textenglish{'C' - 'A'}}
+    \item \mbox{\textenglish{(char)('X' + 2)}}
+    \item \mbox{\textenglish{"C" + 1 + 2}}
+    \item \mbox{\textenglish{'C' + 1 + 2}}
+    \item \mbox{\textenglish{1 + 2 + "C"}}
+    \item \mbox{\textenglish{"" + 'A' + 'B'}}
+    \item \mbox{\textenglish{'7' - '2'}}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item $2$ من نمط \textenglish{int}: المسافة بين الحرفين.
+    \item \textenglish{'Z'} من نمط \textenglish{char}.
+    \item \textenglish{"C12"} من نمط \textenglish{string}: ربط من اليسار.
+    \item $70$ من نمط \textenglish{int}: \mbox{$67 + 1 + 2$}.
+    \item \textenglish{"3C"} من نمط \textenglish{string}: جمع حسابي أوّلًا، ثمّ ربط.
+    \item \textenglish{"AB"} من نمط \textenglish{string}.
+    \item $5$ من نمط \textenglish{int}: الفرق بين رمزَي رقمين يساوي الفرق بين قيمتيهما.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أمامك العملية التالية:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static string Secret(string s)
+{
+    string res = "";
+    for (int i = 0; i < s.Length; i++)
+    {
+        if (res.IndexOf(s[i]) == -1)
+        {
+            res = res + s[i];
+        }
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا تعيد \textenglish{Secret("banana")}؟
+    \item ما هدف العملية؟ (اكتبه كادّعاء خروج.)
+    \item أعطِ نصًّا طوله $5$ تعيد له العملية النصّ نفسه، ونصًّا طوله $5$ تعيد له نصًّا طوله $1$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item تعيد \textenglish{"ban"}.
+    \item تعيد نصًّا يحوي كلّ رمز ظهر في $s$ \textbf{مرّة واحدة فقط}، حسب ترتيب ظهوره الأوّل.
+    \item مثلًا \textenglish{"house"} (كلّ رموزه مختلفة)، و \textenglish{"zzzzz"} (رمز واحد متكرّر).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \clearpage
@@ -635,6 +783,77 @@ public static int ExtractIntFromDigits(string s)
 \fi
 \filbreak
 
+\item اعتمد على العملية \textenglish{ShiftLetter} من شرح هذا الفصل:
+\begin{enumerate}
+    \item اكتب عملية خارجية \mbox{\textenglish{EncodeText(string s, int k)}} تعيد نصًّا جديدًا أُزيح فيه كلّ حرف إنجليزي \textbf{كبير} بمقدار $k$ خطوات (\mbox{$0 \le k \le 25$})، وبقيت بقيّة الرموز كما هي.
+    \item ما ناتج \mbox{\textenglish{EncodeText("XYZ A", 3)}}؟
+    \item اكتب عملية \mbox{\textenglish{DecodeText(string s, int k)}} تفكّ الشيفرة \textbf{في سطر واحد}، باستدعاء \textenglish{EncodeText}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static string EncodeText(string s, int k)
+{
+    string res = "";
+    for (int i = 0; i < s.Length; i++)
+    {
+        if (s[i] >= 'A' && s[i] <= 'Z')
+        {
+            res = res + ShiftLetter(s[i], k);
+        }
+        else
+        {
+            res = res + s[i];
+        }
+    }
+    return res;
+}
+
+public static string DecodeText(string s, int k)
+{
+    return EncodeText(s, 26 - k);
+}
+\end{minted}
+\end{english}
+الناتج في البند الثاني هو \mbox{\textenglish{"ABC D"}}. وإذا كان \mbox{$k = 0$} فإنّ الإزاحة $26$ دورة كاملة لا تغيّر شيئًا، لذلك يعمل الحلّ في هذه الحالة أيضًا.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item في \textbf{«الأبجدية المعكوسة»} يُستبدل الحرف الأوّل بالأخير، والثاني بقبل الأخير، وهكذا: \textenglish{'A'} يصبح \textenglish{'Z'}، و \textenglish{'B'} يصبح \textenglish{'Y'}.
+\begin{enumerate}
+    \item اكتب عملية خارجية \mbox{\textenglish{MirrorLetter(char c)}} تتلقى حرفًا إنجليزيًّا كبيرًا وتعيد الحرف المقابل له، \textbf{دون} سلسلة شروط طويلة. (تلميح: كم يبعد الحرف عن \textenglish{'A'}؟ ابتعد المسافة نفسها عن \textenglish{'Z'}.)
+    \item اكتب عملية \mbox{\textenglish{MirrorText(string s)}} تطبّقها على نصّ مكوّن من حروف إنجليزية كبيرة فقط.
+    \item ماذا نحصل إذا طبّقنا \textenglish{MirrorText} على ناتج \textenglish{MirrorText}؟ ولماذا لا نحتاج إلى عملية منفصلة لفكّ الشيفرة؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static char MirrorLetter(char c)
+{
+    return (char)('Z' - (c - 'A'));
+}
+
+public static string MirrorText(string s)
+{
+    string res = "";
+    for (int i = 0; i < s.Length; i++)
+    {
+        res = res + MirrorLetter(s[i]);
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+مثلًا \textenglish{"HELLO"} يصبح \textenglish{"SVOOL"}. إذا طبّقنا العملية مرّتين نعود إلى النصّ الأصلي، كمن ينظر إلى صورة مرآته في مرآة ثانية: الحرف الذي يبعد $p$ عن البداية يصبح على بعد $p$ من النهاية، ثمّ يعود. لذلك العملية نفسها تشفّر وتفكّ.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \filbreak
@@ -644,8 +863,8 @@ public static int ExtractIntFromDigits(string s)
 
 \item اكتب عملية خارجية باسم \textenglish{SwapHalves} تتلقى نصًّا $s$ وتعيد نصًّا جديدًا بعد تبديل نصفه الأوّل مع نصفه الثاني باستخدام \textenglish{Substring}:
 \begin{itemize}[nosep]
-    \item إذا كان طول النصّ زوجيًّا: ينتقل النصف الثاني إلى البداية والنصف الأوّل إلى النهاية (مثلاً: \textenglish{"ABCDEF" $\rightarrow$ "DEFABC"}).
-    \item إذا كان طول النصّ فرديًّا: يبقى الرمز الأوسط في مكانه تمامًا، ويتبدّل النصف الأيسر مع النصف الأيمن حوله (مثلاً: \textenglish{"ABCDE" $\rightarrow$ "DECAB"}).
+    \item إذا كان طول النصّ زوجيًّا: ينتقل النصف الثاني إلى البداية والنصف الأوّل إلى النهاية (مثلاً: $\text{"ABCDEF"} \rightarrow \text{"DEFABC"}$).
+    \item إذا كان طول النصّ فرديًّا: يبقى الرمز الأوسط في مكانه تمامًا، ويتبدّل النصف الأيسر مع النصف الأيمن حوله (مثلاً: $\text{"ABCDE"} \rightarrow \text{"DECAB"}$).
 \end{itemize}
 \ifwithsols
 \filbreak
@@ -748,6 +967,65 @@ public static string FormatStudentSummary(string record)
 \fi
 \filbreak
 
+\item اكتب عملية خارجية \mbox{\textenglish{SwapEndWords(string text)}} تتلقى نصًّا من \textbf{كلمتين على الأقلّ} مفصولة بفراغ واحد، وتعيد نصًّا جديدًا بعد تبديل الكلمة الأولى مع الأخيرة. مثلًا للنصّ \mbox{\textenglish{"good morning dear friend"}} تعيد \mbox{\textenglish{"friend morning dear good"}}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+نحتاج إلى مؤشر \textbf{أوّل} فراغ ومؤشر \textbf{آخر} فراغ. الأوّل يعطيه \textenglish{IndexOf}، والآخر نجده بمسح يحتفظ بآخر مؤشر:
+\begin{english}
+\begin{minted}{csharp}
+public static string SwapEndWords(string text)
+{
+    int first = text.IndexOf(' ');
+    int last = first;
+    for (int i = first; i < text.Length; i++)
+    {
+        if (text[i] == ' ')
+        {
+            last = i;
+        }
+    }
+    string firstWord = text.Substring(0, first);
+    string lastWord = text.Substring(last + 1);
+    string middle = text.Substring(first, last - first + 1); // Includes both spaces
+    return lastWord + middle + firstWord;
+}
+\end{minted}
+\end{english}
+افحص الحالة الحدّية: لنصّ من كلمتين يكون \mbox{\textenglish{first == last}}، فيصبح \textenglish{middle} فراغًا واحدًا، والنتيجة سليمة.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \begin{enumerate}
+    \item اكتب عملية خارجية \textenglish{CountOccurrences(string s, string sub)} تعيد عدد المرّات التي يظهر فيها النصّ غير الفارغ \textenglish{sub} داخل $s$، مع احتساب الظهورات المتداخلة. مثلًا \textenglish{CountOccurrences("banana", "ana")} تعيد $2$.
+    \item لماذا يجب أن يكون شرط الحلقة \mbox{\textenglish{i <= s.Length - sub.Length}} وليس \mbox{\textenglish{i < s.Length}}؟
+    \item ماذا تعيد العملية عندما يكون \textenglish{sub} أطول من $s$؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int CountOccurrences(string s, string sub)
+{
+    int count = 0;
+    for (int i = 0; i <= s.Length - sub.Length; i++)
+    {
+        if (s.Substring(i, sub.Length) == sub)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+آخر مؤشر يمكن أن يبدأ عنده مقطع كامل هو \mbox{\textenglish{s.Length - sub.Length}}. لو تابعنا بعده لطلبت \textenglish{Substring} رموزًا غير موجودة، فيتوقّف البرنامج بخطأ في زمن التشغيل. وإذا كان \textenglish{sub} أطول من $s$ يكون الطرف الأيمن سالبًا، فلا تدور الحلقة وتعيد العملية $0$.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \filbreak
@@ -844,6 +1122,32 @@ public static string CollapseDuplicates(string s)
 }
 \end{minted}
 \end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية خارجية \mbox{\textenglish{Initials(string text)}} تتلقى نصًّا غير فارغ، كلماته مفصولة بفراغ واحد بالضبط ولا يبدأ ولا ينتهي بفراغ، وتعيد نصًّا مكوّنًا من \textbf{الحرف الأوّل لكلّ كلمة}. مثلًا للنصّ \mbox{\textenglish{"World Health Organization"}} تعيد \textenglish{"WHO"}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+الحرف الأوّل في كلّ كلمة هو رمز النصّ الأوّل، أو أيّ رمز يأتي \textbf{مباشرةً بعد فراغ}:
+\begin{english}
+\begin{minted}{csharp}
+public static string Initials(string text)
+{
+    string res = "" + text[0];
+    for (int i = 1; i < text.Length; i++)
+    {
+        if (text[i - 1] == ' ')
+        {
+            res = res + text[i];
+        }
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+بدأنا من \mbox{$i = 1$} لأنّنا ننظر إلى الجار السابق. وكتبنا \mbox{\textenglish{"" + text[0]}} لأنّ إسناد \textenglish{char} مباشرةً إلى متغير من نمط \textenglish{string} خطأ في التجميع.
 \end{boxSolution}
 \fi
 \filbreak

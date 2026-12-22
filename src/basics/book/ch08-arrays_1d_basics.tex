@@ -375,6 +375,80 @@ public static bool HasNoAdjacentEquals(int[] arr)
 \end{ideaCard}
 
 \filbreak
+\subsection{من أين تبدأ الحلقة وأين تنتهي؟}
+معظم أخطاء تجاوز الحدود سببها أنّنا نكتب \mbox{\textenglish{i = 0}} و \mbox{\textenglish{i < arr.Length}} دون تفكير. القاعدة: انظر إلى \textbf{كلّ المؤشرات المكتوبة داخل الجسم}، وتأكّد أنّ أصغرها لا يقلّ عن $0$ وأنّ أكبرها لا يتجاوز \mbox{\textenglish{arr.Length - 1}}:
+\tablekeep{11}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.36\textwidth}I O{0.18\textwidth}|o{0.34\textwidth}|}
+\hline
+\inHead{ماذا نقرأ داخل الجسم؟} & \outHead{البداية} & \outHead{شرط الاستمرار} \\
+\hline
+\endhead
+\inCode{arr[i]} & \resVal{$0$} & \outCode{i < arr.Length} \\
+\hline
+\inCode{arr[i]} و \inCode{arr[i + 1]} & \resVal{$0$} & \outCode{i < arr.Length - 1} \\
+\hline
+\inCode{arr[i - 1]} و \inCode{arr[i]} & \resVal{$1$} & \outCode{i < arr.Length} \\
+\hline
+\inCode{arr[i - 1]} و \inCode{arr[i + 1]} & \resVal{$1$} & \outCode{i < arr.Length - 1} \\
+\hline
+\inCode{arr[i]} ونظيره من النهاية & \resVal{$0$} & \outCode{i < arr.Length / 2} \\
+\hline
+آخر $k$ حدود فقط & \outCode{arr.Length - k} & \outCode{i < arr.Length} \\
+\hline
+\end{longtable}}
+
+\filbreak
+\subsection{النصّ والمصفوفة: توأمان غير متطابقين}
+\tablekeep{12}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.26\textwidth}I o{0.31\textwidth}|o{0.31\textwidth}|}
+\hline
+\inHead{وجه المقارنة} & \outHead{النصّ \textenglish{string}} & \outHead{المصفوفة \textenglish{int[]}} \\
+\hline
+\endhead
+المؤشرات & من $0$ حتّى \textenglish{Length - 1} & من $0$ حتّى \textenglish{Length - 1} \\
+\hline
+ما الذي يجلس في كلّ مكان؟ & رمز \textenglish{char} دائمًا & حدّ من النمط الذي اخترناه \\
+\hline
+تعديل مكان واحد & ممنوع: \textenglish{s[0] = 'A'} خطأ في التجميع & مسموح: \textenglish{arr[0] = 7} \\
+\hline
+المقارنة بالعامل \inCode{==} & تقارن \textbf{المحتوى} & تقارن \textbf{المؤشرين}، لا الحدود \\
+\hline
+بناء نتيجة أطول & ربط: \textenglish{res = res + c} & يجب معرفة الطول مسبقًا عند \textenglish{new} \\
+\hline
+\end{longtable}}
+
+\filbreak
+\subsection{التعبئة بشرط: حارس على باب المصفوفة}
+\begin{gameHook}[{حارس قاعة العرض}]
+في القاعة $5$ مقاعد، ويقف على الباب حارس يفحص التذاكر. يتقدّم الزوّار واحدًا بعد آخر: من معه تذكرة سليمة يجلس في المقعد التالي، ومن لا يحملها يعود، \textbf{ولا يتحرّك مؤشر المقعد}. كم زائرًا سيقف أمام الحارس حتّى تمتلئ المقاعد؟ لا نعرف مسبقًا!
+\end{gameHook}
+\filbreak
+لذلك لا تناسبنا حلقة \textenglish{for} هنا، بل \textenglish{while} يتقدّم فيها المؤشر \textbf{فقط عند النجاح}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Fills arr with random two-digit multiples of 3
+public static void FillWithMultiples(int[] arr, Random rnd)
+{
+    int i = 0;
+    while (i < arr.Length)
+    {
+        int candidate = rnd.Next(10, 100);
+        if (candidate % 3 == 0)
+        {
+            arr[i] = candidate;
+            i++;              // Move to the next seat only after a successful fill
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{المؤشرات القانونية:} تمتدّ من $0$ حتّى \textenglish{arr.Length - 1}؛ والشرط الخاطئ \textenglish{i <= arr.Length} يسبّب \textenglish{IndexOutOfRangeException}.
@@ -696,6 +770,101 @@ public static int ClampAndCount(int[] arr, int low, int high)
 \fi
 \filbreak
 
+\item أكمل البداية وشرط الاستمرار لكلّ مهمّة على مصفوفة \textenglish{arr} طولها $3$ على الأقلّ، دون تجاوز الحدود:
+\begin{enumerate}
+    \item طباعة كلّ حدّ مع مجموع الحدّين اللذين \textbf{بعده}.
+    \item عدّ الحدود التي تساوي معدّل جارَيها المباشرين (السابق والتالي).
+    \item طباعة آخر $3$ حدود حسب ترتيبها.
+    \item مسح الحدود من الأخير إلى الأوّل.
+    \item مقارنة كلّ حدّ بالحدّ الأوّل في المصفوفة (دون مقارنة الأوّل بنفسه).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textenglish{for (int i = 0; i < arr.Length - 2; i++)} لأنّنا نقرأ \mbox{\textenglish{arr[i + 2]}}.
+    \item \textenglish{for (int i = 1; i < arr.Length - 1; i++)}.
+    \item \textenglish{for (int i = arr.Length - 3; i < arr.Length; i++)}.
+    \item \textenglish{for (int i = arr.Length - 1; i >= 0; i-{}-)}.
+    \item \textenglish{for (int i = 1; i < arr.Length; i++)}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item المصفوفة \textenglish{arr} طولها $3$، والمُدخلات بالترتيب هي: $5, -2, 0, 8, -1, 3, 9$.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int i = 0;
+while (i < arr.Length)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x > 0)
+    {
+        arr[i] = x;
+        i++;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ما محتوى المصفوفة في النهاية؟ وكم عددًا قرأ البرنامج؟
+    \item نقل طالب السطر \textenglish{i++;} إلى ما \textbf{بعد} قوس إغلاق \textenglish{if}. أجب عن البند الأوّل من جديد.
+    \item ماذا يحدث لو كانت كلّ المُدخلات سالبة؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item المحتوى \mbox{\textenglish{\{5, 8, 3\}}}، وقُرئت $6$ أعداد. لم يُقرأ العدد $9$ لأنّ المصفوفة امتلأت.
+    \item المحتوى \mbox{\textenglish{\{5, 0, 0\}}}، وقُرئت $3$ أعداد فقط: تقدّم المؤشر مع كلّ قراءة، فبقيت المقاعد المرفوضة على قيمتها الافتراضية $0$.
+    \item في المقطع الأصلي لا يتقدّم المؤشر أبدًا، فيستمرّ البرنامج في طلب أعداد حتّى يُدخَل عدد موجب.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أمامك العملية التالية:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static bool What(int[] a, int[] b)
+{
+    if (a.Length != b.Length)
+    {
+        return false;
+    }
+    for (int i = 0; i < a.Length; i++)
+    {
+        if (a[i] != b[b.Length - 1 - i])
+        {
+            return false;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا تعيد للمصفوفتين \mbox{\textenglish{\{1, 2, 3\}}} و \mbox{\textenglish{\{3, 2, 1\}}}؟ وماذا تعيد للمصفوفتين \mbox{\textenglish{\{1, 2, 3\}}} و \mbox{\textenglish{\{1, 2, 3\}}}؟
+    \item اكتب ادّعاء الخروج للعملية.
+    \item ما معنى أن تعيد \mbox{\textenglish{What(arr, arr)}} القيمة \textenglish{true}؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textenglish{true} ثمّ \textenglish{false}.
+    \item تعيد \textenglish{true} إذا كانت المصفوفتان بالطول نفسه وكانت حدود الثانية هي حدود الأولى بترتيب معكوس، وإلّا تعيد \textenglish{false}.
+    \item المصفوفة تساوي معكوسها، أي أنّها \textbf{متماثلة}. هكذا نفحص خاصّية جديدة باستدعاء عملية جاهزة، دون كتابة حلقة إضافية.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \clearpage
@@ -803,6 +972,41 @@ public static void SwapAdjacentPairs(int[] arr)
 }
 \end{minted}
 \end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{مخطّط الأعمدة.} اكتب عملية خارجية \mbox{\textenglish{PrintBars(int[] arr)}} تتلقى مصفوفة أعداد صحيحة غير سالبة، وتطبع لكلّ حدّ سطرًا فيه مؤشره ثمّ عدد من النجوم يساوي قيمته. مثلًا للمصفوفة \mbox{\textenglish{\{4, 0, 3\}}}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+0: ****
+1:
+2: ***
+\end{minted}
+\end{english}
+\end{boxCode}
+في أيّ حلقة استعملنا \textbf{المؤشر} وفي أيّها استعملنا \textbf{قيمة الحدّ}؟
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintBars(int[] arr)
+{
+    for (int i = 0; i < arr.Length; i++)
+    {
+        Console.Write(i + ": ");
+        for (int j = 1; j <= arr[i]; j++)
+        {
+            Console.Write("*");
+        }
+        Console.WriteLine();
+    }
+}
+\end{minted}
+\end{english}
+الحلقة الخارجية تمسح المؤشرات، والداخلية تدور عددًا من المرّات يساوي \textbf{قيمة} الحدّ. لو كتبنا \mbox{\textenglish{j <= i}} لرسمنا مثلّثًا لا علاقة له بمحتوى المصفوفة.
 \end{boxSolution}
 \fi
 \filbreak
@@ -1151,6 +1355,60 @@ public static bool AreIdentical(int[] a, int[] b)
 \fi
 \filbreak
 
+\item تحفظ مصفوفة \textenglish{steps} عدد الخطوات التي مشاها شخص في كلّ يوم. اكتب عملية خارجية \textenglish{DayReached(int[] steps, int goal)} تعيد \textbf{مؤشر أوّل يوم} أصبح فيه مجموع الخطوات من البداية وحتّى ذلك اليوم (يشمل) أكبر من أو يساوي \textenglish{goal}. إذا لم يتحقّق ذلك تعيد $-1$.
+
+مثال: للمصفوفة \mbox{\textenglish{\{3000, 5000, 4000, 6000\}}} والهدف $10000$ تعيد $2$.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int DayReached(int[] steps, int goal)
+{
+    int sum = 0;
+    for (int i = 0; i < steps.Length; i++)
+    {
+        sum += steps[i];
+        if (sum >= goal)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+\end{minted}
+\end{english}
+هذا دمج لقالبين: التراكم والبحث الخطّي. نفحص \textbf{بعد} الجمع لأنّ اليوم الحالي مشمول، ونكتب \mbox{\textenglish{return -1}} بعد الحلقة فقط.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item في لعبة \textbf{«سلسلة الكلمات»} يجب أن تبدأ كلّ كلمة بالحرف الذي انتهت به الكلمة السابقة. اكتب عملية بوليانية \mbox{\textenglish{IsWordChain(string[] words)}} تتلقى مصفوفة كلمات غير فارغة (بحروف صغيرة)، وتعيد \textenglish{true} إذا كانت سلسلة سليمة. مثلًا للمصفوفة \mbox{\textenglish{\{"table", "egg", "goat", "tiger"\}}} تعيد \textenglish{true}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsWordChain(string[] words)
+{
+    for (int i = 0; i < words.Length - 1; i++)
+    {
+        char lastChar = words[i][words[i].Length - 1];
+        char firstChar = words[i + 1][0];
+        if (lastChar != firstChar)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+اقرأ \textenglish{words[i][0]} من اليسار إلى اليمين: \textenglish{words[i]} كلمة من نمط \textenglish{string}، و \textenglish{[0]} بعدها رمزها الأوّل من نمط \textenglish{char}.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \clearpage
@@ -1480,6 +1738,54 @@ public static bool MostFined(int[] speeds, int minSpeed, int maxSpeed)
 }
 \end{minted}
 \end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت}
+يُسمّى الحدّ في مصفوفة أعداد صحيحة \textbf{«حدًّا متوسّطًا»} إذا كان عدد الحدود \textbf{الأصغر} منه تمامًا يساوي عدد الحدود \textbf{الأكبر} منه تمامًا. مثلًا في المصفوفة \mbox{\textenglish{\{8, 2, 5, 9, 1\}}} الحدّ $5$ متوسّط: حدّان أصغر منه وحدّان أكبر منه.
+\begin{enumerate}
+    \item اكتب عملية بوليانية \textenglish{IsMiddle(int[] arr, int idx)} تتلقى مصفوفة ومؤشرًا سليمًا، وتعيد \textenglish{true} إذا كان الحدّ في هذا المؤشر حدًّا متوسّطًا.
+    \item اكتب عملية \mbox{\textenglish{FindMiddle(int[] arr)}} تعيد مؤشر أوّل حدّ متوسّط، أو $-1$ إذا لم يوجد. يجب استعمال العملية من البند السابق.
+    \item أعطِ مثالًا لمصفوفة طولها $4$ لا يوجد فيها حدّ متوسّط، ومثالًا لمصفوفة طولها $4$ كلّ حدودها متوسّطة.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsMiddle(int[] arr, int idx)
+{
+    int smaller = 0;
+    int bigger = 0;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (arr[i] < arr[idx])
+        {
+            smaller++;
+        }
+        else if (arr[i] > arr[idx])
+        {
+            bigger++;
+        }
+    }
+    return smaller == bigger;
+}
+
+public static int FindMiddle(int[] arr)
+{
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (IsMiddle(arr, i))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+\end{minted}
+\end{english}
+في المصفوفة \mbox{\textenglish{\{1, 2, 3, 4\}}} لا يوجد حدّ متوسّط. وفي \mbox{\textenglish{\{7, 7, 7, 7\}}} كلّ الحدود متوسّطة، لأنّ العدّادين $0$ دائمًا.
 \end{boxSolution}
 \fi
 \filbreak

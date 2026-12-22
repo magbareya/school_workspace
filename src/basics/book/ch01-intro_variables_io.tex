@@ -186,6 +186,40 @@ y = temp;     // Step 3: Copy saved value into y
     \item \textenglish{sum += 5;} تكافئ \textenglish{sum = sum + 5;} (وبالمثل \textenglish{-=} و \textenglish{*=} و \textenglish{/=}).
 \end{itemize}
 
+\filbreak
+\subsection{القيم الثابتة: الكلمة المحجوزة \textenglish{const}}
+\begin{gameHook}[لوح الصفّ مقابل اللافتة المنقوشة]
+المتغير يشبه \textbf{لوح الصفّ}: نكتب عليه قيمة، ثمّ نمسحها ونكتب غيرها متى شئنا. أمّا \textbf{القيمة الثابتة} فتشبه \textbf{رقمًا منقوشًا على لافتة حجرية} عند مدخل المصعد: «الحمولة القصوى $8$ أشخاص». الجميع يقرأ الرقم، ولا أحد يستطيع تغييره أثناء اليوم!
+\end{gameHook}
+\filbreak
+عندما تبقى قيمة معيّنة كما هي طوال البرنامج (نسبة ضريبة، سعر موحّد، سعة قاعة)، نعرّفها \textbf{قيمةً ثابتة} بالكلمة المحجوزة \textenglish{const}، ونكتب اسمها بأحرف كبيرة ليسهل تمييزها:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+const double VAT = 0.18;
+const int SEATS = 50;
+
+double price = 200;
+double total = price + price * VAT; // 200 + 36 = 236
+// VAT = 0.2;                       // COMPILATION ERROR: a constant cannot change
+\end{minted}
+\end{english}
+\end{boxCode}
+نستفيد من القيم الثابتة بثلاث طرق:
+\begin{itemize}[nosep]
+    \item \textbf{الوضوح:} قراءة \mbox{\textenglish{price * VAT}} أسهل من قراءة \mbox{\textenglish{price * 0.18}}، لأنّ الاسم يشرح معنى العدد.
+    \item \textbf{التعديل في مكان واحد:} إذا تغيّرت النسبة نغيّر سطر التعريف فقط، لا عشرات الأسطر.
+    \item \textbf{الحماية:} يمنع المترجم أيّ محاولة لتغيير القيمة بالخطأ.
+\end{itemize}
+
+\begin{boxWarning}[— قاعدتان عند تعريف قيمة ثابتة]
+\begin{itemize}[nosep]
+    \item يجب إعطاء القيمة \textbf{في سطر التعريف نفسه}؛ فكتابة \mbox{\textenglish{const int SEATS;}} وحدها خطأ في التجميع.
+    \item لا يجوز أن تظهر القيمة الثابتة في الطرف \textbf{الأيسر} لأمر إسناد بعد ذلك.
+\end{itemize}
+\end{boxWarning}
+\filbreak
+
 \clearpage
 % =============================================================================
 \section{استقبال المُدخلات، جدول المتابعة، وأنواع الأخطاء}
@@ -257,6 +291,99 @@ $14$ & $11$ & \outCode{14 , 11} \\ \hline
 \end{enumerate}
 
 \filbreak
+\subsection{مقارنات تثبّت المفاهيم الأولى}
+الرمز \mbox{$=$} مألوف من درس الرياضيات، لكنّ معناه في البرمجة مختلف. قارن:
+\tablekeep{14}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.26\textwidth}I o{0.31\textwidth}|o{0.32\textwidth}|}
+\hline
+\inHead{وجه المقارنة} & \outHead{\mbox{$=$} في الرياضيات} & \outHead{\mbox{$=$} في البرمجة} \\
+\hline
+\endhead
+المعنى & ادّعاء بأنّ الطرفين متساويان. & أمر: احسب الطرف الأيمن وخزّن النتيجة في الأيسر. \\
+\hline
+هل يجوز \textenglish{x = x + 1}؟ & لا، فلا يوجد عدد يساوي نفسه زائد $1$. & نعم، ومعناه: زد قيمة $x$ بمقدار $1$. \\
+\hline
+هل يجوز تبديل الطرفين؟ & نعم، \mbox{$x = 5$} و \mbox{$5 = x$} متطابقان. & لا، الأمر \textenglish{5 = x;} خطأ في التجميع. \\
+\hline
+كم يدوم؟ & يبقى صحيحًا طوال الحلّ. & لحظة التنفيذ فقط؛ وقد تتغيّر القيمة بعدها. \\
+\hline
+\end{longtable}}
+\filbreak
+ولتذكّر أنواع الأخطاء الثلاثة، تخيّل طبّاخًا ينفّذ وصفة مكتوبة:
+\tablekeep{12}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.24\textwidth}I o{0.36\textwidth}|o{0.29\textwidth}|}
+\hline
+\inHead{نوع الخطأ} & \outHead{في المطبخ} & \outHead{متى نكتشفه؟} \\
+\hline
+\endhead
+خطأ في التجميع & الوصفة مكتوبة بجمل ناقصة لا يفهمها الطبّاخ، فلا يبدأ الطبخ أصلًا. & قبل التشغيل، والمترجم يدلّنا على السطر. \\
+\hline
+خطأ في زمن التشغيل & الوصفة مفهومة، لكنّها تطلب «اكسر ثلاث بيضات» والثلّاجة فارغة، فيتوقّف في المنتصف. & أثناء التشغيل، وأحيانًا مع مُدخلات معيّنة فقط. \\
+\hline
+خطأ منطقي & نفّذ الطبّاخ كلّ الخطوات، لكنّ الوصفة كتبت «ملح» بدل «سكّر». & بعد التشغيل، عند مقارنة النتيجة بما توقّعناه. \\
+\hline
+\end{longtable}}
+\filbreak
+\subsection{من نصّ السؤال إلى البرنامج: أربع خطوات}
+قبل كتابة أيّ سطر، حلّل السؤال بهذه الخطوات. لنطبّقها على المسألة التالية: «يأخذ محلّ تصوير رسم خدمة ثابتًا $7$ شواكل، وشيكلًا ونصفًا عن كلّ صورة. اكتب برنامجًا يستقبل عدد الصور ويطبع المبلغ للدفع».
+\tablekeep{12}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.27\textwidth}I o{0.62\textwidth}|}
+\hline
+\inHead{الخطوة} & \outHead{في مسألة محلّ التصوير} \\
+\hline
+\endhead
+$1$. ما \textbf{المُدخلات} وما نمطها؟ & عدد الصور \textenglish{photos} من نمط \textenglish{int}. \\
+\hline
+$2$. ما \textbf{المُخرجات}؟ & المبلغ \textenglish{total} من نمط \textenglish{double}. \\
+\hline
+$3$. ما \textbf{الثوابت والمعادلة}؟ & رسم الخدمة $7$ وسعر الصورة $1.5$، والمعادلة: $7 + 1.5 \cdot \text{photos}$. \\
+\hline
+$4$. ما \textbf{مثال الفحص} المحسوب يدويًّا؟ & لعشر صور: \mbox{$7 + 1.5 \cdot 10 = 22$}. \\
+\hline
+\end{longtable}}
+\filbreak
+الآن أصبحت كتابة البرنامج ترجمةً مباشرةً للجدول:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+const double SERVICE_FEE = 7;
+const double PHOTO_PRICE = 1.5;
+
+Console.WriteLine("Enter number of photos:");
+int photos = int.Parse(Console.ReadLine());
+double total = SERVICE_FEE + PHOTO_PRICE * photos;
+Console.WriteLine("Total = " + total); // Check: 10 photos -> 22
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+\subsection{رموز خاصّة داخل النص}
+كيف نطبع علامة اقتباس مزدوجة إذا كانت هي نفسها التي تُنهي النصّ؟ نكتب قبلها \textbf{شرطة مائلة عكسية}، فتخبر الحاسوب أنّ الرمز التالي له معنى خاصّ:
+\tablekeep{10}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|G{0.14\textwidth}I o{0.38\textwidth}|o{0.37\textwidth}|}
+\hline
+\inHead{الرمز} & \outHead{ماذا يفعل؟} & \outHead{مثال داخل نصّ} \\
+\hline
+\endhead
+\inCode{\textbackslash{}n} & ينتقل إلى سطر جديد. & \outCode{"One\textbackslash{}nTwo"} \\
+\hline
+\inCode{\textbackslash{}t} & يقفز مسافة جدولة (مفيد لترتيب الأعمدة). & \outCode{"Name\textbackslash{}tGrade"} \\
+\hline
+\inCode{\textbackslash{}"} & يطبع علامة اقتباس مزدوجة. & \outCode{"He said \textbackslash{}"Hi\textbackslash{}""} \\
+\hline
+\inCode{\textbackslash{}\textbackslash{}} & يطبع شرطة مائلة عكسية واحدة. & \outCode{"C:\textbackslash{}\textbackslash{}Games"} \\
+\hline
+\end{longtable}}
+\filbreak
+
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{الفرق بين الاستقبال والطباعة:} كلمة \textbf{«يستقبل»} في السؤال تعني القراءة من لوحة المفاتيح عبر \textenglish{Console.ReadLine()}، وكلمة \textbf{«يطبع»} تعني العرض على الشاشة عبر \textenglish{Console.WriteLine(...)}.
@@ -586,6 +713,130 @@ Console.WriteLine(res);
 \fi
 \filbreak
 
+\item حدّد أيّ الأسطر المرقّمة في المقطع التالي يسبّب \textbf{خطأ في التجميع}، وعلّل:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+const int MAX_SEATS = 50;      // (1)
+int sold = 48;                 // (2)
+sold = sold + 2;               // (3)
+MAX_SEATS = MAX_SEATS + 5;     // (4)
+const double FEE;              // (5)
+int left = MAX_SEATS - sold;   // (6)
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item السطر $4$: \textbf{خطأ}، لأنّ \textenglish{MAX\_SEATS} قيمة ثابتة لا يجوز تغييرها بعد تعريفها.
+    \item السطر $5$: \textbf{خطأ}، لأنّ القيمة الثابتة يجب أن تأخذ قيمتها في سطر التعريف نفسه، مثل \mbox{\textenglish{const double FEE = 4.5;}}.
+    \item بقيّة الأسطر سليمة: \textenglish{sold} متغير عادي يجوز تحديثه، والسطر $6$ يقرأ القيمة الثابتة ولا يغيّرها.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يحاول المقطع التالي تبديل قيمتَي متغيرين \textbf{بدون متغير مساعد}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+a = a + b;
+b = a - b;
+a = a - b;
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item تتبّع المقطع بجدول متابعة عندما تكون القيم الابتدائية \mbox{$a = 9$} و \mbox{$b = 4$}.
+    \item اشرح جبريًّا لماذا ينجح التبديل لكلّ عددين صحيحين (بافتراض أنّ المجموع لا يتجاوز مجال \textenglish{int}).
+    \item هل تصلح هذه الطريقة لتبديل متغيرين من نمط \textenglish{string}؟ وأيّ الطريقتين تفضّل: هذه أم المتغير المساعد؟ علّل.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item بعد السطر الأوّل: \mbox{$a = 13, b = 4$}. بعد الثاني: \mbox{$a = 13, b = 9$}. بعد الثالث: \mbox{$a = 4, b = 9$}.
+    \item نرمز للقيمتين الأصليتين $A$ و $B$. بعد السطر الأوّل \mbox{$a = A + B$}. في الثاني \mbox{$b = (A + B) - B = A$}. وفي الثالث \mbox{$a = (A + B) - A = B$}.
+    \item لا تصلح للنصوص، لأنّ العامل $-$ غير معرّف بين نصّين (خطأ في التجميع). المتغير المساعد أفضل: يعمل مع كلّ الأنماط، وقراءته أوضح.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item ماذا يطبع كلّ سطر طباعة في المقطع التالي؟ حدّد عند كلّ عامل \mbox{$+$} هل هو جمع حسابي أم ربط نصوص:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+string text = "12";
+int num = int.Parse(text) + 3;
+string joined = text + 3;
+Console.WriteLine(num);
+Console.WriteLine(joined);
+Console.WriteLine(num + joined);
+Console.WriteLine(num + 1 + joined);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item $15$: حوّلنا النصّ إلى العدد $12$ أوّلًا، ثمّ جمعنا $3$ جمعًا حسابيًّا.
+    \item $123$: الطرف الأيسر نصّ، فرُبط به $3$ كنصّ.
+    \item $15123$: العدد $15$ رُبط بالنصّ \textenglish{"123"}.
+    \item $16123$: التنفيذ من اليسار، فيُجمع \mbox{$15 + 1 = 16$} حسابيًّا، ثمّ يُربط الناتج بالنصّ.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item كتب المستخدم كلّ مُدخل من المُدخلات التالية في سطر مستقلّ. حدّد لكلّ مُدخل أيّ التحويلات الأربعة \textenglish{int.Parse} و \textenglish{double.Parse} و \textenglish{bool.Parse} و \textenglish{char.Parse} \textbf{ينجح}، وأيّها يوقف البرنامج بخطأ في زمن التشغيل:
+\begin{enumerate}
+    \item $7$
+    \item $7.5$
+    \item \textenglish{true}
+    \item $T$
+    \item \textenglish{Seven}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item ينجح \textenglish{int.Parse} ($7$) و \textenglish{double.Parse} ($7.0$) و \textenglish{char.Parse} (الرمز \textenglish{'7'})، ويفشل \textenglish{bool.Parse}.
+    \item ينجح \textenglish{double.Parse} فقط.
+    \item ينجح \textenglish{bool.Parse} فقط.
+    \item ينجح \textenglish{char.Parse} فقط، لأنّ المُدخل رمز واحد.
+    \item تفشل التحويلات الأربعة كلّها؛ يمكن حفظ المُدخل كما هو في متغير من نمط \textenglish{string}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اختلطت أسطر برنامج يحسب ثمن تذاكر:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Console.WriteLine(total);                       // (A)
+int total = tickets * PRICE;                    // (B)
+const int PRICE = 35;                           // (C)
+int tickets = int.Parse(Console.ReadLine());    // (D)
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item رتّب الأسطر الأربعة لتحصل على برنامج سليم.
+    \item يوجد ترتيبان سليمان. اكتبهما، واشرح لماذا لا يمكن أن يسبق السطر $B$ أيًّا من السطرين $C$ و $D$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+الترتيبان السليمان هما $C, D, B, A$ و $D, C, B, A$. يستعمل السطر $B$ المتغير \textenglish{tickets} والقيمة الثابتة \textenglish{PRICE}، ولا يجوز استعمال اسم قبل تعريفه وإعطائه قيمة. ويطبع السطر $A$ المتغير \textenglish{total}، لذلك يأتي بعد $B$. أمّا $C$ و $D$ فلا يعتمد أحدهما على الآخر.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \clearpage
@@ -692,6 +943,27 @@ Console.WriteLine("Product: " + productName + ", Total = " + total);
 \fi
 \filbreak
 
+\item اكتب أمر طباعة \textbf{واحدًا فقط} (\textenglish{Console.WriteLine} مرّة واحدة) يعرض السطرين التاليين تمامًا، مع مسافة جدولة بين \textenglish{Name} و \textenglish{Grade}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+The coach said "Well done"
+Name    Grade
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+Console.WriteLine("The coach said \"Well done\"\nName\tGrade");
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \subsection{الفكرة الثانية: تحديث المتغيرات وتبديل القيم}
@@ -776,6 +1048,34 @@ int totalTickets = adults + children;
 int totalCost = adults * 45 + children * 30;
 Console.WriteLine("Total tickets = " + totalTickets);
 Console.WriteLine("Total cost = " + totalCost);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يأخذ كهربائي رسم زيارة ثابتًا $90$ شيكلًا، ويضيف $120$ شيكلًا عن كلّ ساعة عمل (قد تكون الساعات عددًا عشريًّا).
+\begin{enumerate}
+    \item املأ جدول الخطوات الأربع: المُدخلات، والمُخرجات، والثوابت والمعادلة، ومثال فحص محسوب يدويًّا.
+    \item اكتب برنامجًا كاملًا يستقبل عدد ساعات العمل ويطبع المبلغ للدفع، مستخدمًا قيمتين ثابتتين.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item المُدخل: \textenglish{hours} من نمط \textenglish{double}. المُخرج: \textenglish{total} من نمط \textenglish{double}. المعادلة: $90 + 120 \cdot \text{hours}$. مثال فحص: ساعتان ونصف تعطيان \mbox{$90 + 300 = 390$}.
+    \item البرنامج:
+\end{enumerate}
+
+\begin{english}
+\begin{minted}{csharp}
+const double VISIT_FEE = 90;
+const double HOUR_PRICE = 120;
+
+Console.WriteLine("Enter work hours:");
+double hours = double.Parse(Console.ReadLine());
+double total = VISIT_FEE + HOUR_PRICE * hours;
+Console.WriteLine("Total = " + total);
 \end{minted}
 \end{english}
 \end{boxSolution}

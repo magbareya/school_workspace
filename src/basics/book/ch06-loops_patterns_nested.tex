@@ -184,6 +184,38 @@ place = place * 10; // Multiply ONLY when a digit is actually appended!
 تذكّر أنّ التفكيك يسير \textbf{من اليمين إلى اليسار}! ففي العدد $1359$ نستخرج $9$ أوّلاً، ثمّ $5$، ثمّ $3$، ثمّ $1$. لذلك فإنّ كون الخانات «تصاعدية تمامًا من اليسار إلى اليمين» يعني أنّ كلّ خانة جديدة نلتقطها من اليسار يجب أن تكون \textbf{أصغر تمامًا} من الخانة التي التقطناها قبلها ($\text{currDigit} < \text{prevDigit}$).
 \end{boxAttention}
 
+\filbreak
+\subsection{إضافة خانة من اليمين أم من اليسار؟}
+\begin{gameHook}[الجلوس في آخر الصفّ أو في أوّله]
+وصل طالب متأخّر إلى صفّ مقاعد متلاصقة. الجلوس في \textbf{الطرف الأيمن} يتطلّب أن يتزحزح الجميع خطوة واحدة نحو اليسار. أمّا الجلوس في \textbf{الطرف الأيسر} فلا يزعج أحدًا، لكن على الطالب أن يعرف أوّلًا \textbf{كم شخصًا يجلس} ليعرف أين مكانه!
+\end{gameHook}
+\filbreak
+وكذلك عند إضافة خانة إلى عدد موجب:
+\begin{itemize}[nosep]
+    \item \textbf{من اليمين:} نضرب العدد في $10$ (الكلّ يتزحزح) ونجمع الخانة: \mbox{\textenglish{n * 10 + d}}. مثلًا $65$ مع الخانة $3$ يعطي $653$.
+    \item \textbf{من اليسار:} نضرب \textbf{الخانة الجديدة} في وزن منزلتها ونجمع العدد: \mbox{\textenglish{d * place + n}}. مثلًا \mbox{$3 \cdot 100 + 65 = 365$}. وزن المنزلة يتعلّق بعدد خانات $n$، فنحسبه بحلقة:
+\end{itemize}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Precondition: n > 0 and 1 <= d <= 9
+// Postcondition: returns the number obtained by writing d to the left of n
+public static int AddDigitLeft(int n, int d)
+{
+    int place = 1;
+    int copy = n;
+    while (copy > 0)
+    {
+        place = place * 10; // One more digit in n -> weight grows by 10
+        copy = copy / 10;
+    }
+    return d * place + n;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+
 \clearpage
 % =============================================================================
 \section{القواسم، الأعداد الأوّلية، والسلاسل المتجاورة}
@@ -483,6 +515,48 @@ Console.WriteLine();
 \end{english}
 \end{boxCode}
 
+\filbreak
+\subsection{جدول التخطيط قبل رسم الأشكال}
+الشاشة تُكتب سطرًا بعد سطر ومن اليسار إلى اليمين. لذلك لا نبدأ بالكود، بل \textbf{بجدول} نسأل فيه عن كلّ سطر: كم فراغًا؟ وكم رمزًا؟ ثمّ نبحث عن تعبير بدلالة رقم السطر $i$. لنرسم مثلّثًا ملتصقًا بالجهة اليمنى بارتفاع \mbox{$n = 4$}:
+\tablekeep{10}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|G{0.18\textwidth}I O{0.18\textwidth}|O{0.18\textwidth}|o{0.31\textwidth}|}
+\hline
+\inHead{السطر $i$} & \outHead{الفراغات} & \outHead{النجوم} & \outHead{ما يظهر على الشاشة} \\
+\hline
+\endhead
+$1$ & $3$ & $1$ & ثلاثة فراغات ثمّ نجمة \\
+\hline
+$2$ & $2$ & $2$ & فراغان ثمّ نجمتان \\
+\hline
+$3$ & $1$ & $3$ & فراغ ثمّ ثلاث نجوم \\
+\hline
+$4$ & $0$ & $4$ & أربع نجوم \\
+\hline
+\textbf{القاعدة} & $n - i$ & $i$ & — \\
+\hline
+\end{longtable}}
+\filbreak
+كلّ عمود في الجدول يصبح حلقة داخلية:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= n; i++)
+{
+    for (int s = 1; s <= n - i; s++)
+    {
+        Console.Write(" ");
+    }
+    for (int j = 1; j <= i; j++)
+    {
+        Console.Write("*");
+    }
+    Console.WriteLine();
+}
+\end{minted}
+\end{english}
+\end{boxCode}
 \filbreak
 
 \begin{chapterSummary}
@@ -984,6 +1058,165 @@ $3$ & $0$ & \resFalse & $0$ & $75$ & \outCode{P3: 0} \\ \hline
 \fi
 \filbreak
 
+\item أمامك عملية تتلقى عددين صحيحين غير سالبين:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int Mix(int a, int b)
+{
+    int res = 0;
+    int place = 1;
+    while (a > 0 || b > 0)
+    {
+        int diff = Math.Abs(a % 10 - b % 10);
+        res = res + diff * place;
+        place = place * 10;
+        a = a / 10;
+        b = b / 10;
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item تتبّع بجدول متابعة الاستدعاء \mbox{\textenglish{Mix(583, 217)}} واكتب القيمة المُعادة.
+    \item ماذا تعيد \mbox{\textenglish{Mix(42, 9)}}؟ اشرح كيف تعاملت العملية مع اختلاف عدد الخانات.
+    \item متى تعيد العملية القيمة $0$؟
+    \item اكتب ادّعاء الخروج للعملية.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item الدورة الأولى: \mbox{$|3 - 7| = 4$}، والنتيجة $4$. الثانية: \mbox{$|8 - 1| = 7$}، والنتيجة $74$. الثالثة: \mbox{$|5 - 2| = 3$}، والنتيجة $374$. تعيد $374$.
+    \item الدورة الأولى: \mbox{$|2 - 9| = 7$}. في الثانية أصبح \mbox{$b = 0$}، فتُعدّ خانته $0$: \mbox{$|4 - 0| = 4$}. تعيد $47$. العامل \textenglish{||} هو الذي أبقى الحلقة تعمل بعد انتهاء العدد الأقصر.
+    \item عندما يتساوى العددان.
+    \item تعيد عددًا، كلّ خانة فيه هي الفرق المطلق بين الخانتين المتقابلتين في العددين.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item كم مرّة يُنفَّذ أمر الطباعة في كلّ مقطع؟ حاول الحساب دون تتبّع كامل:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 5; i++)            // (A)
+{
+    for (int j = 1; j <= 4; j++)
+    {
+        Console.Write("*");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 5; i++)            // (B)
+{
+    for (int j = i; j <= 5; j++)
+    {
+        Console.Write("*");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 6; i++)            // (C)
+{
+    if (i % 2 == 0)
+    {
+        for (int j = 1; j <= 3; j++)
+        {
+            Console.Write("*");
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 4; i++)            // (D)
+{
+    Console.Write("*");
+}
+for (int j = 1; j <= 5; j++)
+{
+    Console.Write("*");
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item $A$: \mbox{$5 \cdot 4 = 20$} مرّة.
+    \item $B$: \mbox{$5 + 4 + 3 + 2 + 1 = 15$} مرّة، لأنّ الحلقة الداخلية تقصر في كلّ دورة.
+    \item $C$: \mbox{$3 \cdot 3 = 9$} مرّات، لأنّ الداخلية تعمل عند \mbox{$i = 2, 4, 6$} فقط.
+    \item $D$: \mbox{$4 + 5 = 9$} مرّات. الحلقتان \textbf{متتاليتان} فنجمع؛ أمّا المتداخلتان فنضرب.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يستقبل المقطع التالي علامات طالبَين، لكلّ طالب علامتان، ويطبع معدّل كلّ طالب:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;
+for (int student = 1; student <= 2; student++)
+{
+    for (int k = 1; k <= 2; k++)
+    {
+        int grade = int.Parse(Console.ReadLine());
+        sum += grade;
+    }
+    Console.WriteLine("Average = " + sum / 2.0);
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا يطبع للمُدخلات $80$ ثمّ $90$ ثمّ $60$ ثمّ $70$؟
+    \item لماذا كان معدّل الطالب الأوّل سليمًا ومعدّل الثاني خاطئًا؟
+    \item صوّب المقطع بنقل \textbf{سطر واحد}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item يطبع \mbox{\textenglish{Average = 85}} ثمّ \mbox{\textenglish{Average = 150}}.
+    \item لم يُصفَّر المجموع بين الطالبين، فأُضيفت علامات الثاني فوق $170$ وأصبح المجموع $300$. مع الطالب الأوّل لم يظهر الخطأ لأنّ المجموع كان $0$ أصلًا. لذلك لا يكفي فحص البرنامج على مجموعة واحدة!
+    \item ننقل \mbox{\textenglish{int sum = 0;}} إلى داخل الحلقة الخارجية، قبل الحلقة الداخلية مباشرةً:
+\end{enumerate}
+
+\begin{english}
+\begin{minted}{csharp}
+for (int student = 1; student <= 2; student++)
+{
+    int sum = 0;
+    for (int k = 1; k <= 2; k++)
+    {
+        int grade = int.Parse(Console.ReadLine());
+        sum += grade;
+    }
+    Console.WriteLine("Average = " + sum / 2.0);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \clearpage
@@ -1291,6 +1524,24 @@ public static int AppendDigitToLeft(int n, int d)
 }
 \end{minted}
 \end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item نريد «تأطير» عدد بخانة: للعدد $572$ والخانة $4$ نحصل على $45724$. اكتب عملية خارجية \mbox{\textenglish{Frame(int n, int d)}} تتلقى عددًا صحيحًا موجبًا $n$ (حتّى خمس منازل) وخانة $d$ (\mbox{$1 \le d \le 9$})، وتعيد العدد المؤطَّر. استعن بالعملية \textenglish{AddDigitLeft} من شرح هذا الفصل.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int Frame(int n, int d)
+{
+    int withRight = n * 10 + d;
+    return AddDigitLeft(withRight, d);
+}
+\end{minted}
+\end{english}
+للعدد $572$: من اليمين نحصل على $5724$، ثمّ من اليسار $4 \cdot 10000 + 5724 = 45724$.
 \end{boxSolution}
 \fi
 \filbreak
@@ -1867,6 +2118,44 @@ public static void Main(string[] args)
 \fi
 \filbreak
 
+\item ارسم أوّلًا جدول تخطيط (فراغات وأعداد لكلّ سطر)، ثمّ اكتب عملية خارجية \mbox{\textenglish{PrintCountdown(int n)}} تطبع الشكل التالي بارتفاع $n$ (\mbox{$1 \le n \le 9$}). مثلًا للقيمة \mbox{$n = 4$}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+   1
+  21
+ 321
+4321
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+في السطر $i$ يوجد $n - i$ فراغات، ثمّ الأعداد من $i$ نزولًا حتّى $1$:
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintCountdown(int n)
+{
+    for (int i = 1; i <= n; i++)
+    {
+        for (int s = 1; s <= n - i; s++)
+        {
+            Console.Write(" ");
+        }
+        for (int j = i; j >= 1; j--)
+        {
+            Console.Write(j);
+        }
+        Console.WriteLine();
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \clearpage
@@ -2415,6 +2704,53 @@ public static void Main(string[] args)
 }
 \end{minted}
 \end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} يُسمّى العدد الصحيح الموجب \textbf{«عددًا كريمًا»} إذا كان يقبل القسمة على مجموع خاناته دون باقٍ. مثلًا $24$ كريم، لأنّ \mbox{$2 + 4 = 6$} و $24$ يقبل القسمة على $6$.
+\begin{enumerate}
+    \item اكتب عملية خارجية \mbox{\textenglish{DigitSum(int n)}} تتلقى عددًا صحيحًا موجبًا وتعيد مجموع خاناته.
+    \item اكتب عملية بوليانية \mbox{\textenglish{IsGenerous(int n)}} تستعين بالعملية السابقة.
+    \item اكتب عملية \textenglish{CountGenerous(int low, int high)} تعيد كم عددًا كريمًا يوجد في المجال من \textenglish{low} حتّى \textenglish{high} شاملًا الطرفين ($0 < \text{low} \le \text{high}$).
+    \item أين توجد هنا حلقات متداخلة، مع أنّنا لم نكتب حلقة داخل حلقة؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int DigitSum(int n)
+{
+    int sum = 0;
+    while (n > 0)
+    {
+        sum += n % 10;
+        n = n / 10;
+    }
+    return sum;
+}
+
+public static bool IsGenerous(int n)
+{
+    return n % DigitSum(n) == 0;
+}
+
+public static int CountGenerous(int low, int high)
+{
+    int count = 0;
+    for (int num = low; num <= high; num++)
+    {
+        if (IsGenerous(num))
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+حلقة \textenglish{for} في \textenglish{CountGenerous} تستدعي في كلّ دورة عمليةً تصل في النهاية إلى حلقة \textenglish{while} في \textenglish{DigitSum}؛ فهذا تداخل مقنَّع. ولا توجد قسمة على صفر، لأنّ مجموع خانات عدد موجب هو $1$ على الأقلّ.
 \end{boxSolution}
 \fi
 \filbreak

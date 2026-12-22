@@ -468,6 +468,66 @@ for (int i = 0; i < 12; i++)
 \end{ideaCard}
 
 \filbreak
+\subsection{كم مرّة تدور الحلقة؟ مسألة السياج والأعمدة}
+\begin{gameHook}[سياج الحديقة]
+تريد بناء سياج طوله $10$ أمتار، مع عمود كلّ متر. كم عمودًا تحتاج؟ كثيرون يجيبون فورًا «عشرة»، لكنّ الجواب \textbf{أحد عشر}: عمود عند المتر $0$، وعمود عند $1$، ... وعمود عند $10$! الخطأ نفسه ينتظرنا في الحلقات: هل عددنا الطرفين أم طرفًا واحدًا؟
+\end{gameHook}
+\filbreak
+\tablekeep{10}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.42\textwidth}I o{0.27\textwidth}|O{0.20\textwidth}|}
+\hline
+\inHead{سطر تعريف الحلقة} & \outHead{عدد الدورات (إذا \mbox{$a \le b$})} & \outHead{مثال: \mbox{$a = 3, b = 10$}} \\
+\hline
+\endhead
+\inCode{for (int i = a; i <= b; i++)} & \mbox{$b - a + 1$} & $8$ \\
+\hline
+\inCode{for (int i = a; i < b; i++)} & $b - a$ & $7$ \\
+\hline
+\inCode{for (int i = a; i <= b; i += 2)} & \mbox{$(b - a) / 2 + 1$} (قسمة صحيحة) & $4$ \\
+\hline
+\end{longtable}}
+\filbreak
+وبعد انتهاء الحلقة تكون قيمة العدّاد هي \textbf{أوّل قيمة كسرت الشرط}، لا آخر قيمة عملت بها الحلقة. في حلقة \mbox{\textenglish{while (i <= 10)}} مع \textenglish{i++} تنتهي الحلقة وقيمة $i$ هي $11$.
+\filbreak
+\subsection{الجندب الذي قفز فوق الحفرة: خطر الشرط \textenglish{!=}}
+يقفز جندب $5$ سم في كلّ قفزة، ويقرّر التوقّف عندما يقف \textbf{بالضبط} عند العلامة $20$. إذا انطلق من $0$ سيصل إليها، أمّا إذا انطلق من $4$ فسيقفز من $19$ إلى $24$ ويتابع إلى الأبد! كذلك الحلقة التي شرطها \textenglish{!=}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 4;
+while (k < 20)         // Safe: stops at the first value that is 20 or more
+{
+    Console.Write(k + " ");
+    k += 5;
+}
+// Prints: 4 9 14 19
+// With the condition (k != 20) this loop would jump over 20 and not stop there
+\end{minted}
+\end{english}
+\end{boxCode}
+لذلك نفضّل في العدّ شروط المجال (\mbox{$<$}, \mbox{$\le$}, \mbox{$>$}, \mbox{$\ge$})، ونترك \textenglish{!=} لقيمة توقّف يُدخلها المستخدم نفسه.
+\filbreak
+\subsection{أين أضع هذا السطر؟}
+قبل كتابة أيّ حلقة وزّع الأسطر على ثلاثة أماكن. تخيّل أنّك تعبّئ صندوق تفّاح: تحضّر صندوقًا فارغًا \textbf{مرّة واحدة}، وتضع التفّاحات \textbf{واحدة واحدة}، ثمّ تغلق الصندوق وتزنه \textbf{مرّة واحدة}:
+\tablekeep{11}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.18\textwidth}I o{0.33\textwidth}|o{0.38\textwidth}|}
+\hline
+\inHead{المكان} & \outHead{ماذا نضع فيه؟} & \outHead{ماذا يحدث لو أخطأنا؟} \\
+\hline
+\endhead
+قبل الحلقة & التهيئة: \textenglish{sum = 0} و \textenglish{count = 0} والقراءة التمهيدية. & لو وضعنا \textenglish{sum = 0} في الداخل لأفرغنا الصندوق في كلّ دورة. \\
+\hline
+داخل الحلقة & ما يتكرّر لكلّ قيمة: قراءة، فحص، تحديث. & لو وضعنا القراءة في الخارج فقط لعالجنا القيمة نفسها دائمًا. \\
+\hline
+بعد الحلقة & النتيجة النهائية: المعدّل، الطباعة، \textenglish{return}. & لو وضعنا الطباعة في الداخل لطُبعت نتيجة جزئية بعد كلّ قيمة. \\
+\hline
+\end{longtable}}
+\filbreak
+
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{شرط الاستمرار في \textenglish{while}:} هو عكس شرط التوقف تمامًا؛ فالتوقف عند «أ أو ب» يتحوّل في الاستمرار إلى «عكس أ \textenglish{\&\&} عكس ب».
@@ -1142,6 +1202,209 @@ Console.WriteLine("Smallest = " + minVal);
 \fi
 \filbreak
 
+\item اكتب \textbf{عدد مرّات} تنفيذ جسم كلّ حلقة، دون كتابة كلّ القيم إن أمكن:
+\begin{enumerate}
+    \item \textenglish{for (int i = 3; i <= 17; i++)}
+    \item \textenglish{for (int i = 0; i < 20; i += 3)}
+    \item \textenglish{for (int i = 10; i > 0; i -= 4)}
+    \item \textenglish{for (int i = 1; i <= 100; i *= 2)}
+    \item \mbox{\textenglish{for (int i = 5; i < 5; i++)}}
+    \item \textenglish{for (int i = -3; i <= 3; i++)}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \mbox{$17 - 3 + 1 = 15$}.
+    \item $7$ مرّات: القيم $0, 3, 6, 9, 12, 15, 18$.
+    \item $3$ مرّات: القيم $10, 6, 2$.
+    \item $7$ مرّات: القيم $1, 2, 4, 8, 16, 32, 64$.
+    \item $0$ مرّات: الشرط خاطئ منذ البداية.
+    \item $7$ مرّات: لا تنسَ الصفر!
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item حدّد لكلّ مقطع: هل الحلقة \textbf{نهائية} أم \textbf{لا نهائية}؟ إذا كانت نهائية فاكتب عدد الدورات وقيمة $k$ بعد انتهائها:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 3;          // (A)
+while (k != 15)
+{
+    k += 4;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 2;          // (B)
+while (k != 15)
+{
+    k += 4;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 50;         // (C)
+while (k > 0)
+{
+    k = k / 2;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 50;         // (D)
+while (k >= 0)
+{
+    k = k / 2;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 1;          // (E)
+while (k < 10)
+{
+    if (k % 2 == 1)
+    {
+        k++;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item \textbf{المقطع $A$ نهائي:} $3$ دورات ($3, 7, 11$)، وتنتهي الحلقة عند \mbox{$k = 15$}.
+    \item \textbf{المقطع $B$ لا نهائي:} القيم $2, 6, 10, 14, 18, \dots$ كلّها زوجية، فلا تساوي $15$ أبدًا.
+    \item \textbf{المقطع $C$ نهائي:} $6$ دورات: $50 \rightarrow 25 \rightarrow 12 \rightarrow 6 \rightarrow 3 \rightarrow 1 \rightarrow 0$، وتنتهي عند $k = 0$.
+    \item \textbf{المقطع $D$ لا نهائي:} عندما تصل $k$ إلى $0$ تبقى $0$، والشرط \mbox{$0 \ge 0$} متحقّق دائمًا.
+    \item \textbf{المقطع $E$ لا نهائي:} بعد الدورة الأولى تصبح \mbox{$k = 2$}، ولا يتغيّر الزوجي داخل الحلقة.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع المقطع التالي ثمّ أجب:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int a = int.Parse(Console.ReadLine());
+int b = int.Parse(Console.ReadLine());
+int count = 0;
+while (a >= b)
+{
+    a = a - b;
+    count++;
+}
+Console.WriteLine(count + " " + a);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا يُطبع للمُدخلين \mbox{$a = 17$} و \mbox{$b = 5$}؟
+    \item بفرض \mbox{$a \ge 0$} و \mbox{$b > 0$}: ما هدف المقطع؟ أيّ عاملين في اللغة يعطيان النتيجتين مباشرةً؟
+    \item أعطِ زوجًا من المُدخلات تكون الحلقة لأجله لا نهائية.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item $17 \rightarrow 12 \rightarrow 7 \rightarrow 2$ بثلاث دورات، فيُطبع \mbox{\textenglish{3 2}}.
+    \item يحسب خارج القسمة الصحيحة وباقيها بالطرح المتكرّر: \mbox{\textenglish{a / b}} و \mbox{\textenglish{a \% b}}. القسمة هي سؤال «كم مرّة أستطيع أن أطرح؟».
+    \item مثلًا \mbox{$a = 5$} و \mbox{$b = 0$}: لا يتغيّر $a$ عند طرح الصفر. والقيم السالبة للعدد $b$ تزيد $a$ بدل أن تنقصه.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item ثلاثة طلاّب كتبوا مقطعًا يجمع ثلاثة أعداد ويطبع المجموع. المُدخلات بالترتيب: $4$ ثمّ $6$ ثمّ $5$. ماذا يطبع كلّ مقطع؟ وأيّها السليم؟
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;                                   // (A)
+for (int i = 1; i <= 3; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    sum += x;
+    Console.WriteLine(sum);
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int result = 0;                                // (B)
+for (int i = 1; i <= 3; i++)
+{
+    int sum = 0;
+    int x = int.Parse(Console.ReadLine());
+    sum += x;
+    result = sum;
+}
+Console.WriteLine(result);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;                                   // (C)
+for (int i = 1; i <= 3; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    sum += x;
+}
+Console.WriteLine(sum);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item المقطع $A$ يطبع ثلاثة أسطر: $4$ ثمّ $10$ ثمّ $15$، لأنّ الطباعة داخل الحلقة.
+    \item المقطع $B$ يطبع $5$: التصفير داخل الحلقة أضاع القيم السابقة، فبقي العدد الأخير وحده.
+    \item المقطع $C$ \textbf{هو السليم} ويطبع $15$: التهيئة قبل الحلقة، والتجميع داخلها، والطباعة بعدها.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{سؤال عكسي.} طبع المقطع التالي بالضبط: \mbox{\textenglish{4 7 10}} (مع فراغ بعد كلّ عدد). اكتب قيمة $a$، وكلّ القيم الصحيحة الممكنة للعدد $b$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = a; i < b; i += 3)
+{
+    Console.Write(i + " ");
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+القيمة الأولى المطبوعة هي \mbox{$a = 4$}. يجب أن يتحقّق الشرط عند $10$، أي \mbox{$b > 10$}، وألّا يتحقّق عند القيمة التالية $13$، أي \mbox{$b \le 13$}. إذًا $b$ هو $11$ أو $12$ أو $13$.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \clearpage
@@ -1329,6 +1592,42 @@ else
 \fi
 \filbreak
 
+\item \textbf{قائمة خيارات.} اكتب برنامجًا يدير رصيد بطاقة كافتيريا يبدأ من $0$. في كلّ مرّة يعرض البرنامج الخيارات ويستقبل رقم خيار: $1$ لشحن البطاقة (يستقبل مبلغًا ويضيفه)، و $2$ لعرض الرصيد، و $0$ للخروج. أيّ رقم آخر يطبع \mbox{\textenglish{Unknown option}}. يستمرّ البرنامج حتّى يختار المستخدم $0$.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int balance = 0;
+Console.WriteLine("1 - Charge, 2 - Show balance, 0 - Exit");
+int option = int.Parse(Console.ReadLine());
+while (option != 0)
+{
+    if (option == 1)
+    {
+        Console.WriteLine("Enter amount:");
+        int amount = int.Parse(Console.ReadLine());
+        balance += amount;
+    }
+    else if (option == 2)
+    {
+        Console.WriteLine("Balance = " + balance);
+    }
+    else
+    {
+        Console.WriteLine("Unknown option");
+    }
+    Console.WriteLine("1 - Charge, 2 - Show balance, 0 - Exit");
+    option = int.Parse(Console.ReadLine());
+}
+Console.WriteLine("Goodbye");
+\end{minted}
+\end{english}
+هذا هو نمط قيمة التوقّف نفسه: الخيار $0$ هو قيمة التوقّف، والخيار يُقرأ قبل الحلقة ثمّ في آخرها.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \filbreak
@@ -1451,6 +1750,30 @@ else
 {
     Console.WriteLine("No salaries below 6000");
 }
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{حصّالة الدرّاجة.} يريد سعيد شراء درّاجة. اكتب برنامجًا يستقبل ثمن الدرّاجة، ثمّ يستقبل المبلغ الذي يوفّره في كلّ يوم، ويتوقّف \textbf{بمجرّد} أن يكفي المبلغ المتجمّع لشراء الدرّاجة. يطبع البرنامج عدد الأيّام، والمبلغ المتبقّي معه بعد الشراء. هل تختار \textenglish{for} أم \textenglish{while}؟ علّل. (مثال: للثمن $50$ والمبالغ $20$ ثمّ $15$ ثمّ $25$ يطبع $3$ و $10$.)
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+نختار \textenglish{while}، لأنّ عدد الأيّام غير معروف مسبقًا ويتعلّق بالمُدخلات.
+\begin{english}
+\begin{minted}{csharp}
+int price = int.Parse(Console.ReadLine());
+int saved = 0;
+int days = 0;
+while (saved < price)
+{
+    int today = int.Parse(Console.ReadLine());
+    saved += today;
+    days++;
+}
+Console.WriteLine("Days: " + days);
+Console.WriteLine("Left: " + (saved - price));
 \end{minted}
 \end{english}
 \end{boxSolution}
@@ -1857,6 +2180,39 @@ public static void CheckExamBatch(int n)
 }
 \end{minted}
 \end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل \textbf{حتّى} $10$ قراءات صحيحة من جهاز قياس، ويتوقّف عن الاستقبال فورًا عند أوّل قراءة سالبة. يطبع البرنامج رقم القراءة السالبة ($1..10$)، أو \mbox{\textenglish{All valid}} إذا كانت القراءات العشر كلّها غير سالبة. لا تستعمل أيّ أمر لكسر الحلقة، بل اجعل الشرط نفسه يوقفها.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+للتوقّف سببان محتملان، فنربط شرطَي الاستمرار بالعامل \textenglish{\&\&}:
+\begin{english}
+\begin{minted}{csharp}
+int i = 0;
+bool found = false;
+while (i < 10 && !found)
+{
+    int reading = int.Parse(Console.ReadLine());
+    i++;
+    if (reading < 0)
+    {
+        found = true;
+    }
+}
+if (found)
+{
+    Console.WriteLine("Negative at reading " + i);
+}
+else
+{
+    Console.WriteLine("All valid");
+}
+\end{minted}
+\end{english}
+بعد الحلقة نسأل العلم \textenglish{found} \textbf{لماذا توقّفنا}. فحص \mbox{$i == 10$} لا يكفي، فقد تكون القراءة السالبة هي العاشرة.
 \end{boxSolution}
 \fi
 \filbreak

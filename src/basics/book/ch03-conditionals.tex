@@ -246,6 +246,76 @@ $7$ & \resFalse & — & \outCode{Error: Not a positive 2-digit number} \\ \hline
 \end{center}
 
 \filbreak
+\subsection{ارسم الشرط على خطّ الأعداد}
+أسهل طريقة لفهم شرط مركّب على متغير واحد هي رسمه. العامل \textenglish{\&\&} يُبقي \textbf{المنطقة المشتركة} بين الشرطين، والعامل \textenglish{||} \textbf{يجمع المنطقتين} معًا:
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[lbl/.style={font=\ttfamily\small}]
+  \foreach \y/\t in {0/{x >= 3 \&\& x <= 8}, -1.7/{x < 3 || x > 8}} {
+    \draw[thick, bookslate] (0,\y) -- (10.5,\y);
+    \foreach \x in {0,...,10} { \draw[bookslate] (\x+0.25,\y+0.1) -- (\x+0.25,\y-0.1) node[below, font=\scriptsize] {\x}; }
+    \node[lbl, anchor=west] at (0.1,\y+0.55) {\t};
+  }
+  \draw[line width=3.2pt, bookteal] (3.25,0) -- (8.25,0);
+  \fill[bookteal] (3.25,0) circle (3pt) (8.25,0) circle (3pt);
+  \draw[line width=3.2pt, bookgold] (0,-1.7) -- (3.17,-1.7) (8.33,-1.7) -- (10.5,-1.7);
+  \draw[thick, bookgold, fill=white] (3.25,-1.7) circle (3pt) (8.25,-1.7) circle (3pt);
+\end{tikzpicture}
+\end{english}
+\end{center}
+الدائرة الممتلئة تعني أنّ الطرف \textbf{مشمول} (\mbox{$\ge$} أو \mbox{$\le$})، والفارغة تعني أنّه \textbf{غير مشمول} (\mbox{$>$} أو \mbox{$<$}). لاحظ أنّ الرسم الثاني يكمل الأوّل تمامًا، لأنّ كلّ شرط منهما هو عكس الآخر.
+
+\begin{boxWarning}[— شروط لا تتحقّق أبدًا وشروط تتحقّق دائمًا]
+\begin{itemize}[nosep]
+    \item \mbox{\textenglish{x < 3 \&\& x > 8}} قيمته \textenglish{false} \textbf{دائمًا}: لا توجد منطقة مشتركة.
+    \item \mbox{\textenglish{x > 3 || x < 8}} قيمته \textenglish{true} \textbf{دائمًا}: المنطقتان تغطّيان الخطّ كلّه.
+    \item \mbox{\textenglish{x != 3 || x != 8}} قيمته \textenglish{true} \textbf{دائمًا}: العدد لا يستطيع أن يساوي $3$ و $8$ معًا. من يقصد «ليس $3$ ولا $8$» يكتب \textenglish{\&\&}.
+\end{itemize}
+\end{boxWarning}
+\filbreak
+\subsection{ثلاث بنى متشابهة: كيف أختار؟}
+\tablekeep{15}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.21\textwidth}I o{0.20\textwidth}|o{0.25\textwidth}|o{0.22\textwidth}|}
+\hline
+\inHead{البنية} & \outHead{كم فرعًا قد يُنفَّذ؟} & \outHead{تشبيه من الحياة} & \outHead{متى أختارها؟} \\
+\hline
+\endhead
+جمل \textenglish{if} منفصلة & من $0$ حتّى جميعها & قائمة مشتريات: أفحص كلّ صنف وحده، وقد أشتري أكثر من صنف. & الفحوصات مستقلّة عن بعضها. \\
+\hline
+سلسلة \textenglish{else if} & واحد فقط & مفترق طرق: أدخل أوّل طريق مفتوح، وأترك البقيّة. & الحالات بدائل لبعضها. \\
+\hline
+\textenglish{if} داخل \textenglish{if} & يتعلّق بالفحص الخارجي & بوّابة المدرسة ثمّ باب الصفّ: لا أصل إلى الثاني إلّا بعد الأوّل. & الفحص الثاني لا معنى له قبل نجاح الأوّل. \\
+\hline
+\end{longtable}}
+\filbreak
+\subsection{احسب أوّلًا، واطبع مرّة واحدة في النهاية}
+عندما تختلف الفروع في \textbf{القيمة} فقط ويتشابه أمر الطباعة، نخزّن النتيجة في متغير داخل الفروع، ونطبع بعدها مرّة واحدة. فإذا أردنا تغيير صيغة الرسالة عدّلنا سطرًا واحدًا، لا كلّ الفروع:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int distance = int.Parse(Console.ReadLine());
+int fee;
+if (distance <= 5)
+{
+    fee = 15;
+}
+else if (distance <= 20)
+{
+    fee = 28;
+}
+else
+{
+    fee = 45;
+}
+Console.WriteLine("Delivery fee: " + fee + " NIS"); // One output line for all branches
+\end{minted}
+\end{english}
+\end{boxCode}
+لم نعطِ \textenglish{fee} قيمة أوّلية، ومع ذلك يقبل المترجم الكود، لأنّ \textbf{كلّ مسار ممكن} يعطيها قيمة. لو حذفنا فرع \textenglish{else} الأخير لحصلنا على خطأ في التجميع.
+\filbreak
+
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{الشروط المترابطة مقابل المستقلّة:} إذا كانت الفروع بدائل لحالة واحدة (فرع واحد فقط يجب أن يعمل)، استخدم \textenglish{if - else if - else}؛ أمّا إذا كانت الفحوصات مستقلّة وقد يتحقّق أكثر من واحد منها معًا، فاستخدم جمل \textenglish{if} منفصلة.
@@ -616,6 +686,251 @@ else
 \fi
 \filbreak
 
+\item يُسمّى شرطان \textbf{متكافئين} إذا أعطيا النتيجة نفسها لكلّ قيمة ممكنة للمتغيرات. حدّد في كلّ بند هل الشرطان متكافئان ($x$ من نمط \textenglish{int}، و $a$ و $b$ من نمط \textenglish{bool}). إن لم يكونا كذلك، فأعطِ قيمة تكشف الفرق:
+\begin{enumerate}
+    \item \mbox{\textenglish{x > 4}} والشرط \mbox{\textenglish{x >= 5}}
+    \item \mbox{\textenglish{!(x > 4)}} والشرط \mbox{\textenglish{x < 4}}
+    \item \mbox{\textenglish{x \% 2 == 0 \&\& x \% 3 == 0}} والشرط \mbox{\textenglish{x \% 6 == 0}}
+    \item \mbox{\textenglish{x \% 4 == 0 \&\& x \% 6 == 0}} والشرط \mbox{\textenglish{x \% 24 == 0}}
+    \item \mbox{\textenglish{!(a \&\& b)}} والشرط \mbox{\textenglish{!a || !b}}
+\end{enumerate}
+
+ثمّ أجب: هل يبقى الشرطان في البند الأوّل متكافئين إذا كان $x$ من نمط \textenglish{double}؟
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item متكافئان: لا يوجد عدد صحيح بين $4$ و $5$.
+    \item غير متكافئين: عند \mbox{$x = 4$} يعطي الأوّل \textenglish{true} والثاني \textenglish{false}. عكس \mbox{$>$} هو \mbox{$\le$}.
+    \item متكافئان: العدد الذي يقبل القسمة على $2$ وعلى $3$ يقبل القسمة على $6$.
+    \item غير متكافئين: العدد $12$ يحقّق الأوّل ولا يحقّق الثاني. الشرط المكافئ للأوّل هو \mbox{\textenglish{x \% 12 == 0}}.
+    \item متكافئان، وهذا أحد قانونَي دي مورغان.
+\end{enumerate}
+
+مع النمط \textenglish{double} لا يبقى شرطا البند الأوّل متكافئين: القيمة $4.5$ تحقّق الأوّل فقط.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item صنّف كلّ شرط: قيمته \textenglish{true} \textbf{دائمًا}، أو \textenglish{false} \textbf{دائمًا}، أو \textbf{تتعلّق بقيمة} $n$ (عدد صحيح). استعن برسم على خطّ الأعداد:
+\begin{enumerate}
+    \item \mbox{\textenglish{n > 10 || n <= 10}}
+    \item \mbox{\textenglish{n > 10 \&\& n < 5}}
+    \item \mbox{\textenglish{n != 1 || n != 2}}
+    \item \mbox{\textenglish{n >= 5 \&\& n <= 5}}
+    \item \mbox{\textenglish{n / 10 == 0}}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textenglish{true} دائمًا: المنطقتان تغطّيان الخطّ كلّه.
+    \item \textenglish{false} دائمًا: لا توجد منطقة مشتركة.
+    \item \textenglish{true} دائمًا: لا يمكن أن يساوي $n$ العددين معًا.
+    \item تتعلّق بالقيمة: \textenglish{true} عند \mbox{$n = 5$} فقط، ويمكن اختصاره إلى \mbox{\textenglish{n == 5}}.
+    \item تتعلّق بالقيمة: \textenglish{true} للأعداد من $-9$ حتّى $9$.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item قد يرد في الامتحان كود \textbf{بدون أقواس مجعّدة}. القاعدة: ينتمي \textenglish{else} إلى \textbf{أقرب} \textenglish{if} يسبقه ولم يرتبط بعد، ولا تأثير للإزاحة في أوّل السطر. أمامك المقطع:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+if (level > 2)
+if (points > 50)
+Console.WriteLine("A");
+else
+Console.WriteLine("B");
+Console.WriteLine("C");
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item أعد كتابة المقطع مع أقواس مجعّدة وإزاحة سليمة \textbf{دون تغيير عمله}.
+    \item ماذا يُطبع لكلّ من الأزواج التالية (النقاط ثمّ المستوى): $(60, 3)$، $(40, 3)$، $(60, 1)$؟
+    \item أضف أقواسًا بحيث يصبح \textenglish{else} تابعًا للشرط الخارجي. ماذا يُطبع الآن للأزواج نفسها؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item الأقواس حسب القاعدة:
+\end{enumerate}
+
+\begin{english}
+\begin{minted}{csharp}
+if (level > 2)
+{
+    if (points > 50)
+    {
+        Console.WriteLine("A");
+    }
+    else
+    {
+        Console.WriteLine("B");
+    }
+}
+Console.WriteLine("C");
+\end{minted}
+\end{english}
+الزوج $(60, 3)$ يطبع $A$ ثمّ $C$، والزوج $(40, 3)$ يطبع $B$ ثمّ $C$، والزوج $(60, 1)$ يطبع $C$ فقط.
+
+عندما يتبع \textenglish{else} الشرط الخارجي:
+\begin{english}
+\begin{minted}{csharp}
+if (level > 2)
+{
+    if (points > 50)
+    {
+        Console.WriteLine("A");
+    }
+}
+else
+{
+    Console.WriteLine("B");
+}
+Console.WriteLine("C");
+\end{minted}
+\end{english}
+يطبع $(60, 3)$ الحرفين $A$ ثمّ $C$، ويطبع $(40, 3)$ الحرف $C$ فقط، ويطبع $(60, 1)$ الحرفين $B$ ثمّ $C$.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item استبدل كلّ بنية متداخلة بجملة \mbox{\textenglish{if - else}} \textbf{واحدة} ذات شرط مركّب:
+أوّلًا، يحدّد المقطع التالي هل يُسمح لطفل بركوب لعبة:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+if (age >= 12)
+{
+    if (height >= 140)
+    {
+        Console.WriteLine("Yes");
+    }
+    else
+    {
+        Console.WriteLine("No");
+    }
+}
+else
+{
+    Console.WriteLine("No");
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+ثانيًا، يحدّد المقطع التالي هل الدخول مجّاني (\textenglish{member} من نمط \textenglish{bool}):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+if (member)
+{
+    Console.WriteLine("Free");
+}
+else
+{
+    if (day == 3)
+    {
+        Console.WriteLine("Free");
+    }
+    else
+    {
+        Console.WriteLine("Pay");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+في المقطع الأوّل لا نصل إلى \textenglish{Yes} إلّا إذا تحقّق الشرطان معًا، فنستعمل \textenglish{\&\&}:
+\begin{english}
+\begin{minted}{csharp}
+if (age >= 12 && height >= 140)
+{
+    Console.WriteLine("Yes");
+}
+else
+{
+    Console.WriteLine("No");
+}
+\end{minted}
+\end{english}
+في المقطع الثاني يكفي أحد الشرطين للوصول إلى \textenglish{Free}، فنستعمل \textenglish{||}:
+\begin{english}
+\begin{minted}{csharp}
+if (member || day == 3)
+{
+    Console.WriteLine("Free");
+}
+else
+{
+    Console.WriteLine("Pay");
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item كتبت طالبة مقطعًا يصف حالة الطقس حسب درجة الحرارة:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+if (temp > 10)
+{
+    Console.WriteLine("Mild");
+}
+else if (temp > 25)
+{
+    Console.WriteLine("Hot");
+}
+else
+{
+    Console.WriteLine("Cold");
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا يُطبع عندما تكون الحرارة $30$؟ وهل هذه النتيجة منطقية؟
+    \item أعطِ قيمة لدرجة الحرارة تجعل البرنامج يطبع \textenglish{Hot}، أو علّل لماذا لا توجد قيمة كهذه.
+    \item صوّب المقطع \textbf{بتغيير ترتيب الفروع} فقط.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item يُطبع \textenglish{Mild}، وهذا غير منطقي: الشرط الأوّل تحقّق فتخطّى البرنامج بقيّة السلسلة.
+    \item لا توجد قيمة كهذه. نصل إلى الشرط الثاني فقط عندما لا تزيد الحرارة على $10$، وعندها يستحيل أن تزيد على $25$.
+    \item نبدأ بالشرط الأضيق:
+\end{enumerate}
+
+\begin{english}
+\begin{minted}{csharp}
+if (temp > 25)
+{
+    Console.WriteLine("Hot");
+}
+else if (temp > 10)
+{
+    Console.WriteLine("Mild");
+}
+else
+{
+    Console.WriteLine("Cold");
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \clearpage
@@ -879,6 +1194,34 @@ else
 \fi
 \filbreak
 
+\item تحسب شركة شحن رسوم الطرد حسب وزنه بالكيلوغرام (\textenglish{double} موجب): حتّى $2$ كغم (يشمل) $18$ شيكلًا؛ وفوق ذلك حتّى $10$ كغم (يشمل) $30$ شيكلًا؛ وفوق $10$ كغم $30$ شيكلًا مع إضافة $3$ شواكل عن كلّ كيلوغرام \textbf{فوق} العشرة. اكتب برنامجًا يستقبل الوزن ويطبع الرسوم، بشرط أن يحتوي البرنامج على أمر طباعة \textbf{واحد فقط} للنتيجة.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+double weight = double.Parse(Console.ReadLine());
+double fee;
+if (weight <= 2)
+{
+    fee = 18;
+}
+else if (weight <= 10)
+{
+    fee = 30;
+}
+else
+{
+    fee = 30 + (weight - 10) * 3;
+}
+Console.WriteLine("Fee = " + fee);
+\end{minted}
+\end{english}
+فحص يدوي: لوزن $14$ كغم نحصل على \mbox{$30 + 4 \cdot 3 = 42$}.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \filbreak
@@ -1060,6 +1403,38 @@ else
 }
 \end{minted}
 \end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تفتح مكتبة بلدية أبوابها حسب اليوم ($1$ للأحد حتّى $7$ للسبت): في الأيّام $1$ و $3$ و $5$ من الساعة $8$ حتّى قبل الساعة $14$؛ وفي اليومين $2$ و $4$ من الساعة $12$ حتّى قبل الساعة $18$؛ وهي مغلقة في اليومين $6$ و $7$. اكتب برنامجًا يستقبل رقم اليوم والساعة (عددان صحيحان)، ويطبع \textenglish{Open} أو \textenglish{Closed}. إذا كان اليوم أو الساعة ($0..23$) خارج المجال يطبع \textenglish{Invalid}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int day = int.Parse(Console.ReadLine());
+int hour = int.Parse(Console.ReadLine());
+if (day < 1 || day > 7 || hour < 0 || hour > 23)
+{
+    Console.WriteLine("Invalid");
+}
+else
+{
+    bool morning = (day == 1 || day == 3 || day == 5) && hour >= 8 && hour < 14;
+    bool evening = (day == 2 || day == 4) && hour >= 12 && hour < 18;
+    if (morning || evening)
+    {
+        Console.WriteLine("Open");
+    }
+    else
+    {
+        Console.WriteLine("Closed");
+    }
+}
+\end{minted}
+\end{english}
+القوسان حول شروط الأيّام ضروريان، لأنّ أولوية \textenglish{\&\&} أعلى من أولوية \textenglish{||}. ولاحظ كيف جعل المتغيران البوليانيان الشرط الأخير يُقرأ كجملة عادية.
 \end{boxSolution}
 \fi
 \filbreak

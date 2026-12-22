@@ -427,6 +427,80 @@ public bool RemovePlayer(string targetName)
 
 \filbreak
 
+\filbreak
+\subsection{من المسؤول؟ اسأل الكائن ولا تفتّش في جيوبه}
+\begin{gameHook}[{مدير المستشفى ورؤساء الأقسام}]
+يريد مدير مستشفى معرفة عدد الأسرّة الشاغرة. لن يمرّ بنفسه على كلّ سرير! يسأل كلّ \textbf{رئيس قسم}: «كم سريرًا شاغرًا عندك؟»، ثمّ يجمع الأجوبة. كلّ رئيس قسم خبير بقسمه، والمدير خبير بالجمع بين الأقسام.
+\end{gameHook}
+\filbreak
+عند بناء فئة مركّبة، نكتب كلّ عملية في الفئة التي \textbf{تملك المعطيات} اللازمة لها، ثمّ تستعين بها الفئة الأعلى:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Inside class Plant: the plant knows its own watering rule
+public bool NeedsWater(int today)
+{
+    return today - this.lastWatered >= this.interval;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Inside class Garden: the garden only asks each plant and counts the answers
+public int CountThirsty(int today)
+{
+    int count = 0;
+    for (int i = 0; i < this.count; i++)
+    {
+        if (this.plants[i].NeedsWater(today))
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+انتبه في العملية الثانية: \textenglish{count} متغير محلّي يعدّ النباتات العطشى، و \textenglish{this.count} صفة تحفظ عدد النباتات في الحديقة. الكلمة \textenglish{this} هي التي تفرّق بينهما.
+\tablekeep{7}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.45\textwidth}I o{0.44\textwidth}|}
+\hline
+\inHead{العملية المطلوبة} & \outHead{أين نكتبها؟} \\
+\hline
+\endhead
+تحتاج إلى صفات كائن واحد فقط & عملية داخلية في فئة هذا الكائن \\
+\hline
+تحتاج إلى مسح كلّ الكائنات في المجموعة & عملية داخلية في الفئة المديرة \\
+\hline
+تتلقى \textbf{عدّة} مجموعات وتقارن بينها & عملية خارجية \\
+\hline
+\end{longtable}}
+\filbreak
+\subsection{ثلاثة مستويات للنسخ}
+نشارك صديقًا «ألبوم صور» بثلاث طرق مختلفة تمامًا:
+\tablekeep{11}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.2\textwidth}I o{0.33\textwidth}|o{0.36\textwidth}|}
+\hline
+\inHead{المستوى} & \outHead{في الحياة} & \outHead{في الكود} \\
+\hline
+\endhead
+نسخ المؤشر & أعطيته مفتاحًا ثانيًا للخزانة نفسها. & \textenglish{Player[] b = a;} \\
+\hline
+نسخ المصفوفة وحدها & ألبوم جديد، لكن فيه \textbf{الصور الأصلية نفسها}. & مصفوفة \textenglish{new} ثمّ \textenglish{c[i] = a[i];} \\
+\hline
+نسخ كامل & ألبوم جديد فيه \textbf{صور مطبوعة من جديد}. & مصفوفة \textenglish{new} ثمّ \textenglish{d[i] = new Player(a[i]);} \\
+\hline
+\end{longtable}}
+\filbreak
+الفرق يظهر عند التعديل: \textbf{استبدال} حدّ في المصفوفة (\mbox{\textenglish{a[1] = ...}}) يؤثّر على المستوى الأوّل فقط، أمّا \textbf{تعديل كائن} عبر عملياته (\textenglish{a[0].AddPoints(5)}) فيظهر في المستويين الأوّل والثاني معًا.
+
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{إنشاء مصفوفة الكائنات ومسحها:} الأمر \textenglish{new T[n]} ينشئ $n$ مؤشرات قيمتها \textenglish{null}. عند مسح مصفوفة قد تحوي فراغات، افحص دائمًا \textenglish{arr[i] != null} في الطرف الأيسر للشرط، وابدأ البحث عن الأفضل بـ \textenglish{T best = null;} وليس \textenglish{arr[0]}.
@@ -880,6 +954,145 @@ public static void Uniques(Client[] clients)
     \item تطبع العملية الكائنين $B$ و $C$ فقط (ولا تطبع أيًّا من نسختَي $A$). \textbf{هدف العملية:} طباعة العملاء الفريدين الذين لا يوجد لأيّ منهم عميل آخر مطابق له في المصفوفة.
     \item لو حُذف الشرط \textenglish{i != j}، فعندما تصل الحلقة الداخلية في كلّ دورة إلى $j = i$ سيقارن البرنامج الكائن بنفسه \textenglish{clients[i].AreSame(clients[i])} فيحصل دائمًا على \textenglish{true}، وتصبح \textenglish{hasCopy} مساوية لـ \textenglish{true} لكلّ حدّ في المصفوفة، \textbf{فلن تطبع العملية أيّ سطر على الإطلاق}!
 \end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item معطاة الفئة \textenglish{Player} ولها صفة \textenglish{points}، وعملية بنائية تتلقى النقاط، وعملية بنائية ناسخة، والعمليتان \textenglish{GetPoints()} و \mbox{\textenglish{AddPoints(int p)}}. تتبّع المقطع:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Player[] a = { new Player(10), new Player(20) };
+Player[] b = a;
+Player[] c = new Player[2];
+Player[] d = new Player[2];
+for (int i = 0; i < 2; i++)
+{
+    c[i] = a[i];
+    d[i] = new Player(a[i]);
+}
+a[0].AddPoints(5);
+b[1] = new Player(99);
+Console.WriteLine(a[0].GetPoints() + " " + c[0].GetPoints() + " " + d[0].GetPoints());
+Console.WriteLine(a[1].GetPoints() + " " + c[1].GetPoints() + " " + d[1].GetPoints());
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item كم \textbf{مصفوفة} وكم \textbf{كائنًا} من الفئة \textenglish{Player} أُنشئ بالمجموع؟
+    \item اكتب المُخرجات، وعلّل كلّ قيمة.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item ثلاث مصفوفات ($a$ و $b$ مصفوفة واحدة)، وخمسة كائنات: اثنان في البداية، واثنان في النسخ الكامل، وواحد في السطر \mbox{\textenglish{b[1] = ...}}.
+    \item السطر الأوّل \mbox{\textenglish{15 15 10}}: التعديل على الكائن ظهر عبر \textenglish{c} لأنّها تشير إلى الكائن نفسه، أمّا \textenglish{d} فتحوي نسخة مستقلّة. السطر الثاني \mbox{\textenglish{99 20 20}}: استبدلنا الحدّ في المصفوفة المشتركة بين $a$ و $b$، أمّا \textenglish{c[1]} فما زالت تشير إلى الكائن القديم.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item معطاة الواجهات التالية: في الفئة \textenglish{Garden} العمليتان \textenglish{GetPlants()} (تعيد \textenglish{Plant[]}) و \textenglish{GetCount()} (تعيد \textenglish{int})، وفي الفئة \textenglish{Plant} العمليتان \textenglish{GetName()} (تعيد \textenglish{string}) و \mbox{\textenglish{NeedsWater(int today)}} (تعيد \textenglish{bool}). المتغير \textenglish{g} من نمط \textenglish{Garden}، والحديقة فيها نبتة واحدة على الأقلّ. حدّد نمط كلّ تعبير، أو اشرح لماذا يسبّب خطأ في التجميع:
+\begin{enumerate}
+    \item \textenglish{g.GetPlants()[0]}
+    \item \textenglish{g.GetPlants().Length}
+    \item \textenglish{g.GetPlants()[0].GetName().Length}
+    \item \textenglish{g.GetPlants()[0].GetName()[0]}
+    \item \textenglish{g.GetName()}
+    \item \textenglish{g.GetPlants().NeedsWater(3)}
+    \item \textenglish{g.GetPlants()[0].NeedsWater(3)}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textenglish{Plant}.
+    \item \textenglish{int} (وهو السعة، وقد يختلف عن \textenglish{g.GetCount()}).
+    \item \textenglish{int}: طول اسم النبتة الأولى.
+    \item \textenglish{char}: الحرف الأوّل من الاسم.
+    \item خطأ في التجميع: لا توجد في الفئة \textenglish{Garden} عملية بهذا الاسم.
+    \item خطأ في التجميع: \textenglish{GetPlants()} تعيد \textbf{مصفوفة}، والعملية \textenglish{NeedsWater} تخصّ نبتة واحدة.
+    \item \textenglish{bool}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أيّ مكان هو الأنسب لكتابة كلّ عملية: داخل \textenglish{Plant}، أم داخل \textenglish{Garden}، أم كعملية خارجية؟ اكتب \textbf{تعريف العملية فقط} (السطر الأوّل):
+\begin{enumerate}
+    \item فحص هل اسم النبتة أطول من $10$ رموز.
+    \item إيجاد عدد النباتات في الحديقة التي تبدأ أسماؤها بحرف معيّن.
+    \item إيجاد الحديقة التي تحوي أكبر عدد من النباتات من بين مصفوفة حدائق.
+    \item سقي النبتة في يوم معيّن (تحديث يوم السقي الأخير).
+    \item إضافة نبتة إلى الحديقة إذا وُجد مكان.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item داخل \textenglish{Plant}: \mbox{\textenglish{public bool HasLongName()}}.
+    \item داخل \textenglish{Garden}: \textenglish{public int CountByFirstLetter(char letter)}.
+    \item خارجية: \textenglish{public static Garden BiggestGarden(Garden[] gardens)}.
+    \item داخل \textenglish{Plant}: \textenglish{public void Water(int today)}.
+    \item داخل \textenglish{Garden}: \textenglish{public bool AddPlant(Plant p)}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أضاف مبرمج إلى الفئة \textenglish{Garden} (سعتها $20$ نبتة، و \textenglish{this.count} عدد النباتات الفعلي) العملية التالية:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public bool AllWatered(int today)
+{
+    for (int i = 0; i < this.plants.Length; i++)
+    {
+        if (this.plants[i].NeedsWater(today))
+        {
+            return false;
+        }
+        else
+        {
+            return true;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item في الحديقة $8$ نباتات، والأولى منها \textbf{ليست} عطشى، أمّا الثانية فعطشى. ماذا تعيد العملية؟ وما الخطأ؟
+    \item بعد حذف فرع \textenglish{else} يبقى خطأ آخر. متى يظهر؟ وما نوعه؟
+    \item اكتب العملية سليمةً.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item تعيد \textenglish{true} خطأً: فرع \textenglish{else} ينهي العملية بعد فحص النبتة الأولى فقط.
+    \item الحلقة تمسح حتّى \textenglish{Length} (أي $20$) بدل \textenglish{count} (أي $8$). إذا كانت النباتات الثماني كلّها مسقيّة، نصل إلى المؤشر $8$ وقيمته \textenglish{null}، فيتوقّف البرنامج بخطأ في زمن التشغيل \textenglish{NullReferenceException}.
+    \item العملية السليمة:
+\end{enumerate}
+
+\begin{english}
+\begin{minted}{csharp}
+public bool AllWatered(int today)
+{
+    for (int i = 0; i < this.count; i++)
+    {
+        if (this.plants[i].NeedsWater(today))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+ويوجد حلّ في سطر واحد يستعين بعملية جاهزة: \textenglish{return this.CountThirsty(today) == 0;}.
 \end{boxSolution}
 \fi
 \filbreak
@@ -1454,7 +1667,7 @@ public static int AnalyzeVotes(Vote[] votes)
 
 \begin{chapterExs}[resume]
 
-\item تمثّل الفئة \textenglish{Player} سجلّ نقاط لاعب في جولات بطولة إلكترونية وفق المواصفات التالية:
+\item \label{q:ch12_player} تمثّل الفئة \textenglish{Player} سجلّ نقاط لاعب في جولات بطولة إلكترونية وفق المواصفات التالية:
 
 {\renewcommand{\arraystretch}{1.22}
 \small
@@ -2124,7 +2337,7 @@ public class Circle
 \fi
 \filbreak
 
-\item تمثّل الفئة \textenglish{Time} توقيتًا خلال اليوم بنظام $24$ ساعة، وتمثّل الفئة المركّبة \textenglish{Flight} رحلة طيران تنطلق وتصل في اليوم نفسه:
+\item \label{q:ch12_time} تمثّل الفئة \textenglish{Time} توقيتًا خلال اليوم بنظام $24$ ساعة، وتمثّل الفئة المركّبة \textenglish{Flight} رحلة طيران تنطلق وتصل في اليوم نفسه:
 
 {\renewcommand{\arraystretch}{1.22}
 \small
@@ -2498,7 +2711,7 @@ public class Store
 \fi
 \filbreak
 
-\item بالاعتماد على الفئة \textenglish{Player} التي بنيناها في السؤال $15$ (والتي توفّر \textenglish{GetName()} و \textenglish{GetAverage()})، نبني الفئة المديرة \textenglish{EsportsTeam} لإدارة فريق رياضات إلكترونية بسعة قصوى تبلغ $10$ لاعبين:
+\item بالاعتماد على الفئة \textenglish{Player} التي بنيناها في السؤال~\ref{q:ch12_player} (والتي توفّر \textenglish{GetName()} و \textenglish{GetAverage()})، نبني الفئة المديرة \textenglish{EsportsTeam} لإدارة فريق رياضات إلكترونية بسعة قصوى تبلغ $10$ لاعبين:
 
 {\renewcommand{\arraystretch}{1.22}
 \small
@@ -3445,7 +3658,7 @@ public static int MostPopularCourse(StudentCard[] school)
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} ينظّم مهرجان موسيقي جدول العروض على منصّة رئيسية \textenglish{Stage} بالاستعانة بالفئة \textenglish{Time} من السؤال $22$ (التي توفّر \textenglish{Time(Time other)} و \textenglish{ToMinutes()}):
+\item \bagrutTag{بمستوى البجروت} ينظّم مهرجان موسيقي جدول العروض على منصّة رئيسية \textenglish{Stage} بالاستعانة بالفئة \textenglish{Time} من السؤال~\ref{q:ch12_time} (التي توفّر \textenglish{Time(Time other)} و \textenglish{ToMinutes()}):
 
 {\renewcommand{\arraystretch}{1.22}
 \small
@@ -3967,6 +4180,106 @@ public class League
 \fi
 \filbreak
 
+\item \bagrutTag{بمستوى البجروت}
+للفئة \textenglish{Plant} ثلاث صفات خاصّة: الاسم \textenglish{name} (\textenglish{string})، ويوم السقي الأخير \textenglish{lastWatered} (\textenglish{int})، وعدد الأيّام بين سقي وآخر \textenglish{interval} (\textenglish{int} موجب). وللفئة \textenglish{Garden} صفتان: \textenglish{plants} (مصفوفة نباتات سعتها $20$) و \textenglish{count} (عدد النباتات الفعلي، وهي متراصّة من المؤشر $0$).
+\begin{enumerate}
+    \item اكتب في الفئة \textenglish{Plant} الصفات، وعملية بنائية تتلقى الاسم والفترة (يوم السقي الأخير يبدأ من $0$)، والعمليتين \mbox{\textenglish{NeedsWater(int today)}} و \mbox{\textenglish{Water(int today)}}.
+    \item اكتب في الفئة \textenglish{Garden} الصفات، والعملية البنائية التي تنشئ حديقة فارغة، والعملية \mbox{\textenglish{AddPlant(Plant p)}} التي تعيد هل نجحت الإضافة.
+    \item اكتب في الفئة \textenglish{Garden} العملية \mbox{\textenglish{WaterAll(int today)}} التي تسقي النباتات العطشى \textbf{فقط}، وتعيد كم نبتة سُقيت.
+    \item اكتب عملية خارجية \textenglish{TotalWatered(Garden[] gardens, int today)} تتلقى مصفوفة حدائق (قد تحوي \textenglish{null})، وتسقي كلّ الحدائق، وتعيد مجموع النباتات التي سُقيت.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public class Plant
+{
+    private string name;
+    private int lastWatered;
+    private int interval;
+
+    public Plant(string name, int interval)
+    {
+        this.name = name;
+        this.interval = interval;
+        this.lastWatered = 0;
+    }
+
+    public bool NeedsWater(int today)
+    {
+        return today - this.lastWatered >= this.interval;
+    }
+
+    public void Water(int today)
+    {
+        this.lastWatered = today;
+    }
+}
+\end{minted}
+\end{english}
+\begin{english}
+\begin{minted}{csharp}
+public class Garden
+{
+    private Plant[] plants;
+    private int count;
+
+    public Garden()
+    {
+        this.plants = new Plant[20];
+        this.count = 0;
+    }
+
+    public bool AddPlant(Plant p)
+    {
+        if (p == null || this.count == this.plants.Length)
+        {
+            return false;
+        }
+        this.plants[this.count] = p;
+        this.count++;
+        return true;
+    }
+
+    public int WaterAll(int today)
+    {
+        int watered = 0;
+        for (int i = 0; i < this.count; i++)
+        {
+            if (this.plants[i].NeedsWater(today))
+            {
+                this.plants[i].Water(today);
+                watered++;
+            }
+        }
+        return watered;
+    }
+}
+\end{minted}
+\end{english}
+\begin{english}
+\begin{minted}{csharp}
+public static int TotalWatered(Garden[] gardens, int today)
+{
+    int total = 0;
+    for (int i = 0; i < gardens.Length; i++)
+    {
+        if (gardens[i] != null)
+        {
+            total += gardens[i].WaterAll(today);
+        }
+    }
+    return total;
+}
+\end{minted}
+\end{english}
+كلّ فئة تنجز ما تعرفه: النبتة تعرف قاعدة سقيها، والحديقة تمسح نباتاتها، والعملية الخارجية تجمع نتائج الحدائق دون أن تعرف كيف تعمل من الداخل.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
+
 
 \ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi

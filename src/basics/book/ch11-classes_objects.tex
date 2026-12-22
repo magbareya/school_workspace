@@ -351,6 +351,85 @@ public bool TransferTo(BankAccount other, double amount)
 
 \filbreak
 
+\filbreak
+\subsection{من الحياة إلى الكود: قاموس مصغّر}
+\tablekeep{17}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.21\textwidth}I o{0.33\textwidth}|o{0.35\textwidth}|}
+\hline
+\inHead{المفهوم} & \outHead{في الحياة} & \outHead{في الكود} \\
+\hline
+\endhead
+الفئة & قالب الكعك: شكل واحد لا يؤكل. & \textenglish{class Lamp} \\
+\hline
+الكائن & كعكة خرجت من القالب، ويمكن صنع الكثير منها. & \textenglish{new Lamp(60)} \\
+\hline
+الصفات & ما يختلف من كعكة إلى أخرى: اللون، الحشوة. & \textenglish{private int watts;} \\
+\hline
+العمليات العامّة & أزرار جهاز التلفاز: تستعملها دون أن تفتحه. & \textenglish{public void Toggle()} \\
+\hline
+الصفات الخاصّة & الأسلاك داخل التلفاز: موجودة، لكنّ الغطاء مغلق. & \textenglish{private} \\
+\hline
+المؤشر & عنوان البيت المكتوب على ورقة، وليس البيت نفسه. & \textenglish{Lamp a = b;} \\
+\hline
+\end{longtable}}
+\filbreak
+\filbreak
+\subsection{ماذا يحدث بالضبط عند تنفيذ \textenglish{new}؟}
+السطر \mbox{\textenglish{Lamp desk = new Lamp(60);}} يبدو أمرًا واحدًا، لكنّه يشبه استلام شقّة جديدة، ويمرّ بأربع خطوات:
+\begin{enumerate}
+    \item \textbf{بناء الشقّة:} يُحجز في الذاكرة مكان لكائن جديد فيه كلّ الصفات.
+    \item \textbf{شقّة فارغة:} تأخذ الصفات قيمها الافتراضية ($0$، \textenglish{false}، \textenglish{null}).
+    \item \textbf{التأثيث:} تُنفَّذ العملية البنائية، وفيها يشير \textenglish{this} إلى الكائن الجديد، فتضع القيم المطلوبة.
+    \item \textbf{تسليم العنوان:} يعيد \textenglish{new} مؤشرًا إلى الكائن، ويُخزَّن في المتغير \textenglish{desk}.
+\end{enumerate}
+
+لذلك \textbf{عدد الكائنات في الذاكرة يساوي عدد مرّات تنفيذ \textenglish{new}}، لا عدد المتغيرات المعرّفة.
+\filbreak
+\subsection{اقرأ الاستدعاء كجملة: من الفاعل؟}
+الاستدعاء \textenglish{a.IsLongerThan(b)} يُقرأ: «يا $a$، هل أنت أطول من $b$؟». الكائن قبل النقطة هو \textbf{الفاعل} ويصبح \textenglish{this}، والكائن بين القوسين هو \textenglish{other}. ويمكن كتابة السؤال نفسه كعملية خارجية، وعندها لا يوجد فاعل، بل حَكَم خارجي يتلقى الكائنين معًا:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Internal method, written inside class Song
+public bool IsLongerThan(Song other)
+{
+    return this.seconds > other.seconds;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// External method, written in class Program
+public static bool IsLonger(Song a, Song b)
+{
+    return a.GetSeconds() > b.GetSeconds();
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\tablekeep{9}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.3\textwidth}I o{0.29\textwidth}|o{0.3\textwidth}|}
+\hline
+\inHead{عند التحويل} & \outHead{من خارجية إلى داخلية} & \outHead{من داخلية إلى خارجية} \\
+\hline
+\endhead
+الكلمة \textenglish{static} & نحذفها & نضيفها \\
+\hline
+عدد المعطيات & ينقص واحدًا: أصبح \textenglish{this} & يزيد واحدًا \\
+\hline
+الوصول إلى الصفات & \textenglish{this.seconds} & \textenglish{a.GetSeconds()} \\
+\hline
+الاستدعاء & \textenglish{s1.IsLongerThan(s2)} & \textenglish{IsLonger(s1, s2)} \\
+\hline
+\end{longtable}}
+\filbreak
+
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{هيكل الفئة القياسي في البجروت:} جميع الصفات \textenglish{private} بأسلوب \textenglish{camelCase} $\leftarrow$ العمليات البنائية بدون أيّ نمط إرجاع (حتّى بدون \textenglish{void}) $\leftarrow$ استخدام \textenglish{this.} دائمًا مع صفات الكائن الحالي $\leftarrow$ عمليات \textenglish{Get} و \textenglish{Set} والعمليات الداخلية بدون الكلمة \textenglish{static}.
@@ -998,6 +1077,190 @@ else
 \fi
 \filbreak
 
+\item أمامك الفئة \textenglish{Lamp}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Lamp
+{
+    private int watts;
+    private bool isOn;
+
+    public Lamp()
+    {
+        this.watts = 10;
+        this.isOn = false;
+    }
+
+    public Lamp(int watts)
+    {
+        this.watts = watts;
+        this.isOn = true;
+    }
+
+    public Lamp(Lamp other)
+    {
+        this.watts = other.watts;
+        this.isOn = false;
+    }
+
+    public void Toggle()
+    {
+        this.isOn = !this.isOn;
+    }
+
+    public override string ToString()
+    {
+        return this.watts + "W, on: " + this.isOn;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+والمقطع التالي في العملية الرئيسية:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Lamp a = new Lamp();
+Lamp b = new Lamp(60);
+Lamp c = new Lamp(b);
+Lamp d = b;
+d.Toggle();
+a.Toggle();
+Console.WriteLine(a);
+Console.WriteLine(b);
+Console.WriteLine(c);
+Console.WriteLine(b == d);
+Console.WriteLine(b == c);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item كم كائنًا أُنشئ في الذاكرة؟ وكم متغيرًا يشير إليها؟
+    \item أيّ عملية بنائية نُفّذت في كلّ استعمال للأمر \textenglish{new}؟
+    \item اكتب المُخرجات بالترتيب.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item ثلاثة كائنات (ثلاث مرّات \textenglish{new}) وأربعة متغيرات: $b$ و $d$ يشيران إلى الكائن نفسه.
+    \item بالترتيب: الافتراضية، ثمّ التي تتلقى القدرة، ثمّ الناسخة.
+    \item المُخرجات:
+\end{enumerate}
+
+\begin{english}
+\begin{minted}{text}
+10W, on: True
+60W, on: False
+60W, on: False
+True
+False
+\end{minted}
+\end{english}
+بدأ المصباح $b$ مضاءً، لكنّ \textenglish{d.Toggle()} أطفأه لأنّهما كائن واحد. وعند إنشاء $c$ كان $b$ مضاءً، ومع ذلك بدأ $c$ مطفأً، لأنّ العملية البنائية الناسخة هنا كُتبت لتنسخ القدرة فقط. لا تفترض أنّ كلّ عملية ناسخة تنسخ كلّ شيء: \textbf{اقرأ الكود!}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item نصنّف عمليات أيّ فئة إلى ثلاثة أصناف: \textbf{عملية بنائية}، و\textbf{عملية استعلام} (تعيد معلومة ولا تغيّر الكائن)، و\textbf{عملية تعديل} (قد تغيّر حالة الكائن). معطاة واجهة الفئة \textenglish{Scooter}:
+\tablekeep{12}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.42\textwidth}I o{0.47\textwidth}|}
+\hline
+\inHead{تعريف العملية} & \outHead{الوصف} \\
+\hline
+\endhead
+\textenglish{public Scooter(string code)} & تنشئ درّاجة كهربائية ببطّارية ممتلئة $100$. \\
+\hline
+\textenglish{public int GetBattery()} & تعيد نسبة البطّارية. \\
+\hline
+\textenglish{public bool Ride(int minutes)} & تُنقص $2$ عن كلّ دقيقة إن كفت البطّارية وتعيد \textenglish{true}، وإلّا لا تغيّر شيئًا وتعيد \textenglish{false}. \\
+\hline
+\textenglish{public bool CanRide(int minutes)} & تعيد هل تكفي البطّارية للمدّة، دون تنفيذ الرحلة. \\
+\hline
+\textenglish{public void Charge()} & تعيد البطّارية إلى $100$. \\
+\hline
+\end{longtable}}
+\filbreak
+\begin{enumerate}
+    \item صنّف كلّ عملية.
+    \item ما قيمة البطّارية بعد كلّ سطر في المقطع التالي؟
+\end{enumerate}
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Scooter s = new Scooter("A7");
+bool r1 = s.Ride(20);
+bool r2 = s.CanRide(40);
+bool r3 = s.Ride(40);
+bool r4 = s.Ride(30);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+العملية البنائية: \textenglish{Scooter}. الاستعلام: \textenglish{GetBattery} و \textenglish{CanRide}. التعديل: \textenglish{Ride} و \textenglish{Charge}. لاحظ أنّ \textenglish{Ride} تعيد قيمة \textbf{وتغيّر} الكائن، فنمط الإرجاع وحده لا يحدّد الصنف.
+
+بعد الإنشاء $100$. بعد \textenglish{Ride(20)} تصبح $60$ وقيمة \textenglish{r1} هي \textenglish{true}. السطر \textenglish{CanRide(40)} يحتاج إلى $80$، فقيمة \textenglish{r2} هي \textenglish{false} والبطّارية $60$. كذلك \textenglish{Ride(40)} تفشل والبطّارية $60$. وأخيرًا \textenglish{Ride(30)} تحتاج إلى $60$ بالضبط، فتنجح وتصبح البطّارية $0$.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item كتبت مبرمجة الفئة \textenglish{Ticket}، والمطلوب أن يبقى السعر دائمًا في المجال $10..500$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public class Ticket
+{
+    private int price;
+
+    public Ticket(int price)
+    {
+        this.price = price;
+    }
+
+    public int GetPrice()
+    {
+        return this.price;
+    }
+
+    public void SetPrice(int price)
+    {
+        if (price >= 10 && price <= 500)
+        {
+            this.price = price;
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item الصفة خاصّة و \textenglish{SetPrice} تفحص القيمة. ومع ذلك يمكن الوصول إلى كائن بحالة \textbf{غير سليمة}. اكتب سطرًا واحدًا يفعل ذلك.
+    \item صوّب الفئة: إذا تلقّت العملية البنائية سعرًا غير سليم يكون السعر $10$. استعمل \textenglish{SetPrice} داخل العملية البنائية حتّى لا يتكرّر الشرط.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+السطر \mbox{\textenglish{Ticket t = new Ticket(-80);}} ينشئ تذكرة بسعر سالب: الباب الأمامي مغلق، لكنّ العملية البنائية تركت بابًا خلفيًّا مفتوحًا.
+\begin{english}
+\begin{minted}{csharp}
+public Ticket(int price)
+{
+    this.price = 10;       // Start from a valid state
+    this.SetPrice(price);  // Replaced only if the given price is valid
+}
+\end{minted}
+\end{english}
+لو نسينا السطر الأوّل لبقي السعر $0$ عند تلقّي قيمة غير سليمة، وهذه أيضًا حالة غير سليمة.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
 
 \clearpage
@@ -1116,7 +1379,7 @@ public class Rectangle
 \fi
 \filbreak
 
-\item طبّق الفئة \textenglish{Product} التي تمثّل منتجًا في متجر وفق الجدول التالي:
+\item \label{q:ch11_product} طبّق الفئة \textenglish{Product} التي تمثّل منتجًا في متجر وفق الجدول التالي:
 
 {\renewcommand{\arraystretch}{1.25}
 \small
@@ -1616,7 +1879,7 @@ public class Elevator
 \fi
 \filbreak
 
-\item طبّق الفئة \textenglish{DigitalClock} التي تمثّل ساعة رقمية بنظام $24$ ساعة تلتفّ تلقائيًّا حول منتصف الليل ($24 \times 60 = 1440$ دقيقة في اليوم):
+\item \label{q:ch11_digital_clock} طبّق الفئة \textenglish{DigitalClock} التي تمثّل ساعة رقمية بنظام $24$ ساعة تلتفّ تلقائيًّا حول منتصف الليل ($24 \times 60 = 1440$ دقيقة في اليوم):
 
 {\renewcommand{\arraystretch}{1.25}
 \small
@@ -1964,7 +2227,7 @@ public class GymPass
 
 \begin{chapterExs}[resume]
 
-\item طبّق الفئة \textenglish{Point} التي تمثّل نقطة في هيئة المحاور الديكارتية $(x, y)$:
+\item \label{q:ch11_point} طبّق الفئة \textenglish{Point} التي تمثّل نقطة في هيئة المحاور الديكارتية $(x, y)$:
 
 {\renewcommand{\arraystretch}{1.25}
 \small
@@ -2371,7 +2634,7 @@ public class TimeInterval
 
 \begin{chapterExs}[resume]
 
-\item بالاعتماد على واجهة الفئة \textenglish{Product} (من السؤال $12$)، اكتب في الفئة \textenglish{Program} عمليتين خارجيتين (\textenglish{public static}):
+\item بالاعتماد على واجهة الفئة \textenglish{Product} (من السؤال~\ref{q:ch11_product})، اكتب في الفئة \textenglish{Program} عمليتين خارجيتين (\textenglish{public static}):
 \begin{enumerate}
     \item عملية \textenglish{BestAvailable(Product p1, Product p2)} تتلقى منتجين (غير \textenglish{null}) وتعيد مؤشر المنتج المتوفّر في المخزون ($\text{GetStock()} > 0$) صاحب السعر الأقلّ؛ وإذا كان أحدهما فقط متوفّرًا تعيده، وإذا نفد كلاهما تعيد \textenglish{null}.
     \item عملية \textenglish{ApplyOverstockSale(Product p, double discountPercent)} تخفّض سعر المنتج بالنسبة المئوية المعطاة ($0 < \text{discountPercent} < 100$) فقط إذا تجاوز مخزونه $20$ قطعة، وذلك عبر عمليات واجهة الفئة دون لمس صفاتها الخاصّة.
@@ -2419,7 +2682,7 @@ public static void ApplyOverstockSale(Product p, double discountPercent)
 \fi
 \filbreak
 
-\item بالاعتماد على الفئة \textenglish{Point} (من السؤال $21$)، اكتب في الفئة \textenglish{Program} عمليتين خارجيتين:
+\item بالاعتماد على الفئة \textenglish{Point} (من السؤال~\ref{q:ch11_point})، اكتب في الفئة \textenglish{Program} عمليتين خارجيتين:
 \begin{enumerate}
     \item عملية بوليانية \textenglish{IsEquilateral(Point a, Point b, Point c)} تتلقى ثلاث نقاط وتعيد \textenglish{true} إذا كانت تشكّل رؤوس مثلّث متساوي الأضلاع (جميع أطوال أضلاعه الثلاثة أكبر من $0$ والفرق المطلق بين كلّ ضلعين أقلّ من $0.0001$).
     \item عملية \textenglish{ReadClosestToOrigin(int n)} تتلقى عددًا صحيحًا $n \ge 1$، وتستقبل من المستخدم إحداثيات $n$ نقاط واحدةً تلو الأخرى (بدون استخدام مصفوفة)، وتعيد كائن النقطة الأقرب إلى نقطة الأصل $(0, 0)$.
@@ -2467,7 +2730,7 @@ public static Point ReadClosestToOrigin(int n)
 \fi
 \filbreak
 
-\item بالاعتماد على الفئة \textenglish{DigitalClock} (من السؤال $17$)، اكتب عملية خارجية \textenglish{PrintSchoolBell(DigitalClock firstBell, int lessonsCount, int lessonMins, int breakMins)} تطبع جدول أوقات بداية ونهاية كلّ حصّة من الحصص (من $1$ حتى \textenglish{lessonsCount})، بحيث تبدأ الحصّة الأولى عند \textenglish{firstBell} وتفصل استراحة مدّتها \textenglish{breakMins} دقيقة بين نهاية كلّ حصّة وبداية الحصّة التي تليها. \textbf{شرط إلزامي:} يُمنع تغيير الوقت المخزَّن في الكائن الأصلي \textenglish{firstBell} الذي مرّره المستدعي!
+\item بالاعتماد على الفئة \textenglish{DigitalClock} (من السؤال~\ref{q:ch11_digital_clock})، اكتب عملية خارجية \textenglish{PrintSchoolBell(DigitalClock firstBell, int lessonsCount, int lessonMins, int breakMins)} تطبع جدول أوقات بداية ونهاية كلّ حصّة من الحصص (من $1$ حتى \textenglish{lessonsCount})، بحيث تبدأ الحصّة الأولى عند \textenglish{firstBell} وتفصل استراحة مدّتها \textenglish{breakMins} دقيقة بين نهاية كلّ حصّة وبداية الحصّة التي تليها. \textbf{شرط إلزامي:} يُمنع تغيير الوقت المخزَّن في الكائن الأصلي \textenglish{firstBell} الذي مرّره المستدعي!
 \ifdetailed
 \begin{boxExample}
 إذا كان \textenglish{firstBell} يمثّل \textenglish{08:00}، وعدد الحصص $3$، ومدّة الحصّة $45$ دقيقة، والاستراحة $10$ دقائق، تطبع العملية:
@@ -2503,6 +2766,56 @@ public static void PrintSchoolBell(DigitalClock firstBell, int lessonsCount, int
 }
 \end{minted}
 \end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item للفئة \textenglish{Parcel} صفتان: الوزن \textenglish{weight} والثمن \textenglish{price} (كلتاهما \textenglish{double})، وعمليتا \textenglish{GetWeight} و \textenglish{GetPrice}.
+أوّلًا، كُتبت في الفئة \textenglish{Program} العملية الخارجية التالية. اكتبها من جديد كعملية \textbf{داخلية} في الفئة \textenglish{Parcel}، واكتب سطر الاستدعاء الجديد بدل \mbox{\textenglish{IsHeavier(p1, p2)}}:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsHeavier(Parcel a, Parcel b)
+{
+    return a.GetWeight() > b.GetWeight();
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+ثانيًا، كُتبت داخل الفئة العملية التالية. اكتبها من جديد كعملية \textbf{خارجية}، واكتب سطر الاستدعاء بدل \textenglish{p1.PricePerKilo()}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public double PricePerKilo()
+{
+    return this.price / this.weight;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+العملية الداخلية (داخل \textenglish{Parcel})، والاستدعاء \textenglish{p1.IsHeavier(p2)}:
+\begin{english}
+\begin{minted}{csharp}
+public bool IsHeavier(Parcel other)
+{
+    return this.weight > other.weight;
+}
+\end{minted}
+\end{english}
+العملية الخارجية (في \textenglish{Program})، والاستدعاء \textenglish{PricePerKilo(p1)}:
+\begin{english}
+\begin{minted}{csharp}
+public static double PricePerKilo(Parcel p)
+{
+    return p.GetPrice() / p.GetWeight();
+}
+\end{minted}
+\end{english}
+في الأولى نقص مُعطى واحد لأنّه أصبح \textenglish{this}، وفي الثانية زاد مُعطى واحد. ومن خارج الفئة لا نصل إلى الصفات إلّا عبر عمليات \textenglish{Get}.
 \end{boxSolution}
 \fi
 \filbreak
@@ -3321,6 +3634,73 @@ public static void RunMachine(VendingSlot s1, VendingSlot s2)
 \fi
 \filbreak
 
+\item \bagrutTag{بمستوى البجروت}
+تمثّل الفئة \textenglish{NumberBag} كيس أعداد صحيحة. \textbf{لا نعرف كيف كُتبت من الداخل}، ومعطاة واجهتها فقط:
+\tablekeep{10}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.38\textwidth}I o{0.51\textwidth}|}
+\hline
+\inHead{تعريف العملية} & \outHead{الوصف} \\
+\hline
+\endhead
+\textenglish{public NumberBag()} & تنشئ كيسًا فارغًا. \\
+\hline
+\textenglish{public void Add(int num)} & تضيف عددًا إلى الكيس. \\
+\hline
+\textenglish{public int TakeOut()} & تُخرج عددًا من الكيس وتعيده. ادّعاء الدخول: الكيس ليس فارغًا. \\
+\hline
+\textenglish{public bool IsEmpty()} & تعيد هل الكيس فارغ. \\
+\hline
+\end{longtable}}
+\filbreak
+\begin{enumerate}
+    \item اكتب عملية خارجية \mbox{\textenglish{SumAndEmpty(NumberBag bag)}} تعيد مجموع الأعداد في الكيس. في نهاية العملية يكون الكيس فارغًا.
+    \item اكتب عملية خارجية \textenglish{CountPositive(NumberBag bag)} تعيد عدد الأعداد الموجبة، بشرط أن \textbf{يحوي الكيس الأعداد نفسها} عند انتهاء العملية. (تلميح: استعن بكيس ثانٍ.)
+    \item لماذا لا يكفي في البند الثاني كتابة \mbox{\textenglish{NumberBag copy = bag;}} في البداية؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int SumAndEmpty(NumberBag bag)
+{
+    int sum = 0;
+    while (!bag.IsEmpty())
+    {
+        sum += bag.TakeOut();
+    }
+    return sum;
+}
+
+public static int CountPositive(NumberBag bag)
+{
+    int count = 0;
+    NumberBag temp = new NumberBag();
+    while (!bag.IsEmpty())
+    {
+        int num = bag.TakeOut();
+        if (num > 0)
+        {
+            count++;
+        }
+        temp.Add(num);
+    }
+    while (!temp.IsEmpty())
+    {
+        bag.Add(temp.TakeOut());
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+السطر \mbox{\textenglish{NumberBag copy = bag;}} لا ينشئ كيسًا ثانيًا، بل عنوانًا ثانيًا للكيس نفسه؛ فتفريغ \textenglish{bag} يفرّغ \textenglish{copy} أيضًا. وانتبه: استدعِ \textenglish{TakeOut} مرّة واحدة في كلّ دورة واحفظ نتيجتها، لأنّ كلّ استدعاء يُخرج عددًا جديدًا.
+\end{boxSolution}
+\fi
+\filbreak
+
 \end{chapterExs}
+
 
 \ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
