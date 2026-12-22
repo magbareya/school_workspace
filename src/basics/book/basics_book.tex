@@ -1,0 +1,193 @@
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+
+% Signal to included chapter files that they are compiled inside the master book
+\newcommand{\isbookmaster}{1}
+
+\begin{document}
+
+% =============================================================================
+% الغلاف الاحترافي للكتاب
+% =============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+
+\vspace*{0.4cm}
+
+{\color{bookaccent}\rule{\textwidth}{2.2pt}}\\[0.35cm]
+{\large\bfseries\color{booksecondary} منهاج علوم الحاسوب للمرحلة الثانوية في إسرائيل — نموذج البجروت $899371$}\\[0.25cm]
+{\color{bookgold}\rule{0.35\textwidth}{1.6pt}}
+
+\vspace{1.4cm}
+
+{\fontsize{34}{44}\selectfont\bfseries\color{bookaccent!92!black} أساسيات البرمجة بلغة \textenglish{C\#}}\\[0.6cm]
+{\LARGE\bfseries\color{bookslate} الشرح المنهجي، القوالب الخوارزمية، والتدريب المتدرّج}\\[0.25cm]
+{\Large\color{bookmuted} من المفاهيم التأسيسية وحتّى إتقان أسئلة البجروت}
+
+\vspace{1.1cm}
+
+\ifwithsols
+  \mbox{\tikz{\node[fill=green!10!white, draw=green!55!black, line width=1.1pt, rounded corners=6pt, inner xsep=18pt, inner ysep=8pt]{\Large\bfseries\color{green!45!black}\textarabic{نسخة المعلّم — تشمل الحلول الكاملة لجميع الأسئلة}};}}
+\else
+  \mbox{\tikz{\node[fill=booklight, draw=bookaccent!65!white, line width=1.0pt, rounded corners=6pt, inner xsep=20pt, inner ysep=8pt]{\Large\bfseries\color{bookaccent}\textarabic{كتاب الطالب والتدريب الشامل}};}}
+\fi
+
+\vspace{1.4cm}
+
+% Decorative Algorithmic Flow Graphic
+\begin{english}
+\begin{tikzpicture}[
+    box/.style={draw=bookaccent!80, thick, rounded corners=5pt, fill=booklight, minimum width=2.55cm, minimum height=1.15cm, align=center, font=\ttfamily\small\bfseries, text=bookaccent!90!black},
+    arr/.style={-{Stealth[length=2.8mm]}, very thick, color=bookgold!90!black}
+]
+    \node[box] (n1) at (0, 0) {Variables\\\& Math};
+    \node[box] (n2) at (3.4, 0) {if / else\\\& Methods};
+    \node[box] (n3) at (6.8, 0) {while / for\\\& Patterns};
+    \node[box] (n4) at (10.2, 0) {Strings \&\\1D/2D Arrays};
+    \node[box, fill=bookgold!12!white, draw=bookgold!85!black, text=bookgold!75!black] (n5) at (5.1, -1.85) {Classes, Objects \& Bagrut 899371 Mastery};
+
+    \draw[arr] (n1) -- (n2);
+    \draw[arr] (n2) -- (n3);
+    \draw[arr] (n3) -- (n4);
+    \draw[arr] (n4.south) to[out=-90, in=0] (n5.east);
+    \draw[arr] (n1.south) to[out=-90, in=180] (n5.west);
+\end{tikzpicture}
+\end{english}
+
+\vfill
+
+\begin{tcolorbox}[
+    enhanced,
+    colback=booklight,
+    colframe=bookaccent!45!white,
+    boxrule=0.6pt,
+    arc=4pt,
+    borderline east={3.5pt}{0pt}{bookgold},
+    borderline west={3.5pt}{0pt}{bookaccent},
+    left=14pt, right=14pt, top=10pt, bottom=10pt,
+    width=0.82\textwidth
+]
+\begin{center}
+{\Large\bfseries\color{bookaccent!95!black} تأليف وإعداد: الأستاذ محمود اغبارية}\\[0.25cm]
+{\large\color{bookslate} مدرسة التسامح الشاملة}
+\end{center}
+\end{tcolorbox}
+
+\vspace{0.28cm}
+{\small\color{bookmuted} متاح مجّانًا للاستعمال التعليمي غير التجاري — يُمنع استخدامه للتجارة أو التكسّب بأيّ طريقة}
+
+\vspace{0.28cm}
+{\color{bookaccent}\rule{\textwidth}{1.4pt}}
+
+\end{center}
+\end{titlepage}
+
+% =============================================================================
+% صفحة حقوق التأليف والنشر وشروط الاستخدام غير التجاري
+% =============================================================================
+\clearpage
+\thispagestyle{empty}
+\vspace*{1.5cm}
+
+\begin{center}
+{\LARGE\bfseries\color{bookaccent!92!black} أساسيات البرمجة بلغة \textenglish{C\#}}\\[0.25cm]
+{\large\color{bookslate} الشرح المنهجي، القوالب الخوارزمية، والتدريب المتدرّج — نموذج البجروت $899371$}\\[0.35cm]
+{\normalsize\bfseries\color{bookaccent} تأليف وإعداد: الأستاذ محمود اغبارية — مدرسة التسامح الشاملة}
+\end{center}
+
+\vspace{1.2cm}
+
+\begin{tcolorbox}[
+    enhanced,
+    colback=booklight,
+    colframe=bookaccent!50!white,
+    colbacktitle=bookaccent,
+    coltitle=white,
+    boxrule=0.6pt,
+    arc=3.5pt,
+    outer arc=3.5pt,
+    borderline east={3.5pt}{0pt}{bookgold},
+    left=12pt, right=14pt, top=8pt, bottom=8pt,
+    toptitle=5pt, bottomtitle=5pt,
+    fonttitle=\large\bfseries,
+    title={حقوق التأليف والنشر وشروط الاستخدام}
+]
+\textbf{© جميع حقوق التأليف محفوظة للمؤلّف — الأستاذ محمود اغبارية.}
+
+\vspace{0.35cm}
+\begin{itemize}[itemsep=6pt]
+    \item \textbf{الإتاحة المجّانية للاستعمال غير التجاري:} هذا الكتاب وقفٌ علميٌّ وتعليميٌّ متاحٌ \textbf{مجّانًا} للطلّاب والمعلّمين للاستعمال الشخصي والتعليمي غير التجاري (قراءةً، ومذاكرةً، وطباعةً للاستخدام الدراسي المباشر، شريطةَ الحفاظ على نسبة الكتاب لمؤلّفه وعدم طمس إشعار الحقوق أو تحريفه).
+    \item \textbf{حظر الاستخدام التجاري والتكسّب المادّي:} \textbf{يُمنع منعًا باتًّا} استخدام هذا الكتاب أو أيّ جزءٍ من شروحاته أو تمارينه أو حلوله لأغراض التجارة أو التكسّب المادّي بأيّ طريقة أو وسيلة كانت — سواء أكان ذلك ببيعه مطبوعًا أو رقميًّا، أم بتضمينه في دورات أو منصّات أو رزم مدفوعة، أم بإعادة نشره وتوزيعه مقابل أيّ عوض مالي مباشر أو غير مباشر — إلّا بإذنٍ خطّيٍّ صريحٍ ومسبَق من المؤلّف.
+\end{itemize}
+\end{tcolorbox}
+
+\vfill
+\begin{center}
+{\small\color{bookmuted} تاريخ الإصدار: \today}\\[0.2cm]
+{\color{bookaccent!35}\rule{0.55\textwidth}{0.6pt}}
+\end{center}
+\vspace*{0.8cm}
+\clearpage
+
+% =============================================================================
+% مقدّمة الكتاب ودليل الدراسة والامتحان
+% =============================================================================
+\chapter*{مقدّمة الكتاب: كيف تتعلّم وتتفوّق بهذا الكتاب؟}
+\addcontentsline{toc}{chapter}{مقدّمة الكتاب: كيف تتعلّم وتتفوّق بهذا الكتاب؟}
+
+أبنائي وبناتي طلاب المرحلة الثانوية، وزملائي المعلّمين والمعلّمات،
+
+صُمِّم هذا الكتاب ليكون مرجعًا تعليميًّا وتدريبيًّا متكاملاً لمادّة \textbf{أساسيات علوم الحاسوب بلغة \textenglish{C\#}} وفق خطّة وزارة التربية والتعليم في إسرائيل ومتطلّبات امتحان البجروت الرسمي ($899371$). وقد راعينا في تأليفه أن يجمع بين \textbf{الإيجاز والوضوح} في الشرح، و\textbf{التدرّج السلس المدروس} في التمارين، و\textbf{التغطية الشاملة} لجميع القوالب والأفكار التي ترد في امتحانات البجروت.
+
+\subsection*{المنهجية الخماسية داخل كلّ فصل}
+يسير كلّ فصل من فصول الكتاب الاثني عشر وفق مسار تربوي موحّد من خمس محطّات:
+\begin{enumerate}[nosep]
+    \item \textbf{من الواقع والتلعيب إلى البرمجة:} مدخل تفاعلي يقرّب كلّ مفهوم جديد بصورة حيّة من الحياة اليومية أو الألعاب الإلكترونية (مثل لعبة تخمين العدد السرّي، وحافلة الأرقام، ومحطّة الشيفرات، وساحة الأبطال) قبل الخوض في تفاصيل الكود.
+    \item \textbf{الشرح المركّز وبطاقات القوالب البرمجية:} عرض مباشر للمفاهيم وقواعد اللغة مع أمثلة قصيرة مركّزة، ومخطّطات ذاكرة وجداول متابعة، وبطاقات خاصّة (\textbf{القالب البرمجي والفكرة الأساسية}) تلخّص القوالب القابلة لإعادة الاستخدام، وصناديق تحذير من الأخطاء الشائعة في الامتحانات.
+    \item \textbf{الأسئلة التأسيسية (الفهم، التتبّع، واكتشاف الأخطاء):} تمارين تمهيدية تسبق كتابة الكود من الصفر، تشمل جداول المتابعة، والأسئلة العكسية، واكتشاف أخطاء التجميع والأخطاء المنطقية، وإكمال الأجزاء الناقصة، وتفسير هدف مقطع برمجي.
+    \item \textbf{الأفكار الأساسية المتدرّجة:} تقسيم الموضوع إلى أفكار خوارزمية واضحة ومسمّاة، تتدرّج أسئلة كلّ فكرة منها خطوةً خطوةً عبر أسئلة بينية تردم أيّ فجوة قبل الانتقال إلى المسائل المركّبة.
+    \item \textbf{الأفكار العامّة وأسئلة بمستوى البجروت:} مسائل دمج متعدّدة البنود (يبني فيها البند «ب» على العملية المكتوبة في البند «أ») تحاكي مبنى ومستوى أسئلة امتحان البجروت الفعلي.
+\end{enumerate}
+
+\ifdetailed
+\begin{boxNote}[— كيف تستفيد من هذا الكتاب داخل قاعة امتحان البجروت؟]
+يُسمح في امتحان البجروت ($899371$) بإدخال الموادّ المطبوعة المفتوحة. للاستفادة القصوى من الكتاب يوم الامتحان:
+\begin{itemize}[nosep]
+    \item استعن بـ\textbf{جدول المحتويات} المفصّل للوصول خلال ثوانٍ إلى أيّ فكرة فرعية (مثل: «تفكيك العدد إلى خاناته»، «التصفية على مرحلتين»، «مصفوفة العدّادات»، أو «مصفوفة الكائنات»).
+    \item راجع في نهاية كلّ شرح صندوق \textbf{«ملخّص سريع ومفاتيح الحلّ للامتحان»}.
+    \item ارجع إلى \textbf{الملحق $A$} في نهاية الكتاب للتحقّق السريع من عمليات \textenglish{Math} و \textenglish{Random} و \textenglish{string} وقائمة الفحص النهائي قبل تسليم الدفتر.
+\end{itemize}
+\end{boxNote}
+\fi
+
+% =============================================================================
+% جدول المحتويات
+% =============================================================================
+\tableofcontents
+
+% =============================================================================
+% فصول الكتاب الاثنا عشر
+% =============================================================================
+\input{src/basics/book/ch01-intro_variables_io.tex}
+\input{src/basics/book/ch02-math_divmod_library.tex}
+\input{src/basics/book/ch03-conditionals.tex}
+\input{src/basics/book/ch04-methods.tex}
+\input{src/basics/book/ch05-loops_basics.tex}
+\input{src/basics/book/ch06-loops_patterns_nested.tex}
+\input{src/basics/book/ch07-strings_chars.tex}
+\input{src/basics/book/ch08-arrays_1d_basics.tex}
+\input{src/basics/book/ch09-arrays_1d_algorithms.tex}
+\input{src/basics/book/ch10-arrays_2d.tex}
+\input{src/basics/book/ch11-classes_objects.tex}
+\input{src/basics/book/ch12-composite_classes_object_arrays.tex}
+
+% =============================================================================
+% الملحق المرجعي للبجروت
+% =============================================================================
+\appendix
+\input{src/basics/book/appA-bagrut_reference.tex}
+
+\bookclosing
+
+\end{document}

@@ -1,0 +1,202 @@
+\ifdefined\isbookmaster\else
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+\begin{document}
+\appendix
+\fi
+
+\chapter{الدليل المرجعي السريع ليوم امتحان البجروت}
+
+\begin{chapterGoals}[ورقة القوانين والقوالب الجاهزة]
+بما أنّ امتحان البجروت في أساسيات علوم الحاسوب ($899371$) يسمح بإدخال الموادّ المطبوعة، فقد صُمِّم هذا الملحق ليكون مرجعك الفوري أثناء المراجعة وداخل قاعة الامتحان: يجمع المصطلحات الرسمية، والعمليات الجاهزة المسموحة، وأهمّ القوالب البرمجية، وقائمة الفحص النهائي قبل تسليم الدفتر.
+\end{chapterGoals}
+
+% =============================================================================
+\section{المصطلحات الأربعة وتعريف العمليات والفئات}
+% =============================================================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{|G{1.7cm}|g{0.33\textwidth}I >{\columncolor{bookoutcellbg}\raggedright\arraybackslash}p{0.43\textwidth}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{الصياغة في نصّ سؤال البجروت (المعطى)}} & \outHead{\hfill الترجمة البرمجية المقابلة في \textenglish{C\#}\hfill\mbox{}} \\
+\hline
+\inHead{المصطلح} & \inHead{المعنى الدقيق في السؤال} & \outHead{\hfill ما نكتبه في الكود\hfill\mbox{}} \\
+\hline
+\textbf{تستقبل} & قراءة مُدخلات من لوحة المفاتيح داخل الكود. & \outCode{int.Parse(Console.ReadLine())} \\
+\hline
+\textbf{تتلقى} & استلام معطيات بين القوسين في تعريف العملية. & \outCode{public static int Foo(int x, int y)} \\
+\hline
+\textbf{تطبع} & إخراج نصّ أو قيمة مباشرةً إلى الشاشة. & \outCode{Console.WriteLine(result);} \\
+\hline
+\textbf{تعيد} & إرجاع قيمة إلى موقع تفعيل العملية وإنهاؤها. & \outCode{return result;} \\
+\hline
+\end{tabular}
+\end{center}
+
+\filbreak
+
+\begin{itemize}[nosep]
+    \item \textbf{عملية خارجية} (تُكتب خارج الفئة المعطاة أو في \textenglish{Program}): تبدأ بـ \textenglish{public static}، ولا تملك كائنًا حاليًّا (\textenglish{this})، وتصل إلى صفات أيّ كائن تتلقاه عبر عمليات \textenglish{Get} و \textenglish{Set} العامّة فقط.
+    \item \textbf{عملية داخلية} (تُكتب داخل الفئة نفسها): تبدأ بـ \textenglish{public} \textbf{بدون \textenglish{static}}، وتعمل على الكائن الحالي عبر \textenglish{this.fieldName}.
+    \item \textbf{عملية بنائية} (لتشييد الكائن مع \textenglish{new}): تحمل \textbf{نفس اسم الفئة تمامًا}، وتبدأ بـ \textenglish{public}، وليس لها نمط إرجاع (ولا حتّى \textenglish{void}).
+\end{itemize}
+
+\clearpage
+% =============================================================================
+\section{مرجع العمليات والصفات الجاهزة في البجروت}
+% =============================================================================
+
+{\renewcommand{\arraystretch}{1.32}
+\begin{longtable}{|C{2.0cm}|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedleft\arraybackslash}p{0.43\textwidth}|}
+\hline
+\textbf{الفئة / النمط} & \textbf{العملية أو الصفة} & \textbf{الوظيفة وملاحظات النمط} \\
+\hline
+\textenglish{Math} & \textenglish{Math.Abs(x)} & القيمة المطلقة $|x|$ (تعيد نفس نمط $x$). \\
+\hline
+\textenglish{Math} & \textenglish{Math.Max(a, b)} / \textenglish{Math.Min(a, b)} & الأكبر / الأصغر بين عددين. \\
+\hline
+\textenglish{Math} & \textenglish{Math.Pow(x, y)} & القوّة $x^y$ — تعيد دائمًا \textenglish{double} (استخدم \textenglish{(int)} عند الحاجة). \\
+\hline
+\textenglish{Math} & \textenglish{Math.Sqrt(x)} & الجذر التربيعي $\sqrt{x}$ — تعيد دائمًا \textenglish{double}. \\
+\hline
+\textenglish{Math} & \textenglish{Math.Round(x)} & التقريب لأقرب عدد صحيح — تعيد \textenglish{double}. \\
+\hline
+\textenglish{Random} & \textenglish{Random rnd = new Random();} \newline \textenglish{rnd.Next(a, b)} & عدد صحيح عشوائي من $a$ (مشمول) حتّى $b - 1$ ($b$ \textbf{غير مشمول}). \\
+\hline
+\textenglish{string} & \textenglish{s.Length} \quad و \quad \textenglish{s[i]} & طول النصّ، والرمز في المؤشر $i$ ($0 \le i < \text{s.Length}$، من نمط \textenglish{char}). \\
+\hline
+\textenglish{string} & \textenglish{s.Substring(start, len)} \newline \textenglish{s.Substring(start)} & نصّ جزئي يبدأ من \textenglish{start} بطول \textenglish{len} (أو حتّى نهاية النصّ إذا حُذف \textenglish{len}). \\
+\hline
+\textenglish{string} & \textenglish{s.IndexOf(sub)} & أوّل مؤشر يظهر عنده الحرف/النصّ \textenglish{sub}، أو $-1$ إذا لم يوجد. \\
+\hline
+\textenglish{string} & \textenglish{s.Contains(sub)} & تعيد \textenglish{true} إذا ظهر النصّ \textenglish{sub} داخل $s$. \\
+\hline
+\textenglish{T[]} & \textenglish{arr.Length} & عدد حدود المصفوفة أحادية البعد (المؤشرات من $0$ حتّى $\text{Length} - 1$). \\
+\hline
+\textenglish{T[,]} & \textenglish{mat.GetLength(0)} \newline \textenglish{mat.GetLength(1)} & عدد الصفوف (البعد $0$) وعدد الأعمدة (البعد $1$) في المصفوفة الثنائية. \\
+\hline
+\end{longtable}}
+
+\clearpage
+% =============================================================================
+\section{أهمّ القوالب البرمجية الجاهزة للاستدعاء الذهني}
+% =============================================================================
+
+\subsection{تفكيك عدد صحيح وعكسه وفحص الأوّلية}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// 1. Scanning digits of a non-negative integer n (keep a copy if n is needed later!)
+int copy = n, sum = 0, reversed = 0;
+while (copy > 0)
+{
+    int digit = copy % 10;
+    sum += digit;
+    reversed = reversed * 10 + digit;
+    copy /= 10;
+}
+
+// 2. Checking if n is a prime number
+public static bool IsPrime(int n)
+{
+    if (n < 2)
+    {
+        return false;
+    }
+    for (int d = 2; d * d <= n; d++)
+    {
+        if (n % d == 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+\subsection{تصفية مصفوفة على مرحلتين، الإزاحة لليمين، ومصفوفة العدّادات}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// 3. Two-pass filtering: returning a new array with exact size (no empty cells)
+int count = 0;
+for (int i = 0; i < arr.Length; i++)
+{
+    if (arr[i] > 0)
+    {
+        count++;
+    }
+}
+int[] res = new int[count];
+int j = 0;
+for (int i = 0; i < arr.Length; i++)
+{
+    if (arr[i] > 0)
+    {
+        res[j] = arr[i];
+        j++;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// 4. Shifting array elements one step to the RIGHT (scan backwards to avoid overwriting!)
+int last = arr[arr.Length - 1];
+for (int i = arr.Length - 1; i > 0; i--)
+{
+    arr[i] = arr[i - 1];
+}
+arr[0] = last; // Or insert new element at arr[0]
+
+// 5. Frequency / Counter array for values in range [0 .. maxVal]
+int[] freq = new int[maxVal + 1];
+for (int i = 0; i < arr.Length; i++)
+{
+    freq[arr[i]]++;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+\subsection{المسح الآمن لمصفوفة كائنات وقائمة الفحص قبل تسليم الامتحان}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// 6. Safe scan of an array of objects (protecting against null references)
+for (int i = 0; i < items.Length; i++)
+{
+    if (items[i] != null && items[i].GetPrice() > 100.0)
+    {
+        Console.WriteLine(items[i].GetName());
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+\begin{boxAttention}[— قائمة الفحص الذهبية قبل تسليم دفتر البجروت]
+\begin{enumerate}[nosep]
+    \item \textbf{استعمال عمليات البنود السابقة:} إذا كُتب في السؤال \textbf{«يجب استعمال العملية التي كتبتموها في البند أ»}، فاستدعِها حتمًا (حتّى لو لم تنجح في كتابة البند أ كاملاً، استدعِها في البند ب لتحصل على علامة البند ب كاملةً!).
+    \item \textbf{القسمة الصحيحة:} عند حساب معدّل أو نسبة عشرية من متغيرات \textenglish{int}، حوّل البسط صراحةً: \textenglish{(double)sum / count} وتأكد أنّ $\text{count} > 0$.
+    \item \textbf{حدود المصفوفة عند مقارنة متجاورين:} عندما تقارن \textenglish{arr[i]} مع \textenglish{arr[i + 1]}، يجب أن يكون شرط الحلقة \textenglish{i < arr.Length - 1}؛ وعندما تقارن مع \textenglish{arr[i - 1]} ابدأ من \textenglish{i = 1}.
+    \item \textbf{عدم تغيير المصفوفة الأصلية إذا طُلب ذلك:} إذا نصّت الملاحظة على \textbf{«لا تغيّروا المصفوفة المتلقاة»}، فأنشئ مصفوفة جديدة ولا تعدّل حدود المصفوفة الأصلية.
+    \item \textbf{التغليف في الفئات:} من خارج الفئة (مثل عملية خارجية تتلقى مصفوفة كائنات)، استدعِ دائمًا \textenglish{obj.GetX()} و \textenglish{obj.SetX(...)} ولا تصل إلى الصفات الخاصة مباشرةً.
+    \item \textbf{جدول المتابعة:} ضع عمودًا لكلّ متغير طُلب في السؤال بالضبط، وتتبّع حتّى اللحظة التي يصبح فيها شرط الحلقة \textenglish{false}، ولا تنسَ كتابة الجواب النهائي بوضوح تحت الجدول.
+\end{enumerate}
+\end{boxAttention}
+
+\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi

@@ -8,10 +8,12 @@
 %   \input{<path>/scripts/book_preamble.tex}
 % =============================================================================
 
-% Build flags, so material reused from the worksheets (\ifdetailed / \ifwithsols blocks) compiles unchanged.
+% Build flags, so material (\ifdetailed / \ifwithsols blocks) compiles in all modes.
 \newif\ifdetailed
 \ifdefined\setdetailed
   \setdetailed
+\else
+  \detailedtrue
 \fi
 
 \newif\ifwithsols
@@ -19,11 +21,14 @@
   \setwithsols
 \fi
 
-% The book has no black-and-white mode. The flag exists (always false) only because some
-% worksheets contain \ifwhiteblack ... \fi blocks, which must still parse when reused here.
+% The book has no landscape black-and-white presentation mode. The flag exists (always false)
+% so any \ifwhiteblack ... \fi blocks parse cleanly.
 \newif\ifwhiteblack
 
 % Book-specific packages (loaded before common_preamble.tex / polyglossia)
+% Pass [table] to xcolor BEFORE common_preamble.tex loads xcolor and polyglossia/bidi,
+% so colortbl is active when bidi loads colortbl-xetex-bidi.def.
+\PassOptionsToPackage{table}{xcolor}
 \usepackage{fancyhdr}
 \usepackage{emptypage} % blank pages before a chapter carry no header/footer
 \usepackage{enumitem}
@@ -35,9 +40,8 @@
 
 % Two-sided layout for a book bound on the RIGHT (Arabic): odd pages sit on the left of a spread
 % and their binding edge is the right one. bidi mirrors the odd/even side margins of an RTL
-% document, so "inner" really is the binding margin here (measured: odd pages get it on the right,
-% even pages on the left). Do not swap inner/outer.
-\usepackage[a4paper, twoside, top=2.3cm, bottom=2.3cm, inner=2.5cm, outer=2.0cm, headheight=20pt, headsep=0.45cm, footskip=1.0cm]{geometry}
+% document, so "inner" really is the binding margin here. Do not swap inner/outer.
+\usepackage[a4paper, twoside, top=2.25cm, bottom=2.25cm, inner=2.45cm, outer=1.95cm, headheight=22pt, headsep=0.45cm, footskip=0.95cm]{geometry}
 
 % Shared common packages, fonts, polyglossia, callout boxes, code helpers, date & header macros
 \IfFileExists{scripts/common_preamble.tex}{%
@@ -46,47 +50,152 @@
   \IfFileExists{../../../scripts/common_preamble.tex}{%
     \input{../../../scripts/common_preamble.tex}%
   }{%
-    \input{../../scripts/common_preamble.tex}%
+    \IfFileExists{../../scripts/common_preamble.tex}{%
+      \input{../../scripts/common_preamble.tex}%
+    }{%
+      \input{../../../../scripts/common_preamble.tex}%
+    }%
   }%
 }
 
-\hypersetup{bookmarksnumbered=true, bookmarksopen=true, bookmarksopenlevel=0}
+\hypersetup{bookmarksnumbered=true, bookmarksopen=true, bookmarksopenlevel=1}
+\makeatletter
+\pdfstringdefDisableCommands{%
+  \let\textenglish\@firstofone%
+  \let\textarabic\@firstofone%
+}
+\makeatother
 
 \gappto\captionsarabic{%
   \renewcommand{\contentsname}{جدول المحتويات}%
   \renewcommand{\chaptername}{الفصل}%
   \renewcommand{\appendixname}{ملحق}%
 }
-\setcounter{tocdepth}{1}     % chapters and sections in the table of contents
+\setcounter{tocdepth}{2}     % chapters, sections and subsections in TOC (ideal for open-book exam lookup)
 \setcounter{secnumdepth}{2}  % number chapters, sections and subsections
 
 % ---------- Page breaking ----------
-% Pages are full of boxes, code and tables, so never stretch a page to fill it;
+% Pages contain boxes, code and tables, so never stretch vertical glue to fill a page;
 % forbid widow/orphan lines.
 \raggedbottom
 \widowpenalty=10000
 \clubpenalty=10000
 
-% ---------- Colours ----------
-\definecolor{bookaccent}{RGB}{20,82,140}  % headings, rules, running heads
-\colorlet{bookmuted}{black!55}
+% ---------- Modern Print-Safe Colour Palette ----------
+\definecolor{bookaccent}{RGB}{18,74,130}     % Primary Oxford Navy (headings, rules, running heads)
+\definecolor{booksecondary}{RGB}{36,113,163} % Secondary Cerulean Blue (subsections, pills)
+\definecolor{bookgold}{RGB}{196,125,20}      % Warm Amber Gold (accents, chapter summary, badges)
+\definecolor{bookteal}{RGB}{17,122,101}      % Emerald Teal (algorithmic pattern / idea cards)
+\definecolor{bookgame}{RGB}{118,54,138}      % Rich Plum (gamified & real-life mental model hooks)
+\definecolor{bookslate}{RGB}{44,62,80}       % Dark Slate (code frames, secondary titles)
+\definecolor{booklight}{RGB}{245,248,252}    % Ultra-light tint (clean in B&W laser print)
+\colorlet{bookmuted}{black!58}
+
+% ---------- Input (Given) vs. Output (Result) Table Styling ----------
+% Visually separates given/input columns from computed/result/output columns in both
+% colour and B&W laser printing (distinct header luminance & hue, subtle cell tint,
+% thick 2.0pt divider rule, and regular vs. true-bold Consolas code typography).
+\definecolor{bookinheadbg}{RGB}{205,222,242}   % Cool Oxford-blue tint for Given headers
+\definecolor{bookincellbg}{RGB}{242,246,252}   % Subtle cool tint for Given cells
+\definecolor{bookoutheadbg}{RGB}{253,231,189}  % Warm Amber-gold tint for Result/Output headers
+\definecolor{bookoutcellbg}{RGB}{254,248,235}  % Soft warm ivory-gold tint for Result/Output cells
+\definecolor{bookstepheadbg}{RGB}{235,239,243} % Neutral light slate for intermediate trace headers
+\definecolor{bookouttext}{RGB}{132,72,6}       % Deep warm bronze for Result/Output headers & values
+\definecolor{booktrue}{RGB}{12,102,82}         % Deep print-safe emerald for computed true
+\definecolor{bookfalse}{RGB}{156,34,34}        % Deep print-safe crimson for computed false
+
+\newfontfamily\booktt[Scale=0.93]{Consolas}
+
+% Thick vertical dividers:
+%   I = primary 2.0pt divider separating Given/Input columns from Computed/Output columns
+%   J = secondary 1.2pt divider separating intermediate trace columns from Final Output
+\newcommand{\ioVrule}{{\color{bookaccent!92!black}\vrule width 2.0pt}}
+\newcommand{\ioStepVrule}{{\color{bookouttext!85!black}\vrule width 1.2pt}}
+\newcolumntype{I}{!{\ioVrule}}
+\newcolumntype{J}{!{\ioStepVrule}}
+
+% Shaded fixed-width columns (avoiding 'W' which modern array.sty already defines):
+%   G{width} / g{width} / e{width} = Given/Input column (centered / RTL raggedleft / LTR raggedright)
+%   O{width} / o{width}            = Computed/Output column (centered / RTL raggedleft)
+%   U{width} / u{width}            = Blank write-in Output column (white background for student answers)
+\newcolumntype{G}[1]{>{\columncolor{bookincellbg}\centering\arraybackslash}p{#1}}
+\newcolumntype{g}[1]{>{\columncolor{bookincellbg}\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{e}[1]{>{\columncolor{bookincellbg}\raggedright\arraybackslash}p{#1}}
+\newcolumntype{O}[1]{>{\columncolor{bookoutcellbg}\centering\arraybackslash}p{#1}}
+\newcolumntype{o}[1]{>{\columncolor{bookoutcellbg}\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{U}[1]{>{\columncolor{white}\centering\arraybackslash}p{#1}}
+\newcolumntype{u}[1]{>{\columncolor{white}\raggedleft\arraybackslash}p{#1}}
+
+% Header cell helpers (\leavevmode prevents a spurious blank top line inside p{...} cells):
+\newcommand{\inHead}[1]{\cellcolor{bookinheadbg}\leavevmode{\bfseries\color{bookaccent!92!black}#1}}
+\newcommand{\outHead}[1]{\cellcolor{bookoutheadbg}\leavevmode{\bfseries\color{bookouttext}#1}}
+\newcommand{\stepHead}[1]{\cellcolor{bookstepheadbg}\leavevmode{\bfseries\color{bookslate}#1}}
+
+% Given vs. Computed code/boolean/value formatters (Consolas Regular for Givens, Consolas Bold for Results):
+\newcommand{\inCode}[1]{\textcolor{bookslate}{\textenglish{\booktt #1}}}
+\newcommand{\outCode}[1]{\textcolor{bookouttext!90!black}{\textenglish{\bfseries\booktt #1}}}
+\newcommand{\inBool}[1]{\textcolor{bookslate}{\textenglish{\booktt #1}}}
+\newcommand{\resTrue}{\textcolor{booktrue}{\textenglish{\bfseries\booktt true}}}
+\newcommand{\resFalse}{\textcolor{bookfalse}{\textenglish{\bfseries\booktt false}}}
+\newcommand{\resVal}[1]{\textbf{\textcolor{bookouttext!90!black}{#1}}}
+
+% ---------- Helper Pills & Badges ----------
+% Wrapped in \mbox + TikZ baseline node so bidi's paragraph RTL direction is NEVER altered
+% (unlike tcolorbox's \newtcbox, which leaks LTR mode into surrounding Arabic paragraphs).
+\DeclareRobustCommand{\chapterpill}[1]{%
+  \mbox{\tikz[baseline=(B.base)]{%
+    \node[fill=bookaccent, rounded corners=3.5pt, inner xsep=10pt, inner ysep=4pt] (B)
+      {\large\bfseries\color{white}\textarabic{#1}};%
+  }}%
+}
+
+\DeclareRobustCommand{\sectionpill}[1]{%
+  \mbox{\tikz[baseline=(B.base)]{%
+    \node[fill=bookaccent!10!white, draw=bookaccent!38!white, line width=0.45pt,
+          rounded corners=2.5pt, inner xsep=5.5pt, inner ysep=2pt] (B)
+      {\normalsize\bfseries\color{bookaccent}#1};%
+  }}%
+}
+
+\DeclareRobustCommand{\bagrutTag}[1]{%
+  \mbox{\tikz[baseline=(B.base)]{%
+    \node[fill=bookgold!13!white, draw=bookgold!80!black, line width=0.5pt,
+          rounded corners=2.5pt, inner xsep=5.5pt, inner ysep=1.6pt] (B)
+      {\footnotesize\bfseries\color{bookgold!80!black}\textarabic{#1}};%
+  }}%
+}
+
+\DeclareRobustCommand{\skillTag}[2][booksecondary]{%
+  \mbox{\tikz[baseline=(B.base)]{%
+    \node[fill=white!91!#1, draw=white!45!#1, line width=0.4pt,
+          rounded corners=2.5pt, inner xsep=5.5pt, inner ysep=1.6pt] (B)
+      {\footnotesize\bfseries\color{black!10!#1}\textarabic{#2}};%
+  }}%
+}
 
 % ---------- Headings ----------
-% Chapter opener: small coloured label, large title, thin rule; no empty band at the top of the page.
+% Chapter opener: modern pill badge, bold display title, and two-tone accent rule.
+\newcommand{\bookchapterrule}{%
+  \par\nobreak\vspace{0.6ex}%
+  \noindent{\color{bookgold}\rule{0.22\textwidth}{2.4pt}}{\color{bookaccent}\rule{0.78\textwidth}{1.0pt}}\par%
+}
+
 \titleformat{\chapter}[display]
   {\bfseries}
-  {\Large\color{bookaccent}\chaptertitlename\ \thechapter}
-  {0.2ex}
-  {\Huge}
-  [\vspace{0.6ex}{\color{bookaccent}\titlerule[1.2pt]}]
-\titleformat{name=\chapter,numberless}[block]
-  {\bfseries}{}{0pt}{\Huge}
-  [\vspace{0.6ex}{\color{bookaccent}\titlerule[1.2pt]}]
-\titlespacing*{\chapter}{0pt}{-4ex}{3ex plus 0.5ex}
+  {\chapterpill{\chaptertitlename\ \thechapter}}
+  {0.6ex}
+  {\Huge\color{bookaccent!90!black}}
+  [\bookchapterrule]
+
+\titleformat{name=\chapter,numberless}[display]
+  {\bfseries}{}{0pt}{\Huge\color{bookaccent!90!black}}
+  [\bookchapterrule]
+
+\titlespacing*{\chapter}{0pt}{-3.5ex}{2.6ex plus 0.4ex}
 
 % Compound numbers read left to right (chapter.section): section 2 of chapter 1 is "1.2".
-% Inside Arabic text the parts are laid out right to left, so the same section would print
-% as "2.1"; \booknum sets the number as left-to-right English text in the body font.
+% Inside Arabic text the parts are laid out right to left, so \booknum sets the number
+% as left-to-right English text in Calibri.
 \newfontfamily\booknumfont{Calibri}
 \DeclareRobustCommand{\booknum}[1]{\texorpdfstring{\textenglish{\booknumfont #1}}{#1}}
 \makeatletter
@@ -100,21 +209,65 @@
   % Appendices are lettered A, B, C ... everywhere (heading, contents, running heads, references).
   \gappto\appendix{%
     \renewcommand{\thechapter}{\ifcase\value{chapter}\or A\or B\or C\or D\or E\or F\or G\or H\or I\or J\fi}}%
-  % Room in the contents for section numbers such as 12.12.
-  \renewcommand*{\l@section}{\@dottedtocline{1}{1.5em}{3.2em}}%
-  \renewcommand*{\l@subsection}{\@dottedtocline{2}{4.7em}{4.0em}}%
+  % Generous room in the contents for section/subsection numbers such as 12.4 and 12.4.3.
+  \renewcommand*{\l@section}{\@dottedtocline{1}{1.5em}{3.4em}}%
+  \renewcommand*{\l@subsection}{\@dottedtocline{2}{4.9em}{4.4em}}%
 }
 \makeatother
 
-\titleformat{\section}{\Large\bfseries\color{bookaccent}}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
-\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{2.2ex plus 0.6ex minus 0.2ex}{0.8ex plus 0.2ex}
-\titlespacing*{\subsection}{0pt}{1.6ex plus 0.4ex minus 0.2ex}{0.5ex plus 0.1ex}
+\titleformat{\section}
+  {\Large\bfseries\color{bookaccent}}
+  {\sectionpill{\thesection}}
+  {0.55em}
+  {}
+  [\vspace{0.35ex}{\color{bookaccent!25}\titlerule[0.5pt]}]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{bookslate}}
+  {\color{booksecondary}\thesubsection}
+  {0.55em}
+  {}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{booksecondary}}
+  {\thesubsubsection}
+  {0.5em}
+  {}
+
+\titlespacing*{\section}{0pt}{2.2ex plus 0.5ex minus 0.2ex}{1.0ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus 0.4ex minus 0.2ex}{0.55ex plus 0.1ex}
 \titlespacing*{\subsubsection}{0pt}{1.2ex plus 0.3ex minus 0.1ex}{0.4ex plus 0.1ex}
+
+% Prevent orphan \section or \subsection headings near the bottom of a page before a box/code block
+\makeatletter
+\newcommand{\bookkeepwithnext}[1]{%
+  \par
+  \ifdim\pagetotal>\z@
+    \dimen@=\pagegoal
+    \advance\dimen@ by -\pagetotal
+    \ifdim\dimen@<#1\relax
+      \newpage
+    \fi
+  \fi
+}
+\preto\section{\bookkeepwithnext{8.5\baselineskip}}
+\preto\subsection{\if@nobreak\else\filbreak\fi\bookkeepwithnext{5.5\baselineskip}}
+\preto\subsubsection{\if@nobreak\else\filbreak\fi\bookkeepwithnext{4.5\baselineskip}}
+\makeatother
 
 % ---------- Lists ----------
 \setlist{topsep=4pt, partopsep=0pt, parsep=2pt, itemsep=4pt}
+
+% Standard chapter exercise list style (continuous numbering across sections of a chapter)
+\newlist{chapterExs}{enumerate}{1}
+\setlist[chapterExs,1]{
+  label=\textbf{\arabic*.},
+  wide=0pt,
+  leftmargin=*,
+  topsep=6pt,
+  itemsep=1.55em,
+  parsep=3pt
+}
 
 % ---------- Running heads ----------
 % Outer edge: page number. Inner edge: chapter title on even pages, section title on odd pages.
@@ -127,40 +280,113 @@
 \makeatother
 \pagestyle{fancy}
 \fancyhf{}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{{\color{bookaccent}\hrule width\headwidth height\headrulewidth}}
-\fancyhead[RO,LE]{\textarabic{\small\bfseries\thepage}}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\headrule}{{\color{bookaccent!45}\hrule width\headwidth height\headrulewidth}}
+\fancyhead[RO,LE]{\textarabic{\small\bfseries\color{bookaccent}\thepage}}
 \fancyhead[RE]{\textarabic{\small\color{bookmuted}\leftmark}}
 \fancyhead[LO]{\textarabic{\small\color{bookmuted}\rightmark}}
-% Chapter opening pages: page number only, centred in the footer.
+% Chapter opening pages: page number and concise non-commercial copyright notice centred in the footer.
+\newcommand{\bookcopyrightshort}{%
+  © الأستاذ محمود اغبارية — متاح مجّانًا للاستعمال غير التجاري، ويُمنع استخدامه للتجارة أو التكسّب بأيّ طريقة%
+}
 \fancypagestyle{plain}{%
   \fancyhf{}%
   \renewcommand{\headrulewidth}{0pt}%
-  \fancyfoot[C]{\textarabic{\small\thepage}}%
+  \fancyfoot[C]{%
+    \vbox to 0pt{%
+      \centering
+      {\textarabic{\small\bfseries\color{bookaccent}\thepage}}\\[1.5pt]%
+      {\textarabic{\scriptsize\color{bookmuted}\bookcopyrightshort}}%
+      \vss
+    }%
+  }%
 }
 
 % ---------- Callout boxes (book style overrides) ----------
-% Flat tinted panel with a coloured bar on the reading-start (right) side and a coloured title.
-% Unlike the worksheet boxes these are breakable across pages.
+% Clean light panel with a subtle frame and a bold coloured bar on the reading-start (right) side.
+% All pedagogical callout boxes (gameHook, ideaCard, chapterSummary, boxDef, boxNote, boxAttention,
+% boxWarning, boxHint, boxExample) and boxCode are strictly UNBREAKABLE so every unit stays intact
+% on one page; only boxSolution and boxCodeLong allow page breaks for multi-method/class listings.
 \tcbset{
   boxcolor/.style 2 args={
-    enhanced, breakable,
-    colback=#1, colframe=#1, coltitle=#2, colbacktitle=#1,
-    boxrule=0pt, frame hidden, sharp corners,
-    borderline east={2.5pt}{0pt}{#2},
-    boxsep=1pt, left=6pt, right=9pt, top=2pt, bottom=4pt,
-    toptitle=3pt, bottomtitle=0pt,
+    enhanced,
+    colback=#1, colframe=white!70!#2, coltitle=#2, colbacktitle=#1,
+    boxrule=0.35pt, arc=2.5pt, outer arc=2.5pt,
+    borderline east={3pt}{0pt}{#2},
+    boxsep=1.5pt, left=7pt, right=10pt, top=3pt, bottom=4.5pt,
+    toptitle=3.5pt, bottomtitle=1pt,
     before skip=7pt, after skip=7pt,
     fonttitle=\bfseries,
-    fontupper=\setstretch{1.1}
+    fontupper=\setstretch{1.12}\setlength{\parskip}{2pt}
   },
   simplecode/.style={
-    enhanced, breakable,
-    colback=gray!5, colframe=black!30, boxrule=0.4pt, arc=2pt,
-    boxsep=1pt, left=5pt, right=5pt, top=3pt, bottom=3pt,
+    enhanced,
+    colback=booklight, colframe=bookslate!30!white,
+    boxrule=0.4pt, arc=2.5pt, outer arc=2.5pt,
+    borderline west={2.4pt}{0pt}{bookaccent!65!white},
+    boxsep=1.5pt, left=6pt, right=6pt, top=3.5pt, bottom=3.5pt,
     before skip=6pt, after skip=6pt,
     fontupper=\setstretch{0.95}
   }
+}
+
+\renewtcolorbox{boxSolution}[1][]{
+  boxcolor={green!4!white}{green!60!black},
+  breakable,
+  lines before break=22,
+  pad at break*=3pt,
+  title={{\emoji✅} حل\ifx\\#1\\\else ~#1\fi :}
+}
+
+% For rare multi-class code listings (>36 lines) that cannot physically fit on a single page:
+\newtcolorbox{boxCodeLong}{
+  simplecode,
+  breakable,
+  lines before break=24,
+  pad at break*=3pt
+}
+
+% ---------- Special Book Pedagogical Boxes ----------
+% 1. Chapter learning objectives & roadmap (at the start of every chapter)
+\newtcolorbox{chapterGoals}[1][]{
+  enhanced,
+  colback=booklight, colframe=bookaccent!40!white,
+  colbacktitle=bookaccent, coltitle=white,
+  boxrule=0.5pt, arc=3pt, outer arc=3pt,
+  boxsep=2pt, left=8pt, right=10pt, top=4pt, bottom=5pt,
+  toptitle=3.5pt, bottomtitle=3.5pt,
+  before skip=6pt, after skip=10pt,
+  fonttitle=\bfseries,
+  fontupper=\setstretch{1.12},
+  title={{\emoji🎯} أهداف الفصل وخارطة التعلّم\ifx\\#1\\\else ~— #1\fi}
+}
+
+% 2. Gamified & Real-Life Intuitive Mental Model Hook (before diving into code!)
+\newtcolorbox{gameHook}[1][]{
+  boxcolor={bookgame!5!white}{bookgame},
+  title={{\emoji🎮} من الواقع والتلعيب إلى البرمجة\ifx\\#1\\\else ~— #1\fi}
+}
+
+% 3. Reusable Algorithmic Pattern / Core Idea Card (ideal for open-book Bagrut reference)
+\newtcolorbox{ideaCard}[1][]{
+  boxcolor={teal!4!white}{bookteal},
+  title={{\emoji🧭} القالب البرمجي والفكرة الأساسية\ifx\\#1\\\else : #1\fi}
+}
+
+% 4. Quick Chapter Exam Summary / Cheat-Sheet Box
+\newtcolorbox{chapterSummary}[1][]{
+  boxcolor={yellow!6!white}{bookgold!85!black},
+  title={{\emoji📌} ملخّص سريع ومفاتيح الحل للامتحان\ifx\\#1\\\else ~— #1\fi}
+}
+
+% ---------- Standard Closing & Modular Chapter Helpers ----------
+\newcommand{\bookclosing}{%
+  \vspace{1cm}
+  \begin{flushleft}
+  أرجو لكم وقتًا ممتعًا.
+
+  الأستاذ محمود اغبارية.
+  \end{flushleft}
 }
 
 \newcommand{\importpdfpage}[2]{%

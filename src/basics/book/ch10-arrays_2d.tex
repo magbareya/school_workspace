@@ -1,0 +1,1389 @@
+\ifdefined\isbookmaster\else
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+\begin{document}
+\setcounter{chapter}{9}
+\fi
+
+\chapter{المصفوفات ثنائية البعد}
+
+\begin{chapterGoals}
+\begin{itemize}[nosep]
+    \item تعريف وإنشاء \textbf{المصفوفة ثنائية البعد المستطيلة} والوصول إلى حدودها عبر زوج المؤشرات \textenglish{mat[r, c]}.
+    \item استخراج عدد الصفوف بواسطة \textenglish{mat.GetLength(0)} وعدد الأعمدة بواسطة \textenglish{mat.GetLength(1)}، والتمييز بينهما وبين \textenglish{mat.Length}.
+    \item إتقان \textbf{أنماط المسح الأساسية}: مسح صفّ ثابت، مسح عمود ثابت، والمسح الكامل صفًّا صفًّا أو عمودًا عمودًا، وتوظيف عمليات مساعدة على صفّ أو عمود واحد.
+    \item التعامل مع \textbf{المصفوفة المربّعة} ($N \times N$): القطر الرئيسي، القطر الثانوي، التماثل، والمثلّثان العلوي والسفلي.
+    \item فحص \textbf{حدود الإطار الخارجي}، \textbf{الجوار المباشر} لحدّ في المصفوفة، ومسح \textbf{المصفوفات الفرعية (النوافذ)} داخل المصفوفة.
+\end{itemize}
+\end{chapterGoals}
+
+% =============================================================================
+\section{مفهوم المصفوفة ثنائية البعد المستطيلة}
+% =============================================================================
+
+\begin{gameHook}[مقاعد قاعة السينما ورقعة لعبة السفن الحربية]
+عندما تحجز تذكرة في قاعة سينما أو تلعب «السفن الحربية» على شبكة مربّعات، لا يكفي رقم واحد لتحديد موقعك، بل تحتاج إلى إحداثيَّين معًا: \textbf{رقم الصفّ} من الأعلى إلى الأسفل ($r$)، ثمّ \textbf{رقم الكرسي داخل الصفّ} من اليسار إلى اليمين ($c$)! إذا كانت القاعة تضمّ $3$ صفوف وفي كلّ صفّ $4$ كراسٍ، فإنّ المقعد \textenglish{seats[1, 2]} يعني: اذهب إلى الصفّ رقم $1$، واجلس على الكرسي رقم $2$. هذا الجدول المنظّم ذو الصفوف والأعمدة هو \textbf{المصفوفة ثنائية البعد}!
+\end{gameHook}
+
+\subsection{التعريف، الإنشاء، والوصول إلى الحدود}
+في الفصلَين الثامن والتاسع تعاملنا مع المصفوفة أحادية البعد كصفٍّ واحد من المقاعد، والآن نجمع تلك الفكرة مع \textbf{الحلقات المتداخلة} التي أتقنّاها في الفصل السادس لنتعامل مع الجداول والشبكات ثنائية البعد. تمثّل \textbf{المصفوفة ثنائية البعد المستطيلة} جدولاً منظّمًا من الحدود التي تنتمي جميعها إلى نفس النمط، وتتوزّع في \textbf{صفوف أفقية} مرقّمة من الأعلى إلى الأسفل ($0, 1, \dots, \text{rows} - 1$)، و\textbf{أعمدة رأسية} مرقّمة من اليسار إلى اليمين ($0, 1, \dots, \text{cols} - 1$).
+تُعرَّف المصفوفة ثنائية البعد بوضع فاصلة واحدة داخل القوسين المربّعين \textenglish{[,]}، ويُوصَل إلى أيّ حدّ فيها بذكر \textbf{مؤشر الصفّ أوّلاً ثمّ مؤشر العمود ثانيًا}: \textenglish{mat[r, c]}.
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// 1. Create a 3x4 matrix (3 rows, 4 columns), automatically initialized to 0:
+int[,] grid = new int[3, 4];
+
+// 2. Direct initialization with values (3 rows and 4 columns):
+int[,] scores = {
+    { 80, 95, 70, 88 },
+    { 60, 75, 92, 84 },
+    { 90, 85, 78, 96 }
+};
+
+int val = scores[1, 2]; // Row 1, Column 2 -> 92
+scores[2, 0] = 100;     // Update Row 2, Column 0 from 90 to 100
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+يوضّح الشكل التالي المصفوفة \textenglish{scores} بأبعاد $3 \times 4$ وموقع الحدّ \textenglish{scores[1, 2]} الذي يحمل القيمة $92$:
+
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{c|C{1.3cm}|C{1.3cm}|C{1.3cm}|C{1.3cm}|}
+\multicolumn{1}{c}{} & \multicolumn{1}{c}{\small\textbf{c = 0}} & \multicolumn{1}{c}{\small\textbf{c = 1}} & \multicolumn{1}{c}{\small\textbf{c = 2}} & \multicolumn{1}{c}{\small\textbf{c = 3}} \\ \cline{2-5}
+\small\textbf{r = 0} & 80 & 95 & 70 & 88 \\ \cline{2-5}
+\small\textbf{r = 1} & 60 & 75 & \textbf{92} & 84 \\ \cline{2-5}
+\small\textbf{r = 2} & 90 & 85 & 78 & 96 \\ \cline{2-5}
+\end{tabular}
+\end{english}
+\end{center}
+
+\filbreak
+\subsection{استخراج الأبعاد: \textenglish{GetLength(0)} و \textenglish{GetLength(1)} مقابل \textenglish{Length}}
+للتعامل مع أيّ مصفوفة ثنائية البعد \textenglish{mat} دون افتراض أبعاد ثابتة مسبقة، توفّر لغة \textenglish{C\#} ثلاث أدوات يجب التمييز بينها بدقّة تامّة:
+\begin{itemize}[nosep]
+    \item \textenglish{mat.GetLength(0)}: عملية تعيد \textbf{عدد الصفوف} (طول البعد الأوّل ذي الرقم $0$). في المصفوفة \textenglish{scores} أعلاه تعيد $3$.
+    \item \textenglish{mat.GetLength(1)}: عملية تعيد \textbf{عدد الأعمدة} (طول البعد الثاني ذي الرقم $1$). في المصفوفة \textenglish{scores} أعلاه تعيد $4$.
+    \item \textenglish{mat.Length}: صفة تعيد \textbf{العدد الكلّي لجميع الحدود} في الجدول ($\text{rows} \times \text{cols}$). في المصفوفة \textenglish{scores} أعلاه تعيد $3 \times 4 = 12$.
+\end{itemize}
+
+\begin{boxWarning}[— خطآن قاتلان في شروط حلقات المصفوفة ثنائية البعد!]
+\begin{enumerate}[nosep]
+    \item \textbf{استخدام \textenglish{mat.Length} كحدّ لحلقة الصفوف أو الأعمدة:} في مصفوفة بحجم $3 \times 4$، كتابة \textenglish{r < mat.Length} تجعل $r$ يحاول الوصول إلى $11$ بينما آخر صفّ قانوني هو $2$، فيتوقّف البرنامج فورًا بـ\textbf{خطأ في زمن التشغيل}!
+    \item \textbf{عكس \textenglish{GetLength(0)} و \textenglish{GetLength(1)}:} الخلط بينهما قد يمرّ مصادفةً على مصفوفة مربّعة، لكنّه ينهار فورًا أو يتجاهل حدودًا على أيّ مصفوفة مستطيلة ($3 \times 5$). احفظ دائمًا: \textbf{البعد $0$ للصفوف ($r$)، والبعد $1$ للأعمدة ($c$)}.
+\end{enumerate}
+\end{boxWarning}
+
+\clearpage
+% =============================================================================
+\section{أنماط المسح الأساسية وتوظيف العمليات المساعدة}
+% =============================================================================
+
+\subsection{مسح صفّ واحد ثابت ومسح عمود واحد ثابت}
+عندما نعمل على صفّ واحد معيّن أو عمود واحد معيّن، فنحن نحتاج إلى \textbf{حلقة واحدة فقط} تغيّر المؤشر المتحرّك وتُبقي المؤشر الآخر ثابتًا:
+
+\begin{ideaCard}[مسح صفّ ثابت $r$ مقابل مسح عمود ثابت $c$]
+\begin{itemize}[nosep]
+    \item \textbf{مسح صفّ ثابت $r$:} مؤشر الصفّ $r$ ثابت، ومؤشر العمود $c$ يتحرّك من $0$ حتّى \textenglish{mat.GetLength(1) - 1}.
+    \item \textbf{مسح عمود ثابت $c$:} مؤشر العمود $c$ ثابت، ومؤشر الصفّ $r$ يتحرّك من $0$ حتّى \textenglish{mat.GetLength(0) - 1}.
+\end{itemize}
+
+\begin{english}
+\begin{minted}{csharp}
+public static int CountZerosInRow(int[,] mat, int r)
+{
+    int count = 0;
+    for (int c = 0; c < mat.GetLength(1); c++)
+    {
+        if (mat[r, c] == 0)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+
+public static int CountZerosInCol(int[,] mat, int c)
+{
+    int count = 0;
+    for (int r = 0; r < mat.GetLength(0); r++)
+    {
+        if (mat[r, c] == 0)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+\subsection{المسح الكامل صفًّا صفًّا مقابل عمودًا عمودًا، وتوظيف العمليات المساعدة}
+لمسح جميع حدود المصفوفة ثنائية البعد، نستخدم حلقتين متداخلتين بترتيب يناسب طبيعة المسألة:
+
+\begin{ideaCard}[المسح الكامل للمصفوفة ثنائية البعد]
+\begin{enumerate}[nosep]
+    \item \textbf{المسح صفًّا صفًّا (الأكثر شيوعًا):} الحلقة الخارجية تمسح الصفوف $r$، والحلقة الداخلية تمسح أعمدة الصفّ الحالي $c$ من اليسار إلى اليمين (وهو الترتيب الإلزامي لطباعة الجدول صفًّا في كلّ سطر).
+    \item \textbf{المسح عمودًا عمودًا:} الحلقة الخارجية تمسح الأعمدة $c$، والحلقة الداخلية تمسح صفوف العمود الحالي $r$ من الأعلى إلى الأسفل.
+\end{enumerate}
+
+\begin{english}
+\begin{minted}{csharp}
+// Row-by-row scan (printing the matrix as a table):
+public static void PrintMatrix(int[,] mat)
+{
+    for (int r = 0; r < mat.GetLength(0); r++)
+    {
+        for (int c = 0; c < mat.GetLength(1); c++)
+        {
+            Console.Write(mat[r, c] + "\t");
+        }
+        Console.WriteLine();
+    }
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+
+\textbf{التفكيك المعياري عبر عملية مساعدة على صفّ أو عمود:}
+بدلاً من تكديس حلقات متداخلة معقّدة، اكتب عملية مساعدة تفحص صفًّا واحدًا (أو عمودًا واحدًا)، ثمّ استدعِها داخل حلقة مفردة! على سبيل المثال، لإيجاد مؤشر الصفّ الذي يحوي أكبر عدد من الأصفار، نوظّف \textenglish{CountZerosInRow} في حلقة واحدة نظيفة:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int RowWithMostZeros(int[,] mat)
+{
+    int bestRow = 0;
+    int maxZeros = CountZerosInRow(mat, 0);
+    for (int r = 1; r < mat.GetLength(0); r++)
+    {
+        int currZeros = CountZerosInRow(mat, r);
+        if (currZeros > maxZeros)
+        {
+            maxZeros = currZeros;
+            bestRow = r;
+        }
+    }
+    return bestRow;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\clearpage
+% =============================================================================
+\section{\texorpdfstring{المصفوفة المربّعة ($N \times N$)، الأقطار، الإطار، والجوار}{المصفوفة المربّعة (N x N)، الأقطار، الإطار، والجوار}}
+% =============================================================================
+
+\begin{gameHook}[رقعة الشطرنج، كاسحة الألغام، وأسوار القلعة]
+على رقعة شطرنج مربّعة ($8 \times 8$)، يتحرّك الفيل على \textbf{القطر الرئيسي} حيث يتساوى رقم الصفّ مع رقم العمود ($r = c$) وعلى \textbf{القطر الثانوي} حيث مجموعهما ثابت ($r + c = n - 1$). وتشكّل المربّعات الملاصقة لحوافّ الرقعة الأربعة \textbf{أسوار الإطار الخارجي}، بينما في لعبة «كاسحة الألغام» تفحص كلّ خليةٍ الخلايا \textbf{المجاورة} المحيطة بها مباشرةً دون الخروج خارج حدود الرقعة!
+\end{gameHook}
+
+\subsection{المصفوفة المربّعة، القطران الرئيسي والثانوي، والمناطق المثلّثية}
+
+\begin{boxDef}[المصفوفة المربّعة]
+تُسمّى المصفوفة ثنائية البعد \textbf{مصفوفة مربّعة} بحجم $n \times n$ إذا تساوى فيها عدد الصفوف مع عدد الأعمدة: \textenglish{mat.GetLength(0) == mat.GetLength(1)}. للمصفوفة المربّعة قطران ومثلّثان رئيسيان تحدّدهما العلاقة الرياضية بين مؤشر الصفّ $r$ ومؤشر العمود $c$.
+\end{boxDef}
+
+\filbreak
+
+تأمّل أزواج المؤشرات \textenglish{[r, c]} في مصفوفة مربّعة بحجم $4 \times 4$ ($n = 4$):
+
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|C{2.1cm}|C{2.1cm}|C{2.1cm}|C{2.1cm}|}
+\hline
+\textbf{[0, 0]} & [0, 1] & [0, 2] & \textit{[0, 3]} \\ \hline
+[1, 0] & \textbf{[1, 1]} & \textit{[1, 2]} & [1, 3] \\ \hline
+[2, 0] & \textit{[2, 1]} & \textbf{[2, 2]} & [2, 3] \\ \hline
+\textit{[3, 0]} & [3, 1] & [3, 2] & \textbf{[3, 3]} \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+
+\filbreak
+
+\begin{ideaCard}[\texorpdfstring{علاقات المؤشرات في المصفوفة المربّعة $n \times n$}{علاقات المؤشرات في المصفوفة المربّعة n x n}]
+بفرض \textenglish{int n = mat.GetLength(0);}:
+\begin{itemize}[nosep]
+    \item \textbf{القطر الرئيسي} (من \textenglish{[0, 0]} إلى \textenglish{[n - 1, n - 1]}): يتحقّق عليه $r = c$، فنمسحه \textbf{بحلقة واحدة فقط} عبر الحدّ \textenglish{mat[i, i]}.
+    \item \textbf{القطر الثانوي} (من \textenglish{[0, n - 1]} إلى \textenglish{[n - 1, 0]}): يتحقّق عليه $r + c = n - 1$ أي $c = n - 1 - r$، فنمسحه \textbf{بحلقة واحدة فقط} عبر الحدّ \textenglish{mat[i, n - 1 - i]}.
+    \item \textbf{فوق القطر الرئيسي (المثلّث العلوي):} جميع الحدود التي تحقّق $c > r$ (أي تبدأ الحلقة الداخلية من $c = r + 1$).
+    \item \textbf{تحت القطر الرئيسي (المثلّث السفلي):} جميع الحدود التي تحقّق $r > c$ (أي تتوقّف الحلقة الداخلية عند $c < r$).
+\end{itemize}
+
+\begin{english}
+\begin{minted}{csharp}
+public static int MainDiagonalSum(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    int sum = 0;
+    for (int i = 0; i < n; i++)
+    {
+        sum += mat[i, i];
+    }
+    return sum;
+}
+
+public static int SecondaryDiagonalSum(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    int sum = 0;
+    for (int i = 0; i < n; i++)
+    {
+        sum += mat[i, n - 1 - i];
+    }
+    return sum;
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+
+\begin{boxAttention}[— نقطة تقاطع القطرين في المصفوفة فردية البعد]
+عندما يكون البعد $n$ \textbf{فرديًّا} (مثل $3 \times 3$ أو $5 \times 5$)، يتقاطع القطران الرئيسي والثانوي في حدّ مشترك وحيد في مركز المصفوفة عند المؤشر \textenglish{[n / 2, n / 2]}! انتبه لعدم احتسابه مرّتين إذا طلب السؤال مجموع الحدود الواقعة على أحد القطرين على الأقلّ.
+\end{boxAttention}
+
+\filbreak
+\subsection{حدود الإطار الخارجي، الجوار، والمصفوفات الفرعية (النوافذ)}
+بفرض \textenglish{int rows = mat.GetLength(0);} و \textenglish{int cols = mat.GetLength(1);}:
+\begin{itemize}[nosep]
+    \item \textbf{الإطار الخارجي (محيط المصفوفة):} يقع الحدّ \textenglish{mat[r, c]} على الإطار الخارجي إذا وفقط إذا تحقّق الشرط:
+    \textenglish{r == 0 || r == rows - 1 || c == 0 || c == cols - 1}.
+    \item \textbf{الحدود الداخلية:} هي الحدود غير الواقعة على الإطار، وتحقّق:
+    \textenglish{r > 0 \&\& r < rows - 1 \&\& c > 0 \&\& c < cols - 1}، ويتميّز كلّ حدّ داخلي بأنّ جميع جيرانه الأربعة المباشرين (\textenglish{[r - 1, c]} أعلى، \textenglish{[r + 1, c]} أسفل، \textenglish{[r, c - 1]} يسار، \textenglish{[r, c + 1]} يمين) موجودون حتمًا داخل حدود المصفوفة! أمّا إذا فحصنا جيران حدّ قد يقع على الحافّة، فيجب التثبّت من سلامة مؤشر كلّ جار قبل قراءته (مثلاً نفحص \textenglish{r > 0} قبل قراءة \textenglish{mat[r - 1, c]}).
+\end{itemize}
+
+\begin{ideaCard}[\texorpdfstring{مسح نافذة فرعية بحجم $h \times w$ وتحريكها داخل المصفوفة}{مسح نافذة فرعية بحجم h x w وتحريكها داخل المصفوفة}]
+النافذة الفرعية بحجم $h \times w$ التي تقع زاويتها العليا اليسرى عند \textenglish{[r0, c0]} تمتدّ في الصفوف من $r_0$ إلى $r_0 + h - 1$، وفي الأعمدة من $c_0$ إلى $c_0 + w - 1$:
+\begin{itemize}[nosep]
+    \item عند مسح حدود نافذة واحدة معروفة الزاوية \textenglish{[r0, c0]}: تدور حلقة الصفوف \textenglish{for (int r = r0; r < r0 + h; r++)} وحلقة الأعمدة \textenglish{for (int c = c0; c < c0 + w; c++)}.
+    \item عند تحريك الزاوية \textenglish{[r0, c0]} على جميع النوافذ الممكنة داخل المصفوفة دون الخروج عن حدودها، تتوقّف الحلقات الخارجية عند:
+    \textenglish{r0 <= rows - h} و \textenglish{c0 <= cols - w}!
+\end{itemize}
+\end{ideaCard}
+
+\filbreak
+\begin{chapterSummary}
+\begin{itemize}[nosep]
+    \item \textbf{استخراج الأبعاد:} \textenglish{GetLength(0)} لعدد \textbf{الصفوف}، و \textenglish{GetLength(1)} لعدد \textbf{الأعمدة}، ولا تضع \textenglish{mat.Length} في شرط حلقة!
+    \item \textbf{مسح الأقطار بحلقة واحدة:} لا تكتب حلقتين متداخلتين لمسح قطر واحد في مصفوفة مربّعة؛ حلقة واحدة بالمؤشر $i$ تكفي للقطر الرئيسي \textenglish{mat[i, i]} وللقطر الثانوي \textenglish{mat[i, n - 1 - i]}.
+    \item \textbf{التفكيك إلى عمليات مساعدة:} كلّما تكرّر منطق فحص صفّ أو عمود أو نافذة فرعية، افصله في \textbf{عملية مساعدة} واستدعِها لتجعل حلّك قصيرًا وخاليًا من الأخطاء.
+    \item \textbf{الفحص الآمن للجيران:} لفحص جيران حدّ قد يقع على حافّة المصفوفة، ضع شرط بقاء المؤشر داخل الحدود \textbf{على يسار} العامل \textenglish{\&\&} (مثل \textenglish{r > 0 \&\& mat[r - 1, c] == 0}).
+\end{itemize}
+\end{chapterSummary}
+
+\clearpage
+% =============================================================================
+\section{أسئلة تأسيسية — قراءة أبعاد، أخطاء، تتبّع، وإكمال كود}
+% =============================================================================
+
+\begin{chapterExs}
+
+\item تأمّل المصفوفة ثنائية البعد \textenglish{mat} المرسومة أدناه، ثمّ أجب عن البنود الأربعة التي تليها:
+
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{c|C{1.2cm}|C{1.2cm}|C{1.2cm}|C{1.2cm}|C{1.2cm}|}
+\multicolumn{1}{c}{} & \multicolumn{1}{c}{\small\textbf{[,0]}} & \multicolumn{1}{c}{\small\textbf{[,1]}} & \multicolumn{1}{c}{\small\textbf{[,2]}} & \multicolumn{1}{c}{\small\textbf{[,3]}} & \multicolumn{1}{c}{\small\textbf{[,4]}} \\ \cline{2-6}
+\small\textbf{[0,]} & 4 & 11 & 0 & 7 & 2 \\ \cline{2-6}
+\small\textbf{[1,]} & 9 & 3 & -4 & 15 & 6 \\ \cline{2-6}
+\small\textbf{[2,]} & 5 & 8 & 12 & 1 & 10 \\ \cline{2-6}
+\end{tabular}
+\end{english}
+\end{center}
+
+\begin{enumerate}
+    \item ما هي قيمة كلٍّ من: \textenglish{mat.GetLength(0)}، و \textenglish{mat.GetLength(1)}، و \textenglish{mat.Length}؟
+    \item ما هي قيمة الحدّ \textenglish{mat[1, 3]} وقيمة الحدّ \textenglish{mat[2, 0]}؟
+    \item ما هو زوج المؤشرات \textenglish{[r, c]} للحدّ الذي يحمل القيمة $-4$؟
+    \item احسب قيمة التعبير: \textenglish{mat[0, mat.GetLength(1) - 1] + mat[mat.GetLength(0) - 1, 1]}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textenglish{mat.GetLength(0)} تساوي $3$ (عدد الصفوف)، و \textenglish{mat.GetLength(1)} تساوي $5$ (عدد الأعمدة)، و \textenglish{mat.Length} تساوي $15$ ($3 \times 5$).
+    \item \textenglish{mat[1, 3]} تساوي $15$، و \textenglish{mat[2, 0]} تساوي $5$.
+    \item تقع القيمة $-4$ في الصفّ $1$ والعمود $2$، أي عند المؤشر \textenglish{[1, 2]}.
+    \item \textenglish{mat[0, 4] + mat[2, 1]} تساوي $2 + 8 = 10$.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item بفرض تعريف المصفوفة المستطيلة \textenglish{int[,] grid = new int[3, 6];}، كلّ مقطع ممّا يلي يحوي خطأً (في التجميع أو في زمن التشغيل). حدّد الخطأ واشرح سببه واكتب التصويب:
+\begin{enumerate}
+    \item
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int r = 0; r < grid.Length; r++)
+{
+    grid[r, 0] = 1;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;
+for (int r = 0; r < grid.GetLength(1); r++)
+{
+    for (int c = 0; c < grid.GetLength(0); c++)
+    {
+        sum += grid[r, c];
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Console.WriteLine(grid[1][4]);
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textbf{خطأ في زمن التشغيل:} قيمة \textenglish{grid.Length} هي $18$ بينما الصفوف القانونية هي $0..2$ فقط، فينهار البرنامج عند $r = 3$. التصويب: \textenglish{r < grid.GetLength(0)}.
+    \item \textbf{خطأ في زمن التشغيل:} تَمّ تبديل \textenglish{GetLength(0)} و \textenglish{GetLength(1)}؛ فحلقة الصفوف تحاول الوصول إلى $r = 3$ (لأنّ عدد الأعمدة $6$) فينهار البرنامج عند \textenglish{grid[3, 0]}. التصويب: وضع \textenglish{GetLength(0)} لحلقة $r$ و \textenglish{GetLength(1)} لحلقة $c$.
+    \item \textbf{خطأ في التجميع:} في المصفوفة المستطيلة \textenglish{int[,]} يُوصَل للحدّ بفاصلة داخل قوس واحد وليس بقوسين منفصلين. التصويب: \textenglish{Console.WriteLine(grid[1, 4]);}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع المقطع التالي وارسم جدول المصفوفة $m$ بأبعاده وقيم جميع حدوده بعد انتهاء التنفيذ:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int[,] m = new int[3, 4];
+for (int r = 0; r < m.GetLength(0); r++)
+{
+    for (int c = 0; c < m.GetLength(1); c++)
+    {
+        if (r == c)
+        {
+            m[r, c] = 10;
+        }
+        else if (r < c)
+        {
+            m[r, c] = r + c;
+        }
+        else
+        {
+            m[r, c] = m[r - 1, c] - 2;
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+تُملأ المصفوفة صفًّا صفًّا ($r = 0$ ثمّ $1$ ثمّ $2$):
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c|C{1.2cm}|C{1.2cm}|C{1.2cm}|C{1.2cm}|}
+\multicolumn{1}{c}{} & \multicolumn{1}{c}{\small\textbf{c=0}} & \multicolumn{1}{c}{\small\textbf{c=1}} & \multicolumn{1}{c}{\small\textbf{c=2}} & \multicolumn{1}{c}{\small\textbf{c=3}} \\ \cline{2-5}
+\small\textbf{r=0} & 10 & 1 & 2 & 3 \\ \cline{2-5}
+\small\textbf{r=1} & 8 & 10 & 3 & 4 \\ \cline{2-5}
+\small\textbf{r=2} & 6 & 8 & 10 & 5 \\ \cline{2-5}
+\end{tabular}
+\end{english}
+\end{center}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item معطاة العملية الخارجية التالية:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int MysteryCols(int[,] mat)
+{
+    int count = 0;
+    for (int c = 0; c < mat.GetLength(1); c++)
+    {
+        bool ok = true;
+        for (int r = 1; r < mat.GetLength(0); r++)
+        {
+            if (mat[r, c] <= mat[r - 1, c])
+            {
+                ok = false;
+            }
+        }
+        if (ok)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ما هي القيمة التي تعيدها \textenglish{MysteryCols(mat)} عند تفعيلها على المصفوفة \textenglish{mat} المرسومة في السؤال $1$؟ وضّح نتيجة فحص كلّ عمود.
+    \item صِف بجملة واضحة \textbf{هدف العملية} بشكل عام.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item نفحص كلّ عمود من الأعلى إلى الأسفل في مصفوفة السؤال $1$:
+    \begin{itemize}[nosep]
+        \item العمود $0$ ($4, 9, 5$): $5 \le 9$ $\leftarrow$ \textenglish{false}.
+        \item العمود $1$ ($11, 3, 8$): $3 \le 11$ $\leftarrow$ \textenglish{false}.
+        \item العمود $2$ ($0, -4, 12$): $-4 \le 0$ $\leftarrow$ \textenglish{false}.
+        \item العمود $3$ ($7, 15, 1$): $1 \le 15$ $\leftarrow$ \textenglish{false}.
+        \item العمود $4$ ($2, 6, 10$): $6 > 2$ و $10 > 6$ $\leftarrow$ \textenglish{true}.
+    \end{itemize}
+    تعيد العملية القيمة $1$.
+    \item \textbf{هدف العملية:} إحصاء وإرجاع عدد الأعمدة المرتّبة تصاعديًّا بحدّة من الأعلى إلى الأسفل في المصفوفة.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع العملية التالية التي تعدّل مصفوفة ثنائية البعد موضعيًّا، واكتب حالة المصفوفة \textenglish{int[,] a = \{ \{1, 2, 3, 4\}, \{5, 6, 7, 8\} \};} بعد استدعاء \textenglish{Transform(a)}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static void Transform(int[,] mat)
+{
+    int rows = mat.GetLength(0);
+    int cols = mat.GetLength(1);
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols / 2; c++)
+        {
+            int temp = mat[r, c];
+            mat[r, c] = mat[r, cols - 1 - c];
+            mat[r, cols - 1 - c] = temp;
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+تعكس العملية ترتيب حدود كلّ صفّ أفقيًّا في مكانه:
+\begin{itemize}[nosep]
+    \item الصفّ $0$ يصبح: \textenglish{\{4, 3, 2, 1\}}.
+    \item الصفّ $1$ يصبح: \textenglish{\{8, 7, 6, 5\}}.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أكمل الأجزاء الأربعة الناقصة في العملية \textenglish{MaxOnSecondaryDiag} التي تتلقى مصفوفة مربّعة غير فارغة \textenglish{mat} بحجم $n \times n$، وتعيد أكبر قيمة واقعة على \textbf{قطرها الثانوي} باستخدام حلقة واحدة فقط:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int MaxOnSecondaryDiag(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    int maxVal = mat[0, ____________ ];        // (1)
+    for (int i = 1; i < ____ ; i++)            // (2)
+    {
+        int curr = mat[i, ______________ ];    // (3)
+        if ( ________________ )                // (4)
+        {
+            maxVal = curr;
+        }
+    }
+    return maxVal;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item الفراغ ($1$): \textenglish{n - 1}
+    \item الفراغ ($2$): \textenglish{\texttt{n}}
+    \item الفراغ ($3$): \textenglish{n - 1 - i}
+    \item الفراغ ($4$): \textenglish{curr > maxVal}
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{الأفكار الأساسية — مسح الصفوف، الأعمدة، الأقطار، والنوافذ المتدرّج}
+% =============================================================================
+
+\subsection{الفكرة الأولى: عمليات على صفّ وعمود واحد ومسح المصفوفة كاملةً}
+
+\begin{chapterExs}[resume]
+
+\item اكتب العمليتين الخارجيتين التاليتين لطباعة صفّ محدّد أو عمود محدّد من مصفوفة أعداد صحيحة ثنائية البعد \textenglish{mat}:
+\begin{enumerate}
+    \item عملية باسم \textenglish{PrintRow} من نمط \textenglish{void} تتلقى \textenglish{mat} ومؤشر صفّ سليم $r$، وتطبع جميع حدود الصفّ $r$ في سطر واحد مفصولةً بمسافات، ثمّ تنزل سطرًا في النهاية.
+    \item عملية باسم \textenglish{PrintCol} من نمط \textenglish{void} تتلقى \textenglish{mat} ومؤشر عمود سليم $c$، وتطبع حدود العمود $c$ من الأعلى إلى الأسفل (كلّ حدّ في سطر منفصل).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintRow(int[,] mat, int r)
+{
+    for (int c = 0; c < mat.GetLength(1); c++)
+    {
+        Console.Write(mat[r, c] + " ");
+    }
+    Console.WriteLine();
+}
+
+public static void PrintCol(int[,] mat, int c)
+{
+    for (int r = 0; r < mat.GetLength(0); r++)
+    {
+        Console.WriteLine(mat[r, c]);
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item نريد حساب مجموع صفّ واحد ثمّ تعميمه على جميع صفوف المصفوفة:
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{RowSum} تتلقى مصفوفة أعداد صحيحة ثنائية البعد \textenglish{mat} ومؤشر صفّ سليم $r$، وتعيد مجموع حدود الصفّ $r$.
+    \item اكتب عملية خارجية باسم \textenglish{AllRowSums} تتلقى المصفوفة \textenglish{mat}، وتستعين بالعملية \textenglish{RowSum} لتبني وتعيد \textbf{مصفوفة أحادية البعد} من نمط \textenglish{int[]}، يحوي كلّ حدّ في المؤشر $r$ منها مجموع حدود الصفّ $r$.
+\end{enumerate}
+\ifdetailed
+\begin{boxExample}
+للمصفوفة \textenglish{\{ \{ 2, 5, 1 \}, \{ 10, 0, 4 \} \}} (صفّان و $3$ أعمدة)، تعيد \textenglish{AllRowSums} المصفوفة أحادية البعد \textenglish{\{ 8, 14 \}}.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int RowSum(int[,] mat, int r)
+{
+    int sum = 0;
+    for (int c = 0; c < mat.GetLength(1); c++)
+    {
+        sum += mat[r, c];
+    }
+    return sum;
+}
+
+public static int[] AllRowSums(int[,] mat)
+{
+    int rows = mat.GetLength(0);
+    int[] sums = new int[rows];
+    for (int r = 0; r < rows; r++)
+    {
+        sums[r] = RowSum(mat, r);
+    }
+    return sums;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item نريد إيجاد القمّة في عمود واحد ثمّ تحديد العمود صاحب أعلى قمّة في المصفوفة:
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{ColMax} تتلقى مصفوفة أعداد صحيحة غير فارغة \textenglish{mat} ومؤشر عمود سليم $c$، وتعيد أكبر قيمة في العمود $c$.
+    \item اكتب عملية خارجية باسم \textenglish{BestColumnIndex} تتلقى المصفوفة \textenglish{mat}، وتستعين بالعملية \textenglish{ColMax} لتعيد \textbf{مؤشر العمود} الذي يحتوي على أكبر قيمة في المصفوفة بأكملها.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int ColMax(int[,] mat, int c)
+{
+    int maxVal = mat[0, c];
+    for (int r = 1; r < mat.GetLength(0); r++)
+    {
+        if (mat[r, c] > maxVal)
+        {
+            maxVal = mat[r, c];
+        }
+    }
+    return maxVal;
+}
+
+public static int BestColumnIndex(int[,] mat)
+{
+    int bestCol = 0;
+    int bestVal = ColMax(mat, 0);
+    for (int c = 1; c < mat.GetLength(1); c++)
+    {
+        int currMax = ColMax(mat, c);
+        if (currMax > bestVal)
+        {
+            bestVal = currMax;
+            bestCol = c;
+        }
+    }
+    return bestCol;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item نريد فحص وجود صفّ جميع حدوده موجبة باستعمال التفكيك المعياري:
+\begin{enumerate}
+    \item اكتب عملية مساعدة بوليانية باسم \textenglish{IsAllPositiveRow} تتلقى مصفوفة أعداد صحيحة ثنائية البعد \textenglish{mat} ومؤشر صفّ سليم $r$، وتعيد \textenglish{true} إذا كانت \textbf{جميع} حدود الصفّ $r$ أكبر تمامًا من $0$، وإلّا تعيد \textenglish{false}.
+    \item اكتب عملية خارجية بوليانية باسم \textenglish{HasAllPositiveRow} تتلقى المصفوفة \textenglish{mat}، وتستدعي \textenglish{IsAllPositiveRow} لتعيد \textenglish{true} إذا وُجد في المصفوفة صفّ واحد على الأقلّ جميع حدوده موجبة تمامًا، وإلّا تعيد \textenglish{false}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsAllPositiveRow(int[,] mat, int r)
+{
+    for (int c = 0; c < mat.GetLength(1); c++)
+    {
+        if (mat[r, c] <= 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+public static bool HasAllPositiveRow(int[,] mat)
+{
+    for (int r = 0; r < mat.GetLength(0); r++)
+    {
+        if (IsAllPositiveRow(mat, r))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الثانية: المصفوفة المربّعة، الأقطار، التماثل، والمثلّثان العلوي والسفلي}
+
+\begin{chapterExs}[resume]
+
+\item في مصفوفة مربّعة \textenglish{mat} بحجم $n \times n$:
+\begin{enumerate}
+    \item اكتب عملية خارجية بوليانية باسم \textenglish{EqualDiagonalsSum} تعيد \textenglish{true} إذا كان مجموع حدود القطر الرئيسي يساوي مجموع حدود القطر الثانوي، وإلّا تعيد \textenglish{false}.
+    \item اكتب عملية خارجية باسم \textenglish{SwapDiagonals} من نمط \textenglish{void} تبدّل في كلّ صفّ $i$ الحدّ الواقع على القطر الرئيسي مع الحدّ الواقع على القطر الثانوي في نفس الصفّ.
+\end{enumerate}
+\ifdetailed
+\begin{boxExample}
+في المصفوفة \textenglish{\{ \{ 1, 2, 9 \}, \{ 4, 5, 6 \}, \{ 7, 8, 3 \} \}}: مجموع القطر الرئيسي $1 + 5 + 3 = 9$ ومجموع الثانوي $9 + 5 + 7 = 21$ (فتعيد \textenglish{EqualDiagonalsSum} القيمة \textenglish{false})، وبعد \textenglish{SwapDiagonals} يصبح الصفّ الأوّل \textenglish{\{ 9, 2, 1 \}} والصفّ الأخير \textenglish{\{ 3, 8, 7 \}}.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool EqualDiagonalsSum(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    int mainSum = 0;
+    int secSum = 0;
+    for (int i = 0; i < n; i++)
+    {
+        mainSum += mat[i, i];
+        secSum += mat[i, n - 1 - i];
+    }
+    return mainSum == secSum;
+}
+
+public static void SwapDiagonals(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    for (int i = 0; i < n; i++)
+    {
+        int temp = mat[i, i];
+        mat[i, i] = mat[i, n - 1 - i];
+        mat[i, n - 1 - i] = temp;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تُسمّى المصفوفة المربّعة \textenglish{mat} بحجم $n \times n$ \textbf{«متماثلة حول قطرها الرئيسي»} إذا تحقّق لكلّ صفّ $r$ وعمود $c$ أنّ \textenglish{mat[r, c] == mat[c, r]}. اكتب عملية خارجية بوليانية باسم \textenglish{IsSymmetric} تتلقى مصفوفة مربّعة \textenglish{mat} وتعيد \textenglish{true} إذا كانت متماثلة حول قطرها الرئيسي، وإلّا تعيد \textenglish{false} (امسح المثلّث العلوي فقط دون تكرار الفحص لنفس الزوج مرّتين!).
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsSymmetric(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    for (int r = 0; r < n; r++)
+    {
+        for (int c = r + 1; c < n; c++)
+        {
+            if (mat[r, c] != mat[c, r])
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item في مصفوفة مربّعة \textenglish{mat} بحجم $n \times n$:
+\begin{enumerate}
+    \item تُسمّى المصفوفة \textbf{«مثلّثية علوية»} إذا كانت جميع الحدود الواقعة \textbf{تحت القطر الرئيسي} ($r > c$) تساوي $0$. اكتب عملية خارجية بوليانية باسم \textenglish{IsUpperTriangular} تفحص ذلك.
+    \item اكتب عملية خارجية باسم \textenglish{TrianglesDiff} تعيد حاصل طرح مجموع الحدود الواقعة \textbf{تحت} القطر الرئيسي ($r > c$) من مجموع الحدود الواقعة \textbf{فوق} القطر الرئيسي ($c > r$).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsUpperTriangular(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    for (int r = 1; r < n; r++)
+    {
+        for (int c = 0; c < r; c++)
+        {
+            if (mat[r, c] != 0)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+public static int TrianglesDiff(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    int upperSum = 0;
+    int lowerSum = 0;
+    for (int r = 0; r < n; r++)
+    {
+        for (int c = 0; c < n; c++)
+        {
+            if (c > r)
+            {
+                upperSum += mat[r, c];
+            }
+            else if (r > c)
+            {
+                lowerSum += mat[r, c];
+            }
+        }
+    }
+    return upperSum - lowerSum;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية خارجية باسم \textenglish{TransposeInPlace} من نمط \textenglish{void} تتلقى مصفوفة مربّعة \textenglish{mat} بحجم $n \times n$، وتقلب صفوفها إلى أعمدة موضعيًّا (يصبح الصفّ $0$ هو العمود $0$، والصفّ $1$ هو العمود $1$، وهكذا) دون إنشاء مصفوفة إضافية، ثمّ اشرح في جملة واحدة لماذا يجب أن تبدأ الحلقة الداخلية من $c = r + 1$ وليس من $c = 0$.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+لو بدأت الحلقة الداخلية من $c = 0$ فستبدّل كلّ زوج \textenglish{mat[r, c]} و \textenglish{mat[c, r]} \textbf{مرّتين}، فترجع المصفوفة إلى حالتها الأصلية دون تغيير!
+\begin{english}
+\begin{minted}{csharp}
+public static void TransposeInPlace(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    for (int r = 0; r < n; r++)
+    {
+        for (int c = r + 1; c < n; c++)
+        {
+            int temp = mat[r, c];
+            mat[r, c] = mat[c, r];
+            mat[c, r] = temp;
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{\texorpdfstring{الفكرة الثالثة: الإطار الخارجي، الجوار المباشر، والنوافذ الفرعية $2 \times 2$}{الفكرة الثالثة: الإطار الخارجي، الجوار المباشر، والنوافذ الفرعية 2 x 2}}
+
+\begin{chapterExs}[resume]
+
+\item اكتب عملية خارجية بوليانية باسم \textenglish{IsBorderHeavier} تتلقى مصفوفة أعداد صحيحة ثنائية البعد \textenglish{mat} (بفرض أنّ عدد صفوفها $3$ على الأقلّ وعدد أعمدتها $3$ على الأقلّ)، وتعيد \textenglish{true} إذا كان مجموع حدود \textbf{الإطار الخارجي} للمصفوفة أكبر تمامًا من مجموع \textbf{الحدود الداخلية}، وإلّا تعيد \textenglish{false}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsBorderHeavier(int[,] mat)
+{
+    int rows = mat.GetLength(0);
+    int cols = mat.GetLength(1);
+    int borderSum = 0;
+    int innerSum = 0;
+
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            if (r == 0 || r == rows - 1 || c == 0 || c == cols - 1)
+            {
+                borderSum += mat[r, c];
+            }
+            else
+            {
+                innerSum += mat[r, c];
+            }
+        }
+    }
+    return borderSum > innerSum;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يُسمّى الحدّ الداخلي \textenglish{mat[r, c]} ($0 < r < \text{rows} - 1$ و $0 < c < \text{cols} - 1$) \textbf{«قمّة داخلية»} إذا كانت قيمته أكبر تمامًا من قيم جميع جيرانه الأربعة المباشرين (أعلى، أسفل، يسار، يمين).
+\begin{enumerate}
+    \item اكتب عملية مساعدة بوليانية باسم \textenglish{IsInnerPeak} تتلقى المصفوفة \textenglish{mat} ومؤشري حدّ داخلي $r$ و $c$، وتعيد \textenglish{true} إذا كان الحدّ قمّة داخلية، وإلّا تعيد \textenglish{false}.
+    \item اكتب عملية خارجية باسم \textenglish{CountInnerPeaks} تتلقى المصفوفة \textenglish{mat}، وتستعين بالعملية \textenglish{IsInnerPeak} لتعيد عدد القمم الداخلية في المصفوفة.
+\end{enumerate}
+\ifdetailed
+\begin{boxExample}
+في المصفوفة \textenglish{\{ \{ 1, 2, 1 \}, \{ 3, 9, 4 \}, \{ 0, 5, 2 \} \}} الحدّ الداخلي الوحيد هو \textenglish{mat[1, 1] = 9} وهو أكبر من جيرانه الأربعة ($2, 5, 3, 4$)، فتعيد \textenglish{CountInnerPeaks} القيمة $1$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsInnerPeak(int[,] mat, int r, int c)
+{
+    int val = mat[r, c];
+    return val > mat[r - 1, c] &&
+           val > mat[r + 1, c] &&
+           val > mat[r, c - 1] &&
+           val > mat[r, c + 1];
+}
+
+public static int CountInnerPeaks(int[,] mat)
+{
+    int count = 0;
+    for (int r = 1; r < mat.GetLength(0) - 1; r++)
+    {
+        for (int c = 1; c < mat.GetLength(1) - 1; c++)
+        {
+            if (IsInnerPeak(mat, r, c))
+            {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تُسمّى النافذة الفرعية بحجم $2 \times 2$ التي تقع زاويتها العليا اليسرى عند \textenglish{[r, c]} \textbf{«نافذة متوازنة»} إذا تساوى فيها مجموع حدَّي قطرها الأوّل مع مجموع حدَّي قطرها الثاني (\textenglish{mat[r, c] + mat[r + 1, c + 1] == mat[r, c + 1] + mat[r + 1, c]}).
+\begin{enumerate}
+    \item اكتب عملية مساعدة بوليانية باسم \textenglish{IsBalanced2x2} تتلقى المصفوفة \textenglish{mat} ومؤشري الزاوية العليا اليسرى $r$ و $c$، وتفحص هل النافذة $2 \times 2$ متوازنة.
+    \item اكتب عملية خارجية باسم \textenglish{CountBalanced2x2} تتلقى المصفوفة \textenglish{mat}، وتستعين بالعملية \textenglish{IsBalanced2x2} لتعيد عدد النوافذ الفرعية $2 \times 2$ المتوازنة داخل \textenglish{mat}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsBalanced2x2(int[,] mat, int r, int c)
+{
+    int diag1 = mat[r, c] + mat[r + 1, c + 1];
+    int diag2 = mat[r, c + 1] + mat[r + 1, c];
+    return diag1 == diag2;
+}
+
+public static int CountBalanced2x2(int[,] mat)
+{
+    int count = 0;
+    for (int r = 0; r <= mat.GetLength(0) - 2; r++)
+    {
+        for (int c = 0; c <= mat.GetLength(1) - 2; c++)
+        {
+            if (IsBalanced2x2(mat, r, c))
+            {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{أفكار عامّة وأسئلة بمستوى البجروت}
+% =============================================================================
+
+\begin{chapterExs}[resume]
+
+\item \bagrutTag{بمستوى البجروت} تُسمّى المصفوفة المربّعة \textenglish{mat} بحجم $n \times n$ ($n \ge 2$) \textbf{«مربّعًا سحريًّا»} إذا تحقّق فيها الشرطان التاليان معًا:
+\begin{itemize}[nosep]
+    \item تحوي كلّ عدد صحيح من المجال $1..n^2$ مرّةً واحدةً بالضبط (بدون تكرار وبدون قيم خارج المجال).
+    \item يتساوى فيها مجموع كلّ صفّ، ومجموع كلّ عمود، ومجموع القطر الرئيسي، ومجموع القطر الثانوي.
+\end{itemize}
+\begin{enumerate}
+    \item اكتب عمليتين مساعدتين: \textenglish{RowSum(int[,] mat, int r)} لإرجاع مجموع الصفّ $r$، و \textenglish{ColSum(int[,] mat, int c)} لإرجاع مجموع العمود $c$.
+    \item اكتب عملية مساعدة بوليانية باسم \textenglish{HasAll1ToN2} تتلقى المصفوفة المربّعة \textenglish{mat}، وتستعين بمصفوفة ظهور منطقية \textenglish{bool[]} للتحقّق من ظهور كلّ عدد في المجال $1..n^2$ مرّةً واحدةً بالضبط.
+    \item اكتب عملية خارجية بوليانية باسم \textenglish{IsMagicSquare} توظّف العمليات من البندين السابقين لتعيد \textenglish{true} إذا كانت \textenglish{mat} مربّعًا سحريًّا، وإلّا تعيد \textenglish{false}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— الجزء الأوّل: البندان المساعدان $1$ و $2$]
+\begin{english}
+\begin{minted}{csharp}
+public static int RowSum(int[,] mat, int r)
+{
+    int sum = 0;
+    for (int c = 0; c < mat.GetLength(1); c++)
+    {
+        sum += mat[r, c];
+    }
+    return sum;
+}
+
+public static int ColSum(int[,] mat, int c)
+{
+    int sum = 0;
+    for (int r = 0; r < mat.GetLength(0); r++)
+    {
+        sum += mat[r, c];
+    }
+    return sum;
+}
+
+public static bool HasAll1ToN2(int[,] mat)
+{
+    int n = mat.GetLength(0);
+    int maxVal = n * n;
+    bool[] seen = new bool[maxVal + 1];
+
+    for (int r = 0; r < n; r++)
+    {
+        for (int c = 0; c < n; c++)
+        {
+            int val = mat[r, c];
+            if (val < 1 || val > maxVal || seen[val])
+            {
+                return false;
+            }
+            seen[val] = true;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+
+\filbreak
+
+\begin{boxSolution}[— الجزء الثاني: البند $3$ (فحص المربّع السحري كاملاً)]
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsMagicSquare(int[,] mat)
+{
+    if (!HasAll1ToN2(mat))
+    {
+        return false;
+    }
+
+    int n = mat.GetLength(0);
+    int target = RowSum(mat, 0);
+
+    for (int i = 0; i < n; i++)
+    {
+        if (RowSum(mat, i) != target || ColSum(mat, i) != target)
+        {
+            return false;
+        }
+    }
+
+    int mainDiag = 0;
+    int secDiag = 0;
+    for (int i = 0; i < n; i++)
+    {
+        mainDiag += mat[i, i];
+        secDiag += mat[i, n - 1 - i];
+    }
+
+    return mainDiag == target && secDiag == target;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} يُسمّى الحدّ \textenglish{mat[r, c]} في مصفوفة أعداد صحيحة ثنائية البعد غير فارغة \textbf{«نقطة سرج»} إذا كان أصغر من أو يساوي جميع حدود صفّه $r$، وفي الوقت نفسه أكبر من أو يساوي جميع حدود عموده $c$.
+\begin{enumerate}
+    \item اكتب عملية مساعدة باسم \textenglish{RowMin} تتلقى \textenglish{mat} ورقم صفّ $r$ وتعيد أصغر قيمة في الصفّ $r$، وعملية مساعدة باسم \textenglish{ColMax} تتلقى \textenglish{mat} ورقم عمود $c$ وتعيد أكبر قيمة في العمود $c$.
+    \item اكتب عملية خارجية بوليانية باسم \textenglish{IsSaddlePoint} تتلقى \textenglish{mat} والمؤشرين $r$ و $c$، وتستعين بالعمليتين من البند الأوّل لتعيد \textenglish{true} إذا كان \textenglish{mat[r, c]} نقطة سرج، وإلّا تعيد \textenglish{false}.
+    \item اكتب عملية خارجية باسم \textenglish{PrintSaddlePoints} من نمط \textenglish{void} تمسح المصفوفة وتطبع مؤشرات وقيم جميع نقاط السرج الموجودة فيها، وإذا لم توجد أيّ نقطة سرج تطبع \textenglish{"None"}.
+\end{enumerate}
+\ifdetailed
+\begin{boxExample}
+في المصفوفة \textenglish{\{ \{9, 8, 7\}, \{5, 6, 5\}, \{1, 4, 2\} \}}، الحدّ \textenglish{mat[0, 2]} الذي قيمته $7$ هو نقطة سرج لأنّه الأصغر في الصفّ $0$ ($7 \le 9, 8, 7$) والأكبر في العمود $2$ ($7 \ge 7, 5, 2$).
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int RowMin(int[,] mat, int r)
+{
+    int minVal = mat[r, 0];
+    for (int c = 1; c < mat.GetLength(1); c++)
+    {
+        if (mat[r, c] < minVal)
+        {
+            minVal = mat[r, c];
+        }
+    }
+    return minVal;
+}
+
+public static int ColMax(int[,] mat, int c)
+{
+    int maxVal = mat[0, c];
+    for (int r = 1; r < mat.GetLength(0); r++)
+    {
+        if (mat[r, c] > maxVal)
+        {
+            maxVal = mat[r, c];
+        }
+    }
+    return maxVal;
+}
+
+public static bool IsSaddlePoint(int[,] mat, int r, int c)
+{
+    int val = mat[r, c];
+    return val == RowMin(mat, r) && val == ColMax(mat, c);
+}
+
+public static void PrintSaddlePoints(int[,] mat)
+{
+    bool found = false;
+    for (int r = 0; r < mat.GetLength(0); r++)
+    {
+        for (int c = 0; c < mat.GetLength(1); c++)
+        {
+            if (IsSaddlePoint(mat, r, c))
+            {
+                Console.WriteLine("[" + r + ", " + c + "] = " + mat[r, c]);
+                found = true;
+            }
+        }
+    }
+    if (!found)
+    {
+        Console.WriteLine("None");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} في مصفوفة مربّعة \textenglish{mat} بحجم $n \times n$ ($n \ge 2$)، تقسَّم المصفوفة إلى \textbf{إطارات مربّعة متداخلة} حول المركز: الإطار رقم $0$ هو الإطار الخارجي، وبصورة عامّة يمتدّ الإطار رقم $k$ ($0 \le k \le (n - 1) / 2$) بين المؤشر الأدنى $\text{low} = k$ والمؤشر الأعلى $\text{high} = n - 1 - k$ صفوفًا وأعمدةً.
+\begin{enumerate}
+    \item اكتب عملية خارجية بوليانية باسم \textenglish{EqualFrameCorners} تتلقى مصفوفة مربّعة \textenglish{mat} ورقم إطار سليم $k$، وتعيد \textenglish{true} إذا كانت الحدود الأربعة الواقعة في \textbf{زوايا الإطار $k$} متساوية في القيمة، وإلّا تعيد \textenglish{false} (ملاحظة: إذا كان $\text{low} == \text{high}$ في مركز مصفوفة فردية البعد، فالإطار مكوّن من حدّ واحد فقط ويعيد \textenglish{true}).
+    \item اكتب عملية خارجية باسم \textenglish{FramePerimeterSum} تتلقى \textenglish{mat} ورقم إطار سليم $k$، وتعيد مجموع جميع الحدود الواقعة على محيط الإطار $k$ \textbf{دون تكرار جمع الزوايا}.
+    \item تُسمّى المصفوفة المربّعة \textbf{«مصفوفة إطارات متناسقة»} إذا كانت زوايا كلّ إطار فيها متساوية، وكان مجموع محيط كلّ إطار خارجي أكبر تمامًا من مجموع محيط الإطار الذي يليه مباشرةً نحو الداخل. اكتب عملية خارجية بوليانية باسم \textenglish{IsHarmoniousFrames} تفحص ذلك بالاعتماد على البندين السابقين.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool EqualFrameCorners(int[,] mat, int k)
+{
+    int low = k;
+    int high = mat.GetLength(0) - 1 - k;
+    int corner = mat[low, low];
+    return mat[low, high] == corner &&
+           mat[high, low] == corner &&
+           mat[high, high] == corner;
+}
+
+public static int FramePerimeterSum(int[,] mat, int k)
+{
+    int low = k;
+    int high = mat.GetLength(0) - 1 - k;
+    if (low == high)
+    {
+        return mat[low, low];
+    }
+
+    int sum = 0;
+    for (int c = low; c <= high; c++)
+    {
+        sum += mat[low, c] + mat[high, c];
+    }
+    for (int r = low + 1; r <= high - 1; r++)
+    {
+        sum += mat[r, low] + mat[r, high];
+    }
+    return sum;
+}
+
+public static bool IsHarmoniousFrames(int[,] mat)
+{
+    int lastFrame = (mat.GetLength(0) - 1) / 2;
+    for (int k = 0; k <= lastFrame; k++)
+    {
+        if (!EqualFrameCorners(mat, k))
+        {
+            return false;
+        }
+        if (k < lastFrame && FramePerimeterSum(mat, k) <= FramePerimeterSum(mat, k + 1))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} نريد تحديد المنطقة المربّعة الفرعية بحجم $k \times k$ صاحبة المجموع الأكبر داخل مصفوفة أعداد صحيحة ثنائية البعد \textenglish{mat} (قد تحوي أعدادًا موجبة وأعدادًا سالبة، وبفرض $1 \le k \le \text{mat.GetLength(0)}$ و $1 \le k \le \text{mat.GetLength(1)}$).
+\begin{enumerate}
+    \item اكتب عملية مساعدة باسم \textenglish{WindowSum} تتلقى المصفوفة \textenglish{mat}، ومؤشري الزاوية العليا اليسرى \textenglish{r0} و \textenglish{c0}، وطول الضلع $k$، وتعيد مجموع جميع الحدود الواقعة داخل النافذة الفرعية $k \times k$ التي تبدأ عند \textenglish{[r0, c0]}.
+    \item اكتب عملية خارجية باسم \textenglish{MaxWindowSum} تتلقى \textenglish{mat} وطول الضلع $k$، وتستعين بالعملية \textenglish{WindowSum} لتعيد \textbf{أكبر مجموع ممكن} لنافذة فرعية بحجم $k \times k$ داخل المصفوفة (انتبه لتهيئة المتغير الأقصى بحيث تعمل العملية بسلامة حتّى لو كانت جميع الحدود سالبة!).
+    \item اكتب عملية خارجية باسم \textenglish{ExtractBestWindow} تتلقى \textenglish{mat} وطول الضلع $k$، وتبني وتعيد مصفوفة جديدة بحجم $k \times k$ تنسخ إليها حدود النافذة الفرعية صاحبة أكبر مجموع.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int WindowSum(int[,] mat, int r0, int c0, int k)
+{
+    int sum = 0;
+    for (int r = r0; r < r0 + k; r++)
+    {
+        for (int c = c0; c < c0 + k; c++)
+        {
+            sum += mat[r, c];
+        }
+    }
+    return sum;
+}
+
+public static int MaxWindowSum(int[,] mat, int k)
+{
+    int maxSum = WindowSum(mat, 0, 0, k);
+    for (int r0 = 0; r0 <= mat.GetLength(0) - k; r0++)
+    {
+        for (int c0 = 0; c0 <= mat.GetLength(1) - k; c0++)
+        {
+            int curr = WindowSum(mat, r0, c0, k);
+            if (curr > maxSum)
+            {
+                maxSum = curr;
+            }
+        }
+    }
+    return maxSum;
+}
+
+public static int[,] ExtractBestWindow(int[,] mat, int k)
+{
+    int bestR = 0;
+    int bestC = 0;
+    int maxSum = WindowSum(mat, 0, 0, k);
+
+    for (int r0 = 0; r0 <= mat.GetLength(0) - k; r0++)
+    {
+        for (int c0 = 0; c0 <= mat.GetLength(1) - k; c0++)
+        {
+            int curr = WindowSum(mat, r0, c0, k);
+            if (curr > maxSum)
+            {
+                maxSum = curr;
+                bestR = r0;
+                bestC = c0;
+            }
+        }
+    }
+
+    int[,] bestWin = new int[k, k];
+    for (int i = 0; i < k; i++)
+    {
+        for (int j = 0; j < k; j++)
+        {
+            bestWin[i, j] = mat[bestR + i, bestC + j];
+        }
+    }
+    return bestWin;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} تُمثَّل مقاعد قاعة مسرح بمصفوفة ثنائية البعد \textenglish{seats} من نمط \textenglish{int[,]}، حيث تدلّ القيمة $0$ على مقعد شاغر، وتدلّ القيمة $1$ على مقعد محجوز.
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{FindContiguousFree} تتلقى مصفوفة المقاعد \textenglish{seats}، ومؤشر صفّ سليم $r$، وعدد أشخاص $m$ ($m \ge 1$). تبحث العملية في الصفّ $r$ من اليسار إلى اليمين عن أوّل سلسلة مكوّنة من \textbf{$m$ مقاعد شاغرة متجاورة}؛ فإذا وجدتها تعيد مؤشر العمود لأوّل مقعد من اليسار في تلك السلسلة، وإذا لم توجد في الصفّ $r$ تعيد $-1$.
+    \item اكتب عملية خارجية بوليانية باسم \textenglish{BookGroup} تتلقى \textenglish{seats} وعدد أشخاص $m$، فتبحث في صفوف القاعة بدءًا من الصفّ الأخير (\textenglish{rows - 1}) نزولاً حتّى الصفّ $0$ باستدعاء \textenglish{FindContiguousFree}؛ فإذا عثرت على صفّ يتّسع للمجموعة، تحجز المقاعد الـ $m$ المتجاورة (تغيّر قيمها إلى $1$) وتطبع مؤشر الصفّ ومؤشر عمود البداية وتعيد \textenglish{true}، وإذا تعذّر الحجز في جميع الصفوف تعيد \textenglish{false}.
+    \item اكتب عملية خارجية باسم \textenglish{CountFreePerRow} تتلقى \textenglish{seats}، وتبني وتعيد مصفوفة أحادية البعد يحوي كلّ حدّ في المؤشر $r$ منها عدد المقاعد الشاغرة الكلّي في الصفّ $r$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int FindContiguousFree(int[,] seats, int r, int m)
+{
+    int streak = 0;
+    for (int c = 0; c < seats.GetLength(1); c++)
+    {
+        if (seats[r, c] == 0)
+        {
+            streak++;
+            if (streak == m)
+            {
+                return c - m + 1;
+            }
+        }
+        else
+        {
+            streak = 0;
+        }
+    }
+    return -1;
+}
+
+public static bool BookGroup(int[,] seats, int m)
+{
+    for (int r = seats.GetLength(0) - 1; r >= 0; r--)
+    {
+        int startCol = FindContiguousFree(seats, r, m);
+        if (startCol != -1)
+        {
+            for (int c = startCol; c < startCol + m; c++)
+            {
+                seats[r, c] = 1;
+            }
+            Console.WriteLine("Booked row " + r + " from col " + startCol);
+            return true;
+        }
+    }
+    return false;
+}
+
+public static int[] CountFreePerRow(int[,] seats)
+{
+    int rows = seats.GetLength(0);
+    int cols = seats.GetLength(1);
+    int[] freeCounts = new int[rows];
+
+    for (int r = 0; r < rows; r++)
+    {
+        int free = 0;
+        for (int c = 0; c < cols; c++)
+        {
+            if (seats[r, c] == 0)
+            {
+                free++;
+            }
+        }
+        freeCounts[r] = free;
+    }
+    return freeCounts;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
