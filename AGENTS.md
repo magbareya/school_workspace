@@ -109,7 +109,12 @@ Before finishing any task, verify that every item below holds. Each item links t
 - **Global `minted` look:** `\setminted{fontsize=\small, breaklines=true, vspace=2pt}` (in `\ifwhiteblack` mode only `vspace=2pt` is set, since that mode uses `\LARGE`). `vspace` is the gap above and below a code block.
 - **Compact `boxCode`:** the `simplecode` style sets `fontupper=\setstretch{0.95}, top=4pt, bottom=4pt, before skip=6pt, after skip=6pt`, so code boxes stay compact despite the global `onehalfspacing`.
 - **Compact global layout:** the preamble also sets compact padding/skips for all callout boxes (`\tcbset`), tight line spacing for every `minted` block (`\setstretch{0.95}`), compact `\titlespacing*` for section headings, a default `\setlist{topsep=4pt, partopsep=0pt, parsep=2pt, itemsep=4pt}` (an explicit `itemsep=...` on a list still wins), `\widowpenalty`/`\clubpenalty` of $10000$, and page margins of $2.4$cm (top/bottom) and $2.2$cm (left/right).
-- **Do NOT redefine any of the above** (`pycell`, `\setminted`, `\tcbset{...}`, `\setlist`, `\titlespacing`, geometry) in individual `.tex` files. Add a per-file override only when a specific document genuinely needs a different value.
+- **Shared print style (worksheets, exams, lesson notes and books look alike):** [`common_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/common_preamble.tex) holds one palette and one set of helpers for all printed documents (slides keep their own theme). It applies automatically: navy title and headings with a thin rule, light callout boxes with a coloured bar on the right, and code boxes with a navy bar on the left. In `\ifwhiteblack` mode everything turns black and white. These are also available in every worksheet and lesson note:
+  - **Given vs. Result tables:** the columns `G`/`g`/`e`, `O`/`o`, `U`/`u`, the dividers `I`/`J`, and `\inHead`, `\stepHead`, `\outHead`, `\inCode`, `\outCode`, `\resTrue`, `\resFalse`, `\resVal` (full table in [Section 9.6](#96-book-tables-proportional-widths-given-vs-output-visual-system--tablekeep)). Use them in new tracing and expression-evaluation tables.
+  - **Boxes for lesson notes:** `lessonGoals` (goals of the lesson), `gameHook` (a real-life or game opener), `ideaCard[...]` (a reusable solution template), `chapterSummary` (key points for the exam), and `\recallPrompt{...}` / `\recallCheck{...}` (a question before the lesson and its answer at the end). In exercises keep using the boxes of Section 4.
+  - **Badges:** `\bagrutTag{بمستوى البجروت}` and `\skillTag{...}` right after `\item`.
+  - **Page-break helpers:** `\tablekeep{n}` before a `longtable`, `\item\besidebox` before a `boxCode` that opens an item, `\bookjoinnext`, `\bookkeepsols{n}` ([Section 9.2](#92-dual-compilation-architecture-extbook--isbookmaster--build-rules)), and `boxCodeLong` for a rare listing longer than a page. A heading never stays alone at the bottom of a page. A long table starts on the current page if at least its first rows fit; a question with code **and** a table that must stay together gets `\tablekeep{n}` before its `\item`.
+- **Do NOT redefine any of the above** (the palette, `pycell`, `\setminted`, `\tcbset{...}`, `\setlist`, `\titlespacing`, geometry) in individual `.tex` files. Add a per-file override only when a specific document genuinely needs a different value.
 - **List Spacing (`itemsep`):**
   - When the questions in a section/list are **short** (1–2 lines each), use `\begin{enumerate}[itemsep=1em]` (or `[resume, itemsep=1em]`).
   - When the questions are **longer** (multi-line descriptions, sub-questions, or examples), use `\begin{enumerate}[itemsep=2em]` (or `[itemsep=2.2em]` in multi-stage booklets).
@@ -247,7 +252,7 @@ In high school CS and Bagrut exams, verb and noun choices convey exact technical
 
 ## 4. Semantic Callout Boxes (`tcolorbox`)
 
-All callout boxes are defined in [`tex_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/tex_preamble.tex) with colored borders and emoji icons. The optional argument is appended to the title; pass a leading dash for a subtitle (`\begin{boxNote}[- عنوان فرعي]`).
+All callout boxes are defined in [`common_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/common_preamble.tex) with a coloured side bar and emoji icons. The optional argument is appended to the title; pass a leading dash for a subtitle (`\begin{boxNote}[- عنوان فرعي]`).
 
 | Environment | Title / Icon | Primary Pedagogical Use |
 | :--- | :--- | :--- |
@@ -618,7 +623,7 @@ All textbooks in this repository (reference implementation: C# Basics textbook i
 - **Book Build Rule:**
   - Build the basics book with **`make basics_book`**. It builds the master book (regular, `_printable`, `_sols`) and every standalone chapter/appendix, rebuilds only what is out of date (it tracks the `\input`-ed chapters and the preambles), repeats `xelatex` until the table of contents and references stop changing, and runs the builds in parallel (`BOOK_JOBS=n` sets how many, default $6$). To build one file, name it: `make out/basics/book/ch05-loops_basics_sols.pdf`.
   - Parallel builds are safe there because every PDF has its own `minted` cache folder. The generic `out/%.pdf` rules share one `_minted/` folder and do not track `\input`-ed files, so **a new textbook needs its own `book_rule` lines in the [`Makefile`](file:///c:/dev/workspace/school_workspace/Makefile)** instead of the generic rules.
-- **Layout Helpers in `book_preamble.tex` (use them instead of manual `\vspace` / `\clearpage`):**
+- **Layout Helpers from `common_preamble.tex` (use them instead of manual `\vspace` / `\clearpage`):**
   - `\item\besidebox` — for an `\item` that starts directly with a `boxCode`, so the number sits beside the box.
   - `\bookjoinnext` — replaces the `\filbreak` between the last short questions of a section, so they do not end up alone on a nearly empty page (it still breaks normally in `_sols`).
   - `\bookkeepsols{n}` — in `_sols` only, moves the next block to a new page if fewer than `n` lines remain.
@@ -661,18 +666,18 @@ Every chapter (`ch01`..`chNN`) MUST follow the exact same five stations and sect
     \begin{boxAttention}[— ثلاثة أسئلة تكشف الفهم]
     \begin{boxSolution}[— الجزء الأوّل: تطبيق الفئة \textenglish{Point}]
     ```
-  - Book-specific boxes defined in `book_preamble.tex` (`chapterGoals`, `gameHook`, `chapterSummary`, and `ideaCard`) **already insert their own separator** (`~— ` or `: `). Pass their optional `[...]` title **WITHOUT** a leading dash:
+  - The boxes `chapterGoals`, `lessonGoals`, `gameHook`, `chapterSummary`, and `ideaCard` **already insert their own separator** (`~— ` or `: `). Pass their optional `[...]` title **WITHOUT** a leading dash:
     ```latex
     \begin{gameHook}[حافلة الأرقام: لكلّ كرسي رقمه]
     \begin{ideaCard}[دمج مصفوفتين مرتّبتين بثلاثة مؤشرات (\textenglish{MergeSorted})]
     ```
-- **RTL-Safe Inline Badges:** Always use `\bagrutTag{بمستوى البجروت}` and `\skillTag{...}` (implemented with `\mbox{\tikz[baseline=...]{...}}` in `book_preamble.tex`). Never define inline badges with `\newtcbox`, which leaks LTR direction into Arabic paragraphs.
+- **RTL-Safe Inline Badges:** Always use `\bagrutTag{بمستوى البجروت}` and `\skillTag{...}` (implemented with `\mbox{\tikz[baseline=...]{...}}` in `common_preamble.tex`). Never define inline badges with `\newtcbox`, which leaks LTR direction into Arabic paragraphs.
 - **PDF Bookmark Safety (`\texorpdfstring`):** Whenever math mode (`$N \times N$`, `$/$`, `$\%$`, `$=$`, `$1$`) appears inside `\chapter`, `\section`, `\subsection`, or `ideaCard[...]` titles, wrap the math expression in `\texorpdfstring{$N \times N$}{N x N}` so `hyperref` generates clean PDF bookmarks without `removing 'math shift'` warnings.
 
 ### 9.6. Book Tables: Proportional Widths, Given-vs-Output Visual System & `\tablekeep`
 1. **Proportional Column Sizing:** Distribute column widths according to actual text length — keep narrow columns (`1.2cm`–`2.2cm` or `0.12\textwidth`–`0.20\textwidth`) for short tokens, types, indices, or boolean results, giving the generous width to explanation or code columns.
 2. **Mandatory Visual Distinction Between Given/Input and Computed/Output Columns:**
-   In every table that maps **Givens / Inputs / Prompts / Conditions** (on the right in RTL) to **Computed Values / Outputs / Meanings / Target Code** (on the left in RTL) — including truth tables, expression-evaluation tables, trace tables, prompt-to-template tables, and concept-comparison tables — use the two-tone colour + B&W-print-safe system in [`book_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/book_preamble.tex):
+   In every table that maps **Givens / Inputs / Prompts / Conditions** (on the right in RTL) to **Computed Values / Outputs / Meanings / Target Code** (on the left in RTL) — including truth tables, expression-evaluation tables, trace tables, prompt-to-template tables, and concept-comparison tables — use the two-tone colour + B&W-print-safe system in [`common_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/common_preamble.tex):
 
    | Macro / Column | Role | Visual Appearance (Color & B&W Safe) |
    | :--- | :--- | :--- |
@@ -698,7 +703,7 @@ Every chapter (`ch01`..`chNN`) MUST follow the exact same five stations and sect
 ### 9.7. Unit-Keeping Pagination (`\filbreak`) & Mandatory Page-Layout Inspection
 - **Liberal `\filbreak` Between Cohesive Units:** Place `\filbreak` after every `\item` (outside `\fi`), between consecutive callout boxes, and before standalone tables or TikZ diagrams so related units stay together on one page.
 - **CRITICAL Rule — Put `\filbreak` Before Tall Boxes (`>18` lines) That Follow Subsection Prose:**
-  `book_preamble.tex` automatically injects `\filbreak\bookkeepwithnext{5.5\baselineskip}` before `\subsection`. If a `\subsection` starts with a 5–10 line paragraph or list followed immediately by a 25–35 line `ideaCard` or `boxCode` *without* `\filbreak` between the prose and the tall box, TeX glues all 35–45 lines into one indivisible block—pushing the entire `\subsection` to the next page and leaving the previous page 75%–85% empty!
+  In books, the shared style (`common_preamble.tex`) automatically injects `\filbreak\bookkeepwithnext{5.5\baselineskip}` before `\subsection` (worksheets and lesson notes get only a small keep, so write `\filbreak` there yourself). If a `\subsection` starts with a 5–10 line paragraph or list followed immediately by a 25–35 line `ideaCard` or `boxCode` *without* `\filbreak` between the prose and the tall box, TeX glues all 35–45 lines into one indivisible block—pushing the entire `\subsection` to the next page and leaving the previous page 75%–85% empty!
   - **Do:** put `\filbreak` right before the tall `ideaCard` / `boxCode` whenever there are already $\ge 4$ lines of introductory text/bullets after `\subsection{...}`.
   - **Do NOT:** put `\filbreak` immediately after `\subsection{...}` with zero text in between (that would defeat orphan-heading protection!).
 - **Mandatory Post-Build PDF & Log Inspection:** Before finishing edits to any book chapter or appendix, check:

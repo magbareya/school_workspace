@@ -136,3 +136,351 @@
 \newcommand{\setheaderleft}[1]{\renewcommand{\headerleft}{#1}}
 \newcommand{\setheaderright}[1]{\renewcommand{\headerright}{#1}}
 \newcommand{\setfootercenter}[1]{\renewcommand{\footercenter}{#1}}
+
+% =============================================================================
+% Shared print style: worksheets, homeworks, exams, lesson notes and books.
+% Slides have their own theme, so Beamer stops reading here.
+% The preamble that inputs this file must first load longtable, titlesec, enumitem and setspace,
+% define \ifwithsols and \ifwhiteblack, and pass the "table" option to xcolor.
+% =============================================================================
+\makeatletter\@ifclassloaded{beamer}{\makeatother\endinput}{\makeatother}
+
+\makeatletter
+\pdfstringdefDisableCommands{%
+  \let\textenglish\@firstofone%
+  \let\textarabic\@firstofone%
+}
+\makeatother
+
+% ---------- Modern Print-Safe Colour Palette ----------
+\definecolor{bookaccent}{RGB}{18,74,130}     % Primary Oxford Navy (headings, rules, running heads)
+\definecolor{booksecondary}{RGB}{28,93,144} % Secondary Cerulean Blue (subsections, pills)
+\definecolor{bookgold}{RGB}{196,125,20}      % Warm Amber Gold (accents, chapter summary, badges)
+\definecolor{bookteal}{RGB}{10,100,84}      % Emerald Teal (algorithmic pattern / idea cards)
+\definecolor{bookgame}{RGB}{118,54,138}      % Rich Plum (gamified & real-life mental model hooks)
+\definecolor{bookslate}{RGB}{44,62,80}       % Dark Slate (code frames, secondary titles)
+\definecolor{booklight}{RGB}{245,248,252}    % Ultra-light tint (clean in B&W laser print)
+\colorlet{bookmuted}{black!70}
+
+% ---------- Input (Given) vs. Output (Result) Table Styling ----------
+% Visually separates given/input columns from computed/result/output columns in both
+% colour and B&W laser printing (distinct header luminance & hue, subtle cell tint,
+% thick 2.0pt divider rule, and regular vs. true-bold Consolas code typography).
+\definecolor{bookinheadbg}{RGB}{205,222,242}   % Cool Oxford-blue tint for Given headers
+\definecolor{bookincellbg}{RGB}{242,246,252}   % Subtle cool tint for Given cells
+\definecolor{bookoutheadbg}{RGB}{253,231,189}  % Warm Amber-gold tint for Result/Output headers
+\definecolor{bookoutcellbg}{RGB}{254,248,235}  % Soft warm ivory-gold tint for Result/Output cells
+\definecolor{bookstepheadbg}{RGB}{235,239,243} % Neutral light slate for intermediate trace headers
+\definecolor{bookouttext}{RGB}{132,72,6}       % Deep warm bronze for Result/Output headers & values
+\definecolor{booktrue}{RGB}{12,102,82}         % Deep print-safe emerald for computed true
+\definecolor{bookfalse}{RGB}{156,34,34}        % Deep print-safe crimson for computed false
+
+\newfontfamily\booktt[Scale=0.93]{Consolas}
+
+% Thick vertical dividers:
+%   I = primary 2.0pt divider separating Given/Input columns from Computed/Output columns
+%   J = secondary 1.2pt divider separating intermediate trace columns from Final Output
+\newcommand{\ioVrule}{{\color{bookaccent!92!black}\vrule width 2.0pt}}
+\newcommand{\ioStepVrule}{{\color{bookouttext!85!black}\vrule width 1.2pt}}
+\newcolumntype{I}{!{\ioVrule}}
+\newcolumntype{J}{!{\ioStepVrule}}
+
+% Shaded fixed-width columns (avoiding 'W' which modern array.sty already defines):
+%   G{width} / g{width} / e{width} = Given/Input column (centered / RTL raggedleft / LTR raggedright)
+%   O{width} / o{width}            = Computed/Output column (centered / RTL raggedleft)
+%   U{width} / u{width}            = Blank write-in Output column (white background for student answers)
+\newcolumntype{G}[1]{>{\columncolor{bookincellbg}\centering\arraybackslash}p{#1}}
+\newcolumntype{g}[1]{>{\columncolor{bookincellbg}\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{e}[1]{>{\columncolor{bookincellbg}\raggedright\arraybackslash}p{#1}}
+\newcolumntype{O}[1]{>{\columncolor{bookoutcellbg}\centering\arraybackslash}p{#1}}
+\newcolumntype{o}[1]{>{\columncolor{bookoutcellbg}\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{U}[1]{>{\columncolor{white}\centering\arraybackslash}p{#1}}
+\newcolumntype{u}[1]{>{\columncolor{white}\raggedleft\arraybackslash}p{#1}}
+
+% Header cell helpers (\leavevmode prevents a spurious blank top line inside p{...} cells):
+\newcommand{\inHead}[1]{\cellcolor{bookinheadbg}\leavevmode{\bfseries\color{bookaccent!92!black}#1}}
+\newcommand{\outHead}[1]{\cellcolor{bookoutheadbg}\leavevmode{\bfseries\color{bookouttext}#1}}
+\newcommand{\stepHead}[1]{\cellcolor{bookstepheadbg}\leavevmode{\bfseries\color{bookslate}#1}}
+
+% Given vs. Computed code/boolean/value formatters (Consolas Regular for Givens, Consolas Bold for Results):
+\newcommand{\inCode}[1]{\textcolor{bookslate}{\textenglish{\booktt #1}}}
+\newcommand{\outCode}[1]{\textcolor{bookouttext!90!black}{\textenglish{\bfseries\booktt #1}}}
+\newcommand{\inBool}[1]{\textcolor{bookslate}{\textenglish{\booktt #1}}}
+\newcommand{\resTrue}{\textcolor{booktrue}{\textenglish{\bfseries\booktt true}}}
+\newcommand{\resFalse}{\textcolor{bookfalse}{\textenglish{\bfseries\booktt false}}}
+\newcommand{\resVal}[1]{\textbf{\textcolor{bookouttext!90!black}{#1}}}
+
+% ---------- Badges ----------
+% \mbox + TikZ keeps the Arabic paragraph direction (tcolorbox's \newtcbox does not).
+\DeclareRobustCommand{\sectionpill}[1]{%
+  \mbox{\tikz[baseline=(B.base)]{%
+    \node[fill=bookaccent!10!white, draw=bookaccent!38!white, line width=0.45pt,
+          rounded corners=2.5pt, inner xsep=5.5pt, inner ysep=2pt] (B)
+      {\normalsize\bfseries\color{bookaccent}#1};%
+  }}%
+}
+
+\DeclareRobustCommand{\bagrutTag}[1]{%
+  \mbox{\tikz[baseline=(B.base)]{%
+    \node[fill=bookgold!13!white, draw=bookgold!80!black, line width=0.5pt,
+          rounded corners=2.5pt, inner xsep=5.5pt, inner ysep=1.6pt] (B)
+      {\footnotesize\bfseries\color{bookouttext}\textarabic{#1}};%
+  }}%
+}
+
+\DeclareRobustCommand{\skillTag}[2][booksecondary]{%
+  \mbox{\tikz[baseline=(B.base)]{%
+    \node[fill=white!91!#1, draw=white!45!#1, line width=0.4pt,
+          rounded corners=2.5pt, inner xsep=5.5pt, inner ysep=1.6pt] (B)
+      {\footnotesize\bfseries\color{black!10!#1}\textarabic{#2}};%
+  }}%
+}
+
+% ---------- Headings ----------
+% Two-tone rule under a chapter title or a worksheet title.
+\newcommand{\bookchapterrule}{%
+  \par\nobreak\vspace{0.6ex}%
+  \noindent{\color{bookgold}\rule{0.22\textwidth}{2.4pt}}{\color{bookaccent}\rule{0.78\textwidth}{1.0pt}}\par%
+}
+
+% Compound numbers read left to right (chapter.section): section 2 of chapter 1 is "1.2".
+% Inside Arabic text the parts are laid out right to left, so \booknum sets the number
+% as left-to-right English text in Calibri.
+\newfontfamily\booknumfont{Calibri}
+\DeclareRobustCommand{\booknum}[1]{\texorpdfstring{\textenglish{\booknumfont #1}}{#1}}
+% titlesec passes the title to \bookheadtext as its second argument. The colour must start and end inside the
+% heading's paragraph: \color before or after it adds an invisible item where a page may break, and a
+% heading above a full-page image would then stay alone on a page.
+\newcommand{\bookheadtext}[2]{\noindent\textcolor{#1}{#2}}
+\titleformat{\section}
+  {\Large\bfseries\raggedleft}
+  {\sectionpill{\thesection}}
+  {0.55em}
+  {\bookheadtext{bookaccent}}
+  [\vspace{0.35ex}{\color{bookaccent!25}\titlerule[0.5pt]}]
+
+\titleformat{\subsection}
+  {\large\bfseries}
+  {\color{booksecondary}\thesubsection}
+  {0.55em}
+  {\bookheadtext{bookslate}}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries}
+  {\color{booksecondary}\thesubsubsection}
+  {0.5em}
+  {\bookheadtext{booksecondary}}
+
+% Prevent orphan \section or \subsection headings near the bottom of a page before a box/code block
+\makeatletter
+\newcommand{\booksectionkeep}{8.5} % lines that must be left on the page for a new \section
+\newcommand{\booksubkeep}{5.5}     % the same for a new \subsection or \subsubsection
+% In books a subsection moves to the next page as a whole when it does not fit.
+\newcommand{\bookunitbreak}{\if@nobreak\else\filbreak\fi}
+\newcommand{\bookkeepwithnext}[1]{%
+  \par
+  \ifdim\pagetotal>\z@
+    \dimen@=\pagegoal
+    \advance\dimen@ by -\pagetotal
+    \ifdim\dimen@<#1\relax
+      \newpage
+    \fi
+  \fi
+}
+\ifwhiteblack\else % large landscape pages hold too few lines for this
+  \preto\section{\bookkeepwithnext{\booksectionkeep\baselineskip}}
+  \preto\subsection{\bookunitbreak\bookkeepwithnext{\booksubkeep\baselineskip}}
+  \preto\subsubsection{\bookunitbreak\bookkeepwithnext{\booksubkeep\baselineskip}}
+\fi
+\makeatother
+
+% ---------- Page-break and list helpers ----------
+% \item\besidebox: for an item whose content starts with a code box. It starts a text line, so that the
+% number stays on the right, and then moves the box up beside the number.
+\newcommand{\besidebox}{\leavevmode\par\nobreak\vspace{-\baselineskip}\vspace{-\parskip}\vspace{5pt}}
+% \bookjoinnext: replaces \filbreak between the last short questions of a section, so that a single short
+% question is not left alone on a page. With solutions the questions are long enough to break normally.
+\newcommand{\bookjoinnext}{\ifwithsols\filbreak\fi}
+% \bookkeepsols{n}: with solutions only, start a new page if fewer than n lines are left. Keeps a question
+% together with a short solution (or the last lines of one) that would otherwise fill a page alone.
+\newcommand{\bookkeepsols}[1]{\ifwithsols\bookkeepwithnext{#1\baselineskip}\fi}
+
+% ---------- Callout boxes ----------
+% Clean light panel with a subtle frame and a bold coloured bar on the reading-start (right) side.
+% All callout boxes and boxCode are UNBREAKABLE, so every unit stays on one page. Only boxCodeLong
+% (and boxSolution in the book) may continue on the next page.
+% boxspacing holds the distances. tex_preamble.tex sets smaller ones for worksheets.
+\tcbset{
+  boxspacing/.style={
+    boxsep=1.5pt, left=7pt, right=10pt, top=3pt, bottom=4.5pt,
+    toptitle=3.5pt, bottomtitle=1pt,
+    before skip=7pt, after skip=7pt,
+    fontupper=\setstretch{1.12}\setlength{\parskip}{2pt}
+  },
+  codespacing/.style={top=3.5pt, bottom=3.5pt},
+  boxcolor/.style 2 args={
+    enhanced,
+    colback=#1, colframe=white!70!#2, coltitle=#2, colbacktitle=#1,
+    boxrule=0.35pt, arc=2.5pt, outer arc=2.5pt,
+    borderline east={3pt}{0pt}{#2},
+    fonttitle=\bfseries,
+    boxspacing
+  },
+  simplecode/.style={
+    enhanced,
+    colback=booklight, colframe=bookslate!30!white,
+    boxrule=0.4pt, arc=2.5pt, outer arc=2.5pt,
+    borderline west={2.4pt}{0pt}{bookaccent!65!white},
+    boxsep=1.5pt, left=6pt, right=6pt,
+    before skip=6pt, after skip=6pt,
+    fontupper=\setstretch{0.95},
+    codespacing
+  }
+}
+
+% For rare multi-class code listings (>36 lines) that cannot physically fit on a single page:
+\newtcolorbox{boxCodeLong}{
+  simplecode,
+  breakable,
+  lines before break=24,
+  pad at break*=3pt
+}
+
+% Goals box, dark title bar: lessonGoals for lesson notes (the book defines chapterGoals from the same style).
+\tcbset{
+  goalsbox/.style={
+    enhanced,
+    colback=booklight, colframe=bookaccent!40!white,
+    colbacktitle=bookaccent, coltitle=white,
+    boxrule=0.5pt, arc=3pt, outer arc=3pt,
+    boxsep=2pt, left=8pt, right=10pt, top=4pt, bottom=5pt,
+    toptitle=3.5pt, bottomtitle=3.5pt,
+    before skip=6pt, after skip=10pt,
+    fonttitle=\bfseries,
+    fontupper=\setstretch{1.12}
+  }
+}
+\newtcolorbox{lessonGoals}[1][]{goalsbox,
+  title={{\emoji🎯} أهداف الدرس\ifx\\#1\\\else ~— #1\fi}}
+
+% Gamified & Real-Life Intuitive Mental Model Hook (before diving into code!)
+\newtcolorbox{gameHook}[1][]{
+  boxcolor={bookgame!5!white}{bookgame},
+  title={{\emoji🎮} تخيّل الموقف\ifx\\#1\\\else ~— #1\fi}
+}
+
+% Reusable Algorithmic Pattern / Core Idea Card (ideal for open-book Bagrut reference)
+\newtcolorbox{ideaCard}[1][]{
+  boxcolor={teal!4!white}{bookteal},
+  title={{\emoji🧭} فكرة الحلّ\ifx\\#1\\\else : #1\fi}
+}
+
+% Quick Exam Summary / Cheat-Sheet Box
+\newtcolorbox{chapterSummary}[1][]{
+  boxcolor={yellow!6!white}{bookouttext},
+  title={{\emoji📌} ملخّص سريع ومفاتيح الحلّ للامتحان\ifx\\#1\\\else ~— #1\fi}
+}
+
+% Compact prompts. The check appears later, after an independent attempt.
+\newcommand{\recallPrompt}[1]{%
+  \par\filbreak
+  \begin{tcolorbox}[boxcolor={booklight}{bookaccent},before skip=4pt,after skip=6pt]
+    \textbf{\textcolor{bookaccent}{قبل أن تبدأ.}} #1
+  \end{tcolorbox}%
+  \filbreak
+}
+\newcommand{\recallCheck}[1]{%
+  \par\filbreak
+  \begin{tcolorbox}[boxcolor={bookteal!4!white}{bookteal},before skip=5pt,after skip=5pt]
+    \textbf{\textcolor{bookteal}{راجع إجابتك عن سؤال البداية.}} #1
+  \end{tcolorbox}%
+  \filbreak
+}
+% ---------- Long tables ----------
+% \tablekeep{n}: put right before a longtable of about n text lines. If fewer than n lines are
+% left on the page, the table moves to the next page (prevents an orphan header row).
+\newcommand{\tablekeep}[1]{\par
+  \begingroup
+  % Only reserve the header and the first few rows. Long tables repeat headers.
+  \dimen0=#1\baselineskip\relax
+  \ifdim\dimen0>9\baselineskip \dimen0=9\baselineskip\fi
+  \vskip 0pt plus \dimen0\penalty-100\vskip 0pt plus -\dimen0
+  \vskip \dimen0\penalty9999\vskip -\dimen0\endgroup}
+
+% bidi typesets every page part that ends with a longtable inside a right-to-left box. That box also
+% mirrors the indents of whatever precedes the table on the page: heading numbers and list labels
+% stick out into the margin and callout boxes shift sideways. Before each longtable, wrap the
+% current page in a left-to-right box so that its indents stay as they were typeset.
+% The wrapped page can no longer be broken, so the page break is settled first: if the table does
+% not fit and the page offers a preferred break (\filbreak, \tablekeep), the page ends there.
+% \booktablerows{n}: a table also counts as fitting when its first rows fit and fill at least n lines.
+% Books keep whole tables together (empty); worksheets start a long table on the current page.
+\let\booktablerows\empty
+\makeatletter
+\newbox\book@pretable
+\newtoks\book@normaloutput
+\newdimen\book@tableneed
+\newdimen\book@savedgoal
+\newdimen\book@savedvsize
+\newif\ifbook@keptpage
+\newcount\book@breaklimit % a page break with a lower penalty than this ends the page
+\LTchunksize=100 % measure the whole table at once
+\AfterEndPreamble{%
+  \let\book@LTstart\LT@start
+  \def\LT@start{%
+    \endgraf
+    \ifdim\pagetotal>\z@
+      \begingroup
+      \book@normaloutput=\expandafter{\the\output}%
+      % \box0 holds the table rows here.
+      \book@tableneed=\LTpre
+      \advance\book@tableneed\ht\z@ \advance\book@tableneed\dp\z@
+      \advance\book@tableneed\ht\LT@head \advance\book@tableneed\dp\LT@head
+      \dimen@=\pagetotal \advance\dimen@\book@tableneed
+      \ifx\booktablerows\@empty\else\ifdim\dimen@>\pagegoal
+        % Take the rows that fit on this page (the way longtable tests its first row).
+        \dimen4=\pagegoal \advance\dimen4-\pagetotal \advance\dimen4-\LTpre
+        \advance\dimen4-\ht\LT@head \advance\dimen4-\dp\LT@head
+        \ifdim\dimen4>\booktablerows\baselineskip
+          \vbadness\@M \vfuzz\maxdimen
+          \setbox\tw@\copy\z@ \setbox\tw@\vsplit\tw@ to\dimen4 \setbox\tw@\vbox{\unvbox\tw@}%
+          \dimen6=\ht\tw@ \advance\dimen6\dp\tw@
+          \ifdim\dimen6>\booktablerows\baselineskip \ifdim\dimen6>\dimen4 \else \dimen@=\z@ \fi\fi
+        \fi
+      \fi\fi
+      \global\book@breaklimit=\z@
+      \ifdim\pagetotal>\pagegoal % the text alone is already too long: any break will do
+        \global\book@breaklimit=\maxdimen \dimen@=\maxdimen
+      \fi
+      \ifdim\dimen@>\pagegoal
+        \global\book@keptpagefalse
+        \book@savedgoal=\pagegoal \book@savedvsize=\vsize
+        \output={%
+          \ifnum\outputpenalty<\book@breaklimit
+            \global\book@breaklimit=-\maxdimen % end one page only, never the next one too
+            \the\book@normaloutput
+          \else % no preferred break: put the page back and let the table rows break
+            \global\book@keptpagetrue
+            \global\vsize=\maxdimen
+            \unvbox\@cclv
+            \ifnum\outputpenalty<\@M \penalty\outputpenalty\fi
+          \fi}%
+        \penalty\@M \vskip\book@savedvsize \penalty9999 \vskip-\book@savedvsize
+        \ifbook@keptpage
+          \global\vsize=\book@savedvsize \global\pagegoal=\book@savedgoal
+        \fi
+      \fi
+      % Only the marker penalty collects the page. Any other break uses LaTeX's own routine.
+      \output={\ifnum\outputpenalty=-20042
+          \global\setbox\book@pretable\vbox{\unvbox\@cclv}%
+        \else\the\book@normaloutput\fi}%
+      \penalty-20042
+      \endgroup
+      \ifvoid\footins\else\insert\footins{\unvbox\footins}\fi
+      \ifvoid\book@pretable\else
+        \nointerlineskip
+        \hbox to\textwidth{\beginL\vbox{\unvbox\book@pretable}\hss\endL}%
+      \fi
+    \fi
+    \book@LTstart}}
+\makeatother
