@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>/*TITLE*/</title>
+<style>
+/* Same palette as scripts/common_preamble.tex. A slide is always 1280 x 720 and is scaled to the screen: 32px = 24pt. */
+:root{--navy:#124a82;--blue:#1c5d90;--gold:#c47d14;--bronze:#844806;--teal:#0a6454;--plum:#76368a;--ink:#1f2933;--mut:#52606d;--line:#7b8794;--soft:#d5dde6;--bg:#f5f8fc;--inh:#cddef2;--inc:#f2f6fc;--outh:#fde7bd;--outc:#fef8eb;--ok:#0c6652;--no:#9c2222}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html,body{height:100%;background:#0d2b4b;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0}
+.slide{display:none;position:relative;width:1280px;height:720px;overflow:hidden;background:var(--bg);color:var(--ink);font:32px/1.42 Calibri,"Segoe UI",Arial,sans-serif;direction:rtl;text-align:right}
+.slide.on{display:block}
+.slide::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:linear-gradient(var(--navy) 7px,var(--gold) 7px)}
+h2{position:absolute;right:56px;left:56px;top:28px;height:66px;font-size:46px;line-height:66px;color:var(--navy);white-space:nowrap}
+.body{position:absolute;inset:104px 56px 58px;display:flex;flex-direction:column;justify-content:safe center;gap:20px}
+.body>*{flex:none}
+.foot{position:absolute;inset:auto 56px 14px;height:32px;display:flex;justify-content:space-between;align-items:center;font-size:20px;color:var(--mut)}
+.body ul,.body ol{padding-right:44px;display:grid;gap:10px}li::marker{color:var(--navy);font-weight:700}
+.big{font-size:44px;font-weight:700;line-height:1.35;color:var(--navy)}.huge{font-size:72px;font-weight:700;line-height:1.3;color:var(--navy)}.center{text-align:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;align-items:center}.cols.wide{grid-template-columns:minmax(0,1fr) auto}.cols>*{min-width:0}.stack{display:grid;gap:14px}
+.card{background:#fff;border:2px solid var(--soft);border-right:9px solid var(--navy);border-radius:10px;padding:12px 24px}
+.card.gold{border-right-color:var(--gold);background:var(--outc)}.card.teal{border-right-color:var(--teal);background:#eef7f4}.card.plum{border-right-color:var(--plum);background:#f8f1fa}.card.red{border-right-color:var(--no);background:#fbeceb}
+.card.answer{border-right-color:var(--ok);background:#e6f4f0}
+code,pre,.m,.mono{direction:ltr;unicode-bidi:isolate}code,pre,.mono{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace}
+code{font-size:.9em;background:#e6ecf4;border-radius:6px;padding:0 7px;white-space:nowrap}h2 code{background:none;padding:0}.m{white-space:nowrap}
+pre{text-align:left;background:#fff;border:2px solid var(--soft);border-left:8px solid var(--blue);border-radius:10px;padding:12px 0;font-size:27px;line-height:1.36}
+pre .ln{display:block;padding:0 18px;white-space:pre}pre .ln::before{content:attr(data-n);display:inline-block;width:1.5em;margin-right:.7em;color:var(--mut);text-align:right;font-size:.75em}
+pre.one .ln::before{display:none}pre .ln.on{background:#fff2cf}pre .ln.err{background:#fbe3e3}pre.focus .ln:not(.on){opacity:.38}pre mark{background:var(--gold);color:#000;border-radius:4px}
+.k{color:#1746a2;font-weight:700}.s{color:#9c2222}.c{color:#2c6e2f;font-style:italic}.n{color:#844806}
+table{border-collapse:collapse;background:#fff;margin:0 auto}td,th{border:2px solid var(--line);padding:5px 20px;text-align:center}th{background:#ebeff3}
+.ltr{direction:ltr}th.g{background:var(--inh);color:var(--navy)}td.g{background:var(--inc)}th.o{background:var(--outh);color:var(--bronze)}td.o{background:var(--outc);font-weight:700}
+.cells{direction:ltr;text-align:center}.cells table{background:none}.cells td{min-width:84px;height:80px;font:700 38px Consolas,Menlo,monospace;background:var(--outc);border-color:var(--gold);color:var(--bronze)}
+.cells tr.idx td{border:0;height:44px;font-size:28px;color:var(--blue);background:none}.cells td.var{border:0;background:none;color:var(--ink);min-width:0}
+ol.vote{list-style:none;padding:0;grid-template-columns:1fr 1fr;gap:16px 28px}ol.vote.list{grid-template-columns:1fr}ol.vote li{display:flex;align-items:center;gap:20px;background:#fff;border:2px solid var(--soft);border-radius:12px;padding:12px 20px;min-height:72px}
+ol.vote li>b:first-child{flex:none;width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;text-align:center;font:700 30px/48px Calibri,Arial}
+@media screen{ol.vote.shown li.right{border-color:var(--ok);background:#e6f4f0}ol.vote.shown li.right>b:first-child{background:var(--ok)}ol.vote.shown li:not(.right){opacity:.5}}
+.step,.answer{visibility:hidden}.step.show,.answer.show{visibility:visible}.step:not(.show)+.golive{visibility:hidden}
+.slide.first{background:var(--navy);color:#fff}.slide.first::before{background:var(--gold)}.slide.first .body{align-items:center;text-align:center;gap:26px}.slide.first .huge{color:#fff}.slide.first .rule{width:240px;height:5px;background:var(--gold)}.slide.first code{background:none}.slide.first .foot{color:#e4edf7}
+button{font:700 20px Calibri,"Segoe UI",Arial;color:var(--navy);background:#fff;border:2px solid var(--line);border-radius:8px;padding:4px 14px;min-height:40px;cursor:pointer}button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.timer{direction:rtl;font-size:24px}.timer.go{background:var(--navy);color:#fff}.timer.late{background:var(--no);color:#fff}
+.golive{align-self:flex-end;margin-top:-12px}
+/* running a program on the slide */
+#live{position:absolute;inset:104px 0 0;padding:0 40px 14px;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:12px 24px;direction:rtl;font:26px/1.4 Calibri,"Segoe UI",Arial;color:var(--ink)}
+#live .say{grid-column:1/-1;background:#fff;border:2px solid var(--soft);border-right:9px solid var(--gold);border-radius:10px;padding:8px 20px;min-height:58px}#live .say.ask{background:var(--outc);font-weight:700}#live .say.ok{border-right-color:var(--ok);background:#e6f4f0}#live .say.no{border-right-color:var(--no);background:#fbeceb}
+#live .left{display:grid;gap:12px;align-content:start}#live .src{min-width:560px;max-width:760px}#live .state{overflow:hidden;display:flex;flex-direction:column;gap:10px;min-height:0}
+#live .vars{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}#live .var{border:2px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;font:24px/1.5 Consolas,Menlo,monospace}#live .var.new{background:#fff2cf;border-color:var(--gold);font-weight:700}
+#live .cells td{min-width:44px;height:44px;font-size:22px;padding:0 6px}#live .cells tr.idx td,#live .cells tr.ptr td{border:0;background:none;height:26px;font-size:19px;color:var(--blue)}#live .cells .cur{background:#ffe08a;outline:4px solid var(--gold);outline-offset:-3px}#live .cells tr td:first-child:not(.cur){border:0;background:none;color:var(--ink)}
+#live .trace{font-size:21px;margin:0}#live .trace td,#live .trace th{padding:1px 12px}#live .trace td,#live .trace th{font-family:Consolas,Menlo,monospace}#live .tr{direction:ltr;flex:1;overflow:hidden;min-height:0}
+#live .outrow{display:flex;gap:12px;align-items:center;font-weight:700}#live .out{flex:1;min-width:0;font-size:24px;min-height:50px;max-height:112px;overflow:auto;padding:6px 18px;white-space:pre-wrap}#live .btns{display:flex;gap:8px}#live .btns button{white-space:nowrap;font-size:18px;padding:4px 10px}
+/*MEMORY*/
+#live.oop{grid-template-columns:minmax(0,1fr) 544px;gap:12px 20px}#live.oop .src{min-width:0;max-width:none;width:544px;max-height:452px;overflow:hidden;position:relative}#live.oop .say{white-space:pre-line;font-size:24px;line-height:1.35}#live.oop .src .ln{white-space:pre-wrap;padding:0 4px 0 46px;text-indent:-42px}#live.oop .src .ln::before{margin-right:.5em}#live.oop .in{display:inline-block;width:2ch;height:1em;overflow:hidden;vertical-align:top;text-indent:0}#live .mem{font-size:22px;gap:2.2em;padding-right:2.2em;width:100%}#live .mem .lvs{gap:2.2em}
+#bar{position:fixed;inset:auto 0 0 0;height:5px;direction:rtl}#bar i{display:block;height:100%;background:var(--gold);width:0}
+#menu{position:fixed;left:8px;bottom:8px;display:flex;gap:6px;direction:rtl;opacity:0;transition:opacity .2s}#menu button{font-size:16px;min-height:34px;padding:2px 10px}#menu:hover,#menu:focus-within{opacity:1}
+body.blank #stage,body.blank #bar{visibility:hidden}
+body.over{overflow:auto}body.over #stage{position:static;transform:none!important;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:16px;padding:20px;direction:rtl;justify-content:center}body.over .slide{display:block;zoom:.24;cursor:pointer}body.over .slide.on{outline:20px solid var(--gold)}body.over .step{visibility:visible}body.over #live{display:none}
+#help{position:fixed;inset:0;margin:auto;width:640px;height:max-content;background:#fff;color:var(--ink);border-radius:14px;padding:22px 34px;font:22px/1.7 Calibri,"Segoe UI",Arial;direction:rtl;box-shadow:0 10px 60px #0008}#help kbd{font:700 18px Consolas,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 8px;direction:ltr;unicode-bidi:isolate}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{@page{size:1280px 720px;margin:0}html,body{height:auto;overflow:visible;background:none}#stage{position:static;transform:none!important}.slide{display:block;break-after:page}.step{visibility:visible}.answer,.timer,.golive,#live,#bar,#menu,#help{display:none!important}pre.focus .ln{opacity:1!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main id="stage">
+/*SLIDES*/
+</main>
+<div id="bar" aria-hidden="true"><i></i></div>
+<nav id="menu" aria-label="أزرار العرض"><button data-k="PageUp">السابق</button><button data-k="PageDown">التالي</button><button data-k="o">كلّ الشرائح</button><button data-k="n">نافذة المعلّم</button><button data-k="f">ملء الشاشة</button><button data-k="?">الاختصارات</button></nav>
+<div id="help" role="dialog" aria-label="اختصارات لوحة المفاتيح" hidden><b>اختصارات</b><br><kbd>←</kbd> <kbd>Space</kbd> التالي، <kbd>→</kbd> السابق (وأيضًا جهاز التحكّم)<br><kbd>L</kbd> تشغيل الكود الموجود في الشريحة خطوة بخطوة<br><kbd>T</kbd> تشغيل المؤقّت أو إيقافه<br><kbd>N</kbd> نافذة المعلّم: إجابات، ملاحظات، ووقت الدرس<br><kbd>O</kbd> كلّ الشرائح، <kbd>B</kbd> شاشة سوداء، <kbd>F</kbd> ملء الشاشة<br>رقم ثمّ <kbd>Enter</kbd>: الانتقال إلى شريحة</div>
+<script>/*ENGINE*/</script>
+<script>/*MESSAGES*/</script>
+<script>/*VIEW*/</script>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent), $ = s => document.querySelector(s), slides = [...document.querySelectorAll('.slide')], stage = $('#stage');
+let cur = 0, k = 0, live = null, typed = '';
+document.querySelectorAll('pre[data-src]').forEach(p => { p.innerHTML = codeHTML(p.dataset.src, null, null, p.dataset.lang === 'python' ? hlPy : hl); });
+
+// ---------- steps: .step and .answer appear one by one; focus="2|4-6" on a program marks lines in the same steps
+const last = slides.map(s => {
+  let n = 0; s.querySelectorAll('.step,.answer').forEach(e => { n = +e.dataset.step || n + 1; e.dataset.step = n; });
+  s.querySelectorAll('pre[data-focus]').forEach(p => { n = Math.max(n, p.dataset.focus.split('|').length); });
+  return Math.max(n, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step), 0);
+});
+function draw() {
+  slides.forEach((s, i) => s.classList.toggle('on', i === cur)); const s = slides[cur];
+  s.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('show', +e.dataset.step <= k));
+  s.querySelectorAll('ol.vote').forEach(v => { const a = s.querySelector('.answer'); v.classList.toggle('shown', !!a && a.classList.contains('show')); });
+  s.querySelectorAll('pre[data-focus]').forEach(p => { const f = p.dataset.focus.split('|')[k - 1], on = new Set(); (f ? f.split(',') : []).forEach(r => { const [a, b] = r.split('-').map(Number); for (let i = a; i <= (b || a); i++) on.add(i); }); p.classList.toggle('focus', on.size > 0); p.querySelectorAll('.ln').forEach((l, i) => l.classList.toggle('on', on.has(i + 1))); });
+  $('#bar i').style.width = 100 * (cur + 1) / slides.length + '%'; try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) { /* not allowed for some local files */ } real(); teacher(); clock();
+}
+function go(i, step) { stopLive(); cur = Math.max(0, Math.min(slides.length - 1, i)); k = step === 'end' ? last[cur] : step || 0; draw(); }
+function next() { if (live) return live.done ? stopLive() : live.step(); if (k < last[cur]) { k++; draw(); } else if (cur < slides.length - 1) go(cur + 1); }
+function prev() { if (live) return stopLive(); if (k > 0) { k--; draw(); } else if (cur > 0) go(cur - 1, 'end'); }
+function fit() { if (document.body.classList.contains('over')) return; const z = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transform = `scale(${z}) translate(-50%,-50%)`; }
+addEventListener('resize', fit);
+
+// ---------- timers: the minutes come from the plan (lesson.json); one timer for each activity
+const T = {}, two = n => String(n).padStart(2, '0'), mmss = s => (s < 0 ? '-' : '') + two(Math.floor(Math.abs(s) / 60)) + ':' + two(Math.abs(s) % 60);
+function left(t) { return Math.ceil(t.min * 60 - (t.used + (t.from ? Date.now() - t.from : 0)) / 1000); }
+function clock() { document.querySelectorAll('.timer').forEach(b => { const t = T[b.dataset.t] = T[b.dataset.t] || { min: +b.dataset.min, used: 0, from: 0 }, s = left(t); b.textContent = '⏱ ' + (s < 0 ? 'انتهى الوقت' : mmss(s)); b.classList.toggle('go', !!t.from && s >= 0); b.classList.toggle('late', s < 0); }); pace(); }
+function toggle(b) { if (!b) return; const t = T[b.dataset.t]; if (left(t) < 0) { t.used = 0; t.from = 0; } else if (t.from) { t.used += Date.now() - t.from; t.from = 0; } else t.from = Date.now(); clock(); }
+document.querySelectorAll('.timer').forEach(b => { b.onclick = () => toggle(b); }); setInterval(() => { if (R) real(); clock(); }, 500);
+
+// ---------- the real time of the lesson: how long each part of the plan was on the screen. It starts when slide 1 is left,
+// stays in this browser (also after a reload), and is forgotten three hours after the last slide.
+const RKEY = 'deck:' + D.id, HOURS = 3 * 3600e3; let R = null;
+function keepReal() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) { /* private mode: until the page closes */ } }
+try { R = JSON.parse(localStorage.getItem(RKEY)); } catch (e) { R = null; } if (!R || !R.used || R.end || Date.now() - R.last > HOURS || !(parseInt(location.hash.slice(1)) > 1)) R = null; // opened at slide 1: a new class
+function real(now) { // called on every slide and twice a second
+  now = now || Date.now(); const p = D.plan[cur + 1]; if (!R) { if (!p) return; R = { start: now, last: now, used: {}, end: 0 }; } if (R.end) return;
+  const d = now - R.last; R.last = now; if (R.part !== undefined && R.part !== null) R.used[R.part] = (R.used[R.part] || 0) + Math.max(0, d); R.part = p ? p.part : R.part; if (now - (R.saved || 0) > 5000) { R.saved = now; keepReal(); }
+}
+const spent = () => R ? (R.end || Date.now()) - R.start : 0, mins = ms => ms < 20e3 ? 0 : Math.max(1, Math.round(ms / 60e3));
+// planned and real minutes of the parts of today's session, and the line for LOG.md
+function today() { const n = {}; if (R) for (const i in R.used) { const s = D.parts[i].session; n[s] = (n[s] || 0) + R.used[i]; } const s = +(Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 0); return D.parts.map((q, i) => ({ title: q.title, kind: q.kind, min: q.min, session: q.session, real: mins(R ? R.used[i] || 0 : 0) })).filter(q => q.session === s); }
+function logLine(hard, change) { const d = new Date(R ? R.start : Date.now()), c = s => String(s).replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ').trim() || '—', P = today(), name = D.title + (D.sessions.length > 1 ? `، اللقاء ${P[0].session + 1}` : ''); return `| ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} | ${c(name)} | ${P.map(q => `${q.kind} ${q.min}←${q.real}`).join('، ')} | ${c(hard)} | ${c(change)} |`; }
+
+// ---------- teacher's window: answers and notes of the slide, the next slide, real time against the plan
+let tw = null;
+function openTeacher() {
+  if (tw && !tw.closed) { tw.focus(); return; } tw = open('', 'teacher', 'width=780,height=680'); if (!tw) return; const d = tw.document;
+  d.documentElement.lang = 'ar'; d.documentElement.dir = 'rtl'; d.title = 'نافذة المعلّم'; d.head.innerHTML = '<meta charset="utf-8"><title>نافذة المعلّم</title>'; const st = d.createElement('style'); st.textContent = 'body{font:22px/1.6 Calibri,"Segoe UI",Arial;margin:20px;color:#1f2933;background:#f5f8fc}h1{font-size:26px;color:#124a82;margin:0}#notes,#sum{background:#fff;border-right:8px solid #c47d14;border-radius:8px;padding:12px 20px;margin:14px 0}#notes{min-height:180px}#notes p{margin:0 0 6px}code{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate;background:#e6ecf4;border-radius:4px;padding:0 5px}.m{direction:ltr;unicode-bidi:isolate}button{font:inherit;padding:4px 18px;margin:0 0 8px 8px}#time{font-weight:700;direction:ltr;unicode-bidi:isolate}#pace{font-weight:700}#pace.late{color:#9c2222}#pace.ok{color:#0c6652}table{border-collapse:collapse;background:#fff}td,th{border:1px solid #7b8794;padding:2px 12px;text-align:right}th{background:#cddef2;color:#124a82}th.o,td.r{background:#fef8eb}td.over{color:#9c2222;font-weight:700}label{display:block;font-weight:700;margin-top:8px}textarea{width:100%;box-sizing:border-box;font:18px/1.5 Calibri,Arial;padding:4px 10px}[hidden]{display:none}'; d.head.append(st);
+  d.body.innerHTML = '<h1 id="t"></h1><div id="notes"></div><p id="nx"></p><p>من بداية الدرس: <span id="time">00:00</span>. <span id="plan"></span> <span id="pace"></span></p><p id="cut" hidden></p><p><button id="b1">السابق</button><button id="b2">التالي</button><button id="b3">بدء ساعة الدرس من جديد</button><button id="b4">إنهاء الدرس</button></p><div id="sum" hidden></div>';
+  const q = x => d.getElementById(x); q('b1').onclick = prev; q('b2').onclick = next; q('b3').onclick = () => { R = null; real(); keepReal(); q('sum').hidden = true; clock(); }; q('b4').onclick = endLesson; d.addEventListener('keydown', e => { if (!/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) key(e); }); teacher(); clock();
+}
+function endLesson() { // the summary: what was planned, what really happened, and a line ready for LOG.md
+  real(); if (R) { R.end = R.end || Date.now(); keepReal(); } const d = tw.document, box = d.getElementById('sum'), P = today(), sum = k => P.reduce((a, q) => a + q[k], 0); box.hidden = false;
+  box.innerHTML = `<table><tr><th>الجزء</th><th>المخطَّط</th><th class="o">الفعلي</th></tr>${P.map(q => `<tr><td>${esc(q.title)}</td><td>${q.min}</td><td class="r${q.real > q.min * 1.25 ? ' over' : ''}">${q.real || 'لم نصل'}</td></tr>`).join('')}<tr><th>المجموع</th><th>${sum('min')}</th><th class="o">${sum('real')}</th></tr></table><label for="hard">ما كان صعبًا؟ (بدون أسماء طلاب)</label><textarea id="hard" rows="2"></textarea><label for="change">ماذا نغيّر؟</label><textarea id="change" rows="2"></textarea><label for="line">السطر للملفّ LOG.md</label><textarea id="line" rows="4" readonly></textarea><p><button id="copy">نسخ السطر</button><button id="goon">الدرس لم ينتهِ</button> <span id="copied" role="status"></span></p>`;
+  const q = x => d.getElementById(x), show = () => { q('line').value = logLine(q('hard').value, q('change').value); q('copied').textContent = ''; }; q('hard').oninput = q('change').oninput = show; show();
+  q('copy').onclick = async () => { q('line').select(); try { await tw.navigator.clipboard.writeText(q('line').value); q('copied').textContent = 'نُسخ. ألصقه في LOG.md.'; } catch (e) { q('copied').textContent = d.execCommand('copy') ? 'نُسخ. ألصقه في LOG.md.' : 'انسخ السطر من المربّع.'; } }; q('goon').onclick = () => { if (R) { R.last = Date.now(); R.end = 0; keepReal(); } box.hidden = true; }; box.scrollIntoView();
+}
+function teacher() {
+  if (!tw || tw.closed) return; const d = tw.document, s = slides[cur], n = slides[cur + 1], p = D.plan[cur + 1], q = x => d.getElementById(x), ti = x => x.querySelector('h2,.huge').textContent;
+  q('t').textContent = `${cur + 1}. ${ti(s)}`; const a = s.querySelector('.notes'); q('notes').innerHTML = a ? a.innerHTML : ''; q('nx').textContent = n ? 'الشريحة التالية: ' + ti(n) : 'هذه هي الشريحة الأخيرة.';
+  q('plan').textContent = p ? `حسب الخطّة: هذا الجزء من الدقيقة ${p.from} حتّى الدقيقة ${p.to}.` : '';
+}
+function pace() { // early, on time or late; when late, where the plan says to stop
+  if (!tw || tw.closed) return; const q = x => tw.document.getElementById(x), p = D.plan[cur + 1], t = Math.floor(spent() / 60e3), late = p ? t - p.to : 0, early = p ? p.from - t : 0; if (!q('time')) return;
+  q('time').textContent = mmss(Math.floor(spent() / 1000)); q('pace').textContent = !p || !R ? '' : late > 0 ? `متأخّرون ${late} د.` : early > 2 ? `متقدّمون ${early} د.` : 'في الوقت.'; q('pace').className = late > 0 ? 'late' : 'ok';
+  const stop = p && late >= 3 ? D.sessions[p.session].stop : ''; q('cut').hidden = !stop; q('cut').textContent = stop ? 'إذا لم يتّسع الوقت، نتوقّف هنا: ' + stop : '';
+}
+
+// ---------- running the program of the slide with the simulator of the lab; before each condition the class is asked first
+function stopLive() { if (!live) return; live.box.remove(); live = null; }
+function startLive(pre) {
+  stopLive(); if (!pre) return null; const src = pre.dataset.full, box = el('div', { id: 'live', role: 'region', 'aria-label': 'تشغيل خطوة بخطوة' }); slides[cur].append(box); const lines = src.trimEnd().split('\n').length;
+  box.innerHTML = '<div class="say" role="status"></div><div class="state"><div class="vars"></div><div class="mem0"></div><div class="outrow"><span>المُخرجات</span><pre class="out one"></pre></div><div class="tr"></div></div><div class="left"><pre class="src"></pre><div class="btns"><button data-a="step">الخطوة التالية</button><button data-a="cond">حتّى الشرط التالي</button><button data-a="end">حتّى النهاية</button><button data-a="again">من البداية</button><button data-a="close">إغلاق</button></div></div>';
+  const q = s => box.querySelector(s), code = q('.src'), say = (h, c) => { q('.say').innerHTML = h; q('.say').className = 'say ' + (c || ''); }; code.style.fontSize = Math.min(27, Math.floor(436 / lines / 1.36)) + 'px';
+  const V = { box, src, done: false, fail: false, out: '' }; let vm, it, tr, pend, n;
+  function paint(st, old) { code.innerHTML = codeHTML(src, st); follow(code); paintMemory(vm, src, old, q('.vars'), q('.mem0')); shrink(); q('.out').textContent = V.out = vm.out; q('.tr').innerHTML = tr.rows.length ? tr.html() : ''; const t = q('.trace'); if (t) while (t.rows.length > 2 && t.offsetHeight > q('.tr').clientHeight) t.deleteRow(1); }
+  function shrink() { // a large drawing gets a smaller font, down to 15px; check_browser reports what still does not fit
+    const m = q('.mem'), st = q('.state'); if (!m) return; const tr0 = q('.tr'); tr0.style.display = tr.rows.length ? '' : 'none'; let f = 22; const over = () => m.offsetHeight > st.clientHeight - q('.outrow').offsetHeight - 10 - (tr.rows.length ? 90 : 0) || m.scrollWidth > st.clientWidth + 1; m.style.fontSize = f + 'px'; while (f > 15 && over()) m.style.fontSize = --f + 'px'; V.tight = over(); arrows(m);
+  }
+  function finish(h, c) { V.done = true; ['step', 'cond', 'end'].forEach(a => { q(`[data-a=${a}]`).disabled = true; }); say(h, c); }
+  function error(e) { if (!(e instanceof CS.CsError)) throw e; V.fail = true; if (vm) q('.out').textContent = V.out = vm.out; code.innerHTML = codeHTML(src, null, e.line); follow(code); finish('✗ ' + errText(e), 'no'); }
+  function advance() { try { const r = it.next(); if (r.done) { finish('انتهى البرنامج.' + (tr.hasLoop ? ' كم مرّة فُحص شرط الحلقة، وكم مرّة تنفّذ جسمها؟' : ''), 'ok'); return null; } if (++n > 3000) throw CS.endless(vm, r.value.line); tr.see(vm, r.value); return r.value; } catch (e) { error(e); return null; } }
+  V.step = () => {
+    if (V.done) return; if (pend) { const p = pend; pend = null; paint(p.st, p.old); say(rich(explain(p.st, vm, src))); return; }
+    const old = snapVars(vm), st = advance(); if (!st) return;
+    const ask = question(st, src); if (ask && ask.call) { code.innerHTML = codeHTML(src, ask.at); follow(code); pend = { st, old }; say(rich('ما رأيكم: ' + ask.text) + ' ' + ask.options.map(o => o.html).join(' أم '), 'ask'); return; }
+    if (st.kind === 'cond') { const row = tr.rows[tr.rows.length - 1], isRow = st.loop && row && tr.loop === st.loop; if (isRow) tr.rows.pop(); paint(st, old); if (isRow) tr.rows.push(row); pend = { st, old }; say(rich(`ما رأيكم: هل الشرط \`${src.slice(st.s, st.e)}\` متحقّق الآن؟`), 'ask'); return; }
+    paint(st, old); say(rich(explain(st, vm, src)));
+  };
+  V.many = stop => { pend = null; const old = snapVars(vm); let st, l = null; do { st = advance(); if (st) l = st; } while (st && !stop(st)); if (l) { const v = code.innerHTML; paint(l, old); if (V.fail) { code.innerHTML = v; follow(code); } } if (st) say(rich(explain(st, vm, src))); };
+  V.again = () => { V.done = V.fail = false; pend = null; n = 0; try { vm = CS.start(CS.compile(src), JSON.parse(pre.dataset.in || '[]')); vm.draw = pre.dataset.memory === 'objects'; it = vm.steps; tr = new Trace(src, pre.dataset.watch ? pre.dataset.watch.split('|') : hasOop(vm) ? [] : autoWatch(src), 0, vm.prog); box.classList.toggle('oop', hasOop(vm)); q('[data-a=cond]').textContent = vm.prog.oop ? 'تنفيذ الأمر كلّه' : 'حتّى الشرط التالي'; code.style.fontSize = hasOop(vm) ? Math.max(19, Math.min(23, Math.floor(500 / (Math.max(...src.split('\n').map(t => t.length)) * .55 + 3)), 99)) + 'px' : code.style.fontSize; box.querySelector('.vars').innerHTML = q('.mem0').innerHTML = q('.out').textContent = q('.tr').innerHTML = ''; box.querySelectorAll('button').forEach(b => { b.disabled = false; }); code.innerHTML = codeHTML(src); code.scrollTop = 0; say(vm.prog.warn.map(w => '⚠ ' + rich(MSG.warn(w)) + '<br>').join('') + 'اضغطوا «التالي». ماذا سيحدث في الخطوة الأولى؟'); } catch (e) { error(e); } };
+  box.onclick = e => { e.stopPropagation(); const a = e.target.dataset.a; if (a === 'step') next(); if (a === 'cond') { const d = vm.frames.length; V.many(vm.prog.oop ? s => s.kind !== 'call' && vm.frames.length <= d : s => s.kind === 'cond'); } if (a === 'end') V.many(() => false); if (a === 'again') V.again(); if (a === 'close') stopLive(); };
+  live = V; V.again(); return V;
+}
+document.querySelectorAll('.golive').forEach(b => { b.onclick = () => startLive(b.previousElementSibling); });
+
+// ---------- keyboard, mouse, touch
+// A button that was clicked with the mouse does not keep the focus, so Space goes on to the next step.
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && e.detail) b.blur(); }, true);
+function over(on) { document.body.classList.toggle('over', on); if (on) { stopLive(); stage.style.transform = ''; slides[cur].scrollIntoView({ block: 'center' }); } else fit(); }
+function key(e) {
+  const x = e.key === '؟' ? '?' : e.key, low = /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : x; // the place of the key, so Arabic and Hebrew keyboards work too
+  if (e.ctrlKey || e.altKey || e.metaKey) return; if ((x === ' ' || x === 'Enter') && e.target.tagName === 'BUTTON') return;
+  const isOver = document.body.classList.contains('over'); $('#help').hidden = !(x === '?' && $('#help').hidden);
+  if (/^\d$/.test(x)) { typed += x; return; } if (x === 'Enter' && typed) { over(false); go(+typed - 1); typed = ''; return; } typed = '';
+  const act = { ArrowLeft: next, ArrowDown: next, PageDown: next, ' ': next, Enter: next, ArrowRight: prev, ArrowUp: prev, PageUp: prev, Backspace: prev, Home: () => go(0), End: () => go(slides.length - 1), Escape: () => { stopLive(); over(false); document.body.classList.remove('blank'); }, n: openTeacher, f: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(), b: () => document.body.classList.toggle('blank'), '.': () => document.body.classList.toggle('blank'), o: () => over(!isOver), t: () => toggle(slides[cur].querySelector('.timer')), l: () => startLive(slides[cur].querySelector('pre[data-full]')) }[low];
+  if (act) { e.preventDefault(); act(); }
+}
+addEventListener('keydown', key); $('#help').onclick = () => { $('#help').hidden = true; };
+document.querySelectorAll('#menu button').forEach(b => { b.onclick = () => { key({ key: b.dataset.k, target: document.body, preventDefault() {} }); b.blur(); }; });
+stage.addEventListener('click', e => { if (document.body.classList.contains('over')) { const i = slides.indexOf(e.target.closest('.slide')); over(false); if (i >= 0) go(i); return; } if (!e.target.closest('button,a') && !String(getSelection())) next(); });
+let tx = null; addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true }); addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 60) (d > 0 ? next : prev)(); });
+cur = Math.min(slides.length, Math.max(1, parseInt(location.hash.slice(1)) || 1)) - 1; fit(); draw();
+</script>
+</body>
+</html>

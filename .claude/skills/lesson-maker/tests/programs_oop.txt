@@ -1,0 +1,322 @@
+### in=
+public class Point { private int x; private int y; public Point(int x, int y) { this.x = x; this.y = y; } public Point(Point other) { this.x = other.x; this.y = other.y; } public int GetX() { return x; } public void SetX(int x) { this.x = x; } public override string ToString() { return $"({x},{this.y})"; } }
+Point a = new Point(1, 2); Point b = a; Point c = new Point(a); b.SetX(9); Console.WriteLine(a); Console.WriteLine(c); Console.WriteLine(a == b); Console.WriteLine(a == c); Console.WriteLine(a.Equals(c)); Console.WriteLine("P" + a + "!"); Console.WriteLine($"{b} {a != null}"); a = null; Console.WriteLine(a == null); Console.WriteLine("[" + a + "]");
+### in= err=NullReferenceException
+public class P { public int x; public void F() { Console.WriteLine("F"); } }
+P p = new P(); Console.WriteLine(p.x); p.F(); p = null; Console.WriteLine("before"); p.F();
+### in= err=NullReferenceException
+public class P { public int x; }
+static int G() { Console.WriteLine("G"); return 1; }
+static void Main() { P p = null; p.x = G(); }
+### in= err=NullReferenceException
+public class P { private string s; public int L() { return s.Length; } }
+P p = new P(); Console.WriteLine(p.L());
+### in= err=NullReferenceException
+public class P { private int v; public int Get() { return v; } }
+P[] a = new P[3]; a[0] = new P(); Console.WriteLine(a[0].Get()); Console.WriteLine(a[1] == null); Console.WriteLine(a[1].Get());
+### in=
+public class A { public A() { Console.WriteLine("ctor A"); } } public class B : A { private int n = 5; public B() { Console.WriteLine("ctor B " + n); } public B(int n) : this() { this.n = n; Console.WriteLine("B int " + this.n); } } public class C : B { public C(int k) : base(k + 1) { Console.WriteLine("ctor C"); } public C() { Console.WriteLine("C()"); } }
+new C(3); C c = new C(); A a = new B(7);
+### in=
+public class A { protected string n = "a"; public A() { Show(); } public virtual void Show() { Console.WriteLine("A" + n); } } public class B : A { private int k = 4; private string t; public B() { t = "x"; Show(); } public override void Show() { base.Show(); Console.WriteLine("B" + k + n + "[" + t + "]"); } }
+A a = new B();
+### in=
+public class A { public void P() { Console.WriteLine("A.P"); } public virtual void Q() { Console.WriteLine("A.Q"); } public virtual void R() { Console.WriteLine("A.R"); } } public class B : A { public new void P() { Console.WriteLine("B.P"); } public override void Q() { Console.WriteLine("B.Q"); } public new virtual void R() { Console.WriteLine("B.R"); } } public class C : B { public override void Q() { Console.WriteLine("C.Q"); base.Q(); } public override void R() { Console.WriteLine("C.R"); } }
+A a = new C(); B b = new C(); a.P(); a.Q(); a.R(); b.P(); b.Q(); b.R(); ((A)b).R(); C c = (C)a; c.P(); c.R();
+### in=
+public class A { public virtual void Work(B other) { Console.WriteLine("A.Work(B)"); } } public class B : A { public override void Work(B other) { Console.WriteLine("B.Work(B)"); } public void Work(A other) { Console.WriteLine("B.Work(A)"); } } public class C : B { public override void Work(B other) { Console.WriteLine("C.Work(B)"); } public void Work(C other) { Console.WriteLine("C.Work(C)"); } }
+A ab = new B(); A ac = new C(); B bc = new C(); C c = new C(); ac.Work(bc); c.Work(ac); ((B)ab).Work(ab); ((C)bc).Work(c); bc.Work(bc); c.Work(bc); bc.Work(c);
+### cs=CS1503
+public class A { public virtual void Work(B other) { } } public class B : A { public override void Work(B other) { } }
+A ab = new B(); A ac = new B(); ab.Work(ac);
+### in=
+public class A { } public class B : A { }
+static void Foo(A x) { Console.WriteLine("A"); } static void Foo(B x) { Console.WriteLine("B"); } static void Foo(object x) { Console.WriteLine("object"); }
+static void Main() { A a = new A(); B b = new B(); A c = b; Foo(a); Foo(b); Foo(c); Foo(5); Foo("x"); Foo(null); Foo((A)b); object o = b; Foo(o); }
+### in= err=InvalidCastException
+public class A { } public class B : A { public void F() { Console.WriteLine("F"); } }
+A x = new B(); ((B)x).F(); A y = new A(); Console.WriteLine(y is B); Console.WriteLine(x is B); Console.WriteLine(x is A); Console.WriteLine(y as B == null); B z = x as B; z.F(); ((B)y).F();
+### in=
+object o = 5; Console.WriteLine(o); Console.WriteLine(o is int); Console.WriteLine(o is double); Console.WriteLine((int)o + 1); object s = "hi"; Console.WriteLine(s is string); Console.WriteLine(((string)s).Length); object d = 2.0; Console.WriteLine(d); Console.WriteLine(o.Equals(5)); Console.WriteLine(o.Equals(5.0)); object c = 'x'; Console.WriteLine(c); Console.WriteLine("" + c + o + true); object p = 5; Console.WriteLine(o == p); object[] a = { 1, "two", 3.5, 'c', true, null }; for (int i = 0; i < a.Length; i++) { Console.WriteLine(i + ":" + a[i]); }
+### in= err=InvalidCastException
+object o = 5; Console.WriteLine((double)(int)o / 2); double d = (double)o;
+### in= err=InvalidCastException
+object o = "5"; int x = (int)o;
+### in= err=NullReferenceException
+object o = null; Console.WriteLine(o is string); string s = (string)o; Console.WriteLine(s == null); int x = (int)o;
+### in=
+public class D : IComparable { private int v; public D(int v) { this.v = v; } public int CompareTo(object obj) { if (!(obj is D)) { return 1; } D other = (D)obj; return this.v - other.v; } public override string ToString() { return "D" + v; } }
+public class S { public static void Sort(IComparable[] a) { for (int i = 0; i < a.Length; i++) { for (int j = 0; j < a.Length - 1; j++) { if (a[j].CompareTo(a[j + 1]) > 0) { IComparable t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; } } } } }
+IComparable[] a = { new D(3), new D(1), new D(2) }; S.Sort(a); for (int i = 0; i < a.Length; i++) { Console.WriteLine(a[i]); } D[] b = { new D(9), new D(4) }; S.Sort(b); Console.WriteLine(b[0]); string[] w = { "pear", "fig", "apple" }; S.Sort(w); Console.WriteLine(w[0] + w[2]); IComparable n = 4; Console.WriteLine(n.CompareTo(7)); Console.WriteLine(n.CompareTo(4)); Console.WriteLine(5.CompareTo(3)); Console.WriteLine('c'.CompareTo('a')); Console.WriteLine(2.5.CompareTo(3)); Console.WriteLine(n); Console.WriteLine(new D(1).CompareTo("x"));
+### in=
+public interface IShape { double Area(); string Name(); } public interface INamed : IShape { void Hello(); } public abstract class Sh : IShape { protected double r; public Sh(double r) { this.r = r; } public abstract double Area(); public virtual string Name() { return "shape"; } public string Info() { return Name() + ":" + Area(); } } public class Sq : Sh, INamed { public Sq(double r) : base(r) { } public override double Area() { return r * r; } public override string Name() { return "sq"; } public void Hello() { Console.WriteLine("hello " + Info()); } } public class Ci : Sh { public Ci() : base(1) { } public override double Area() { return 3 * r; } }
+IShape[] a = { new Sq(2), new Ci() }; for (int i = 0; i < a.Length; i++) { Console.WriteLine(a[i].Name() + a[i].Area()); if (a[i] is INamed) { ((INamed)a[i]).Hello(); } } INamed n = new Sq(3); Console.WriteLine(n.Area()); IShape s = n; Console.WriteLine(s is Sh); Console.WriteLine(((Sh)s).Info()); Console.WriteLine(s.Equals(n)); Console.WriteLine(s.ToString());
+### in=
+public interface I { void F(); } public class A : I { public void F() { Console.WriteLine("A"); } } public class B : A { public new void F() { Console.WriteLine("B"); } } public class C : A, I { public new void F() { Console.WriteLine("C"); } }
+I a = new A(); I b = new B(); I c = new C(); a.F(); b.F(); c.F(); ((A)c).F(); ((B)b).F();
+### in=
+public class C { private static int count = 10; private int id; public const int MAX = 3; public C() { count++; id = count; } public static int Count() { return count; } public int Id() { return this.id; } } public class U { public static int Twice(int x) { return Help(x) * 2; } private static int Help(int x) { return x + C.MAX; } }
+C a = new C(); C b = new C(); Console.WriteLine(C.Count() + " " + a.Id() + " " + b.Id() + " " + C.MAX); Console.WriteLine(U.Twice(4));
+### in=
+public class N { private string name; private N friend; public N(string name) { this.name = name; } public void Set(N f) { friend = f; } public N Get() { return friend; } public string Name() { return name; } }
+N a = new N("a"); N b = new N("b"); a.Set(b); b.Set(a); Console.WriteLine(a.Get().Name() + a.Get().Get().Name()); a.Get().Set(null); Console.WriteLine(b.Get() == null);
+### in=
+public class E { private int[] g; public E(int[] g) { this.g = g; } public int[] Get() { return g; } public int Sum() { int s = 0; for (int i = 0; i < g.Length; i++) { s += g[i]; } return s; } }
+int[] v = { 1, 2, 3 }; E e = new E(v); v[0] = 100; Console.WriteLine(e.Sum()); e.Get()[1] = 50; Console.WriteLine(e.Sum()); e.Get()[2]++; Console.WriteLine(v[2]); Console.WriteLine(new E(new int[] { 4, 5 }).Sum()); Console.WriteLine(new E[2]);
+### in=
+public class A { protected int x = 1; } public class B : A { protected new int x = 2; public void F(B o) { Console.WriteLine(x + base.x + o.x + ((A)this).ToString()); } }
+new B().F(new B());
+### in= err=ArrayTypeMismatchException
+public class A { } public class B : A { } public class C : A { }
+A[] a = new B[2]; a[0] = new B(); Console.WriteLine(a[0]); Console.WriteLine(a); a[1] = new C();
+### in=
+public class A { public override bool Equals(object o) { if (o == null || !(o is A)) { return false; } return true; } } public class B : A { public bool Equals(B b) { Console.WriteLine("B.Equals(B)"); return true; } }
+A a = new A(); object o = new A(); Console.WriteLine(a.Equals(o)); Console.WriteLine(o.Equals(a)); Console.WriteLine(a == o); Console.WriteLine(a.Equals("s")); Console.WriteLine("s".Equals(a)); B b = new B(); Console.WriteLine(b.Equals(b)); Console.WriteLine(b.Equals(a)); object z = b; Console.WriteLine(z.Equals(b));
+### in=
+public class A { public virtual string N() { return "A"; } public override string ToString() { return "<" + N() + ">"; } } public class B : A { public override string N() { return "B"; } } public class C : B { public override string ToString() { return base.ToString() + "C"; } }
+A[] a = { new A(), new B(), new C() }; string s = ""; for (int i = 0; i < 3; i++) { s += a[i]; s = s + a[i].N(); } Console.WriteLine(s); Console.Write(a[2]); Console.WriteLine();
+### in=
+public class A { private int v; public A(int v) { this.v = v; } public bool Same(A o) { return v == o.v; } public A Bigger(A o) { if (o.v > v) { return o; } return this; } public int V() { return v; } }
+A p = new A(3); A q = new A(5); Console.WriteLine(p.Same(q)); Console.WriteLine(p.Bigger(q) == q); Console.WriteLine(p.Bigger(q).Bigger(new A(9)).V());
+### in=
+public class A { private string name; public A(string name) { name = name; } public string G() { return name; } }
+A a = new A("x"); Console.WriteLine("[" + a.G() + "]");
+### in=
+public class A { public virtual object Make() { return "o"; } public virtual A Me() { return this; } } public class B : A { public override A Me() { return new B(); } public object Box(int x) { return x; } public object Box(double x) { return "d" + x; } }
+A a = new B(); Console.WriteLine(a.Make()); Console.WriteLine(a.Me()); B b = new B(); Console.WriteLine(b.Box(3)); Console.WriteLine(b.Box('a')); Console.WriteLine(b.Box(2.5)); object o = b.Box(1); Console.WriteLine(o is int);
+### in=
+public class T { public static void Main(string[] args) { int x; if (args.Length == 0) { x = 1; } else { x = 2; } Console.WriteLine(x); T t = new T(); t.Go(x); } private void Go(int n) { if (n < 3) { Console.WriteLine(n); this.Go(n + 1); } } }
+### in=
+public class A { public int n; public A next; } 
+A a = new A(); a.next = new A(); a.next.n = 4; a.next.n += 3; a.next.n++; Console.WriteLine(a.next.n); A[] r = new A[2]; r[0] = a; r[0].n = 8; Console.WriteLine(a.n); int i = 0; r[i++] = a.next; Console.WriteLine(r[0].n + i); Console.WriteLine(r[1] is A);
+### in=
+public class A { public void F(int x) { Console.WriteLine("int"); } public void F(object x) { Console.WriteLine("object"); } public void F(double x) { Console.WriteLine("double"); } public void G(double x) { Console.WriteLine("Ad"); } } public class B : A { public void F(object x) { Console.WriteLine("B object"); } public void G(object x) { Console.WriteLine("Bo"); } }
+A a = new B(); B b = new B(); a.F(1); b.F(1); a.F('c'); a.F(1.5); a.F("s"); b.G(2); a.G(2);
+### cs=CS0121
+public class A { } static void F(A a, object b) { } static void F(object a, A b) { } static void Main() { F(new A(), new A()); }
+### cs=CS0121
+public class A { } public class B { } static void F(A a) { } static void F(B b) { } static void Main() { F(null); }
+### cs=CS0122
+public class P { private int x; } P p = new P(); Console.WriteLine(p.x);
+### cs=CS0122
+public class P { int x; void F() { } } P p = new P(); p.F();
+### cs=CS0122
+public class A { protected int x; } A a = new A(); a.x = 3;
+### cs=CS0122
+public class A { private int x; } public class B : A { public int G() { return x; } } new B();
+### cs=CS1540
+public class A { protected int x; } public class B : A { public int G(A a) { return a.x; } } new B();
+### in=
+public class A { protected int x = 6; } public class B : A { public int G(B b) { return b.x; } } public class C : B { public int H(C c) { return c.x; } } Console.WriteLine(new B().G(new C()) + new C().H(new C()));
+### cs=CS1061
+public class A { } public class B : A { public void F() { } } A a = new B(); a.F();
+### cs=CS1061
+public class A { } object o = new A(); o.Go();
+### cs=CS0266
+public class A { } public class B : A { } A a = new B(); B b = a;
+### cs=CS0266
+object o = 5; int x = o;
+### cs=CS0266
+public interface I { } public class A : I { } I i = new A(); A a = i;
+### cs=CS0029
+public class A { } public class B { } A a = new B();
+### cs=CS0030
+public class A { } public class B { } A a = new A(); B b = (B)a;
+### cs=CS0030
+public class A { } public class B : A { } public class C : A { } B b = new B(); C c = (C)b;
+### in= err=InvalidCastException
+public class A { } public class B : A { } public class C : A { } B b = new B(); A a = b; Console.WriteLine("ok"); C c = (C)a;
+### in=
+public interface I { } public class A { } public class B : A, I { } A a = new B(); I i = (I)a; Console.WriteLine(i); A z = new A(); Console.WriteLine(z is I); I q = z as I; Console.WriteLine(q == null);
+### cs=CS0039
+public class A { } public class B { } A a = new A(); B b = a as B;
+### cs=CS0077
+object o = 5; int x = o as int;
+### cs=CS0019
+public class A { } public class B { } Console.WriteLine(new A() == new B());
+### cs=CS0019
+public class A { } Console.WriteLine(new A() > new A());
+### cs=CS0019
+public class A { } object o = 5; Console.WriteLine(o == 5);
+### cs=CS0144
+public abstract class A { } A a = new A();
+### cs=CS0144
+public interface I { } I a = new I();
+### cs=CS0534
+public abstract class A { public abstract void F(); } public class B : A { } new B();
+### in=
+public abstract class A { public abstract void F(); public void G() { F(); } } public abstract class B : A { } public class C : B { public override void F() { Console.WriteLine("C"); } } A a = new C(); a.G();
+### cs=CS0535
+public interface I { void F(); } public class A : I { } new A();
+### cs=CS0535
+public class A : IComparable { public int CompareTo(A a) { return 0; } } new A();
+### cs=CS0737
+public interface I { void F(); } public class A : I { void F() { } } new A();
+### cs=CS0738
+public interface I { void F(); } public class A : I { public int F() { return 1; } } new A();
+### cs=CS0115
+public class A { public void G() { } } public class B : A { public override void F() { } } new B();
+### cs=CS0115
+public class A { public virtual void F(int x) { } } public class B : A { public override void F(double x) { } } new B();
+### cs=CS0506
+public class A { public void F() { } } public class B : A { public override void F() { } } new B();
+### cs=CS0507
+public class A { public virtual void F() { } } public class B : A { protected override void F() { } } new B();
+### cs=CS0508
+public class A { public virtual int F() { return 1; } } public class B : A { public override double F() { return 1; } } new B();
+### cs=CS0513
+public class A { public abstract void F(); } new A();
+### cs=CS0500
+public abstract class A { public abstract void F() { } } Console.WriteLine(1);
+### cs=CS0501
+public class A { public void F(); } new A();
+### cs=CS0621
+public class A { private virtual void F() { } } new A();
+### cs=CS0146
+public class A : B { } public class B : A { } Console.WriteLine(1);
+### cs=CS0101
+public class A { } public class A { } new A();
+### cs=CS0102
+public class A { private int x; private string x; } new A();
+### cs=CS0111
+public class A { public void F(int a) { } public int F(int b) { return b; } } new A();
+### cs=CS0542
+public class A { public int A; } new A();
+### cs=CS0026
+public class A { private int x; public static void F() { this.x = 1; } } A.F();
+### cs=CS0120
+public class A { private int x; public static void F() { x = 1; } } A.F();
+### cs=CS0120
+public class A { public void G() { } public static void F() { G(); } } A.F();
+### cs=CS0120
+public class A { public void G() { } } A.G();
+### cs=CS0176
+public class A { public static void G() { } } A a = new A(); a.G();
+### cs=CS1520
+public class A { public B(int x) { } } new A();
+### cs=CS0246
+public class A : Z { } new A();
+### cs=CS0246
+Zebra z = null;
+### cs=CS1722
+public interface I { } public class B { } public class A : I, B { } new A();
+### cs=CS1721
+public class C { } public class B { } public class A : C, B { } new A();
+### cs=CS0509
+public class A : string { } new A();
+### cs=CS7036
+public class A { public A(int x) { } } A a = new A();
+### cs=CS1729
+public class A { public A(int x) { } } A a = new A(1, 2);
+### cs=CS1729
+public class A { } A a = new A(1);
+### cs=CS1503
+public class A { public A(int x) { } } A a = new A("s");
+### cs=CS7036
+public class A { public A(int x) { } } public class B : A { public B() { } } new B();
+### cs=CS7036
+public class A { public A(int x) { } } public class B : A { } new B();
+### cs=CS1729
+public class A { } public class B : A { public B() : base(1) { } } new B();
+### cs=CS0205
+public abstract class A { public abstract void F(); } public class B : A { public override void F() { base.F(); } } new B();
+### cs=CS0052
+class P { } public class A { public P p; } new A();
+### cs=CS0051
+class P { } public class A { public A(P p) { } } Console.WriteLine(1);
+### cs=CS0050
+class P { } public class A { public P F() { return null; } } Console.WriteLine(1);
+### cs=CS0060
+class P { } public class A : P { } Console.WriteLine(1);
+### cs=CS0513
+public class A { public abstract int G(); } Console.WriteLine(1);
+### cs=CS0525
+public interface I { int x; } Console.WriteLine(1);
+### cs=CS0161
+public class A { public int F(bool b) { if (b) { return 1; } } } new A();
+### cs=CS0165
+public class A { } A a; Console.WriteLine(a == null);
+### cs=CS0165
+int x; if (1 + int.Parse("1") == 2) { x = 1; } Console.WriteLine(x);
+### cs=CS0165
+int n = 3; int x; while (n > 0) { x = n; n--; } Console.WriteLine(x);
+### cs=CS0165
+int n = 3; int x; for (int i = 0; i < n; i++) { x = i; } Console.WriteLine(x);
+### in=
+int n = 3; int x; int y; if (n > 2) { Console.WriteLine(n); } if (n > 5) { y = 1; } else { y = 2; } Console.WriteLine(y); int z; z = 4; Console.WriteLine(z); while (true) { if (n == 3) { return; } }
+### cs=CS0037
+int x = null;
+### cs=CS0037
+bool b = null; Console.WriteLine(b);
+### cs=CS0131
+public class A { } A a = new A(); a.ToString() = "x";
+### cs=CS1604
+public class A { public void F() { this = null; } } new A();
+### cs=CS0131
+public class A { public const int M = 3; } A.M = 4;
+### cs=CS0200
+string s = "ab"; s.Length = 4;
+### cs=CS0023
+public class A { } A a = new A(); a++;
+### cs=CS0029
+public class A { } A a = new A(); if (a) { }
+### cs=CS0029
+public class A { } string s = new A();
+### cs=CS1955
+public class A { public int x; } A a = new A(); a.x();
+### cs=CS0428
+public class A { public int F() { return 1; } } A a = new A(); int y = a.F;
+### cs=CS0119
+public class A { } Console.WriteLine(A);
+### cs=CS0127
+public class A { public void F() { return 1; } } new A();
+### cs=CS0712
+public static class A { public static int x; } new A();
+### cs=CS0708
+public static class A { private int x; } Console.WriteLine(1);
+### cs=CS0112
+public class A { public static virtual void F() { } } new A();
+### cs=CS0113
+public class A { public virtual override string ToString() { return ""; } } new A();
+### cs=CS0236
+public class A { private int x = 1; private int y = x + 1; } new A();
+### cs=CS0516
+public class A { public A() : this() { } } new A();
+### cs=CS0527
+public class B { } public interface I : B { } Console.WriteLine(1);
+### cs=CS0533
+public abstract class A { public abstract void F(); } public abstract class B : A { public void F() { } } Console.WriteLine(1);
+### cs=CS0122
+public class A { private A() { } } A a = new A();
+### cs=CS0103
+public class A { private int v; public static void Main() { Console.WriteLine(w); } }
+### cs=CS0103
+public class U { public static int F() { return 1; } } Console.WriteLine(F());
+### cs=CS0128
+public class A { } A a = new A(); A a = null;
+### cs=CS0021
+public class A { } A a = new A(); Console.WriteLine(a[0]);
+### in=
+class A { public virtual A Copy() { return new A(); } public override string ToString() { return "A"; } }
+class B : A { public override B Copy() { return new B(); } public B Twice() { return Copy().Copy(); } public A Up() { return base.Copy(); } public override string ToString() { return "B"; } }
+class Program { static void Main() { B b = new B(); B c = b.Copy(); A a = b; Console.WriteLine(c); Console.WriteLine(a.Copy()); Console.WriteLine(b.Twice()); Console.WriteLine(b.Up()); } }
+### cs=CS0266
+class A { public virtual A Copy() { return new A(); } }
+class B : A { public override B Copy() { return new B(); } }
+class Program { static void Main() { A a = new B(); B c = a.Copy(); } }
+### cs=CS0768
+class A { public A() : this(1) { } public A(int n) : this() { } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### in=
+class A { public static int X = B.Y; public static int Z = B.Sum(4); }
+class B { public static int Y = 3; public static int Sum(int n) { return n + Y; } }
+class Program { static int k = A.X * 10; static void Main() { Console.WriteLine(A.X); Console.WriteLine(A.Z); Console.WriteLine(k); } }
+### in=
+class A { public const int X = Y * 2; public const int Y = B.W + 2; public const string S = "n" + T; private const string T = "t"; }
+class B { public const int W = 5; public static int[] V = new int[A.X]; }
+class Program { static void Main() { Console.WriteLine(A.X); Console.WriteLine(A.S); Console.WriteLine(B.V.Length); } }
+### cs=CS0110
+class A { public const int X = Y; public const int Y = X; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS1031
+class A : 

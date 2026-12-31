@@ -1,0 +1,60 @@
+<!-- A small lesson with objects. It is only for testing the slides and the lab. -->
+<section>
+<h2>مؤشران وكائن واحد</h2>
+<pre run use="code/Instruments.cs" out="Strum|True" live>
+Guitar g = new Guitar("Luna", 6);
+Instrument x = g;
+Console.WriteLine(x.Sound());
+Console.WriteLine(x == g);
+</pre>
+<p>كم كائنًا يوجد في الذاكرة؟</p>
+<aside class="notes">كائن واحد ومؤشران. نعرض الرسم خطوة بخطوة.</aside>
+</section>
+
+<section>
+<h2>من يعزف؟</h2>
+<pre run use="code/Instruments.cs" out="Luna: Strum|Taq: Boom" live>
+Band band = new Band(3);
+band.Add(new Guitar("Luna", 6));
+band.Add(new Drum("Taq"));
+band.Play();
+</pre>
+<p>قبل كلّ استدعاء: أيّ نسخة من `Sound` تعمل؟</p>
+<aside class="notes">نسأل عن النمط الساكن أوّلًا، ثمّ عن النمط الفعلي.</aside>
+</section>
+
+<section>
+<h2>تصويت: أيّ سطر لا يمرّ في التجميع؟</h2>
+<pre>
+Instrument x = new Guitar("Luna", 6);
+</pre>
+<ol class="vote" right="C">
+<li>`x.Sound();`</li>
+<li>`x.Card();`</li>
+<li>`x.GetStrings();`</li>
+<li>`((Guitar)x).GetStrings();`</li>
+</ol>
+<div class="card answer">النمط الساكن `Instrument` لا يعرف `GetStrings`.</div>
+<aside class="notes">من اختار `D` يخلط بين زمن التجميع وزمن التشغيل.</aside>
+</section>
+
+<section>
+<h2>مصفوفة واحدة واسمان</h2>
+<pre run out="9" live memory="objects">
+int[] a = { 4, 5, 6 };
+int[] b = a;
+b[1] = 9;
+Console.WriteLine(a[1]);
+</pre>
+<aside class="notes">الرسم يعمل أيضًا بدون فئات.</aside>
+</section>
+
+<section>
+<h2>بطاقة خروج</h2>
+<pre run use="code/Instruments.cs" out="..." fails="InvalidCastException" live>
+Instrument y = new Instrument("Box", 20);
+Console.WriteLine(y.Sound());
+Guitar g = (Guitar)y;
+</pre>
+<aside class="notes">السطر الأخير يوقف البرنامج.</aside>
+</section>

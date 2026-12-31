@@ -14,7 +14,7 @@ ifneq ($(filter $(SOURCE_GOALS),$(MAKECMDGOALS)),)
 
 # Find all ipynb, md, tex under src
 NB  := $(shell find src -name "*.ipynb")
-MD  := $(shell find src -name "*.md")
+MD  := $(shell find src -name "*.md" -not -path "*/lessons/*")
 TEX := $(shell find src -name "*.tex")
 CS_SRC := $(shell find src -name "*.cs")
 
@@ -43,7 +43,7 @@ TEX_WITH_DETAILS := $(shell for f in $(TEX); do \
 	fi; \
 done)
 
-PRINTABLE_TEX := $(patsubst %.tex,out/%_printable.pdf,$(TEX_WITH_DETAILS))
+PRINTABLE_TEX := $(patsubst %.tex,out/%_printable.pdf,$(foreach f,$(TEX_WITH_DETAILS),$(if $(findstring /lessons/,$(f)),,$(f))))
 
 # Find TEX files that contain the string 'ifwithsols' OR 'bagrut_questions' and remove the src/ prefix
 TEX_WITH_SOLS := $(shell for f in $(TEX); do \
@@ -101,6 +101,14 @@ $(eval $(call book_rule,out/basics/book/basics_book_printable.pdf,src/basics/boo
 $(eval $(call book_rule,out/basics/book/basics_book_sols.pdf,src/basics/book/basics_book.tex,true,true,$(BOOK_PARTS)))
 $(foreach f,$(BOOK_PARTS),$(eval $(call book_rule,$(patsubst src/%.tex,out/%.pdf,$(f)),$(f),true,false,)))
 $(foreach f,$(BOOK_PARTS_WITH_SOLS),$(eval $(call book_rule,$(patsubst src/%.tex,out/%_sols.pdf,$(f)),$(f),true,true,)))
+
+# Lessons (src/<subject>/lessons/<name>/, made with the lesson-maker skill) use the same rule, so all
+# PDFs of a lesson can be built in parallel: make -j6 out/<subject>/lessons/<name>/{guide,worksheet,...}.pdf
+# The slides are HTML and are built by the skill (lesson.py), and lessons have no _printable version.
+LESSON_PREAMBLES := scripts/tex_preamble.tex
+LESSON_TEX := $(wildcard src/*/lessons/*/*.tex src/*/*/lessons/*/*.tex)
+$(foreach f,$(LESSON_TEX),$(eval $(call book_rule,$(patsubst src/%.tex,out/%.pdf,$(f)),$(f),true,false,$(LESSON_PREAMBLES))))
+$(foreach f,$(LESSON_TEX),$(eval $(call book_rule,$(patsubst src/%.tex,out/%_sols.pdf,$(f)),$(f),true,true,$(LESSON_PREAMBLES))))
 
 # -----------------------
 # Targets

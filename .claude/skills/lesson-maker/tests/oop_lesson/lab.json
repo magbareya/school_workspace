@@ -1,0 +1,59 @@
+{
+  "id": "test-oop",
+  "title": "مختبر: من يعزف؟",
+  "subtitle": "البرمجة كائنية التوجه بلغة `C#`",
+  "footer": "مثال للفحص.",
+  "goals": ["تميّز بين النمط الساكن والنمط الفعلي", "تحدّد أيّ نسخة من العملية تعمل"],
+  "routes": {
+    "guided": {"text": "ابدأ من:", "exercises": ["print"]},
+    "regular": {"text": "ابدأ من:", "exercises": ["print", "valid"]},
+    "challenge": {"text": "ابدأ من:", "exercises": ["valid", "flute"]}
+  },
+  "demos": [
+    {"title": "كائن ومؤشران", "text": "كم كائنًا يُنشأ؟", "use": "code/Instruments.cs", "code": ["Guitar g = new Guitar(\"Luna\", 6);", "Instrument x = g;", "Instrument y = new Drum(\"Taq\");", "Console.WriteLine(x.Sound());", "y = x;", "Console.WriteLine(y.Card());"]},
+    {"title": "فرقة كاملة", "text": "مصفوفة من النمط الأساسي.", "use": "code/Instruments.cs", "code": ["Band band = new Band(3);", "band.Add(new Guitar(\"Luna\", 6));", "band.Add(new Drum(\"Taq\"));", "band.Play();"]},
+    {"title": "تحويل خطأ", "text": "التجميع ينجح، والتشغيل لا.", "use": "code/Instruments.cs", "fails": "InvalidCastException", "code": ["Instrument x = new Drum(\"Taq\");", "if (x is Guitar)", "{", "    Console.WriteLine(\"guitar\");", "}", "Guitar g = (Guitar)x;"]},
+    {"title": "نسيان `this`", "text": "لماذا يبقى الاسم فارغًا؟", "code": ["public class Player", "{", "    private string name;", "    public Player(string name)", "    {", "        name = name;", "    }", "    public string GetName()", "    {", "        return this.name;", "    }", "}", "Player p = new Player(\"Sami\");", "Console.WriteLine(\"[\" + p.GetName() + \"]\");"]},
+    {"title": "مصفوفة واسمان", "text": "بدون فئات.", "memory": "objects", "code": ["int[] a = { 4, 5, 6 };", "int[] b = a;", "for (int i = 0; i < b.Length; i++)", "{", "    b[i] = b[i] * 2;", "}", "Console.WriteLine(a[2]);"], "watch": ["i", "b[i]"]}
+  ],
+  "exercises": [
+    {
+      "id": "print", "type": "predict", "title": "ماذا يُطبع؟", "goal": 2, "where": "class", "level": "guided",
+      "text": "الفئات كما في المحاكي.", "use": "code/Instruments.cs",
+      "code": ["Instrument x = new Drum(\"Taq\");", "Console.WriteLine(x.Card());"],
+      "output": ["Taq: Boom"],
+      "wrong": [{"answer": ["Taq: ..."], "say": "`Sound` معرّفة `virtual`. ما النمط الفعلي للكائن؟"}],
+      "hints": ["أين تُستدعى `Sound`؟", "ما النمط الفعلي للكائن `this`؟", "تعمل نسخة `Drum`."]
+    },
+    {
+      "id": "valid", "type": "verdict", "title": "سليم أم خطأ؟", "goal": 1, "where": "class", "level": "regular",
+      "text": "قرّر لكلّ سطر.", "use": "code/Instruments.cs",
+      "code": ["Instrument x = new Guitar(\"Luna\", 6);", "Instrument y = new Drum(\"Taq\");"],
+      "lines": [
+        {"text": "Console.WriteLine(x.Sound());", "answer": "ok", "output": ["Strum"]},
+        {"text": "Console.WriteLine(x.GetStrings());", "answer": "compile", "say": "هل `GetStrings` معرّفة في النمط الساكن لـ `x`؟"},
+        {"text": "Console.WriteLine(((Guitar)x).GetStrings());", "answer": "ok", "output": ["6"]},
+        {"text": "Guitar g = (Guitar)y;", "answer": "InvalidCastException", "say": "المُجمّع يفحص النمط الساكن فقط. ماذا يوجد في الذاكرة؟"},
+        {"text": "Guitar g = y as Guitar;", "answer": "ok"},
+        {"text": "Drum d = new Instrument(\"Box\", 5);", "answer": "compile"}
+      ],
+      "hints": ["ما النمط الساكن لكلّ متغيّر؟", "المُجمّع لا يعرف النمط الفعلي.", "التحويل الصريح يُفحص عند التنفيذ."]
+    },
+    {
+      "id": "flute", "type": "write", "title": "فئة جديدة", "goal": 2, "where": "home", "level": "challenge",
+      "text": "اكتب الفئة `Flute` التي ترث من `Instrument`. ثمنها $80$، و `Sound` تعيد `\"Fweee\"`.", "use": "code/Instruments.cs",
+      "starter": ["public class Flute : Instrument", "{", "", "}"],
+      "tests": [{"after": "Instrument f = new Flute(\"Nay\");\nConsole.WriteLine(f.Card());", "output": "Nay: Fweee"},
+        {"after": "class Shop : Flute\n{\n    public Shop() : base(\"Nay\")\n    {\n    }\n\n    public int Price()\n    {\n        return this.price;\n    }\n}\nShop s = new Shop();\nConsole.WriteLine(s.Price());", "output": "80"}],
+      "solution": ["public class Flute : Instrument", "{", "    public Flute(string name) : base(name, 80)", "    {", "    }", "", "    public override string Sound()", "    {", "        return \"Fweee\";", "    }", "}"],
+      "bad": [
+        ["public class Flute : Instrument", "{", "    public Flute(string name) : base(name, 0)", "    {", "    }", "", "    public override string Sound()", "    {", "        return \"Fweee\";", "    }", "}"],
+        ["public class Flute : Instrument", "{", "    public Flute(string name) : base(name, 80)", "    {", "    }", "", "    public string Sound()", "    {", "        return \"Fweee\";", "    }", "}"],
+        ["public class Flute : Instrument", "{", "    public Flute(string name)", "    {", "        this.name = name;", "    }", "", "    public override string Sound()", "    {", "        return \"Fweee\";", "    }", "}"]
+      ],
+      "require": ["override"],
+      "hints": ["ماذا تحتاج العملية البنائية للفئة الأساسية؟", "نستدعيها بواسطة `: base(...)`.", "نعيد تعريف `Sound` مع `override`."]
+    }
+  ],
+  "trouble": [{"see": "لا يوجد `GetStrings`", "why": "النمط الساكن لا يعرفها", "do": "تحويل لأسفل بعد فحص `is`"}]
+}

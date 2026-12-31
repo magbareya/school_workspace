@@ -1,0 +1,30 @@
+{
+  "title": "TODO",
+  "grade": "العاشر $10$",
+  "net": 40,
+  "stage": "TODO",
+  "prior": [],
+  "goals": [
+    {"text": "TODO", "check": "بطاقة الخروج، السؤال $1$"},
+    {"text": "TODO", "check": "بطاقة الخروج، السؤال $2$"}
+  ],
+  "sessions": [
+    {
+      "title": "TODO",
+      "segments": [
+        {"min": 4, "kind": "recall", "title": "سؤال من الدرس السابق", "slides": "2", "goals": [], "students": "TODO"},
+        {"min": 3, "kind": "open", "title": "TODO", "slides": "3", "goals": [1], "students": "TODO"},
+        {"min": 7, "kind": "demo", "title": "TODO", "slides": "4", "goals": [1], "students": "TODO"},
+        {"min": 9, "kind": "pair", "title": "TODO", "slides": "5", "goals": [1], "students": "TODO"},
+        {"min": 11, "kind": "lab", "title": "TODO", "slides": "6", "goals": [1, 2], "students": "TODO"},
+        {"min": 4, "kind": "exit", "title": "بطاقة الخروج", "slides": "7", "goals": [1, 2], "students": "يجيبون عن سؤالين على ورقة صغيرة"}
+      ],
+      "stop": "TODO",
+      "extra": "TODO"
+    }
+  ],
+  "moved": [],
+  "code": [],
+  "allow": [],
+  "sources": []
+}

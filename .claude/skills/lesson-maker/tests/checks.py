@@ -1,0 +1,186 @@
+"""Does the checker catch mistakes? Breaks the example lesson in many ways; each time the right message must appear."""
+import contextlib, io, json, os, shutil, sys, tempfile
+from concurrent.futures import ProcessPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
+import deck  # noqa: E402
+import lab as labtool  # noqa: E402
+import lesson  # noqa: E402
+import originality  # noqa: E402
+
+OOP = os.path.join(HERE, "oop_lesson")
+with open(os.path.join(HERE, "texts.json"), encoding="utf-8") as f:  # Arabic texts of the example lesson and of the pages
+    AR = json.load(f)
+EXAMPLE = os.path.join(lesson.ROOT, "src", "basics", "lessons", "07-strings_scan")
+G, SL, WS, LAB, PLAN = "guide.tex", "slides.html", "worksheet.tex", "lab.json", "lesson.json"
+
+
+def plan(change):
+    def f(d):
+        p = os.path.join(d, PLAN)
+        j = json.loads(lesson.read(p))
+        change(j, j["sessions"][0]["segments"])
+        open(p, "w", encoding="utf-8").write(json.dumps(j, ensure_ascii=False))
+    return f
+
+
+def ex(i, change):
+    def f(d):
+        p = os.path.join(d, LAB)
+        j = json.loads(lesson.read(p))
+        change(next(x for x in j["exercises"] if x["id"] == i))
+        open(p, "w", encoding="utf-8").write(json.dumps(j, ensure_ascii=False))
+    return f
+
+
+def swap(name, old, new):
+    def f(d):
+        p = os.path.join(d, name)
+        t = lesson.read(p)
+        assert old in t, old
+        open(p, "w", encoding="utf-8", newline="\n").write(t.replace(old, new, 1))
+    return f
+
+
+def reuse(d):
+    """Takes a real solution of the book, renames its variables and shows it as an example."""
+    import re
+    path = os.path.join(lesson.ROOT, "src", "basics", "book", "ch07-strings_chars.tex")
+    text = lesson.read(path)
+    text = text[text.index("\\begin{chapterExs}"):]
+    code = next(c for c in originality.CODE.findall(text) if len(list(originality.methods(c))) == 1 and len(originality.shape(c)) > 60 and "Main" not in c)
+    swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + "</h2>\n<pre run>\n" + re.sub(r"\bi\b", "place", code) + "</pre>")(d)
+
+
+def log(d):
+    row = "| 2026-10-01 | x | " + AR["log"] + " | a | b |\n"
+    open(os.path.join(os.path.dirname(d), "LOG.md"), "w", encoding="utf-8").write(lesson.read(os.path.join(lesson.SKILL, "engine", "LOG.md")) + row * 3)
+
+
+def solution_in_summary(d):
+    t = lesson.read(os.path.join(d, "worksheet.tex"))
+    block = t[t.index("\\begin{minted}", t.index("%RUN call=\"EvenPlaces")):]
+    with open(os.path.join(d, "summary.tex"), "a", encoding="utf-8") as f:
+        f.write("\n%RUN\n" + block[:block.index("\\end{minted}")] + "\\end{minted}\n")
+
+
+CASES = [  # what is broken, how, a part of the expected message ("" = no error at all), stage
+    ("nothing", lambda d: None, "", "all"),
+    ("too long", plan(lambda j, s: s[7].update(min=30)), "do not fit", "plan"),
+    ("goal not practised", plan(lambda j, s: [x.update(goals=[g for g in x["goals"] if g != 3]) for x in s if x["kind"] == "lab"]), "goal 3 is never practised", "plan"),
+    ("goal not checked", plan(lambda j, s: s[-1].update(goals=[2])), "goal 4 is never checked", "plan"),
+    ("no pairs", plan(lambda j, s: [x.update(kind="solo") for x in s if x["kind"] == "pair"]), "no pair work", "plan"),
+    ("only listening", plan(lambda j, s: [s[3].update(kind="explain"), s[4].update(min=9)]), "only listen", "plan"),
+    ("no exit ticket", plan(lambda j, s: s.pop()), "exit ticket", "plan"),
+    ("slide without time", plan(lambda j, s: s[4].update(slides="")), "have no time", "plan"),
+    ("slide that does not exist", plan(lambda j, s: s[4].update(slides="6, 20")), "do not exist", "plan"),
+    ("word", swap(G, AR["text"], AR["word1"]), AR["method"], "lint"),
+    ("word with a prefix", swap(G, AR["text"], AR["word2"]), AR["index"], "lint"),
+    ("number in textenglish", swap(G, AR["printed"] + " $3$", AR["printed"] + " \\textenglish{3}"), "write $3$", "lint"),
+    ("textenglish in maths", swap(G, "$i = 3$", "$\\textenglish{i} = 3$"), "inside $...$", "lint"),
+    ("Arabic in code", swap(SL, "// first", "// " + AR["first"]), "Arabic text inside code", "lint"),
+    ("no braces", swap(WS, "        if (s[i] != s[0])\n        {\n            x++;\n        }", "        if (s[i] != s[0])\n            x++;"), "without braces", "lint"),
+    ("break", swap(WS, "            found = true;", "            found = true; break;"), "'break'", "lint"),
+    ("wrong output on a slide", swap(SL, 'out="3"', 'out="4"'), "the lesson says '4'", "run"),
+    ("word on a slide", swap(SL, AR["title"], AR["word3"]), AR["method"], "lint"),
+    ("slide without a title", swap(SL, "<h2>" + AR["title"] + "</h2>", ""), "exactly one <h2>", "lint"),
+    ("slide too full", swap(SL, "<li>" + AR["item"] + "</li>", ("<li>" + AR["try"] + "</li>") * 14), "too tall", "slides"),
+    ("slide too wide", swap(SL, AR["counter"], "W" * 40), "too wide", "slides"),
+    ("live run prints something else", swap(SL, '<pre run out="2" live', '<pre run out="5" live'), "the live run printed", "slides"),
+    ("solution that does not compile", swap(WS, "    return res;", "    return ress;"), "does not compile", "run"),
+    ("bug hunt without a bug", swap("code/BugHunt1.cs", "i <= s.Length", "i < s.Length"), "should fail", "run"),
+    ("program that stops", swap("code/CountLetter.cs", "i < s.Length", "i <= s.Length"), "stops with IndexOutOfRangeException", "run"),
+    ("lab solution is wrong", ex("first", lambda x: x.update(solution=[q.replace("count++", "count--") for q in x["solution"]])), "the lesson says", "run"),
+    ("lab expects a wrong result", ex("stretch", lambda x: x["tests"][0].update(output="wow")), "the lesson says 'wow'", "run"),
+    ("two hints", ex("pin", lambda x: x["hints"].pop()), "three hints", "lab"),
+    ("two correct options", ex("stop", lambda x: x["options"][0].update(correct=True)), "one correct option", "lab"),
+    ("nothing wrong to test", ex("lost", lambda x: x.pop("bad")), "'bad'", "lab"),
+    ("unknown route", swap(LAB, '"zoom", "capitals"]', '"zoom", "capital"]'), "does not exist", "lab"),
+    ("a wrong answer is accepted", ex("first", lambda x: x.update(bad=[x["solution"]])), "a wrong answer got 'fb ok'", "browser"),
+    ("a note with a tag that has no LaTeX", swap(SL, AR["note"], "<img>" + AR["note"]), "the notes may use", "guide"),
+    ("no place for the notes", swap(G, "%<notes>", "%"), "one block %<notes>", "guide"),
+    ("a solution of the book as an example", reuse, "is the same code as in", "reuse"),
+    ("a method name of a worksheet", swap(SL, "public static int Check(string s)", "public static int BusesNeeded(string s)"), "the name 'BusesNeeded' is used", "reuse"),
+    ("an allowed name", lambda d: (swap(SL, "public static int Check(string s)", "public static int BusesNeeded(string s)")(d), plan(lambda j, s: j.update(allow=["BusesNeeded"]))(d)), "", "reuse"),
+    ("arrays before they are taught", swap(SL, 'string w = "CLOUD";', 'string w = "CLOUD";\n</pre>\n<pre run>\nint[] a = new int[3];'), "uses an array, taught in ch08", "reuse"),
+    ("no stage", plan(lambda j, s: j.pop("stage")), "'stage' must say", "reuse"),
+    ("earlier lessons were too short", log, "'pair' parts took 1.5 times", "plan"),
+    ("LaTeX in the lab", ex("pin", lambda x: x.update(text=x["text"] + " $a \\leq b$")), "only simple maths", "lab"),
+    ("a wrong verdict", ex("valid", lambda x: x["lines"][3].update(answer="compile")), "lab valid line 4", "run", OOP),
+    ("a verdict without an answer", ex("valid", lambda x: x["lines"][0].pop("answer")), "every line needs", "lab", OOP),
+    ("a class file that does not exist", ex("flute", lambda x: x.update(use="code/Nothing.cs")), "Nothing.cs does not exist", "lab", OOP),
+    ("abstract classes before they are taught", swap("code/Instruments.cs", "public class Instrument", "public abstract class Instrument"), "uses abstract classes", "reuse", OOP),
+    ("a loop without end, on purpose", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run fails="Timeout">\nint x = 1;\nwhile (x > 0)\n{\n    Console.WriteLine(x);\n}\n</pre>'), "", "run"),
+    ("signs of LaTeX in the plan", plan(lambda j, s: s[2].update(students="80% " + AR["students"] + " & C# a_b")), "", "plan"),
+    ("do on a line of its own", swap(WS, "            found = true;", "            do\n            {\n                found = true;\n            } while (!found);"), "'do'", "lint"),
+    ("else without braces beside a brace", swap(WS, "    return found;", "    if (found)\n    {\n        return true;\n    } else return false;"), "without braces", "lint"),
+    ("a stepped program without its number", lambda d: None if "data-step=\"2\"" in deck.pre(deck.PRE.search('<pre class="step" data-step="2">\nint x = 1;\n</pre>'), d) else 1 / 0, "", "plan"),
+    ("a goal that does not exist", plan(lambda j, s: s[-1].update(goals=[9])), "has goal 9", "plan"),
+    ("a goal that is practised only in an optional part", plan(lambda j, s: [x.update(optional=True) for x in s if 3 in x["goals"]]), "goal 3 is practised only in an optional part", "plan"),
+    ("a random number, and a real | in call and out", swap("summary.tex", "%RUN", '%RUN call="1 > 2 \\|\\| 2 > 1" out="True|a \\| b" before="Random r = new Random();"\n\\begin{minted}{csharp}\nConsole.Write("");\n\\end{minted}\n%RUN'), "'True\\na | b'", "run"),
+    ("random numbers are different in every run", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + "</h2>\n<pre run>\nRandom r = new Random();\nConsole.WriteLine(r.Next(1, 1000000));\n</pre>"), "", "run"),
+    ("an exercise without hints", ex("pin", lambda x: x.pop("hints")), "'hints' is missing", "lab"),
+    ("live without run does not stop the browser check", swap(SL, '<pre run out="3" live>', "<pre live>"), "", "slides"),
+    ("two parts with one slide", plan(lambda j, s: s[3].update(slides="4")), "has no slide of its own", "plan"),
+    ("an option of a vote that appears later", swap(SL, "<li>`res = res + s[i];`</li>", '<li class="step">`res = res + s[i];`</li>'), "", "slides"),
+    ("words with the ending of the accusative", swap(G, AR["text"], AR["word4"]), AR["method"], "lint"),
+    ("a solution of the worksheet in the summary", solution_in_summary, "is the same code as in worksheet.tex", "reuse"),
+    ("a %RUN block with a method and no call", solution_in_summary, "", "run"),
+    ("%RUN without a program", lambda d: open(os.path.join(d, "summary.tex"), "a", encoding="utf-8").write('\n%RUN out="3"\n'), "no code block after this %RUN", "run"),
+    ("a wrong output before an exception", swap(SL, '<pre run fails="IndexOutOfRangeException">', '<pre run fails="IndexOutOfRangeException" out="zzz">'), "but the lesson says 'zzz'", "run"),
+    ("one line to put in order", ex("pin", lambda x: x.update(lines=["return res;"], distractors=[])), "at least 3 lines", "lab"),
+    ("a vote with a letter that is not there", swap(SL, 'right="', 'right="F'), "a vote needs right", "lint"),
+    ("the page is too wide", ex("last2", lambda x: x.update(title="W" * 90)), "too wide", "browser"),
+]
+
+
+def run(i):
+    name, change, want, stage, *source = CASES[i]
+    with tempfile.TemporaryDirectory() as tmp:
+        d = os.path.join(tmp, "lesson")
+        shutil.copytree(source[0] if source else EXAMPLE, d)
+        change(d)
+        out, rep = io.StringIO(), lesson.Report()
+        stop = ""
+        try:
+            with contextlib.redirect_stdout(out):
+                p = lesson.check_plan(d, rep)
+                lab = labtool.load(d, len(p["goals"]), rep, lesson.lint_words, lesson.lint_code)
+                if stage in ("lint", "all"):
+                    for f in (G, WS, "summary.tex"):
+                        lesson.lint_tex(os.path.join(d, f), rep)
+                    deck.lint(os.path.join(d, SL), rep, lesson.lint_words, lesson.lint_code)
+                if stage in ("guide", "all"):
+                    lesson.sync_guide(d, p, rep)
+                if stage in ("reuse", "all"):
+                    P = lesson.programs(d, p, lab, rep)
+                    originality.check_reuse(P, lesson.ROOT, set(p.get("allow", [])), rep)
+                    originality.check_stage(P, p.get("stage"), set(p.get("allow", [])), rep)
+                if stage in ("run", "all"):
+                    lesson.check_programs(lesson.programs(d, p, lab, rep), rep)
+                if stage in ("browser", "all"):
+                    labtool.write_html(lab, os.path.join(tmp, "x", "lab.html"))
+                    html = lesson.read(os.path.join(tmp, "x", "lab.html"))
+                    if '"solution"' in html or "res = res + s[i - 1]" in html:
+                        rep.error("lab", "the solutions are in the student's file")
+                    labtool.check_browser(lab, os.path.join(tmp, "x", "lab.html"), rep)
+                if stage in ("slides", "all"):
+                    deck.write_html(d, p, os.path.join(tmp, f"deck{i}", "slides.html"))
+                    deck.check_browser(os.path.join(tmp, f"deck{i}", "slides.html"), deck.programs(os.path.join(d, SL)), rep)
+        except SystemExit as e:  # the script refuses to go on
+            stop = str(e)
+        errors = [f"ERROR {stop}"] if stop else [q for q in out.getvalue().split("\n") if q.startswith("ERROR") or stage in ("reuse", "all", "plan") and q.startswith("WARN")]
+        good = any(want in q for q in errors) if want else not errors
+        return name, good, errors
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    failed = 0
+    with ProcessPoolExecutor(5) as pool:
+        for name, good, errors in pool.map(run, range(len(CASES))):
+            failed += not good
+            print("ok  " if good else "FAIL", name, "" if good else errors[:4])
+    print(f"{len(CASES) - failed} of {len(CASES)} as expected")
+    sys.exit(bool(failed))

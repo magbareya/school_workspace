@@ -1,0 +1,230 @@
+<!-- One <section> for each slide. Slide 1 (title) is made from lesson.json, so the first section is slide 2.
+     The minutes and the timers come from lesson.json too. -->
+
+<section>
+<h2>قبل أن نبدأ: ماذا يُطبع؟</h2>
+<pre run out="3" live>
+int count = 0;
+for (int i = 0; i < 6; i++)
+{
+    if (i % 2 == 0)
+    {
+        count++;
+    }
+}
+Console.WriteLine(count);
+</pre>
+<p>**اكتب إجابتك وحدك**، ثمّ قارنها مع الجار: كم مرّة تنفّذ جسم الحلقة، وكم مرّة كبر `count`؟</p>
+<aside class="notes">يُطبع $3$: العدّاد يكبر عندما `i` يساوي $0$ و $2$ و $4$. جسم الحلقة تنفّذ $6$ مرّات. من كتب $6$ يخلط بين عدد الدورات والعدّاد. للتحقّق نشغّل الكود على الشريحة (الحرف `L`).</aside>
+</section>
+
+<section>
+<h2>هل كلمة السرّ مقبولة؟</h2>
+<p class="huge center"><span class="mono">Tasamuh_26</span></p>
+<p class="center">الموقع يطلب: رقمين على الأقلّ، وحرفًا كبيرًا واحدًا على الأقلّ.</p>
+<p class="big center step">الحاسوب يرى رمزًا واحدًا فقط في كلّ لحظة. كيف يفحص؟</p>
+<div class="cols">
+<div class="card step" data-step="2">$1$. نقرأ أيّ رمز بواسطة مؤشره.</div>
+<div class="card step" data-step="2">$2$. نمسح النصّ بحلقة ونعدّ رموزًا.</div>
+<div class="card step" data-step="2">$3$. نبني نصًّا جديدًا.</div>
+<div class="card step" data-step="2">$4$. نكتشف أخطاء المؤشر ونصلحها.</div>
+</div>
+<aside class="notes">نطلب من طالب أن يفحص بصوت، رمزًا بعد رمز، والصفّ يعدّ. بعدها نكشف أهداف الدرس الأربعة.</aside>
+</section>
+
+<section>
+<h2>النصّ ومؤشراته</h2>
+<cells var="s">TASAMUH</cells>
+<pre run before="string s = \"TASAMUH\";" out="T|7|H" focus="1|2|3">
+Console.WriteLine(s[0]);             // first
+Console.WriteLine(s.Length);         // how many
+Console.WriteLine(s[s.Length - 1]);  // last
+</pre>
+<div class="cols">
+<div class="card step" data-step="4">المؤشر الأوّل $0$، والمؤشر الأخير `s.Length - 1`.</div>
+<div class="card gold step" data-step="5">`s[i]` من نمط `char`: نقارنه مع `'A'` وليس مع `"A"`. للرموز ترتيب: `'0' < '1'` و `'a' < 'b'`.</div>
+</div>
+<aside class="notes">قبل كلّ سطر نسأل: ماذا سيُطبع؟ المُخرجات: `T`، $7$، `H`. كلّ طالب يرقّم رموز اسمه في الدفتر من $0$.</aside>
+</section>
+
+<section>
+<h2>تصويت: أيّ تعبير يوقف البرنامج؟</h2>
+<pre>
+string w = "CLOUD";
+</pre>
+<ol class="vote" right="B">
+<li>`w[w.Length - 1]`</li>
+<li>`w[5]`</li>
+<li>`w[5 - 5]`</li>
+<li>`w[4]`</li>
+</ol>
+<p>فكّر وصوّت وحدك. ثمّ أقنع الجار: ما المؤشر في كلّ إجابة؟ نصوّت مرّة ثانية.</p>
+<div class="card answer">في الكلمة $5$ رموز، فالمؤشرات المسموحة من $0$ حتّى $4$.</div>
+<aside class="notes"><p>إن كانت نسبة الإجابات الصحيحة بين الثلث والثلثين، فهذا هو الوقت المناسب للنقاش مع الجار. فوق ذلك ننتقل مباشرةً، وتحته نعود إلى الشريحة $4$.</p>
+<table>
+<tr><th class="g">من اختار</th><th class="o">ما الذي يفكّر فيه غالبًا؟</th></tr>
+<tr><td class="g">$A$</td><td class="o">يظنّ أنّ الطرح يُخرجنا من النصّ. نحسب معًا: $5 - 1 = 4$.</td></tr>
+<tr><td class="g">$C$</td><td class="o">لم يحسب التعبير داخل القوسين. المؤشر هو $0$.</td></tr>
+<tr><td class="g">$D$</td><td class="o">يعدّ من $1$، فيظنّ أنّ $4$ هو الرمز قبل الأخير أو أنّه خارج النصّ.</td></tr>
+</table></aside>
+</section>
+
+<section>
+<h2>قالب مسح النصّ</h2>
+<div class="cols wide">
+<div class="stack">
+<div class="card step">العدّاد يبدأ **قبل** الحلقة.</div>
+<div class="card step">المؤشر يمسح **كلّ** الرموز.</div>
+<div class="card gold step">الشرط: السؤال الذي نسأله عن كلّ رمز.</div>
+<div class="card step">نعيد النتيجة **بعد** الحلقة.</div>
+</div>
+<pre run call="CountLetter(\"PALESTINA\", 'A')" out="2" focus="3|4|6-9|11">
+public static int CountLetter(string s, char c)
+{
+    int count = 0;
+    for (int i = 0; i < s.Length; i++)
+    {
+        if (s[i] == c)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+</pre>
+</div>
+<p class="center step">**ما الذي يبقى ثابتًا في كلّ مسألة عدّ؟ وما الذي يتغيّر؟**</p>
+<aside class="notes">الثابت: العدّاد قبل الحلقة، حدود المسح، و `return` بعد الحلقة. المتغيّر: الشرط فقط.</aside>
+</section>
+
+<section>
+<h2>كن أنت الحاسوب</h2>
+<pre run out="2" live watch="i|s[i]|count">
+string s = "TASAMUH";
+int count = 0;
+for (int i = 0; i < s.Length; i++)
+{
+    if (s[i] == 'A')
+    {
+        count++;
+    }
+}
+Console.WriteLine(count);
+</pre>
+<p>قبل كلّ شرط نقول معًا: متحقّق أم غير متحقّق؟</p>
+<aside class="notes">نشغّل الكود على الشريحة (الحرف `L`)، وفي كلّ شرط ننتظر جواب الصفّ قبل الضغط. في النهاية نسأل: شرط الحلقة فُحص $8$ مرّات، وجسمها تنفّذ $7$ مرّات. عندما $i = 7$ لا نقرأ `s[i]`، لأنّنا خرجنا من الحلقة.</aside>
+</section>
+
+<section>
+<h2>زوجان: الحاسوب والكاتب</h2>
+<div class="cols wide">
+<div class="stack">
+<div class="card">**الحاسوب** ينفّذ بصوت مسموع.</div>
+<div class="card">**الكاتب** يملأ جدولًا: `i`، `s[i]`، الشرط، `x` في نهاية الدورة.</div>
+<div class="card gold">الجولة الأولى: `Check("b2-b7")`<br>نتبادل بعد $4$ دقائق: `Check("7up!")`</div>
+</div>
+<pre run call="Check(\"b2-b7\")|Check(\"7up!\")" out="2|1">
+public static int Check(string s)
+{
+    int x = 0;
+    for (int i = 0; i < s.Length; i++)
+    {
+        if (s[i] >= '0' && s[i] <= '9')
+        {
+            x++;
+        }
+    }
+    return x;
+}
+</pre>
+</div>
+<p class="center">**نعرض في النهاية:** ما هدف العملية، بجملة واحدة؟</p>
+<aside class="notes">النتائج: $2$ ثمّ $1$. **هدف العملية:** تعيد عدد الأرقام في النصّ. في مجموعة من ثلاثة: الثالث يقول `true` أو `false` لكلّ شرط. نبحث عن كاتب يملأ `s[i]` في السطر الأخير، وعن حاسوب يقارن مع العدد $0$ بدل الرمز `'0'`.</aside>
+</section>
+
+<section>
+<h2>المختبر: التمارين $1$ حتّى $4$</h2>
+<ol>
+<li>اختر مسارًا: بداية موجَّهة، عادي، أو تحدٍّ.</li>
+<li>حاول قبل أن تفتح تلميحًا.</li>
+<li>خطأ في الفحص؟ اضغط **شاهده في المحاكي** وتابع الكود الذي كتبته.</li>
+</ol>
+<div class="card gold">من أنهى مبكّرًا: تمرين $8$. بدون حاسوب: السؤالان $1$ و $2$ في ورقة العمل.</div>
+<aside class="notes">نبدأ بمن اختار البداية الموجَّهة. من ليس معه حاسوب يحلّ السؤالين $1$ و $2$ في ورقة العمل. إذا انتهى الوقت هنا، ينتقل بناء النصّ إلى اللقاء التالي.</aside>
+</section>
+
+<section>
+<h2>بناء نصّ جديد</h2>
+<p>لا يمكن تغيير رمز داخل نصّ: `s[0] = 'x';` خطأ في التجميع. لذلك نبني نصًّا جديدًا.</p>
+<pre run before="string phone = \"04-61-7\";" out="04617" focus="1|4|6" live watch="i|phone[i]|res">
+string res = "";
+for (int i = 0; i < phone.Length; i++)
+{
+    if (phone[i] != '-')
+    {
+        res = res + phone[i];
+    }
+}
+Console.WriteLine(res);
+</pre>
+<p class="big center step" data-step="4">لو نفّذنا `res = "";` في بداية **كلّ دورة**، ماذا يُطبع؟</p>
+<aside class="notes">نشغّل الكود على الشريحة ونتابع كيف يكبر `res`. لو أصبح `res` فارغًا في بداية كلّ دورة، يُمسح ما جُمع قبلها، ويُطبع `7` فقط. لذلك نعطيه القيمة الأولى قبل الحلقة، مثل العدّاد. إذا اقترح أحد كتابة `res = phone[i];`: هذا خطأ في التجميع، لأنّ `char` لا يُسند إلى `string`.</aside>
+</section>
+
+<section>
+<h2>تصويت: أيّ سطر يعطي `"cba"`؟</h2>
+<p>معطى `s = "abc"`، و `res` يبدأ فارغًا. داخل حلقة المسح يوجد أحد هذه الأسطر:</p>
+<ol class="vote list" right="B">
+<li>`res = res + s[i];`</li>
+<li>`res = s[i] + res;`</li>
+<li>`res = "" + s[i];`</li>
+</ol>
+<div class="card answer">`A` يعطي `"abc"`، و `C` يعطي `"c"`.</div>
+<aside class="notes">في `B` كلّ رمز جديد يدخل قبل ما جمعناه، فينعكس الترتيب. هذا تمهيد لدرس عكس النصّ. نطلب التعليل بجدول من سطرين.</aside>
+</section>
+
+<section>
+<h2>زوجان: صيد الأخطاء</h2>
+<table>
+<tr><th class="g">الملفّ</th><th class="g">المُخرج المطلوب</th><th class="o">ما يحدث</th></tr>
+<tr><td class="g">`BugHunt1.cs`</td><td class="g">`c-a-r-`</td><td class="o">يتوقّف بخطأ</td></tr>
+<tr><td class="g">`BugHunt2.cs`</td><td class="g">`503`</td><td class="o">يطبع `3`</td></tr>
+</table>
+<div class="cols">
+<div class="card">**الصيّاد** يحدّد السطر ويشرح السبب.</div>
+<div class="card">**المصلح** يغيّر سطرًا واحدًا ويشغّل.</div>
+</div>
+<p>نتبادل الأدوار بعد الخطأ الأوّل. **نعرض في النهاية:** السطر، وقيمة `i` في الدورة الأولى التي يظهر فيها الخطأ.</p>
+<aside class="notes"><table>
+<tr><th class="g">السطر الخطأ</th><th class="o">التصحيح والسبب</th></tr>
+<tr><td class="g">`i <= s.Length`</td><td class="o">`i < s.Length`. يظهر الخطأ عندما $i = 3$، ولا يُطبع شيء لأنّ الطباعة بعد العملية.</td></tr>
+<tr><td class="g">`res = "" + s[i];`</td><td class="o">`res = res + s[i];`. الإسناد القديم يمسح ما جُمع حتّى الآن. يظهر الخطأ أوّل مرّة عندما $i = 2$: يضيع الرقم `5`.</td></tr>
+</table>
+<p>يمكن حذف هذا الجزء إذا تأخّرنا، لأنّ التمرين $6$ في المختبر يتدرّب على الهدف نفسه.</p></aside>
+</section>
+
+<section>
+<h2>المختبر: التمرينان $5$ و $6$</h2>
+<ul>
+<li>تمرين $5$: رتّب الأسطر. انتبه إلى السطر الزائد.</li>
+<li>تمرين $6$: أصلح سطرًا واحدًا.</li>
+</ul>
+<div class="card gold">**الوظيفة البيتية:** المختبر، التمرينان $7$ و $8$. ورقة العمل، الأسئلة $4$ حتّى $6$. تمرين $9$ اختياري.</div>
+<aside class="notes">من أنهى ينتقل إلى التحدّي.</aside>
+</section>
+
+<section>
+<h2>بطاقة الخروج</h2>
+<ol>
+<li>اكتب **رأس الحلقة والشرط** لعدّ الرمز `'?'` في النصّ `text`.</li>
+<li>جد **كلّ** الأخطاء في رأس الحلقة. ماذا يحدث عند التشغيل؟</li>
+</ol>
+<pre run fails="IndexOutOfRangeException">
+string s = "ok";
+for (int i = 1; i <= s.Length; i++)
+{
+    Console.WriteLine(s[i]);
+}
+</pre>
+<aside class="notes">السؤال الأوّل: `for (int i = 0; i < text.Length; i++)` مع `if (text[i] == '?')`. نقبل أيّ كتابة تمسح كلّ المؤشرات. السؤال الثاني: خطآن في رأس الحلقة. لا يُطبع الرمز الأوّل، ويُطبع `k`، ثمّ يتوقّف البرنامج عندما $i = 2$.</aside>
+</section>

@@ -21,6 +21,7 @@ Before finishing any task, verify that every item below holds. Each item links t
 9. **Every C# `if`/`else`/`for`/`while` has braces**, and fields are accessed with `this.` ([Section 7](#7-solution--code-standards)).
 10. **Never put worksheet/exercise solutions as examples in lesson notes or summaries** — all examples in summaries/lesson notes must be different from the questions in the practice worksheets ([Section 5.4](#54-lesson-notes--student-summaries-lessonnotes)).
 11. **Textbooks (`src/<subject>/book/`):** follow the unified 5-station chapter structure, gamified `gameHook` openers, `[— ...]` callout titles, `ideaCard[...]` templates, `\label`/`\ref` cross-references (with `\isbookmaster` guards for cross-file refs), non-commercial copyright notices, and 3-appendix layout ([Section 9](#9-textbook-authoring--unified-book-style-srcsubjectbook--book_preambletex)).
+12. **Git cleanup:** once a PR/branch is merged, delete the branch remotely and locally, and delete its worktree if there is one ([Section 10](#10-git-workflow--cleanup-after-a-merge)).
 
 ---
 
@@ -49,7 +50,7 @@ Before finishing any task, verify that every item below holds. Each item links t
   ```
 
 ### 1.1. Repository Directory Structure
-- [`src/`](file:///c:/dev/workspace/school_workspace/src): Current active teaching materials (`basics/`, `oop/`, `python/pythonA/`). Inside each subject: `book/` (full modular LaTeX textbooks, e.g. [`src/basics/book/`](file:///c:/dev/workspace/school_workspace/src/basics/book)), `exs/` (worksheets, booklets, homework), `lessonNotes/` (lesson notes and summaries), `exams/`, and `topicPlans/` (teacher-facing guides).
+- [`src/`](file:///c:/dev/workspace/school_workspace/src): Current active teaching materials (`basics/`, `oop/`, `python/pythonA/`). Inside each subject: `book/` (full modular LaTeX textbooks, e.g. [`src/basics/book/`](file:///c:/dev/workspace/school_workspace/src/basics/book)), `exs/` (worksheets, booklets, homework), `lessonNotes/` (lesson notes and summaries), `exams/`, `topicPlans/` (teacher-facing guides), and `lessons/<NN-name>/` (complete lessons: timed plan, teacher guide, HTML slides with a PDF copy, worksheet, summary, C# files and an interactive lab). Lessons are made and checked with the [`lesson-maker`](file:///c:/dev/workspace/school_workspace/.claude/skills/lesson-maker/SKILL.md) skill; its `lesson.py lint <file.tex>` checks the wording rules of Section 3 in any document.
 - [`history_src/2025_26/`](file:///c:/dev/workspace/school_workspace/history_src/2025_26): Full archive of previous year materials (`basics/`, `computational_models/`). *Authoring conventions evolved over that year; when an archive file contradicts this document, follow this document.*
 - [`bagrut_questions/`](file:///c:/dev/workspace/school_workspace/bagrut_questions): Cropped Bagrut exam question images (`.png`/`.pdf`) and their modular `.tex` solution fragments.
 - [`scripts/`](file:///c:/dev/workspace/school_workspace/scripts): Shared LaTeX preambles ([`common_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/common_preamble.tex) for shared packages, fonts, `polyglossia`, `minted`, callout boxes, `boxCode`, `pycell`, `C` column type, `dotted` date style, and header/footer state macros; imported by [`tex_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/tex_preamble.tex) for worksheets, homework, exams and lesson notes, [`book_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/book_preamble.tex) for the two-sided right-bound book, and [`beamer_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/beamer_preamble.tex) for slides) and Python automation utilities (`scripts/bagrut_questions/`).
@@ -716,3 +717,17 @@ Maintain clear separation of concerns across book appendices (no duplicated temp
 1. **Appendix A (`appA-bagrut_reference.tex` — الدليل المرجعي الرسمي ليوم امتحان البجروت):** Official exam-day reference: the 4 prompt verbs (`تستقبل`, `تتلقى`, `تطبع`, `تعيد`) & method/class kinds, allowed standard library methods/properties table, official Trilingual Terminology Glossary (Arabic – Hebrew – English), and pre-submission checklist (points to Appendix B for code templates instead of duplicating them).
 2. **Appendix B (`appB-exam_sheets.tex` — أوراق القوالب السريعة للامتحان المفتوح):** Rapid open-book lookup packet: Sheet 1 starts right below `chapterGoals` on Appendix B's opening page and maps **exam question trigger-phrases** (`«كم مرّة»`, `«هل كلّ»`, `«مصفوفة جديدة تحوي فقط...»`) to the exact template & sheet number; Sheets 2..$N-1$ (each preceded by `\clearpage`) present concise `المطلوب في السؤال | القالب البرمجي` tables per topic; the final sheet covers **trace-table rules & rapid bug-hunting checks**. Compiles both inside the master book and standalone as a thin printable exam packet.
 3. **Appendix C (`appC-enrichment_*.tex` — ملحق الإثراء):** Houses substantial syllabus/CampusIL algorithmic enrichments outside standard Bagrut questions (e.g., Binary Search, Selection Sort, Insertion Sort), written with the exact same 5-station chapter voice (`chapterGoals`, `gameHook`, `ideaCard[...]`, Given/Output trace tables, `chapterSummary`, `أسئلة تأسيسية`, and coding exercises with `\ifwithsols` solutions).
+
+---
+
+## 10. Git Workflow & Cleanup After a Merge
+
+Once a PR/branch is merged, delete its branch on GitHub **and** locally, and delete its worktree if there is one:
+
+1. **Check that it is really merged:** the PR state is `MERGED`, and after `git fetch --prune`, `git log origin/main..<branch>` is empty (no commits were added after the merge).
+2. **Switch the main folder to `main` and update it:** `git switch main`, then `git pull --ff-only`.
+3. **Remove the worktree, if there is one** (`git worktree list` shows it): `git worktree remove <path>`. This must come before deleting the local branch.
+4. **Delete the branch:** `git push origin --delete <branch>` (skip it if GitHub already deleted the branch), then `git branch -d <branch>`.
+
+- Never force the cleanup (`git branch -D`, `git worktree remove --force`). If Git refuses, there is work that was not merged or committed: stop and ask.
+- Do not delete branches that were not merged, including those of closed PRs, unless the instructor asks for it.

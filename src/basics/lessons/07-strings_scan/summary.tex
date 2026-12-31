@@ -1,0 +1,124 @@
+\documentclass[14pt]{extarticle}
+\input{../../../../scripts/tex_preamble.tex}
+
+\title{ملخص: المؤشرات ومسح النصّ}
+\author{أ. محمود اغبارية}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{lessonGoals}[ضع إشارة عندما تتقن]
+\begin{itemize}[nosep, label=$\square$]
+    \item أقرأ الرمز الموجود في مؤشر معطى، وأعرف أيّ المؤشرات مسموحة.
+    \item أكتب حلقة \textenglish{for} تمسح النصّ وتعدّ رموزًا.
+    \item أبني نصًّا جديدًا من رموز أختارها.
+    \item أكتشف خطأً في حدود المؤشر أو في بناء النصّ وأصلحه.
+\end{itemize}
+\end{lessonGoals}
+
+\filbreak
+\subsection*{$1$. الرمز ومؤشره}
+\textbf{الفكرة:} رموز النصّ مرقّمة من $0$. عدد الرموز هو \textenglish{s.Length}، ولذلك المؤشر الأخير هو \textenglish{s.Length - 1}.
+\begin{center}
+\begin{english}
+\begin{tabular}{c|c|c|c|c|c|c|c|}
+\multicolumn{1}{c}{} & \multicolumn{1}{c}{\small 0} & \multicolumn{1}{c}{\small 1} & \multicolumn{1}{c}{\small 2} & \multicolumn{1}{c}{\small 3} & \multicolumn{1}{c}{\small 4} & \multicolumn{1}{c}{\small 5} & \multicolumn{1}{c}{\small 6} \\ \cline{2-8}
+\textbf{s} & \texttt{'T'} & \texttt{'A'} & \texttt{'S'} & \texttt{'A'} & \texttt{'M'} & \texttt{'U'} & \texttt{'H'} \\ \cline{2-8}
+\end{tabular}
+\end{english}
+\end{center}
+%RUN out="T|H|7"
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+string s = "TASAMUH";
+Console.WriteLine(s[0]);            // T
+Console.WriteLine(s[s.Length - 1]); // H
+Console.WriteLine(s.Length);        // 7, but s[7] is an error
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+\subsection*{$2$. مسح النصّ وعدّ رموز}
+\begin{ideaCard}[مسح النصّ والعدّ]
+من مسألة عدّ إلى أخرى يتغيّر \textbf{الشرط} فقط.
+%RUN call="CountLetter(\"TASAMUH\", 'A')" out="2"
+\begin{english}
+\begin{minted}{csharp}
+public static int CountLetter(string s, char c)
+{
+    int count = 0;
+    for (int i = 0; i < s.Length; i++)
+    {
+        if (s[i] == c)
+        {
+            count++;
+        }
+    }
+    return count;   // CountLetter("TASAMUH", 'A') returns 2
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+\textbf{تنبيه:} الرمز يُكتب بين علامتين مفردتين: \textenglish{s[i] == 'A'}. المقارنة مع \textenglish{"A"} خطأ في التجميع.
+
+\filbreak
+\subsection*{$3$. بناء نصّ جديد}
+\textbf{الفكرة:} رموز النصّ للقراءة فقط. نبدأ بنصّ فارغ، ونضيف إليه في كلّ دورة رمزًا إذا حقّق الشرط.
+%RUN call="KeepDigits(\"04-61-7\")" out="04617"
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static string KeepDigits(string phone)
+{
+    string res = "";
+    for (int i = 0; i < phone.Length; i++)
+    {
+        if (phone[i] != '-')
+        {
+            res = res + phone[i];
+        }
+    }
+    return res;
+}
+// Usage in Main: KeepDigits("04-61-7") returns "04617"
+\end{minted}
+\end{english}
+\end{boxCode}
+\textbf{تنبيه:} \textenglish{res = "" + phone[i];} يمسح ما جمعناه، فيبقى الرمز الأخير فقط.
+
+\filbreak
+\subsection*{$4$. أخطاء شائعة}
+{\renewcommand{\arraystretch}{1.3}\small\tablekeep{7}
+\begin{longtable}{|e{0.3\textwidth}|g{0.32\textwidth}I o{0.27\textwidth}|}
+\hline
+\inHead{الكود} & \inHead{ماذا يحدث؟} & \outHead{التصحيح} \\ \hline\endhead
+\inCode{i <= s.Length} & دورة زائدة، وخطأ في زمن التشغيل: \newline \textenglish{IndexOutOfRangeException} & \outCode{i < s.Length} \\ \hline
+\inCode{if (i == 'A')} & نقارن المؤشر بدل الرمز & \outCode{if (s[i] == 'A')} \\ \hline
+\inCode{s[0] = 'B';} & خطأ في التجميع & بناء نصّ جديد \\ \hline
+\inCode{int count = 0;} داخل الحلقة & العدّاد يبدأ من جديد في كلّ دورة & تعريفه قبل الحلقة \\ \hline
+\end{longtable}}
+
+\filbreak
+\subsection*{افحص نفسك}
+\begin{enumerate}[itemsep=0.5em]
+\item معطى \textenglish{string t = "HELLO";}. ما قيمة \textenglish{t[1]}؟ وما قيمة \textenglish{t[t.Length - 1]}؟
+\filbreak
+\item كم مرّة يُفحص شرط الحلقة عند مسح نصّ طوله $4$؟
+\filbreak
+\item في القالب من البند $2$، ماذا نغيّر كي نعدّ الرموز \textbf{المختلفة} عن $c$؟
+\filbreak
+\end{enumerate}
+\vspace{0.4em}
+\noindent\rotatebox{180}{\parbox{\textwidth}{\small \textbf{الإجابات:} $1$. \textenglish{'E'} و \textenglish{'O'}. \quad $2$. $5$ مرّات. \quad $3$. الشرط فقط: \textenglish{s[i] != c}.}}
+
+\vspace{0.6em}
+\begin{flushleft}
+أرجو لكم وقتًا ممتعًا.
+
+الأستاذ محمود اغبارية.
+\end{flushleft}
+
+\end{document}

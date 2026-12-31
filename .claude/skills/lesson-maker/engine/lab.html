@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>/*TITLE*/</title>
+<style>
+/* Same palette as scripts/common_preamble.tex */
+:root{--navy:#124a82;--blue:#1c5d90;--gold:#c47d14;--bronze:#844806;--teal:#0a6454;--plum:#76368a;--ink:#1f2933;--mut:#52606d;--line:#7b8794;--soft:#d5dde6;--bg:#f5f8fc;--inh:#cddef2;--inc:#f2f6fc;--outh:#fde7bd;--outc:#fef8eb;--ok:#0c6652;--no:#9c2222}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{font-size:18px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Calibri,"Segoe UI",Arial,sans-serif;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:#fff;border-bottom:5px solid var(--gold);padding:14px 0 12px}
+header h1{margin:0;font-size:1.7rem;line-height:1.3}header p{margin:2px 0;color:#e4edf7}header code{background:transparent;color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+h2{color:var(--navy);font-size:1.4rem;margin:30px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--soft)}
+h3{margin:0 0 4px;font-size:1.15rem;color:var(--navy)}h4{margin:10px 0 4px;font-size:1rem;color:var(--blue)}
+p{margin:6px 0}
+.box{background:#fff;border:1px solid var(--soft);border-right:6px solid var(--navy);border-radius:8px;padding:12px 16px;margin:14px 0}
+.box.solved{border-right-color:var(--ok)}
+button,select,input,textarea{font:inherit;color:inherit;border:2px solid var(--line);border-radius:7px;background:#fff;max-width:100%}
+button,select,input{min-height:44px;padding:4px 12px}
+button{cursor:pointer;font-weight:700}
+button.main{background:var(--navy);border-color:var(--navy);color:#fff}
+button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+header button{background:transparent;color:#fff;border-color:#b9cbe0}
+:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+code,pre,.mono,textarea.code{font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace;direction:ltr;unicode-bidi:isolate}
+code{background:#eef2f7;color:var(--ink);border-radius:4px;padding:0 4px;font-size:.95em;overflow-wrap:anywhere}
+.nw{display:inline-block;max-width:100%}
+pre{text-align:left;background:var(--bg);border:1px solid var(--soft);border-left:5px solid var(--blue);border-radius:6px;padding:8px 0;margin:8px 0;overflow-x:auto;line-height:1.55;font-size:.92rem;tab-size:4}
+pre .ln{display:block;padding:0 12px;white-space:pre;min-width:max-content}
+pre .ln::before{content:attr(data-n);display:inline-block;width:1.6em;margin-right:.8em;color:var(--mut);text-align:right;font-size:.85em}
+pre .ln.on{background:#fff2cf}pre .ln.err{background:#fbe3e3}
+pre mark{background:var(--gold);color:#000;border-radius:3px}
+pre.plain{padding:8px 12px;white-space:pre-wrap;min-height:3.2em}
+.k{color:#1746a2;font-weight:700}.s{color:#9c2222}.c{color:#2c6e2f;font-style:italic}.n{color:#844806}
+textarea{width:100%;padding:8px 12px;line-height:1.55;resize:vertical}
+textarea.code{text-align:left;white-space:pre;overflow:auto;font-size:.92rem}
+label{font-weight:700}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:.82rem;font-weight:700;margin-left:4px;color:var(--mut);background:#fff}
+.tag.w{border-color:var(--gold);color:var(--bronze)}
+.fb{border-right:5px solid var(--line);background:#f1f4f8;padding:6px 12px;margin:10px 0;min-height:2.4em;border-radius:4px;white-space:pre-line}
+.fb.ok{border-color:var(--ok);background:#e6f4f0}.fb.no{border-color:var(--no);background:#fbeceb}
+.fb:empty{display:none}
+.hint{background:#fef8eb;border-right:5px solid var(--gold);border-radius:4px;padding:6px 12px;margin:6px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;background:#fff;margin:6px 0}
+td,th{border:1px solid var(--line);padding:4px 10px;text-align:center}
+.ltr{direction:ltr}.ltr table{margin-right:auto}
+th.g{background:var(--inh);color:var(--navy)}td.g{background:var(--inc)}th.o{background:var(--outh);color:var(--bronze)}td.o{background:var(--outc);font-weight:700}
+.trace input{width:5.2em;text-align:center;padding:2px 4px;direction:ltr}
+.cells{direction:ltr;text-align:left}.cells table{margin:2px 0}.cells td{min-width:2.3em;font-family:Consolas,Menlo,monospace}
+.cells .idx td{border:0;color:var(--mut);font-size:.8rem;padding:0 4px;background:transparent}.cells .cur{background:#fff2cf;font-weight:700;outline:3px solid var(--gold);outline-offset:-3px}
+.cells .ptr td{border:0;color:var(--bronze);font-weight:700;padding:0;font-size:.85rem;background:transparent}
+.vars{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}.var{border:1px solid var(--line);border-radius:6px;padding:2px 10px;background:#fff;font-family:Consolas,Menlo,monospace}.var.new{background:#fff2cf;border-color:var(--gold)}
+ol.pars{list-style:none;margin:8px 0;padding:0}ol.pars li{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:6px;margin:5px 0;direction:ltr;align-items:center}
+ol.pars code{padding:8px 10px;border:1px solid var(--line);white-space:pre-wrap;background:var(--bg);text-align:left}ol.pars button{padding:0;min-width:44px}
+ol.pars li.off code{text-decoration:line-through;opacity:.6}
+.pick{display:block;width:100%;text-align:right;margin:6px 0;font-weight:400;white-space:normal}
+pre.fill{padding:8px 12px;white-space:pre-wrap;line-height:2.4}pre.fill input{min-height:34px;padding:0 6px;font-family:inherit;direction:ltr}
+.lines button{display:block;width:100%;text-align:left;direction:ltr;font-weight:400;font-family:Consolas,Menlo,monospace;border:1px solid transparent;background:var(--bg);min-height:34px;padding:0 10px;white-space:pre-wrap;border-radius:0;font-size:.92rem}
+.lines button[aria-pressed=true]{background:#fff2cf;color:var(--ink);border-color:var(--gold)}
+.trouble td,.trouble th{text-align:right;vertical-align:top}.trouble{width:100%}
+.bar{height:12px;border:1px solid #b9cbe0;border-radius:6px;overflow:hidden;width:150px;background:transparent}.bar i{display:block;height:100%;background:var(--gold);width:0}
+footer{color:var(--mut);font-size:.88rem;padding:18px 0 40px}
+/*MEMORY*/
+#view{max-height:34em;overflow:auto;position:relative}.cols.oop{grid-template-columns:minmax(0,1fr)}.cols.oop h4.now{display:none}
+.verdict{width:100%}.verdict td:first-child{width:52%}.verdict td:last-child{width:9em}.verdict td{text-align:left;direction:ltr;vertical-align:middle}.verdict td code{background:none;white-space:pre-wrap}.verdict .set{display:flex;flex-wrap:wrap;gap:6px;direction:rtl}.verdict .set button{font-weight:400;padding:2px 8px;font-size:.9rem;min-height:38px}.verdict .set button[aria-pressed=true]{font-weight:700}.verdict input{width:100%;min-width:7em;direction:ltr}.verdict tr[aria-invalid=true] td{background:#fbeceb}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:30px}
+@media(max-width:680px){html{font-size:17px}.cols{grid-template-columns:minmax(0,1fr)}.box{padding:10px 10px}header h1{font-size:1.35rem}pre,textarea.code,.lines button{font-size:.8rem}pre .ln{padding:0 6px}td,th{padding:3px 6px}.trace input{width:4.1em}ol.pars li{grid-template-columns:repeat(3,48px) 1fr;border-bottom:1px solid var(--soft);padding-bottom:5px}ol.pars code{grid-column:1/-1;font-size:.8rem}
+.verdict,.verdict tbody,.verdict tr,.verdict td{display:block}.verdict thead{display:none}.verdict tr{border:1px solid var(--line);margin:8px 0;border-radius:6px}.verdict td{border:0}
+.trouble thead{display:none}.trouble,.trouble tbody,.trouble tr,.trouble td{display:block}.trouble td{border:0}.trouble tr{border:1px solid var(--line);margin:8px 0;border-radius:6px}.trouble td::before{content:attr(data-l) " ";font-weight:700;color:var(--navy)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{header button,.row button{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="top"><div><h1 id="title"></h1><p id="sub"></p></div>
+<div><div class="row" role="group" aria-label="حجم الخطّ"><button id="small" aria-label="تصغير الخطّ">أ−</button><button id="large" aria-label="تكبير الخطّ">أ+</button></div></div></div>
+<div class="row"><span id="prog" role="status"></span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div></div></header>
+<main class="wrap">
+<section class="box" id="start"><h3>في نهاية المختبر ستستطيع أن:</h3><ol id="goals"></ol>
+<div id="routes"><h4>من أين أبدأ؟</h4><div class="row" role="group" aria-label="اختيار المسار"><button data-r="guided">بداية موجَّهة</button><button data-r="regular">المسار العادي</button><button data-r="challenge">تحدٍّ</button></div><p id="routeText" role="status"></p></div></section>
+
+<section id="sim"><h2>المحاكي: كن أنت الحاسوب</h2><div class="box">
+<div class="row" id="demos" role="group" aria-label="أمثلة"></div><p id="demoText"></p>
+<div id="editor" hidden><label for="src">الكود (يمكنك تغييره)</label><textarea class="code" id="src" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+<pre id="view" tabindex="0" aria-label="الكود"></pre>
+<div class="row"><label for="inp">المُدخلات، كلّ مُدخل في سطر:</label></div><textarea class="code" id="inp" rows="2" spellcheck="false" autocapitalize="off"></textarea>
+<div class="row"><button class="main" id="step">الخطوة التالية</button><button id="round">حتّى الشرط التالي</button><button id="run">حتّى النهاية</button><button id="reset">من البداية</button><button id="edit" aria-pressed="false">تعديل الكود</button></div>
+<div class="row"><label><input type="checkbox" id="guess" style="min-height:24px;width:24px;height:24px;vertical-align:middle"> وضع التوقّع: <span id="guessText"></span></label><span id="score" role="status"></span></div>
+<div id="ask" class="row" hidden><b id="askText"></b><span class="row" id="askBtns"></span></div>
+<p id="say" class="fb" role="status" aria-live="polite"></p>
+<div class="cols" id="state"><div><h4 class="now">المتغيّرات الآن</h4><div id="vars" class="vars"></div><div id="cells"></div></div><div><h4>المُخرجات</h4><pre id="out" class="plain" tabindex="0" aria-label="المخرجات"></pre></div></div>
+<h4 id="traceHead">جدول المتابعة</h4><div class="scroll ltr" id="trace" tabindex="0" role="region" aria-label="جدول المتابعة"></div>
+</div></section>
+
+<section><h2>التمارين</h2><p>لكلّ تمرين ثلاثة تلميحات. افتح تلميحًا واحدًا، حاول، ثمّ افتح التالي إن احتجت. الفحص يُشغّل الكود الذي كتبته، لذلك يُقبل كلّ حلّ صحيح.</p><div id="ex"></div></section>
+<section id="ts"><h2>شيء لا يعمل؟</h2><table class="trouble"><thead><tr><th>ماذا أرى؟</th><th>لماذا؟</th><th>ماذا أفعل؟</th></tr></thead><tbody id="trb"></tbody></table></section>
+<section class="box"><h3>ملخّص عملي</h3><p>زرّ واحد ينسخ قائمة التمارين التي حللتها وما كتبته، لتلصقها حيث طلب المعلّم. لا تُرسَل أيّ معلومة من هذه الصفحة.</p><div class="row"><button id="copy">نسخ ملخّص عملي</button><button id="wipe">البدء من جديد</button><span id="copied" role="status"></span></div><textarea id="report" rows="5" hidden readonly aria-label="ملخّص عملي"></textarea></section>
+</main>
+<footer class="wrap" id="foot"></footer>
+<script>/*ENGINE*/</script>
+<script>/*MESSAGES*/</script>
+<script>/*VIEW*/</script>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+'use strict';
+const L = JSON.parse(document.getElementById('data').textContent), $ = s => document.querySelector(s);
+// ---------- header, text size, saved progress (stays in this browser)
+document.title = L.title; $('#title').innerHTML = rich(L.title); $('#sub').innerHTML = rich(L.subtitle || ''); $('#foot').innerHTML = rich(L.footer || '');
+$('#goals').innerHTML = L.goals.map(g => `<li>${rich(g)}</li>`).join('');
+let fs = innerWidth < 680 ? 17 : 18; const size = d => { fs = Math.min(36, Math.max(14, fs + d)); document.documentElement.style.fontSize = fs + 'px'; arrows($('#cells .mem')); }; addEventListener('resize', () => arrows($('#cells .mem'))); $('#small').onclick = () => size(-2); $('#large').onclick = () => size(2);
+const KEY = 'lab:' + L.id; let P = {}; try { P = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { P = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress is kept until the page closes */ } };
+function progress() { const d = L.exercises.filter(x => P[x.id] && P[x.id].ok).length; $('#prog').textContent = `حللت ${d} من ${L.exercises.length} تمارين`; $('#bar').style.width = (100 * d / Math.max(1, L.exercises.length)) + '%'; }
+
+function fullTrace(src, input, watch, loopLine) { const vm = CS.start(CS.compile(src), input), t = new Trace(src, watch, loopLine, vm.prog); let n = 0; for (const s of vm.steps) { t.see(vm, s); if (++n > 3000) break; } return t; }
+
+// ---------- simulator
+const S = { vm: null, src: '', demo: null, good: 0, all: 0, pend: null };
+const inputs = t => { const a = t.replace(/\r/g, '').split('\n'); while (a.length && a[a.length - 1] === '') a.pop(); return a; };
+function say(h, c) { const f = $('#say'); f.className = 'fb' + (c ? ' ' + c : ''); f.innerHTML = h; }
+function load(d, keep) {
+  S.demo = d; document.querySelectorAll('#demos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === d.id)));
+  $('#demoText').innerHTML = rich(d.text || ''); if (!keep) { $('#src').value = d.code; $('#inp').value = (d.input || []).join('\n'); } editing(false); restart();
+}
+function editing(on) { $('#editor').hidden = !on; $('#view').hidden = on; $('#edit').setAttribute('aria-pressed', String(on)); $('#edit').textContent = on ? 'انتهيت من التعديل' : 'تعديل الكود'; if (on) { S.pend = null; $('#ask').hidden = true; btns(false); $('#src').focus(); } }
+function btns(done) { ['#step', '#round', '#run'].forEach(b => { $(b).disabled = done && $('#editor').hidden; }); }
+function ready() { if ($('#editor').hidden) return !!S.vm; editing(false); restart(); return !S.done; } // the buttons always run the code that is written now
+function restart() {
+  S.src = $('#src').value; S.vm = null; S.done = false; S.pend = null; S.n = 0; $('#ask').hidden = true; $('#vars').innerHTML = ''; $('#cells').innerHTML = ''; $('#out').textContent = ''; $('#trace').innerHTML = '';
+  let w = S.demo && S.src === S.demo.code ? S.demo.watch : null;
+  try {
+    const p = CS.compile(S.src); if (!w) w = p.oop ? [] : autoWatch(S.src); S.tr = new Trace(S.src, w, S.demo && S.src === S.demo.code ? S.demo.loop : 0, p); S.vm = CS.start(p, inputs($('#inp').value)); S.vm.draw = !!S.demo && S.demo.memory === 'objects'; S.it = S.vm.steps; btns(false); $('#view').innerHTML = codeHTML(S.src); $('#view').scrollTop = 0;
+    const o = hasOop(S.vm); $('#state').classList.toggle('oop', o); $('#round').textContent = p.oop ? 'تنفيذ الأمر كلّه' : 'حتّى الشرط التالي'; $('#guessText').textContent = p.oop ? 'أقرّر أنا نتيجة كلّ شرط، وأيّ نسخة من العملية تعمل' : 'أقرّر أنا نتيجة كلّ شرط'; $('#traceHead').hidden = p.oop && !w.length;
+    say(p.warn.map(q => '⚠ ' + rich(MSG.warn(q)) + '\n').join('') + 'جاهزون. ماذا سيحدث في الخطوة الأولى؟');
+  }
+  catch (e) { fail(e); }
+}
+function fail(e) { if (!(e instanceof CS.CsError)) throw e; S.done = true; btns(true); $('#view').innerHTML = codeHTML(S.src, null, e.line); follow($('#view')); say('✗ ' + errText(e), 'no'); }
+function paint(st, old) {
+  const vm = S.vm; $('#view').innerHTML = codeHTML(S.src, st); follow($('#view'));
+  paintMemory(vm, S.src, old, $('#vars'), $('#cells')); $('#out').textContent = vm.out; $('#trace').innerHTML = S.tr.rows.length ? S.tr.html() : '';
+}
+const snap = () => snapVars(S.vm);
+function advance() { // runs one step and returns it, or null at the end
+  if (S.done || !S.vm) return null;
+  try {
+    const r = S.it.next(); if (r.done) { S.done = true; btns(true); return null; }
+    if (++S.n > 5000) throw CS.endless(S.vm, r.value.line);
+    S.tr.see(S.vm, r.value); return r.value;
+  } catch (e) { $('#out').textContent = S.vm.out; fail(e); return undefined; }
+}
+const END = 'انتهى البرنامج. انظر إلى جدول المتابعة: كم مرّة فُحص الشرط، وكم مرّة تنفّذ جسم الحلقة؟';
+function step() {
+  const old = S.vm ? snap() : null; const st = advance(); if (st === undefined) return; if (!st) { say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); return; }
+  const ask = $('#guess').checked && question(st, S.src);
+  if (ask) {
+    S.pend = { st, old, ask }; const hidden = S.tr.rows[S.tr.rows.length - 1], isRow = st.loop && hidden && S.tr.loop === st.loop; if (isRow) S.tr.rows.pop(); if (ask.call) { $('#view').innerHTML = codeHTML(S.src, ask.at); follow($('#view')); } else paint(st, old); if (isRow) S.tr.rows.push(hidden);
+    btns(true); $('#ask').hidden = false; $('#askText').innerHTML = rich(ask.text); $('#askBtns').innerHTML = ''; ask.options.forEach(o => { const b = el('button', {}, o.html); b.onclick = () => answer(o.right); $('#askBtns').append(b); }); say('قرّر أنت، ثمّ نكشف النتيجة.'); $('#ask button').focus(); return;
+  }
+  paint(st, old); say(rich(explain(st, S.vm, S.src)));
+}
+function answer(hit) { const { st, old } = S.pend; S.pend = null; S.all++; if (hit) S.good++; $('#ask').hidden = true; btns(false); paint(st, old); say((hit ? '✓ توقّع صحيح. ' : '✗ ليس هذه المرّة. ') + rich(explain(st, S.vm, S.src)), hit ? 'ok' : 'no'); $('#score').textContent = `توقّعات صحيحة: ${S.good} من ${S.all}`; $('#step').focus(); }
+function many(stop) { let st, last = null, n = 0; const old = S.vm ? snap() : null; do { st = advance(); if (st === undefined) { if (last) { const v = $('#view').innerHTML; paint(last, old); $('#view').innerHTML = v; follow($('#view')); } return; } if (st) last = st; n++; } while (st && !stop(st)); if (last && S.vm) paint(last, old); if (!st) say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); else say(rich(explain(st, S.vm, S.src))); }
+$('#step').onclick = () => { if (ready()) step(); }; $('#round').onclick = () => { if (!ready()) return; const d = S.vm.frames.length; many(S.vm.prog.oop ? s => s.kind !== 'call' && S.vm.frames.length <= d : s => s.kind === 'cond'); }; $('#run').onclick = () => { if (ready()) many(() => false); }; $('#reset').onclick = () => { editing(false); restart(); };
+$('#edit').onclick = () => { const on = $('#editor').hidden; editing(on); if (!on) restart(); }; $('#inp').onchange = restart;
+function tabs(t) { t.addEventListener('keydown', e => { // Tab indents; Escape then Tab leaves the editor
+  if (e.key === 'Escape') { t.dataset.free = '1'; return; } if (e.key === 'Tab' && !e.shiftKey && !t.dataset.free) { e.preventDefault(); t.setRangeText('    ', t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+  else if (e.key === 'Enter') { const b = t.value.slice(0, t.selectionStart), l = b.slice(b.lastIndexOf('\n') + 1), ind = /^\s*/.exec(l)[0] + (/\{\s*$/.test(l) ? '    ' : ''); if (ind) { e.preventDefault(); t.setRangeText('\n' + ind, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); } } if (e.key !== 'Tab') delete t.dataset.free; }); t.addEventListener('blur', () => { delete t.dataset.free; }); }
+tabs($('#src'));
+if (L.demos && L.demos.length) { L.demos.forEach((d, i) => { d.id = 'd' + i; const b = el('button', { 'data-d': d.id }, rich(d.title)); b.onclick = () => load(d); $('#demos').append(b); }); load(L.demos[0]); } else $('#sim').hidden = true;
+function toSim(code, input) { $('#sim').hidden = false; load({ id: 'mine', text: 'هذا الكود الذي كتبته في التمرين. تابعه خطوة بخطوة.', code, input: input || [] }); $('#sim').scrollIntoView(); $('#step').focus({ preventScroll: true }); }
+
+// ---------- running a student's code on the tests of an exercise
+const full = (code, t) => (t.before ? t.before + '\n' : '') + code + (t.call ? '\nConsole.WriteLine(' + t.call + ');' : '') + (t.after ? '\n' + t.after : '');
+// Is this word or operator in the code? A word must stand alone, but n%10 has the operator % in it.
+const has = (code, w) => new RegExp((/^\w/.test(w) ? '(^|[^\\w])' : '') + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(w) ? '(?!\\w)' : '')).test(code);
+function grade(code, x) {
+  const clean = code.replace(/\/\/.*|\/\*[\s\S]*?\*\/|\$?"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'/g, m => m[0] === '/' ? ' ' : m[0] === "'" ? m : '""' + (m[0] === '$' ? (m.match(/\{[^{}]*\}/g) || []).join(' ') : ''));
+  for (const w of x.forbid || []) if (has(clean, w)) return { ok: false, msg: rich(`في هذا التمرين لا نستعمل \`${w}\`.`) };
+  const T = x.tests && x.tests.length ? x.tests : [{ output: '' }];
+  for (const t of T) {
+    const r = CS.run(full(code, t), t.input || [], 60000);
+    const src = t.call ? `عند الاستدعاء \`${t.call}\`` : (t.input && t.input.length ? `للمُدخلات \`${t.input.join(' , ')}\`` : 'عند التشغيل');
+    if (r.error) { // lines are counted in the student's code; an error in the code around it has no line number
+      const skip = t.before ? t.before.split('\n').length : 0, line = r.error.line - skip, own = line >= 1 && line <= code.split('\n').length; r.error.line = own ? line : 0;
+      return { ok: false, line: r.error.line, msg: (r.error.kind === 'compile' && own ? '' : rich(src) + ': ') + errText(r.error), t };
+    }
+    const want = Array.isArray(t.output) ? t.output.join('\n') : String(t.output);
+    if (out1(r.out) !== out1(want)) { if (t.hidden) return { ok: false, msg: 'الكود يعمل على الأمثلة، ولكنّه يفشل في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية.' }; return { ok: false, t, msg: rich(`${src} ${t.call ? 'يجب أن تكون النتيجة' : 'يجب أن يُطبع'}:\n\`${out1(want).replace(/\n/g, '`\n`') || ' '}\`\n${t.call ? 'ولكنّ النتيجة هي' : 'ولكن طُبع'}:\n\`${out1(r.out).replace(/\n/g, '`\n`') || '(لا شيء)'}\``) }; }
+  }
+  for (const w of x.require || []) if (!has(clean, w)) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ المطلوب استعمال \`${w}\`.`) };
+  return { ok: true };
+}
+
+// ---------- exercise types. Each returns {check, get, set}: get/set save the student's work
+const norm = s => String(s).trim().replace(/^(['"])(.*)\1$/, '$2').replace(/^(true|false)$/i, q => q.toLowerCase()); // 'A' and 'a' are different symbols
+const whole = x => (x.classes ? x.classes + '\n\n' : '') + (x.code || ''); // with the classes of the lesson, which are shown once, above
+const TYPES = {
+  predict(x, b) {
+    b.innerHTML = `<pre>${codeHTML(x.code)}</pre>` + ((x.input || []).length ? `<p>المُدخلات: ${x.input.map(i => `<code>${esc(i)}</code>`).join('، ')}</p>` : '') + `<label for="p${x.id}">ماذا يُطبع؟ اكتب كلّ سطر في سطر. إن لم يُطبع شيء اكتب -</label><textarea class="code" id="p${x.id}" rows="${x.rows || 4}" spellcheck="false" autocapitalize="off"></textarea>`;
+    const t = b.querySelector('textarea');
+    return { get: () => t.value, set: v => { t.value = v; }, check() {
+      const a = out1(t.value).split('\n').map(q => q.trim()); if (a.join('') === '') return { ok: null, msg: 'لم تكتب شيئًا بعد.' };
+      const r = CS.run(whole(x), x.input || []), w = out1(r.out).split('\n').map(q => q.trim()); if (a.join('\n') === (w.join('\n') || '-')) return { ok: true }; if (/^[-—–]$/.test(a.join('\n'))) return { ok: false, msg: 'البرنامج يطبع شيئًا. تابع الكود خطوة بخطوة.' };
+      const k = (x.wrong || []).find(q => out1([].concat(q.answer).join('\n')) === a.join('\n')); if (k) return { ok: false, msg: rich(k.say) };
+      const i = a.findIndex((q, j) => q !== w[j]); if (i < 0) return { ok: false, msg: 'ما كتبته صحيح حتّى الآن، ولكنّ البرنامج يطبع أسطرًا أخرى.' };
+      return { ok: false, msg: i >= w.length ? `كتبت أسطرًا أكثر ممّا يطبعه البرنامج.` : `السطر ${i + 1} غير صحيح${i ? '، وما قبله صحيح' : ''}. تابع الكود خطوة بخطوة.` };
+    } };
+  },
+  trace(x, b) {
+    const T = fullTrace(whole(x), x.input || [], x.watch, x.loop); let q = 0; const ans = [];
+    const cell = (r, i, w, v) => { if (i < (x.given === undefined ? 1 : x.given)) return esc(v === '' ? '—' : v); ans.push(v); return `<input id="t${x.id}_${q++}" aria-label="${esc((w === '?' ? 'الشرط' : w) + '، سطر ' + (i + 1))}" autocapitalize="off" autocomplete="off" spellcheck="false">`; };
+    b.innerHTML = `<pre>${codeHTML(x.code)}</pre>` + ((x.input || []).length ? `<p>المُدخلات: ${x.input.map(i => `<code>${esc(i)}</code>`).join('، ')}</p>` : '') + `<p>أكمل جدول المتابعة. في خانة لا قيمة لها اكتب <code>-</code>.</p><div class="scroll ltr" tabindex="0" role="region" aria-label="جدول المتابعة للإكمال">${T.html(cell)}</div>`;
+    const I = [...b.querySelectorAll('input')];
+    return { get: () => I.map(i => i.value), set: v => I.forEach((i, j) => { i.value = v[j] || ''; }), answers: ans, check() {
+      const e = I.filter(i => !i.value.trim()).length; const bad = I.findIndex((i, j) => i.value.trim() && norm(i.value) !== norm(ans[j] === '' ? '-' : ans[j]) && !(ans[j] === '' && /^[-—–]$/.test(i.value.trim())));
+      I.forEach((i, j) => i.setAttribute('aria-invalid', String(j === bad))); if (bad >= 0) { I[bad].focus(); return { ok: false, msg: `أوّل خانة غير صحيحة: ${I[bad].getAttribute('aria-label')}. كلّ ما قبلها صحيح.` }; }
+      return e ? { ok: null, msg: e === I.length ? 'الجدول ما زال فارغًا.' : `كلّ ما كتبته صحيح. بقي ${e} من الخانات.` } : { ok: true };
+    } };
+  },
+  fill(x, b) {
+    let n = 0; const parts = x.code.split(/__(\d+)__/), html = parts.map((p, i) => i % 2 ? `<input id="f${x.id}_${p}" data-b="${p}" size="${(x.sizes || {})[p] || 10}" aria-label="فراغ ${p}" autocapitalize="off" autocomplete="off" spellcheck="false">` : hl(p)).join(''); n = (parts.length - 1) / 2;
+    b.innerHTML = `<pre class="fill">${html}</pre>`; const I = [...b.querySelectorAll('input')], code = () => x.code.replace(/__(\d+)__/g, (_, k) => b.querySelector(`[data-b="${k}"]`).value);
+    return { get: () => I.map(i => i.value), set: v => I.forEach((i, j) => { i.value = v[j] || ''; }), code, check() { const e = I.filter(i => !i.value.trim()).length; if (e) return { ok: null, msg: e === n ? 'الفراغات ما زالت فارغة.' : `بقي ${e} من الفراغات.` }; return grade(code(), x); } };
+  },
+  parsons(x, b) {
+    let O = x.lines.map((t, i) => ({ t, i, off: false })); const first = JSON.stringify(O);
+    const u = el('ol', { class: 'pars', 'aria-label': 'أسطر الكود بالترتيب' }); b.append(u); if (x.extra) b.prepend(el('p', {}, `انتبه: يوجد ${x.extra === 1 ? 'سطر زائد واحد' : x.extra + ' أسطر زائدة'}. أخرِج السطر الزائد بالزرّ ✕.`));
+    const text = () => { let d = 0; return O.filter(o => !o.off).map(o => { const s = o.t.trim(); if (s.startsWith('}')) d = Math.max(0, d - 1); const r = '    '.repeat(d) + s; if (s.endsWith('{')) d++; return r; }); };
+    const live = el('p', { role: 'status', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)' }); b.append(live);
+    function draw(fp, fb) {
+      u.innerHTML = ''; const T = text(); let k = 0;
+      O.forEach((o, p) => { const li = el('li', { class: o.off ? 'off' : '' }, `<code>${hl(o.off ? o.t.trim() : T[k++])}</code><button aria-label="انقل السطر ${p + 1} إلى أعلى">↑</button><button aria-label="انقل السطر ${p + 1} إلى أسفل">↓</button><button aria-label="${o.off ? 'أعد' : 'أخرِج'} السطر ${p + 1}" aria-pressed="${o.off}">✕</button>`), B = li.querySelectorAll('button');
+        B[0].disabled = p === 0; B[1].disabled = p === O.length - 1; B[2].hidden = !x.extra; const mv = d => { [O[p], O[p + d]] = [O[p + d], O[p]]; live.textContent = `السطر الآن في المكان ${p + d + 1}`; draw(p + d, d < 0 ? 0 : 1); keep(); }; B[0].onclick = () => mv(-1); B[1].onclick = () => mv(1); B[2].onclick = () => { o.off = !o.off; draw(p, 2); keep(); }; u.append(li); });
+      if (fp !== undefined) { const B = u.children[fp].querySelectorAll('button'); (B[fb].disabled ? B[1 - fb] : B[fb]).focus(); }
+    }
+    let keep = () => { }; draw();
+    return { get: () => O.map(o => [o.i, o.off]), set: v => { O = v.map(([i, off]) => ({ t: x.lines[i], i, off })); draw(); }, onedit: f => { keep = f; }, code: () => text().join('\n'), order: a => { O = a.map(([i, off]) => ({ t: x.lines[i], i, off })); draw(); }, check() { if (JSON.stringify(O) === first) return { ok: null, msg: 'رتّب الأسطر أوّلًا.' }; return grade(text().join('\n'), x); } };
+  },
+  debug(x, b) {
+    const src = x.code.replace(/\s+$/, '').split('\n'); let at = -1, val = '';
+    b.innerHTML = '<p>اختر السطر الذي فيه الخطأ، ثمّ أصلحه. تعديل سطر واحد يكفي.</p>'; const d = el('div', { class: 'lines', role: 'group', 'aria-label': 'أسطر الكود' }), ed = el('div', { hidden: '' }, `<label for="g${x.id}">السطر بعد التصحيح:</label><textarea class="code" id="g${x.id}" rows="2" spellcheck="false" autocapitalize="off"></textarea>`); b.append(d, ed); const t = ed.querySelector('textarea');
+    src.forEach((s, i) => { const q = el('button', { 'aria-pressed': 'false' }, hl(s) || ' '); q.onclick = () => { choose(i, src[i].trim()); t.focus(); keep(); }; d.append(q); }); let keep = () => { };
+    function choose(i, v) { at = i; val = v; [...d.children].forEach((q, j) => q.setAttribute('aria-pressed', String(j === i))); ed.hidden = i < 0; t.value = v; } t.addEventListener('input', () => { val = t.value; });
+    const code = () => src.map((s, i) => i === at ? /^\s*/.exec(s)[0] + val.trim().replace(/\n/g, ' ') : s).join('\n');
+    return { get: () => [at, val], set: v => { if (v[0] >= 0) choose(v[0], v[1]); }, onedit: f => { keep = f; }, code, check() { if (at < 0) return { ok: null, msg: 'اختر سطرًا أوّلًا.' }; if (val.trim() === src[at].trim()) return { ok: null, msg: 'لم تغيّر السطر بعد.' }; const r = grade(code(), x); if (!r.ok) { const k = (x.wrong || {})[at + 1]; if (k) r.msg = rich(k) + '\n' + r.msg; } return r; } };
+  },
+  verdict(x, b) { // each line alone: valid (and what is printed), compile error or runtime error
+    const SAY = { ok: 'سليم', compile: 'خطأ في التجميع', runtime: 'خطأ في زمن التشغيل' }, V = x.lines.map(() => ['', '']); let keep = () => { };
+    const real = x.lines.map(l => { const r = CS.run(whole(x) + '\nConsole.WriteLine("@@");\n' + l.text, x.input || []); return { kind: r.error ? r.error.kind : 'ok', out: out1(r.out.split('@@\n')[1] || ''), error: r.error }; });
+    b.innerHTML = `<pre>${codeHTML(x.code)}</pre><p>كلّ سطر من الأسطر التالية يُكتب <b>وحده</b> بعد هذا الكود. قرّر: سليم، أم خطأ، وأيّ خطأ؟ للسطر السليم اكتب ما يُطبع.</p><table class="verdict"><thead><tr><th>السطر</th><th>القرار</th><th>المُخرج</th></tr></thead><tbody></tbody></table>`;
+    const rows = x.lines.map((l, i) => { const tr = el('tr', {}, `<td><code>${hl(l.text)}</code></td><td><div class="set" role="group" aria-label="القرار للسطر ${i + 1}">${Object.keys(SAY).map(k => `<button data-k="${k}" aria-pressed="false">${SAY[k]}</button>`).join('')}</div></td><td><input aria-label="مُخرج السطر ${i + 1}" autocapitalize="off" autocomplete="off" spellcheck="false" hidden></td>`); b.querySelector('tbody').append(tr); tr.querySelectorAll('button').forEach(q => { q.onclick = () => { V[i][0] = q.dataset.k; show(i); keep(); }; }); tr.querySelector('input').addEventListener('input', e => { V[i][1] = e.target.value; }); return tr; });
+    function show(i) { const [k, o] = V[i], f = rows[i].querySelector('input'); rows[i].querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', String(q.dataset.k === k))); f.hidden = k !== 'ok'; if (f.value !== o) f.value = o; rows[i].removeAttribute('aria-invalid'); }
+    const words = s => out1(s).trim().replace(/\s+/g, ' ');
+    return { get: () => V.map(q => q.slice()), set: v => v.forEach((q, i) => { V[i] = q.slice(); show(i); }), onedit: f => { keep = f; }, answers: real.map(r => [r.kind, r.kind === 'ok' ? r.out.replace(/\n/g, ' ') || '-' : '']), check() {
+      if (V.every(q => !q[0])) return { ok: null, msg: 'لم تقرّر بعد في أيّ سطر.' }; rows.forEach((_, i) => show(i));
+      const bad = V.findIndex((q, i) => q[0] && (q[0] !== real[i].kind || (q[0] === 'ok' && q[1].trim() && words(q[1].replace(/^\s*[-—–]\s*$/, '')) !== words(real[i].out))));
+      if (bad >= 0) { rows[bad].setAttribute('aria-invalid', 'true'); const right = V[bad][0] === real[bad].kind; return { ok: false, msg: `السطر ${bad + 1}: ${right ? 'صحيح أنّه سليم، ولكنّ المُخرج مختلف.' : 'القرار غير صحيح.'} ` + rich(x.lines[bad].say || (right ? 'أيّ نسخة من العملية تعمل؟ ابدأ من النمط الساكن، ثمّ النمط الفعلي.' : 'ما النمط الساكن لكلّ متغيّر؟ هل يسمح به المُجمّع؟ وما النمط الفعلي عند التنفيذ؟')) }; }
+      const open = V.filter(q => !q[0] || (q[0] === 'ok' && !q[1].trim())).length; if (open) return { ok: null, msg: `كلّ ما قرّرته صحيح. بقي ${open} من الأسطر. إن لم يُطبع شيء اكتب -` };
+      return { ok: true, msg: real.map((r, i) => r.error ? `\nالسطر ${i + 1}: ` + errText(Object.assign(r.error, { line: 0 })) : '').join('') };
+    } };
+  },
+  choice(x, b) {
+    let v = -1; if (x.code) b.innerHTML = `<pre>${codeHTML(x.code)}</pre>`; const g = el('div', { role: 'group', 'aria-label': 'الإجابات' }); b.append(g); let keep = () => { };
+    x.options.forEach((o, i) => { const q = el('button', { class: 'pick', 'aria-pressed': 'false' }, rich(o.text)); q.onclick = () => { pick(i); keep(); }; g.append(q); }); const pick = i => { v = i; [...g.children].forEach((q, j) => q.setAttribute('aria-pressed', String(j === i))); };
+    return { get: () => v, set: i => pick(i), onedit: f => { keep = f; }, check() { if (v < 0) return { ok: null, msg: 'اختر إجابة أوّلًا.' }; const o = x.options[v]; return { ok: !!o.correct, msg: rich(o.say) }; } };
+  },
+  write(x, b) {
+    b.innerHTML = `<label for="w${x.id}">الكود:</label><textarea class="code" id="w${x.id}" rows="${x.rows || 12}" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>`; const t = b.querySelector('textarea'); t.value = x.starter || ''; tabs(t);
+    return { get: () => t.value, set: v => { t.value = v; }, code: () => t.value, check() { if (t.value.trim() === (x.starter || '').trim()) return { ok: null, msg: 'اكتب الكود أوّلًا.' }; const r = grade(t.value, x); return r; } };
+  },
+};
+const LEVEL = { guided: 'موجَّه', regular: 'عادي', challenge: 'تحدٍّ' }, WHERE = { class: 'في الصفّ', home: 'في البيت' };
+const API = window.LAB = {}, shape = v => [...JSON.stringify(v)].reduce((h, q) => (Math.imul(h, 31) + q.codePointAt(0)) | 0, 7);
+L.exercises.forEach((x, n) => {
+  const box = el('article', { class: 'box', id: 'x-' + x.id, 'aria-labelledby': 'h-' + x.id }, `<h3 id="h-${x.id}">تمرين ${n + 1}: ${rich(x.title)}</h3><p><span class="tag w">${WHERE[x.where] || ''}</span><span class="tag">${LEVEL[x.level] || ''}</span><span class="tag">الهدف ${x.goal}</span></p><div>${rich(x.text)}</div>`);
+  if (x.classes) box.append(el('details', L.exercises.slice(0, n).some(q => q.classes === x.classes) ? {} : { open: '' }, `<summary>الفئات المعطاة</summary><pre>${codeHTML(x.classes)}</pre>`));
+  const b = el('div'), fb = el('p', { class: 'fb', role: 'status' }), hs = el('div', { 'aria-live': 'polite' }), row = el('div', { class: 'row' }), chk = el('button', { class: 'main' }, 'افحص'), hb = el('button');
+  box.append(b, row, fb, hs); $('#ex').append(box); const w = TYPES[x.type](x, b), st = P[x.id] = Object.assign({ ok: false, hints: 0, tries: 0 }, P[x.id]);
+  const now = x.type === 'write' || x.type === 'predict' ? '' : shape([x.classes, x.code, x.input, x.lines, x.options, x.watch, x.loop, x.given]); if (st.shape !== undefined && st.shape !== now) { delete st.v; st.ok = false; } st.shape = now; // the teacher changed the exercise, so the saved places mean something else
+  row.append(chk, hb); if (w.code) { const s = el('button', {}, 'شاهده في المحاكي'); s.onclick = () => { const t = (x.tests || [{}])[0]; toSim(full(w.code(), t), t.input); }; row.append(s); }
+  const mark = () => { box.classList.toggle('solved', !!st.ok); progress(); }, hints = () => { hs.innerHTML = x.hints.slice(0, st.hints).map((h, i) => `<p class="hint"><b>تلميح ${i + 1}:</b> ${rich(h)}</p>`).join(''); hb.textContent = st.hints < x.hints.length ? `تلميح ${st.hints + 1} من ${x.hints.length}` : 'لا مزيد من التلميحات'; hb.disabled = st.hints >= x.hints.length; };
+  const keep = () => { st.v = w.get(); save(); }; if (w.onedit) w.onedit(keep); b.addEventListener('input', keep); if (st.v !== undefined) try { w.set(st.v); } catch (e) { delete st.v; }
+  hb.onclick = () => { st.hints++; hints(); save(); }; chk.onclick = () => { const r = w.check(); if (r.ok !== null) st.tries++; if (r.ok) st.ok = true; fb.className = 'fb' + (r.ok === null ? '' : r.ok ? ' ok' : ' no'); fb.innerHTML = r.ok === null ? r.msg : r.ok ? '✓ صحيح. ' + rich(x.done || '') + (r.msg ? ' ' + r.msg : '') : '✗ ليس بعد. ' + (r.msg || ''); keep(); mark(); };
+  API[x.id] = Object.assign({ x, box, click: () => { chk.click(); return fb.className; } }, w); hints(); mark();
+});
+document.querySelectorAll('#routes button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.onclick = () => { document.querySelectorAll('#routes button').forEach(q => q.setAttribute('aria-pressed', String(q === b))); const r = L.routes[b.dataset.r]; $('#routeText').innerHTML = rich(r.text) + ' ' + r.exercises.map(i => { const k = L.exercises.findIndex(x => x.id === i); return `<a href="#x-${i}">تمرين ${k + 1}</a>`; }).join('، ') + '. يمكنك تغيير المسار في كلّ لحظة.'; if (b.dataset.r === 'guided') r.exercises.forEach(i => { const q = API[i].box.querySelectorAll('.hint').length; if (!q) [...API[i].box.querySelectorAll('button')].find(z => /^تلميح 1/.test(z.textContent)).click(); }); }; });
+if (!L.routes) $('#routes').hidden = true;
+$('#trb').innerHTML = (L.trouble || []).map(t => `<tr><td data-l="ماذا أرى؟">${rich(t.see)}</td><td data-l="لماذا؟">${rich(t.why)}</td><td data-l="ماذا أفعل؟">${rich(t.do)}</td></tr>`).join(''); if (!(L.trouble || []).length) $('#ts').hidden = true;
+$('#copy').onclick = async () => { const T = [L.title.replace(/`/g, '')]; L.exercises.forEach((x, i) => { const s = P[x.id]; T.push(`${i + 1}. ${x.title.replace(/`/g, '')}: ${s.ok ? 'حُلّ' : s.tries ? 'محاولات بلا حلّ بعد' : s.v !== undefined ? 'بدأ ولم يفحص بعد' : 'لم يبدأ'} (محاولات: ${s.tries}، تلميحات: ${s.hints})`); if (['write', 'fill', 'debug', 'parsons'].includes(x.type) && (s.tries || s.v !== undefined)) T.push(API[x.id].code()); }); const t = $('#report'); t.hidden = false; t.value = T.join('\n'); t.select(); try { await navigator.clipboard.writeText(t.value); $('#copied').textContent = 'نُسخ.'; } catch (e) { $('#copied').textContent = 'انسخ النصّ من المربّع.'; } };
+let sure = false; $('#wipe').onclick = () => { if (!sure) { sure = true; $('#wipe').textContent = 'اضغط مرّة أخرى لمسح كلّ ما كتبته'; return; } try { localStorage.removeItem(KEY); } catch (e) { /* nothing saved */ } location.reload(); };
+</script>
+</body>
+</html>
