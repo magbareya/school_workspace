@@ -181,9 +181,11 @@ function toSim(code, input) { $('#sim').hidden = false; load({ id: 'mine', text:
 
 // ---------- running a student's code on the tests of an exercise
 const full = (code, t) => (t.before ? t.before + '\n' : '') + code + (t.call ? '\nConsole.WriteLine(' + t.call + ');' : '') + (t.after ? '\n' + t.after : '');
+// Is this word or operator in the code? A word must stand alone, but n%10 has the operator % in it.
+const has = (code, w) => new RegExp((/^\w/.test(w) ? '(^|[^\\w])' : '') + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(w) ? '(?!\\w)' : '')).test(code);
 function grade(code, x) {
   const clean = code.replace(/\/\/.*|\/\*[\s\S]*?\*\/|\$?"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'/g, m => m[0] === '/' ? ' ' : m[0] === "'" ? m : '""' + (m[0] === '$' ? (m.match(/\{[^{}]*\}/g) || []).join(' ') : ''));
-  for (const w of x.forbid || []) if (new RegExp('(^|[^\\w])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)').test(clean)) return { ok: false, msg: rich(`في هذا التمرين لا نستعمل \`${w}\`.`) };
+  for (const w of x.forbid || []) if (has(clean, w)) return { ok: false, msg: rich(`في هذا التمرين لا نستعمل \`${w}\`.`) };
   const T = x.tests && x.tests.length ? x.tests : [{ output: '' }];
   for (const t of T) {
     const r = CS.run(full(code, t), t.input || [], 60000);
@@ -195,7 +197,7 @@ function grade(code, x) {
     const want = Array.isArray(t.output) ? t.output.join('\n') : String(t.output);
     if (out1(r.out) !== out1(want)) { if (t.hidden) return { ok: false, msg: 'الكود يعمل على الأمثلة، ولكنّه يفشل في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية.' }; return { ok: false, t, msg: rich(`${src} ${t.call ? 'يجب أن تكون النتيجة' : 'يجب أن يُطبع'}:\n\`${out1(want).replace(/\n/g, '`\n`') || ' '}\`\n${t.call ? 'ولكنّ النتيجة هي' : 'ولكن طُبع'}:\n\`${out1(r.out).replace(/\n/g, '`\n`') || '(لا شيء)'}\``) }; }
   }
-  for (const w of x.require || []) if (!new RegExp('(^|[^\\w])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)').test(clean)) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ المطلوب استعمال \`${w}\`.`) };
+  for (const w of x.require || []) if (!has(clean, w)) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ المطلوب استعمال \`${w}\`.`) };
   return { ok: true };
 }
 

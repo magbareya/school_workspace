@@ -284,6 +284,10 @@ const LIB = dict({
   'Math.Floor': [M1('double', 'double')], 'Math.Ceiling': [M1('double', 'double')], 'Console.ReadLine': [M1('string')],
 });
 const CONST = dict({ 'int.MaxValue': ['int', 2147483647], 'int.MinValue': ['int', -2147483648], 'double.MaxValue': ['double', Number.MAX_VALUE], 'double.MinValue': ['double', -Number.MAX_VALUE], 'Math.PI': ['double', Math.PI] });
+// The methods of a value that is not an object of the student's classes
+const METHODS = ty => ty === 'string' ? STR : ty.endsWith(']') ? dict({ GetLength: [M1('int', 'int')], Equals: [M1('bool', 'object')], ToString: [M1('string')] })
+  : ty === 'Random' ? dict({ Next: [M1('int', 'int', 'int'), M1('int', 'int'), M1('int')], NextDouble: [M1('double')], Equals: [M1('bool', 'object')], ToString: [M1('string')] })
+  : isVal(ty) ? dict({ ToString: [M1('string')], CompareTo: [M1('int', ty)], Equals: [M1('bool', ty), M1('bool', 'object')] }) : dict({});
 const LIBS = ['Math', 'Console', 'Convert', 'Array'];
 // Real C# that the simulator does not know: the student must read this and not that there is no such method. A number: the other forms of a known method, with so many arguments or more.
 const REAL = dict({
@@ -478,7 +482,7 @@ function checker(prog) {
       case 'member': {
         const r = typeName(e.x);
         if (r) {
-          const c = CONST[r + '.' + e.name]; if (c) { e.constant = c[1]; return c[0]; } if (!W.has(r)) cerr(isReal(r, e.name) ? 'unsupported' : 'noMember', e.line, isReal(r, e.name) ? r + '.' + e.name : e.name, r);
+          const c = CONST[r + '.' + e.name]; if (c) { e.constant = c[1]; return c[0]; } if (!W.has(r)) cerr(isReal(r, e.name) ? 'unsupported' : LIB[r + '.' + e.name] || /^Console\.Write(Line)?$/.test(r + '.' + e.name) ? 'needParens' : 'noMember', e.line, isReal(r, e.name) ? r + '.' + e.name : e.name, r);
           const f = field(r, e.name, e.line, null); if (!f) { if (W.chain(r).some(q => q.methods.some(m => m.name === e.name))) cerr('needParens', e.line, e.name); missing(e, r, false); }
           if (!f.static) cerr('viaClass', e.line, e.name, r); e.field = f; return f.ty;
         }
@@ -487,7 +491,7 @@ function checker(prog) {
           const f = field(g, e.name, e.line, base ? null : g); if (f) { if (f.static) cerr('staticViaObject', e.line, e.name, f.cls.name); e.field = f; return f.ty; }
           if (W.chain(g).some(q => q.methods.some(m => m.name === e.name))) cerr('needParens', e.line, e.name); missing(e, g, false);
         }
-        return cerr(e.name === 'length' ? 'caseLength' : (STR[e.name] && g === 'string') ? 'needParens' : 'noMember', e.line, e.name, g);
+        return cerr(e.name === 'length' ? 'caseLength' : METHODS(g)[e.name] ? 'needParens' : isReal(g, e.name) ? 'unsupported' : 'noMember', e.line, e.name, g);
       }
       case 'call': return call(e);
     }
@@ -548,9 +552,7 @@ function checker(prog) {
         const base = f.x.type === 'base', m = methodOf(g, f.name, args(), e.line, base ? null : g); if (!m) missing(Object.assign({}, f, { line: e.line }), g, true);
         if (m.static) cerr('staticViaObject', e.line, f.name, m.cls.name); if (base) { e.base = me.base; if (W.impl(me.base, m).abs) cerr('baseAbstract', e.line, f.name); } return user(m, e.args.map(a => a.ty), base ? me.base : g);
       }
-      if (g === 'string') list = STR[f.name]; else if (g.endsWith(']')) list = dict({ GetLength: [M1('int', 'int')], Equals: [M1('bool', 'object')], ToString: [M1('string')] })[f.name];
-      else if (g === 'Random') list = dict({ Next: [M1('int', 'int', 'int'), M1('int', 'int'), M1('int')], NextDouble: [M1('double')], Equals: [M1('bool', 'object')], ToString: [M1('string')] })[f.name];
-      else if (isVal(g)) list = dict({ ToString: [M1('string')], CompareTo: [M1('int', g)], Equals: [M1('bool', g), M1('bool', 'object')] })[f.name];
+      list = METHODS(g)[f.name];
       if (!list) cerr(f.name === 'Length' && (g === 'string' || g.endsWith(']')) ? 'notMethod' : 'noMember', e.line, f.name, g);
     }
     const tys = args(), { m } = W.pick(list, tys);

@@ -5,11 +5,14 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const rich = s => { const keep = []; return esc(s || '').replace(/`([^`]+)`/g, (m, c) => { keep.push((c.length < 27 ? '<code class="nw">' : '<code>') + c + '</code>'); return '\u0002' + (keep.length - 1) + '\u0002'; }).replace(/\$([^$\n]+)\$/g, '<span class="m" dir="ltr">$1</span>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\u0002(\d+)\u0002/g, (m, i) => keep[i]).replace(/\n/g, '<br>'); };
 const el = (t, a, h) => { const e = document.createElement(t); for (const k in a || {}) e.setAttribute(k, a[k]); if (h !== undefined) e.innerHTML = h; return e; };
 const KW = /^(int|double|bool|char|string|void|static|public|private|protected|class|interface|abstract|virtual|override|new|this|base|null|object|is|as|if|else|while|for|return|true|false|const|using|namespace)$/;
+// Python: # starts a comment, and // is an operator
+const KWPY = /^(int|float|str|bool|def|return|if|elif|else|while|for|in|range|and|or|not|True|False|None|import|from|is|len|print|input|list)$/;
+const hlPy = s => s.replace(/(#.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|([\s\S])/g, (m, c, t, n, w) => c ? `<span class="c">${esc(c)}</span>` : t ? `<span class="s">${esc(t)}</span>` : n ? `<span class="n">${n}</span>` : w && KWPY.test(w) ? `<span class="k">${w}</span>` : esc(m));
 const hl = s => { let o = ''; const re = /(\/\/.*)|(\$?"(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|([\s\S])/g; let m; while ((m = re.exec(s))) o += m[1] ? `<span class="c">${esc(m[1])}</span>` : m[2] ? `<span class="s">${esc(m[2])}</span>` : m[3] ? `<span class="n">${m[3]}</span>` : m[4] && KW.test(m[4]) ? `<span class="k">${m[4]}</span>` : esc(m[0]); return o; };
-function codeHTML(src, on, err) { // numbered lines; `on` = {line, s, e}
+function codeHTML(src, on, err, color = hl) { // numbered lines; `on` = {line, s, e}
   let pos = 0; return src.replace(/\s+$/, '').split('\n').map((t, i) => {
     const a = pos; pos += t.length + 1; let h;
-    if (on && on.s >= a && on.s <= a + t.length && on.e > on.s) { const x = on.s - a, y = Math.min(on.e - a, t.length); h = hl(t.slice(0, x)) + '<mark>' + esc(t.slice(x, y)) + '</mark>' + hl(t.slice(y)); } else h = hl(t);
+    if (on && on.s >= a && on.s <= a + t.length && on.e > on.s) { const x = on.s - a, y = Math.min(on.e - a, t.length); h = color(t.slice(0, x)) + '<mark>' + esc(t.slice(x, y)) + '</mark>' + color(t.slice(y)); } else h = color(t);
     return `<span class="ln${on && on.line === i + 1 ? ' on' : ''}${err === i + 1 ? ' err' : ''}" data-n="${i + 1}">${h.replace(/^(?: {4})+/, q => '<span class="in">    </span>'.repeat(q.length / 4)) || ' '}</span>`;
   }).join('');
 }

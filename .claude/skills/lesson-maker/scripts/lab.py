@@ -60,9 +60,9 @@ def load(d, goals, rep, lint_words, lint_code):
                 rep.error("lab.json", f"'watch' cannot call {c}: it might change the program")
     for x in lab["exercises"]:
         w = f"lab {x.get('id')}"
-        for k in ("id", "type", "title", "goal", "where", "level", "text", "hints"):
-            if k not in x:
-                rep.error(w, f"'{k}' is missing")
+        gone = [k for k in ("id", "type", "title", "goal", "where", "level", "text", "hints") if k not in x]
+        if gone:
+            raise SystemExit(f"{w}: '{gone[0]}' is missing")
         if x["id"] in seen:
             rep.error(w, "id used twice")
         seen.add(x["id"])

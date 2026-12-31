@@ -1,5 +1,5 @@
 """The lab and the slides in the browser, in situations that the example lesson does not have."""
-import copy, os, shutil, sys, tempfile
+import copy, json, os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 import deck  # noqa: E402
@@ -7,6 +7,8 @@ import lab as labtool  # noqa: E402
 import lesson  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
+with open(os.path.join(HERE, "texts.json"), encoding="utf-8") as f:  # Arabic texts of the example lesson and of the pages
+    AR = json.load(f)
 EXAMPLE = os.path.join(lesson.ROOT, "src", "basics", "lessons", "07-strings_scan")
 BAD = []
 
@@ -48,7 +50,7 @@ if __name__ == "__main__":
         page.click("#edit")
         page.fill("#src", "int x = ;")
         page.click("#step")
-        check("a mistake in the edited code is shown", "خطأ في التجميع" in page.inner_text("#say"))
+        check("a mistake in the edited code is shown", AR["compile error"] in page.inner_text("#say"))
         page.click("#edit")
         page.fill("#src", "int x = 5; Random rnd = new Random(); x++;")
         page.click("#step")
@@ -60,10 +62,10 @@ if __name__ == "__main__":
         check("after an error the variables and the table are shown", "i = 3" in page.inner_text("#vars") and page.locator("#trace tr").count() == 5 and page.locator("#view .err").count() == 1)
         page.evaluate("""() => { toSim('string s = "ab"; while (s.Length > 0) { s = s + s; }', []); }""")
         page.click("#run")
-        check("a text that grows without end", "المحاكي" in page.inner_text("#say"))
+        check("a text that grows without end", AR["simulator"] in page.inner_text("#say"))
         page.evaluate("() => { toSim('static int F(int n) { return F(n + 1); } Console.WriteLine(F(1));', []); }")
         page.click("#run")
-        check("calls without end", "العملية تستدعي نفسها" in page.inner_text("#say"))
+        check("calls without end", AR["recursion"] in page.inner_text("#say"))
 
         # Without demos: the simulator appears when an exercise sends code to it; a program that prints nothing; work that was not checked
         quiet = one("predict", id="quiet", title="</script><!-- a < b", code='if (1 > 2) { Console.WriteLine("A"); }', input=[], output="", wrong=[])
@@ -78,7 +80,7 @@ if __name__ == "__main__":
         page.fill(f"#w{write}", "// my draft")
         page.click("#copy")
         check("the summary has work that was not checked", "// my draft" in page.input_value("#report"))
-        page.click(f"#x-{write} button:has-text('المحاكي')")
+        page.click(f"#x-{write} button:has-text('{AR["simulator"]}')")
         check("the simulator appears", page.is_visible("#sim"))
 
         # The teacher corrects an exercise with the same id: the old places are dropped, written code stays
@@ -91,6 +93,9 @@ if __name__ == "__main__":
         show(dict(LAB, id="t1", demos=[], routes=None, exercises=[quiet, one("write"), longer]))
         n = page.evaluate("L.exercises[2].lines.length")
         check("a corrected exercise shows all its lines", page.locator(f"#x-{pars} .pars li").count() == n and page.input_value(f"#w{write}") == "// my draft")
+
+        check("operators need no spaces around them", page.evaluate("has('if(n%10==0)', '%') && has('a&&b', '&&') && has('for(;;)', 'for') && !has('before(1)', 'for') && !has('force', 'for')"))
+        check("Python colours", page.evaluate("hlPy('x = n // 10 # half')") == '<span class="c"># half</span>'.join(["x = n // <span class=\"n\">10</span> ", ""]))
 
         # String cells are chars, as in C#; a char field is drawn as a char
         page.evaluate("""() => { toSim('string s = "\\u{1F600}X"; int i = 1; i = 2; Console.WriteLine(s[i]);', []); }""")
@@ -105,7 +110,7 @@ if __name__ == "__main__":
         browser.close()
     with tempfile.TemporaryDirectory() as tmp:  # two live programs on one slide, and lines that end with a space
         body = lesson.read(os.path.join(EXAMPLE, "slides.html"))
-        two = '<section>\n<h2>برنامجان</h2>\n<pre run live out="1 2 |3 ">\nConsole.WriteLine("1 2 ");\nConsole.WriteLine("3 ");\n</pre>\n<pre run live out="second">\nConsole.WriteLine("second");\n</pre>\n</section>\n'
+        two = '<section>\n<h2>' + AR["two programs"] + '</h2>\n<pre run live out="1 2 |3 ">\nConsole.WriteLine("1 2 ");\nConsole.WriteLine("3 ");\n</pre>\n<pre run live out="second">\nConsole.WriteLine("second");\n</pre>\n</section>\n'
         at = body.rindex("<section")
         with open(os.path.join(tmp, "slides.html"), "w", encoding="utf-8") as f:
             f.write(body[:at] + two + body[at:])

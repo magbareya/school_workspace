@@ -18,6 +18,11 @@ def attrs(s):
     return {m.group(1): True if m.group(2) is None else m.group(2).replace('\\"', '"') for m in re.finditer(r'([\w-]+)(?:="((?:[^"\\]|\\.)*)")?', s)}
 
 
+def bars(s):
+    """The parts between | signs; \\| is a real | (for example in the operator ||)."""
+    return [x.replace("\\|", "|") for x in re.split(r"(?<!\\)\|", s)]
+
+
 def read(path):
     """The file without comments; line numbers stay as they are."""
     with open(path, encoding="utf-8-sig") as f:
@@ -32,7 +37,7 @@ def full(a, code, d):
     """The complete program of a <pre run>: the classes of use="code/X.cs", what comes before the block, the block, and a print for every call."""
     py = a.get("lang") == "python"
     show = "\nprint({})" if py else "\nConsole.WriteLine({});"
-    return (used(d, a["use"]) + "\n\n" if a.get("use") else "") + (a["before"] + "\n" if a.get("before") else "") + code.rstrip("\n") + "".join(show.format(c) for c in a.get("call", "").split("|") if c)
+    return (used(d, a["use"]) + "\n\n" if a.get("use") else "") + (a["before"] + "\n" if a.get("before") else "") + code.rstrip("\n") + "".join(show.format(c) for c in bars(a.get("call", "")) if c)
 
 
 def programs(path):
@@ -40,7 +45,7 @@ def programs(path):
     for m in PRE.finditer(t):
         a = attrs(m.group(1))
         if a.get("run"):
-            P.append({"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": full(a, m.group(2), os.path.dirname(path)), "input": a["in"].split("|") if a.get("in") else [], "expect": a["out"].split("|") if "out" in a else None, "fails": a.get("fails"), "engine": True, "lang": a.get("lang", "csharp")})
+            P.append({"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": full(a, m.group(2), os.path.dirname(path)), "input": bars(a["in"]) if a.get("in") else [], "expect": bars(a["out"]) if "out" in a else None, "fails": a.get("fails"), "engine": True, "lang": a.get("lang", "csharp")})
     return P
 
 
@@ -105,11 +110,11 @@ def step(a, *names):
 def pre(m, d):
     a, code = attrs(m.group(1)), m.group(2).rstrip("\n")
     q = lambda v: html.escape(v, quote=True).replace("\n", "&#10;")  # noqa: E731
-    o = f'{step(a, *([] if chr(10) in code else ["one"]))} data-src="{q(code)}"'
+    o = f'{step(a, *([] if chr(10) in code else ["one"]))} data-src="{q(code)}"' + (' data-lang="python"' if a.get("lang") == "python" else "")
     if a.get("focus"):
         o += f' data-focus="{a["focus"]}"'
     if a.get("live"):
-        o += f' data-full="{q(full(a, code, d))}" data-in="{q(json.dumps(a["in"].split("|") if a.get("in") else []))}"' + (f' data-watch="{q(a["watch"])}"' if a.get("watch") else "") + (f' data-memory="{a["memory"]}"' if a.get("memory") else "")
+        o += f' data-full="{q(full(a, code, d))}" data-in="{q(json.dumps(bars(a["in"]) if a.get("in") else []))}"' + (f' data-watch="{q(a["watch"])}"' if a.get("watch") else "") + (f' data-memory="{a["memory"]}"' if a.get("memory") else "")
     return f"<pre{o}></pre>" + (f'<button class="golive">{WORDS["live"]}</button>' if a.get("live") else "")
 
 
@@ -235,7 +240,9 @@ def check_browser(path, expected, rep):
                 rep.error(f"slide {i + 1}", f"contrast below 4.5: {c}")
             for j in range(page.locator(".slide.on .golive").count()):
                 src = page.evaluate("j => document.querySelectorAll('.slide.on .golive')[j].previousElementSibling.dataset.full", j)
-                want = next(e for e in expected if e["code"] == src)
+                want = next((e for e in expected if e["code"] == src), None)
+                if not want:  # lint has already said that "run" is missing
+                    continue
                 page.locator(".slide.on .golive").nth(j).click()
                 if page.evaluate("live.src") != src:
                     rep.error(f"slide {i + 1}", "the button runs another program of the slide")

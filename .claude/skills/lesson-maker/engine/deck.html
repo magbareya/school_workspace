@@ -76,7 +76,7 @@ body.over{overflow:auto}body.over #stage{position:static;transform:none!importan
 'use strict';
 const D = JSON.parse(document.getElementById('data').textContent), $ = s => document.querySelector(s), slides = [...document.querySelectorAll('.slide')], stage = $('#stage');
 let cur = 0, k = 0, live = null, typed = '';
-document.querySelectorAll('pre[data-src]').forEach(p => { p.innerHTML = codeHTML(p.dataset.src); });
+document.querySelectorAll('pre[data-src]').forEach(p => { p.innerHTML = codeHTML(p.dataset.src, null, null, p.dataset.lang === 'python' ? hlPy : hl); });
 
 // ---------- steps: .step and .answer appear one by one; focus="2|4-6" on a program marks lines in the same steps
 const last = slides.map(s => {

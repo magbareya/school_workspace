@@ -319,8 +319,8 @@ def programs(d, plan, lab, rep):
             o = dict(re.findall(r'(\w+)="((?:[^"\\]|\\.)*)"', m.group(1)))
             py = b.group(2) == "python"
             un = lambda s: s.replace('\\"', '"')  # noqa: E731
-            code = labtool.used(d, o.get("use")) + "\n" + un(o.get("before", "")) + "\n" + b.group(3) + "".join((f"\nprint({un(c)})" if py else f"\nConsole.WriteLine({un(c)});") for c in o.get("call", "").split("|") if c)
-            P.append({"where": at, "code": code, "input": un(o["in"]).split("|") if o.get("in") else [], "expect": un(o["out"]).split("|") if "out" in o else None, "fails": o.get("fails"), "engine": True, "lang": "python" if py else "csharp"})
+            code = labtool.used(d, o.get("use")) + "\n" + un(o.get("before", "")) + "\n" + b.group(3) + "".join((f"\nprint({un(c)})" if py else f"\nConsole.WriteLine({un(c)});") for c in deck.bars(o.get("call", "")) if c)
+            P.append({"where": at, "code": code, "input": deck.bars(un(o["in"])) if o.get("in") else [], "expect": deck.bars(un(o["out"])) if "out" in o else None, "fails": o.get("fails"), "engine": True, "lang": "python" if py else "csharp"})
     if os.path.exists(os.path.join(d, "slides.html")):
         P += deck.programs(os.path.join(d, "slides.html"))
     if lab:
@@ -390,6 +390,8 @@ def check_programs(P, rep, simulator=True):
                 same = r["error"] == "Timeout" and m["code"] == "tooLong"
             if r["error"] == "StackOverflowException":
                 same = m["code"] == "stackOverflow"
+            if re.search(r"\bRandom\b", dotnet._blank(p["code"])) and not r["compile"]:  # other numbers in every run
+                same = m["kind"] != "compile"
             if not same:
                 rep.error(p["where"], f"the lab simulator disagrees with C#: simulator {m['kind']} {m['code']} {m['args']} {m['out']!r}, C# {r}")
     print(f"      {len(P)} programs ran in real C#" + (" and in the lab simulator" if simulator else ""))

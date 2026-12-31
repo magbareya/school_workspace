@@ -296,3 +296,11 @@ int[] a = { 1, 2 }; int[] b = { 1, 2 }; int[] c = a; Console.WriteLine(a.Equals(
 object o = new Random(); Console.WriteLine(o); Console.WriteLine(o is Random); Random r = (Random)o; Console.WriteLine(r.Next(5, 6)); Console.WriteLine(o.ToString() + o.Equals(r)); r = null; Console.WriteLine(r == null);
 ### cs=CS0029
 string s = new Random();
+### cs=CS1503
+int x = int.Parse(Console.ReadLine);
+### cs=CS0428
+double d = Math.Sqrt;
+### cs=CS0428
+Random r = new Random(); int x = r.Next;
+### cs=CS0428
+int x = 5; string s = x.ToString;

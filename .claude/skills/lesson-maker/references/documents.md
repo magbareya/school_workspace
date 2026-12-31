@@ -14,7 +14,7 @@ All paths in the templates fit `src/<subject>/lessons/<name>/`. Boxes, columns a
 ## `%RUN` - programs in .tex files
 Write the line directly before the `minted` block:
 `%RUN in="4|7" out="11" before="int x = 3;" call="Foo(\"ab\")|Foo(\"\")" fails="IndexOutOfRangeException"`
-Everything is optional. `|` separates lines. `before` is put in front of the block, `use="code/Animals.cs"` puts the classes of that file in front of it, every `call` is printed after it. `%RUN` alone checks that the program compiles and does not stop. Mark every block that is a program. In a `python` block, `call` is printed with `print`. C# prints `True` and `False` with a capital letter.
+Everything is optional. `|` separates lines, and `\|` is a real `|` (`call="IsEven(3) \|\| IsEven(4)"`). `before` is put in front of the block, `use="code/Animals.cs"` puts the classes of that file in front of it, every `call` is printed after it. `%RUN` alone checks that the program compiles and does not stop. Mark every block that is a program. In a `python` block, `call` is printed with `print`. C# prints `True` and `False` with a capital letter.
 
 ## slides.html
 One `<section>` for each slide, starting with slide 2; `scripts/deck.py` makes the title slide, inlines everything and writes one offline `slides.html` and `slides.pdf`. Never write CSS, colours, scripts or minutes in a lesson: the look is in `engine/deck.html`, and minutes and timers come from `lesson.json`.

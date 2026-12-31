@@ -173,7 +173,7 @@ def student_text(d, plan, lab):
         def pre(m):
             a = deck.attrs(m.group(1))
             use = f"(uses {a['use']})\n" if a.get("use") else ""
-            blocks.append("\n```\n" + use + (a["before"] + "\n" if a.get("before") else "") + m.group(2).strip("\n") + "".join(f"\nprint({c})" if a.get("lang") == "python" else f"\nConsole.WriteLine({c});" for c in (a.get("call") or "").split("|") if c) + "\n```\n")
+            blocks.append("\n```\n" + use + (a["before"] + "\n" if a.get("before") else "") + m.group(2).strip("\n") + "".join(f"\nprint({c})" if a.get("lang") == "python" else f"\nConsole.WriteLine({c});" for c in deck.bars(a.get("call") or "") if c) + "\n```\n")
             return f"\x01{len(blocks) - 1}\x01"
         letters = iter("ABCDEFGH")
         s = re.sub(r"<ol\b[^>]*class=\"vote.*?</ol>", lambda m: re.sub(r"<li\b[^>]*>", lambda _: f"\n{next(letters)}. ", m.group(0)), deck.PRE.sub(pre, s), flags=re.S)
@@ -185,6 +185,8 @@ def student_text(d, plan, lab):
             L.append(f"\n# {name}\n" + student_tex(open(os.path.join(d, f), encoding="utf-8-sig").read()))
     code = os.path.join(d, "code")
     given = {q["file"] for q in plan.get("code", []) if q.get("student")} | {f for x in (lab or {}).get("exercises", []) + (lab or {}).get("demos", []) for f in (x.get("use") or "").split("|")}
+    if os.path.exists(os.path.join(d, "slides.html")):
+        given |= {f for m in deck.PRE.finditer(deck.read(os.path.join(d, "slides.html"))) for f in str(deck.attrs(m.group(1)).get("use", "")).split("|")}
     for f in sorted(q for q in os.listdir(code) if f"code/{q}" in given) if os.path.isdir(code) else []:  # the others may be solutions
         L.append(f"\n# File code/{f}\n```\n{open(os.path.join(code, f), encoding='utf-8-sig').read().strip()}\n```")
     for i, x in enumerate((lab or {}).get("exercises", []), 1):

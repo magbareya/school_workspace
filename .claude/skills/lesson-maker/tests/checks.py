@@ -10,6 +10,8 @@ import lesson  # noqa: E402
 import originality  # noqa: E402
 
 OOP = os.path.join(HERE, "oop_lesson")
+with open(os.path.join(HERE, "texts.json"), encoding="utf-8") as f:  # Arabic texts of the example lesson and of the pages
+    AR = json.load(f)
 EXAMPLE = os.path.join(lesson.ROOT, "src", "basics", "lessons", "07-strings_scan")
 G, SL, WS, LAB, PLAN = "guide.tex", "slides.html", "worksheet.tex", "lab.json", "lesson.json"
 
@@ -48,11 +50,11 @@ def reuse(d):
     text = lesson.read(path)
     text = text[text.index("\\begin{chapterExs}"):]
     code = next(c for c in originality.CODE.findall(text) if len(list(originality.methods(c))) == 1 and len(originality.shape(c)) > 60 and "Main" not in c)
-    swap(SL, "<h2>كن أنت الحاسوب</h2>", "<h2>كن أنت الحاسوب</h2>\n<pre run>\n" + re.sub(r"\bi\b", "place", code) + "</pre>")(d)
+    swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + "</h2>\n<pre run>\n" + re.sub(r"\bi\b", "place", code) + "</pre>")(d)
 
 
 def log(d):
-    row = "| 2026-10-01 | x | أزواج 8←12، مختبر 10←0، تصويت 4←4 | a | b |\n"
+    row = "| 2026-10-01 | x | " + AR["log"] + " | a | b |\n"
     open(os.path.join(os.path.dirname(d), "LOG.md"), "w", encoding="utf-8").write(lesson.read(os.path.join(lesson.SKILL, "engine", "LOG.md")) + row * 3)
 
 
@@ -66,18 +68,18 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("no exit ticket", plan(lambda j, s: s.pop()), "exit ticket", "plan"),
     ("slide without time", plan(lambda j, s: s[4].update(slides="")), "have no time", "plan"),
     ("slide that does not exist", plan(lambda j, s: s[4].update(slides="6, 20")), "do not exist", "plan"),
-    ("word", swap(G, "من كتب", "الدالّة. من كتب"), "عملية", "lint"),
-    ("word with a prefix", swap(G, "من كتب", "بالفهرس من كتب"), "مؤشر", "lint"),
-    ("number in textenglish", swap(G, "يُطبع $3$", "يُطبع \\textenglish{3}"), "write $3$", "lint"),
+    ("word", swap(G, AR["text"], AR["word1"]), AR["method"], "lint"),
+    ("word with a prefix", swap(G, AR["text"], AR["word2"]), AR["index"], "lint"),
+    ("number in textenglish", swap(G, AR["printed"] + " $3$", AR["printed"] + " \\textenglish{3}"), "write $3$", "lint"),
     ("textenglish in maths", swap(G, "$i = 3$", "$\\textenglish{i} = 3$"), "inside $...$", "lint"),
-    ("Arabic in code", swap(SL, "// first", "// الأوّل"), "Arabic text inside code", "lint"),
+    ("Arabic in code", swap(SL, "// first", "// " + AR["first"]), "Arabic text inside code", "lint"),
     ("no braces", swap(WS, "        if (s[i] != s[0])\n        {\n            x++;\n        }", "        if (s[i] != s[0])\n            x++;"), "without braces", "lint"),
     ("break", swap(WS, "            found = true;", "            found = true; break;"), "'break'", "lint"),
     ("wrong output on a slide", swap(SL, 'out="3"', 'out="4"'), "the lesson says '4'", "run"),
-    ("word on a slide", swap(SL, "كن أنت الحاسوب", "الدالّة والحاسوب"), "عملية", "lint"),
-    ("slide without a title", swap(SL, "<h2>كن أنت الحاسوب</h2>", ""), "exactly one <h2>", "lint"),
-    ("slide too full", swap(SL, "<li>حاول قبل أن تفتح تلميحًا.</li>", "<li>حاول</li>" * 14), "too tall", "slides"),
-    ("slide too wide", swap(SL, "العدّاد يبدأ", "W" * 40), "too wide", "slides"),
+    ("word on a slide", swap(SL, AR["title"], AR["word3"]), AR["method"], "lint"),
+    ("slide without a title", swap(SL, "<h2>" + AR["title"] + "</h2>", ""), "exactly one <h2>", "lint"),
+    ("slide too full", swap(SL, "<li>" + AR["item"] + "</li>", ("<li>" + AR["try"] + "</li>") * 14), "too tall", "slides"),
+    ("slide too wide", swap(SL, AR["counter"], "W" * 40), "too wide", "slides"),
     ("live run prints something else", swap(SL, '<pre run out="2" live', '<pre run out="5" live'), "the live run printed", "slides"),
     ("solution that does not compile", swap(WS, "    return res;", "    return ress;"), "does not compile", "run"),
     ("bug hunt without a bug", swap("code/BugHunt1.cs", "i <= s.Length", "i < s.Length"), "should fail", "run"),
@@ -89,7 +91,7 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("nothing wrong to test", ex("lost", lambda x: x.pop("bad")), "'bad'", "lab"),
     ("unknown route", swap(LAB, '"zoom", "capitals"]', '"zoom", "capital"]'), "does not exist", "lab"),
     ("a wrong answer is accepted", ex("first", lambda x: x.update(bad=[x["solution"]])), "a wrong answer got 'fb ok'", "browser"),
-    ("a note with a tag that has no LaTeX", swap(SL, "نشغّل الكود على الشريحة ونتابع", "<img>نشغّل الكود على الشريحة ونتابع"), "the notes may use", "guide"),
+    ("a note with a tag that has no LaTeX", swap(SL, AR["note"], "<img>" + AR["note"]), "the notes may use", "guide"),
     ("no place for the notes", swap(G, "%<notes>", "%"), "one block %<notes>", "guide"),
     ("a solution of the book as an example", reuse, "is the same code as in", "reuse"),
     ("a method name of a worksheet", swap(SL, "public static int Check(string s)", "public static int BusesNeeded(string s)"), "the name 'BusesNeeded' is used", "reuse"),
@@ -102,13 +104,17 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("a verdict without an answer", ex("valid", lambda x: x["lines"][0].pop("answer")), "every line needs", "lab", OOP),
     ("a class file that does not exist", ex("flute", lambda x: x.update(use="code/Nothing.cs")), "Nothing.cs does not exist", "lab", OOP),
     ("abstract classes before they are taught", swap("code/Instruments.cs", "public class Instrument", "public abstract class Instrument"), "uses abstract classes", "reuse", OOP),
-    ("a loop without end, on purpose", swap(SL, "<h2>كن أنت الحاسوب</h2>", '<h2>كن أنت الحاسوب</h2>\n<pre run fails="Timeout">\nint x = 1;\nwhile (x > 0)\n{\n    Console.WriteLine(x);\n}\n</pre>'), "", "run"),
-    ("signs of LaTeX in the plan", plan(lambda j, s: s[2].update(students="80% من الطلاب & C# a_b")), "", "plan"),
+    ("a loop without end, on purpose", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run fails="Timeout">\nint x = 1;\nwhile (x > 0)\n{\n    Console.WriteLine(x);\n}\n</pre>'), "", "run"),
+    ("signs of LaTeX in the plan", plan(lambda j, s: s[2].update(students="80% " + AR["students"] + " & C# a_b")), "", "plan"),
     ("do on a line of its own", swap(WS, "            found = true;", "            do\n            {\n                found = true;\n            } while (!found);"), "'do'", "lint"),
     ("else without braces beside a brace", swap(WS, "    return found;", "    if (found)\n    {\n        return true;\n    } else return false;"), "without braces", "lint"),
     ("a stepped program without its number", lambda d: None if "data-step=\"2\"" in deck.pre(deck.PRE.search('<pre class="step" data-step="2">\nint x = 1;\n</pre>'), d) else 1 / 0, "", "plan"),
     ("a goal that does not exist", plan(lambda j, s: s[-1].update(goals=[9])), "has goal 9", "plan"),
     ("a goal that is practised only in an optional part", plan(lambda j, s: [x.update(optional=True) for x in s if 3 in x["goals"]]), "goal 3 is practised only in an optional part", "plan"),
+    ("a random number, and a real | in call and out", swap("summary.tex", "%RUN", '%RUN call="1 > 2 \\|\\| 2 > 1" out="True|a \\| b" before="Random r = new Random();"\n\\begin{minted}{csharp}\nConsole.Write("");\n\\end{minted}\n%RUN'), "'True\\na | b'", "run"),
+    ("random numbers are different in every run", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + "</h2>\n<pre run>\nRandom r = new Random();\nConsole.WriteLine(r.Next(1, 1000000));\n</pre>"), "", "run"),
+    ("an exercise without hints", ex("pin", lambda x: x.pop("hints")), "'hints' is missing", "lab"),
+    ("live without run does not stop the browser check", swap(SL, '<pre run out="3" live>', "<pre live>"), "", "slides"),
     ("%RUN without a program", lambda d: open(os.path.join(d, "summary.tex"), "a", encoding="utf-8").write('\n%RUN out="3"\n'), "no code block after this %RUN", "run"),
     ("a wrong output before an exception", swap(SL, '<pre run fails="IndexOutOfRangeException">', '<pre run fails="IndexOutOfRangeException" out="zzz">'), "but the lesson says 'zzz'", "run"),
     ("one line to put in order", ex("pin", lambda x: x.update(lines=["return res;"], distractors=[])), "at least 3 lines", "lab"),
