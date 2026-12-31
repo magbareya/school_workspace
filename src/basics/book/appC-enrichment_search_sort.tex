@@ -1,0 +1,533 @@
+\ifdefined\isbookmaster\else
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+\begin{document}
+\appendix
+\setcounter{chapter}{2}
+\fi
+
+\chapter{ملحق الإثراء — البحث الثنائي وترتيب المصفوفات}\label{app:search_sort}
+
+\begin{chapterGoals}[مادّة إثرائية موسَّعة: البحث السريع وخوارزميات الترتيب الكلاسيكية]
+سنقارن بين البحث في مصفوفة مرتّبة والبحث في مصفوفة لا نعرف ترتيبها، ثمّ نتعلّم طريقتين لترتيب الحدود. استعن بما تعلّمت عن مسح المصفوفة وتبديل قيمتين وإزاحة الحدود.
+\begin{itemize}[nosep]
+    \item لماذا نرتّب المعطيات؟ وكيف يقلّص \textbf{البحث الثنائي} (\textenglish{Binary Search}) البحث في مليون حدّ مرتّب إلى $20$ فحصًا للحدّ الأوسط على الأكثر؟
+    \item كيف نرتّب مصفوفة غير مرتّبة تصاعديًّا بطريقتين كلاسيكيّتين: \textbf{الترتيب بالاختيار} (\textenglish{Selection Sort}) و\textbf{الترتيب بالإدراج} (\textenglish{Insertion Sort})؟
+    \item كيف نُدرج قيمةً جديدةً في موضعها الصحيح داخل مصفوفة مرتّبة، وكيف نطبّق هذه الأفكار ونتتبّعها بدقّة؟
+\end{itemize}
+\end{chapterGoals}
+
+\begin{gameHook}[لعبة القاموس المبعثر وأوراق اللعب في اليد]
+تخيّل أنّ صديقك يطلب منك إيجاد كلمة \textbf{«خوارزمية»} في قاموس ورقي من $1000$ صفحة!
+\begin{itemize}[nosep]
+    \item لو كانت صفحات القاموس \textbf{مبعثرة بلا ترتيب}، لاضطررتَ لتقليبها صفحةً صفحةً من البداية — وقد تفحص $1000$ صفحة كاملة! هذا هو \textbf{البحث الخطّي} الذي تعلّمناه في الفصل $8$.
+    \item إذا كانت الصفحات \textbf{مرتّبة}، فقارن الكلمة المطلوبة بأوّل كلمة في الصفحة $500$ وآخر كلمة فيها. إذا سبقتْ أوّلَ كلمة، فكلّ الصفحات من $500$ فصاعدًا مستبعَدة. وإذا جاءت بعد آخر كلمة، نستبعد الصفحات حتّى $500$ بما فيها. في كلّ مرّة نختار وسط المجال المتبقّي. تكفي $10$ فتحات على الأكثر لتحديد الصفحة المحتملة أو التأكّد من غياب الكلمة. هذه فكرة \textbf{البحث الثنائي}.
+\end{itemize}
+وتأمّل الآن كيف ترتّب أوراق اللعب. هل تختار أصغر ورقة متبقّية في كلّ مرّة وتضعها بعد ما رتّبت (\textbf{الاختيار})، أم تأخذ الورقة التالية وتُدخلها في مكانها بين ما رتّبت (\textbf{الإدراج})؟
+\end{gameHook}
+
+% =============================================================================
+\section{البحث الثنائي في مصفوفة مرتّبة (\textenglish{Binary Search})}
+% =============================================================================
+
+\subsection{فكرة تقليص مجال البحث إلى النصف}
+لا يعمل البحث الثنائي إلّا بشرط أساسي واحد: \textbf{أن تكون المصفوفة مرتّبة مسبقًا} (سنفترض هنا أنّها مرتّبة تصاعديًّا من الأصغر إلى الأكبر).
+
+نحصر مجال البحث الحالي بين مؤشرَين: \textenglish{low} (بداية المجال، يبدأ من $0$) و \textenglish{high} (نهاية المجال، يبدأ من \textenglish{arr.Length - 1}). وطالما أنّ المجال غير فارغ (\textenglish{low <= high})، نحسب مؤشر المنتصف:
+\[
+\text{mid} = \text{low} + (\text{high} - \text{low}) / 2
+\]
+نأخذ نصف المسافة بقسمة صحيحة ونضيفه إلى البداية. هكذا نتجنّب جمع مؤشرين كبيرين قد يتجاوز مجموعهما مجال \textenglish{int}.
+ثمّ نقارن الحدّ الأوسط \textenglish{arr[mid]} بالقيمة المطلوبة \textenglish{target}:
+\begin{enumerate}[nosep]
+    \item إذا كان \textenglish{arr[mid] == target}: وجدنا القيمة! نعيد مؤشرها \textenglish{mid} فورًا.
+    \item إذا كان \textenglish{arr[mid] < target}: بما أنّ المصفوفة مرتّبة تصاعديًّا، فكلّ الحدود في المؤشرات $0..\text{mid}$ أصغر من \textenglish{target} قطعًا؛ نستبعد النصف الأيسر بتقديم البداية: \textenglish{low = mid + 1;}.
+    \item إذا كان \textenglish{arr[mid] > target}: كلّ الحدود في المؤشرات $\text{mid}..\text{high}$ أكبر من \textenglish{target}؛ نستبعد النصف الأيمن بتقليص النهاية: \textenglish{high = mid - 1;}.
+\end{enumerate}
+إذا أصبح \textenglish{low > high} دون العثور على القيمة، نعلم يقينًا أنّها غير موجودة فنعيد $-1$. وإذا تكرّرت القيمة، يكفي أن نعيد مؤشر أيّ ظهور لها ما لم يُطلب أوّل ظهور أو آخره.
+
+\filbreak
+\begin{ideaCard}[قالب البحث الثنائي (\textenglish{BinarySearch}) في مصفوفة مرتّبة تصاعديًّا]
+\begin{english}
+\begin{minted}{csharp}
+// Precondition: arr is sorted in ascending order
+public static int BinarySearch(int[] arr, int target)
+{
+    int low = 0;
+    int high = arr.Length - 1;
+    while (low <= high)
+    {
+        int mid = low + (high - low) / 2;
+        if (arr[mid] == target)
+        {
+            return mid;
+        }
+        if (arr[mid] < target)
+        {
+            low = mid + 1;  // Search in the right half
+        }
+        else
+        {
+            high = mid - 1; // Search in the left half
+        }
+    }
+    return -1; // Not found
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+\subsection{جدول متابعة للبحث الثنائي ومقارنة عدد الخطوات}
+\textbf{قبل النظر إلى الجدول،} غطِّ عمود القرار. بعد كلّ فحص اشطب المجال المستبعَد ودوّن أوّل مؤشر وآخر مؤشر لا يزالان صالحين. توقّع متى يبقى حدّ واحد.
+لنتتبّع البحث عن \textenglish{target = 31} في المصفوفة المرتّبة ذات $9$ حدود:
+\begin{center}
+\textenglish{\{ 4, 9, 15, 22, 27, 31, 40, 53, 68 \}} \quad (المؤشرات $0..8$)
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\small
+\begin{tabular}{|G{1.3cm}|G{1.3cm}|G{1.3cm}I O{1.6cm}|O{1.9cm}|o{0.34\textwidth}|}
+\hline
+\multicolumn{3}{|cI}{\inHead{مجال البحث الحالي}} & \multicolumn{3}{c|}{\outHead{فحص المنتصف والقرار}} \\
+\hline
+\stepHead{الجولة} & \inHead{\textenglish{low}} & \inHead{\textenglish{high}} & \outHead{\textenglish{mid}} & \outHead{\textenglish{arr[mid]}} & \outHead{المقارنة مع $31$ وتحديث المجال} \\
+\hline
+$1$ & $0$ & $8$ & $4$ & $27$ & $27 < 31$ $\leftarrow$ ننتقل لليمين: $\text{low} = 5$ \\
+\hline
+$2$ & $5$ & $8$ & $6$ & $40$ & $40 > 31$ $\leftarrow$ ننتقل لليسار: $\text{high} = 5$ \\
+\hline
+$3$ & $5$ & $5$ & $5$ & $31$ & $31 == 31$ $\leftarrow$ \resVal{تعيد المؤشر $5$} \\
+\hline
+\end{tabular}
+\end{center}
+
+لاحظ الجولة $3$: عندما تلاقى المؤشران ($\text{low} = 5$ و $\text{high} = 5$) بقي في المجال حدٌّ واحد لم يُفحص بعد، وبفضل الشرط \textenglish{low <= high} دخلنا الحلقة وفحصناه ووجدنا الهدف!
+\filbreak
+\textbf{غيّر الهدف وحده إلى $30$.} نفّذ الجولتين الأوليين من الذاكرة. هل يتغيّر شيء فيهما؟ في الجولة الثالثة نقارن $31$ مع $30$، فتصبح النهاية $4$ والبداية $5$. خلا المجال، فنعيد $-1$. نعدّ في الجدول الآتي الحدود التي نفحصها، وقد يتطلّب الحدّ الواحد فحص المساواة ثمّ فحص الأصغر.
+
+\filbreak
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\small
+\begin{tabular}{|G{2.8cm}I O{3.8cm}|O{3.8cm}|}
+\hline
+\inHead{المعطى} & \multicolumn{2}{c|}{\outHead{أقصى عدد حدود نفحصها في بحث واحد}} \\
+\hline
+\inHead{طول المصفوفة $n$} & \outHead{البحث الخطّي (مصفوفة أيًّا كانت)} & \outHead{البحث الثنائي (مصفوفة مرتّبة)} \\
+\hline
+$100$ & $100$ حدّ & $7$ حدود \\
+\hline
+$1{,}000$ & $1{,}000$ حدّ & $10$ حدود \\
+\hline
+$1{,}000{,}000$ & $1{,}000{,}000$ حدّ & $20$ حدًّا \\
+\hline
+\end{tabular}
+\end{center}
+
+\filbreak
+\begin{boxWarning}[— ثلاثة أخطاء قاتلة في البحث الثنائي]
+\begin{itemize}[nosep]
+    \item \textbf{تطبيقه على مصفوفة غير مرتّبة:} إذا لم تكن المصفوفة مرتّبة، فإنّ استبعاد نصفها قرار خاطئ تمامًا قد يرمي النصف الذي يحوي القيمة المطلوبة!
+    \item \textbf{كتابة \textenglish{low < high} بدل \textenglish{low <= high}:} يؤدّي إلى تفويت فحص الحدّ الأخير المتبقّي عندما يصبح $\text{low} == \text{high}$ (كما رأينا في الجولة $3$ أعلاه).
+    \item \textbf{تحديث \textenglish{low = mid} أو \textenglish{high = mid} بدون $+ 1$ و $- 1$:} بما أنّنا فحصنا \textenglish{arr[mid]} وتأكّدنا أنّه لا يساوي \textenglish{target}، فيجب استبعاده من المجال؛ إبقاؤه قد يوقع البرنامج في حلقة لا نهائية!
+\end{itemize}
+\end{boxWarning}
+
+\clearpage
+% =============================================================================
+\section{الترتيب بالاختيار (\textenglish{Selection Sort})}
+% =============================================================================
+
+\subsection{فكرة «ابحث عن الأصغر وضَعه في الصدارة»}
+لترتيب مصفوفة طولها $n$ تصاعديًّا بطريقة \textbf{الترتيب بالاختيار}، نقسم المصفوفة ذهنيًّا إلى جزأين:
+\begin{itemize}[nosep]
+    \item \textbf{جزء مرتّب في اليسار} (المؤشرات $0 .. i - 1$) استقرّت فيه أصغر القيم في أماكنها النهائية.
+    \item \textbf{جزء غير مرتّب في اليمين} (المؤشرات $i .. n - 1$) نبحث فيه عن \textbf{مؤشر أصغر حدّ متبقٍّ} \textenglish{minIdx}، ثمّ نبدّل \textenglish{arr[i]} مع \textenglish{arr[minIdx]}.
+\end{itemize}
+عندما $n\ge 1$، بعد $n - 1$ جولات ($i = 0$ حتّى $n - 2$)، تستقرّ أصغر $n - 1$ حدود في أماكنها، فيكون الحدّ الأخير في المؤشر $n - 1$ هو الأكبر تلقائيًّا!
+
+\filbreak
+\begin{ideaCard}[قالب الترتيب بالاختيار (\textenglish{SelectionSort}) مقسّمًا بعملية مساعدة]
+\begin{english}
+\begin{minted}{csharp}
+// Helper: returns the index of the minimum element in arr[start .. arr.Length - 1]
+public static int IndexOfMinFrom(int[] arr, int start)
+{
+    int minIdx = start;
+    for (int j = start + 1; j < arr.Length; j++)
+    {
+        if (arr[j] < arr[minIdx])
+        {
+            minIdx = j;
+        }
+    }
+    return minIdx;
+}
+
+public static void SelectionSort(int[] arr)
+{
+    for (int i = 0; i < arr.Length - 1; i++)
+    {
+        int minIdx = IndexOfMinFrom(arr, i);
+        int temp = arr[i];
+        arr[i] = arr[minIdx];
+        arr[minIdx] = temp;
+    }
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+\subsection{تتبّع مراحل الترتيب بالاختيار}
+لنتتبّع ترتيب المصفوفة \textenglish{\{ 29, 10, 14, 37, 13 \}} خطوةً بخطوة:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\small
+\begin{tabular}{|G{1.3cm}|G{1.6cm}I O{2.2cm}|o{0.44\textwidth}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{بداية الجولة}} & \multicolumn{2}{c|}{\outHead{اختيار الأصغر وحالة المصفوفة بعد التبديل}} \\
+\hline
+\stepHead{$i$} & \inHead{نطاق البحث} & \outHead{\textenglish{minIdx} (القيمة)} & \outHead{حالة المصفوفة بعد التبديل} \\
+\hline
+$0$ & $0..4$ & $1$ ($10$) & \textenglish{\{ \textbf{10}, 29, 14, 37, 13 \}} \\
+\hline
+$1$ & $1..4$ & $4$ ($13$) & \textenglish{\{ \textbf{10, 13}, 14, 37, 29 \}} \\
+\hline
+$2$ & $2..4$ & $2$ ($14$) & \textenglish{\{ \textbf{10, 13, 14}, 37, 29 \}} (في مكانه أصلاً) \\
+\hline
+$3$ & $3..4$ & $4$ ($29$) & \textenglish{\{ \textbf{10, 13, 14, 29, 37} \}} (اكتمل الترتيب!) \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{ملاحظة مهمّة:} في الترتيب بالاختيار، عدد المقارنات ثابت دائمًا أيًّا كان ترتيب المصفوفة الأوّلي: $(n - 1) + (n - 2) + \dots + 1 = \frac{n(n - 1)}{2}$ مقارنة، وتُنفّذ أسطر التبديل مرّة في كلّ جولة. إذا كان $\text{minIdx}=i$ بقيت القيم في أماكنها.
+
+\clearpage
+% =============================================================================
+\section{الإدراج في مصفوفة مرتّبة والترتيب بالإدراج (\textenglish{Insertion Sort})}
+% =============================================================================
+
+\subsection{اللبنة التمهيدية: إدراج قيمة في جزء مرتّب بإزاحة الحدود الأكبر}
+تخيّل أنّ أوّل $i$ حدود من المصفوفة (المؤشرات $0 .. i - 1$) مرتّبة تصاعديًّا بالفعل، ونريد الآن ضمّ الحدّ الموجود في المؤشر $i$ — ولنحفظ قيمته في متغير \textenglish{int key = arr[i];} — إلى موضعه الصحيح داخل هذا الجزء المرتّب:
+\begin{enumerate}[nosep]
+    \item نبدأ بمؤشر مسح عكسي \textenglish{int j = i - 1;} من آخر الجزء المرتّب نزولاً نحو اليسار.
+    \item طالما أنّنا داخل المصفوفة (\textenglish{j >= 0}) والحدّ \textenglish{arr[j]} \textbf{أكبر من} \textenglish{key}، نزيح \textenglish{arr[j]} خطوةً واحدةً إلى اليمين (\textenglish{arr[j + 1] = arr[j];}) ونتراجع بـ \textenglish{j--}.
+    \item لحظة توقّف الحلقة (سواء لأنّنا وصلنا إلى حدّ $\le \text{key}$ أو وصلنا إلى $j = -1$)، يكون المقعد الفارغ الجاهز لاستقبال \textenglish{key} هو \textenglish{arr[j + 1] = key;} تمامًا!
+\end{enumerate}
+
+\filbreak
+\begin{ideaCard}[قالب الترتيب بالإدراج (\textenglish{InsertionSort})]
+\begin{english}
+\begin{minted}{csharp}
+public static void InsertionSort(int[] arr)
+{
+    for (int i = 1; i < arr.Length; i++)
+    {
+        int key = arr[i]; // The new card to insert into arr[0 .. i]
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key)
+        {
+            arr[j + 1] = arr[j]; // Shift larger elements one step right
+            j--;
+        }
+        arr[j + 1] = key; // Drop key into its exact sorted slot
+    }
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+\subsection{تتبّع مراحل الترتيب بالإدراج}
+لنتتبّع ترتيب نفس المصفوفة \textenglish{\{ 29, 10, 14, 37, 13 \}} بطريقة الإدراج (تبدأ الحلقة من $i = 1$ لأنّ الحدّ الأوّل بمفرده \textenglish{\{29\}} يُعدّ جزءًا مرتّبًا طوله $1$):
+
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\small
+\begin{tabular}{|G{1.0cm}|G{1.3cm}I o{0.31\textwidth}|o{0.38\textwidth}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{الورقة المسحوبة}} & \multicolumn{2}{c|}{\outHead{الإزاحات لليمين وحالة المصفوفة بعد الإدراج}} \\
+\hline
+\stepHead{$i$} & \inHead{\textenglish{key}} & \outHead{الحدود التي أُزيحت لليمين} & \outHead{حالة المصفوفة بعد غرس \textenglish{key}} \\
+\hline
+$1$ & $10$ & أُزيحت $29$ لليمين & \textenglish{\{ \textbf{10, 29}, 14, 37, 13 \}} \\
+\hline
+$2$ & $14$ & أُزيحت $29$ فقط ($10 \le 14$) & \textenglish{\{ \textbf{10, 14, 29}, 37, 13 \}} \\
+\hline
+$3$ & $37$ & لا إزاحة! ($29 \le 37$) & \textenglish{\{ \textbf{10, 14, 29, 37}, 13 \}} \\
+\hline
+$4$ & $13$ & أُزيحت $37$ و $29$ و $14$ & \textenglish{\{ \textbf{10, 13, 14, 29, 37} \}} \\
+\hline
+\end{tabular}
+\end{center}
+
+\filbreak
+\begin{boxNote}[— متى يتفوّق الترتيب بالإدراج على الترتيب بالاختيار؟]
+عندما أدرجنا $37$ في الجولة $i=3$ لم نُزِح أيّ حدّ. إذا كانت المصفوفة \textbf{مرتّبة أصلًا} وطولها موجب، نقارن القيم $n-1$ مرّة فقط. هل يكفي أن تكون \textbf{شبه مرتّبة}؟ جرّب \textenglish{\{1, 3, 2, 4\}}. نقارن مرّة لإدراج $3$، ومرّتين لإدراج $2$، ومرّة لإدراج $4$. المجموع $4$ مقارنات بدل $3$. أمّا الاختيار فيُجري $6$ مقارنات في الحالتين. هنا نعدّ مقارنات القيم دون فحوص المؤشرات.
+\end{boxNote}
+
+\filbreak
+\begin{chapterSummary}
+\begin{itemize}[nosep]
+    \item \textbf{شرط البحث الثنائي:} المصفوفة مرتّبة حتمًا؛ حلقة \textenglish{while (low <= high)}، والمنتصف \textenglish{mid = low + (high - low) / 2}، والتحديث بـ \textenglish{mid + 1} أو \textenglish{mid - 1}.
+    \item \textbf{بصمة الترتيب بالاختيار:} الجزء الأيسر يحوي \textbf{أصغر حدود المصفوفة كلّها} في مواضعها النهائية منذ الجولات الأولى.
+    \item \textbf{بصمة الترتيب بالإدراج:} الجزء الأيسر يحوي \textbf{أوّل $i + 1$ حدود أصلية مرتّبةً فيما بينها}، لكن قد تدخل بينها قيم أصغر قادمة من أقصى اليمين لاحقًا (مثل $13$ التي دخلت في الجولة الأخيرة).
+    \item \textbf{حماية الشرط في الترتيب بالإدراج:} في \textenglish{while (j >= 0 \&\& arr[j] > key)}، يجب كتابة \textenglish{j >= 0} \textbf{على اليسار أوّلاً} للاستفادة من التقييم القصير ومنع خطأ \textenglish{arr[-1]}!
+\end{itemize}
+\end{chapterSummary}
+
+\clearpage
+% =============================================================================
+\section{أسئلة تأسيسية — تتبّع واكتشاف أخطاء}
+% =============================================================================
+
+\begin{chapterExs}
+
+\item معطاة المصفوفة المرتّبة تصاعديًّا:
+\textenglish{int[] a = \{ 3, 8, 12, 19, 24, 30, 35, 42, 50, 61 \};}
+ابنِ جدول متابعة لقيم \textenglish{low} و \textenglish{high} و \textenglish{mid} و \textenglish{a[mid]} عند استدعاء:
+\begin{enumerate}
+    \item \textenglish{BinarySearch(a, 12)}
+    \item \textenglish{BinarySearch(a, 45)}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+نسجّل حدود البحث في بداية كلّ جولة. القرار في العمود الأخير يحدّد الخطوة التالية.\par
+\begin{english}
+\centering
+\small
+\begin{tabular}{|c|c|c|c|c|l|}
+\hline
+target & low & high & mid & a[mid] & Next step \\ \hline
+$12$ & $0$ & $9$ & $4$ & $24$ & \texttt{high = 3} \\
+$12$ & $0$ & $3$ & $1$ & $8$ & \texttt{low = 2} \\
+$12$ & $2$ & $3$ & $2$ & $12$ & \texttt{return 2;} \\ \hline
+$45$ & $0$ & $9$ & $4$ & $24$ & \texttt{low = 5} \\
+$45$ & $5$ & $9$ & $7$ & $42$ & \texttt{low = 8} \\
+$45$ & $8$ & $9$ & $8$ & $50$ & \texttt{high = 7} \\
+$45$ & $8$ & $7$ & -- & -- & \texttt{return -1;} \\ \hline
+\end{tabular}
+\par
+\end{english}
+في السطر الأخير فشل الشرط $8 \leq 7$، فلم نحسب وسطًا جديدًا ولم نفحص أيّ حدّ آخر.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item حاول طالب كتابة عملية البحث الثنائي فكتب الكود التالي الذي يحوي \textbf{خطأين منطقيَّين}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int BrokenBinarySearch(int[] arr, int target)
+{
+    int low = 0;
+    int high = arr.Length - 1;
+    while (low < high)
+    {
+        int mid = low + (high - low) / 2;
+        if (arr[mid] == target)
+        {
+            return mid;
+        }
+        if (arr[mid] < target)
+        {
+            low = mid;
+        }
+        else
+        {
+            high = mid - 1;
+        }
+    }
+    return -1;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item أعطِ مصفوفة صغيرة وقيمة \textenglish{target} موجودة فيها تعيد عليها هذه العملية $-1$ خطأً بسبب شرط الحلقة \textenglish{low < high}.
+    \item أعطِ مصفوفة صغيرة وقيمة \textenglish{target} تدخل عليها هذه العملية في \textbf{حلقة لا نهائية} بسبب السطر \textenglish{low = mid;}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item للمصفوفة \textenglish{\{10\}} (طولها $1$) والهدف $\text{target} = 10$: يبدأ $\text{low} = 0$ و $\text{high} = 0$، فيفشل الشرط \textenglish{low < high} فورًا وتعيد $-1$ رغم وجود $10$! وكذلك في المصفوفة \textenglish{\{2, 5, 9\}} عند البحث عن $2$: في الجولة الأولى يكون $\text{mid} = 1$ فيصبح $\text{high} = 0$، وعندها يتساوى $\text{low} = 0$ مع $\text{high} = 0$ فتتوقّف الحلقة دون فحص المؤشر $0$ وتعيد $-1$ خطأً!
+    \item للمصفوفة \textenglish{\{10, 20\}} والهدف $\text{target} = 20$: يبدأ $\text{low} = 0, \text{high} = 1 \rightarrow \text{mid} = 0$. بما أنّ $10 < 20$ يُنفَّذ $\text{low} = \text{mid} = 0$ فلا يتغيّر شيء وتدور الحلقة إلى ما لا نهاية! التصويب: \textenglish{while (low <= high)} و \textenglish{low = mid + 1;}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item كانت مصفوفة مكوّنة من $6$ أعداد: \textenglish{\{ 40, 15, 50, 10, 30, 25 \}}. بدأنا ترتيبها تصاعديًّا، وبعد انتهاء \textbf{جولتَين خارجيَّتَين فقط} توقّفنا ونظرنا إلى محتوى المصفوفة:
+\begin{itemize}[nosep]
+    \item في الحالة (أ) كانت المصفوفة: \textenglish{\{ 10, 15, 50, 40, 30, 25 \}}.
+    \item في الحالة (ب) كانت المصفوفة: \textenglish{\{ 15, 40, 50, 10, 30, 25 \}}.
+\end{itemize}
+حدّد أيّ الحالتين نتجت عن \textbf{الترتيب بالاختيار} وأيّهما نتجت عن \textbf{الترتيب بالإدراج}، وعلّل إجابتك.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item \textbf{الحالة (أ) هي الترتيب بالاختيار:} لأنّ أصغر حدّين في المصفوفة بأكملها ($10$ ثمّ $15$) انتقلا فورًا إلى المؤشرين $0$ و $1$ (في الجولة الأولى بُدّلت $40$ مع $10$، وفي الثانية بقيت $15$ في المؤشر $1$).
+    \item \textbf{الحالة (ب) هي الترتيب بالإدراج:} لأنّ أوّل جولتَين ($i = 1$ ثمّ $i = 2$) رتّبتا أوّل $3$ حدود أصلية فقط (\textenglish{40, 15, 50} صارت \textenglish{15, 40, 50})، بينما لم تصل الحلقة بعدُ إلى العدد $10$ القابع في المؤشر $3$!
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{الأفكار الإثرائية — كتابة عمليات البحث والترتيب}
+% =============================================================================
+
+\begin{chapterExs}[resume]
+
+\item اكتب عملية خارجية باسم \textenglish{BinarySearchDescending} تتلقى مصفوفة أعداد صحيحة \textenglish{arr} \textbf{مرتّبة تنازليًّا} (من الأكبر إلى الأصغر، مثل \textenglish{\{90, 75, 60, 42, 18, 5\}}) وقيمة \textenglish{target}، وتستعمل البحث الثنائي لتعيد مؤشر أيّ ظهور للقيمة \textenglish{target} في المصفوفة، أو $-1$ إذا لم يوجد.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+// Precondition: arr is sorted in descending order
+public static int BinarySearchDescending(int[] arr, int target)
+{
+    int low = 0;
+    int high = arr.Length - 1;
+    while (low <= high)
+    {
+        int mid = low + (high - low) / 2;
+        if (arr[mid] == target)
+        {
+            return mid;
+        }
+        if (arr[mid] > target)
+        {
+            low = mid + 1;  // Smaller values lie to the right!
+        }
+        else
+        {
+            high = mid - 1; // Larger values lie to the left!
+        }
+    }
+    return -1;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية خارجية باسم \textenglish{InsertIntoSorted} تتلقى مصفوفة أعداد صحيحة \textenglish{arr} مرتّبة تصاعديًّا وطولها $n$، وقيمة جديدة \textenglish{val}، وتعيد \textbf{مصفوفة جديدة} طولها $n + 1$ تحوي جميع حدود \textenglish{arr} بالإضافة إلى القيمة \textenglish{val} مغروسةً في موضعها الصحيح بحيث تبقى المصفوفة المُعادة مرتّبة تصاعديًّا (دون استدعاء خوارزمية ترتيب كاملة).
+\ifdetailed
+\begin{boxExample}
+للمصفوفة \textenglish{\{ 10, 20, 35, 50 \}} والقيمة $\text{val} = 28$، تعيد العملية المصفوفة الجديدة \textenglish{\{ 10, 20, 28, 35, 50 \}}.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int[] InsertIntoSorted(int[] arr, int val)
+{
+    int[] res = new int[arr.Length + 1];
+    int i = arr.Length - 1;
+    while (i >= 0 && arr[i] > val)
+    {
+        res[i + 1] = arr[i];
+        i--;
+    }
+    res[i + 1] = val;
+    while (i >= 0)
+    {
+        res[i] = arr[i];
+        i--;
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item إذا تكرّرت قيمة \textenglish{target} عدّة مرّات داخل مصفوفة مرتّبة تصاعديًّا (مثل البحث عن $20$ في \textenglish{\{10, 20, 20, 20, 35\}}):
+\begin{enumerate}
+    \item اكتب عملية خارجية \textenglish{FirstOccurrence(int[] arr, int target)} تعدّل البحث الثنائي بحيث لا تتوقّف فور العثور على \textenglish{target}، بل تحفظ المؤشر في متغير \textenglish{result = mid} وتواصل البحث في النصف الأيسر (\textenglish{high = mid - 1}) لتعيد \textbf{أصغر مؤشر} يظهر عنده \textenglish{target} (أو $-1$ إن لم يظهر).
+    \item كيف تعدّل سطرًا واحدًا فقط لبناء عملية ثانية \textenglish{LastOccurrence} تعيد \textbf{أكبر مؤشر} يظهر عنده \textenglish{target}؟ وكيف نحسب منهما عدد مرّات ظهور \textenglish{target} في المصفوفة، بما في ذلك حالة غياب القيمة؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int FirstOccurrence(int[] arr, int target)
+{
+    int low = 0, high = arr.Length - 1;
+    int result = -1;
+    while (low <= high)
+    {
+        int mid = low + (high - low) / 2;
+        if (arr[mid] == target)
+        {
+            result = mid;
+            high = mid - 1; // Keep searching left for an earlier copy
+        }
+        else if (arr[mid] < target)
+        {
+            low = mid + 1;
+        }
+        else
+        {
+            high = mid - 1;
+        }
+    }
+    return result;
+}
+\end{minted}
+\end{english}
+في \textenglish{LastOccurrence} نغيّر السطر داخل حالة التساوي إلى \textenglish{low = mid + 1;} لنواصل البحث يمينًا. إذا كان أوّل مؤشر $-1$ فالعدد $0$. وإلّا نطرح المؤشر الأوّل من الأخير ونضيف $1$ لشمول الطرفين. في المثال نجد $3-1+1=3$، وعند ظهور وحيد يتساوى المؤشران فنحصل على $1$.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item بفرض وجود فئة \textenglish{Student} توفّر عملية \textenglish{GetName()} التي تعيد اسمًا من نمط \textenglish{string}، وعملية \textenglish{GetAverage()} التي تعيد معدّلًا من نمط \textenglish{double}، اكتب عملية خارجية \textenglish{SortStudentsTopDown(Student[] arr)} تتلقى مصفوفة كائنات \textenglish{Student} ممتلئة بالكامل (لا تحوي \textenglish{null})، وترتّب كائناتها في مكانها \textbf{تنازليًّا} من صاحب المعدّل الأعلى إلى صاحب المعدّل الأدنى باستعمال فكرة \textbf{الترتيب بالاختيار}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+عند تساوي المعدّلين نقبل أيّ ترتيب بين الطالبين. لاحظ أنّنا نبدّل \textbf{مؤشرات الكائنات} في خلايا المصفوفة (\textenglish{Student temp = arr[i];}) فيتغيّر موضع المؤشر في المصفوفة ويبقى الكائن نفسه بصفاته:
+\begin{english}
+\begin{minted}{csharp}
+public static void SortStudentsTopDown(Student[] arr)
+{
+    for (int i = 0; i < arr.Length - 1; i++)
+    {
+        int bestIdx = i;
+        for (int j = i + 1; j < arr.Length; j++)
+        {
+            if (arr[j].GetAverage() > arr[bestIdx].GetAverage())
+            {
+                bestIdx = j;
+            }
+        }
+        Student temp = arr[i];
+        arr[i] = arr[bestIdx];
+        arr[bestIdx] = temp;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

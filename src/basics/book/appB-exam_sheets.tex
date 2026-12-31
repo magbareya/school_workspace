@@ -1,0 +1,1302 @@
+\ifdefined\isbookmaster\else
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+\begin{document}
+\appendix
+\setcounter{chapter}{1}
+\fi
+
+\chapter{أوراق القوالب السريعة للامتحان المفتوح}\label{app:exam_sheets}
+
+\begin{chapterGoals}[{كيف تستعمل هذه الأوراق؟}]
+\textbf{افترض صحّة المعطيات المُدخلة.} لا تفحص شرطًا يضمنه السؤال. مثلًا، «كم علامة فوق المعدّل؟» تتطلّب حساب المعدّل أوّلًا ثمّ العدّ إذا لم يُعطَ المعدّل. تحدّد الورقة الأولى أين تبحث. القوالب مقاطع مستقلّة، وقد تمتدّ الورقة إلى أكثر من صفحة. عرّف المعطيات وكيّف الأسماء والشرط، ثمّ جرّب حالة حدّيّة قبل اعتماد حلّك.
+\end{chapterGoals}
+\clearpage
+\section{الورقة \texorpdfstring{$1$}{1}: من كلمات السؤال إلى القالب}
+\tablekeep{8}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.36\textwidth}I o{0.35\textwidth}|O{0.13\textwidth}|}
+\hline
+\inHead{إذا قرأتَ في السؤال (المعطى)...} & \outHead{فكّر في القالب...} & \outHead{الورقة} \\
+\hline
+\endhead
+«كم مرّة»، «عدد الـ...» & عدّاد يبدأ من $0$ & $5$ \\
+\hline
+«مجموع»، «معدّل» & مجمّع يبدأ من $0$، وعدّاد للقيم التي تدخل في المعدّل & $5$ \\
+\hline
+«أكبر»، «أصغر»، «الأعلى» & ابدأ بأوّل قيمة صالحة إن وُجدت & $5$، $8$ \\
+\hline
+«حتّى يُدخل المستخدم...» & \textenglish{while} مع قراءة أولى وتحديث إن لزم & $5$ \\
+\hline
+«هل كلّ...» & مثال مضادّ واحد يكفي للنفي. أثبِت بعد إتمام المسح & $5$، $8$ \\
+\hline
+«هل يوجد...» & مثال واحد يكفي للإثبات. انفِ بعد إتمام المسح & $5$، $8$ \\
+\hline
+«خانات العدد»، «منازل» & \textenglish{\% 10} ثمّ \textenglish{/ 10} في حلقة & $6$ \\
+\hline
+«متتالية»، «متجاورة» & مقارنة السابق بالحالي & $6$، $8$ \\
+\hline
+«أطول سلسلة» & \textenglish{currLen} و \textenglish{maxLen} & $6$ \\
+\hline
+«تعيد نصًّا جديدًا» & \textenglish{res = ""} ثمّ ربط & $7$ \\
+\hline
+«مصفوفة جديدة تحوي فقط...» & تصفية على مرحلتين & $9$ \\
+\hline
+«الأكثر تكرارًا»، «في المجال $0..k$» & مصفوفة عدّادات & $9$ \\
+\hline
+«مرتّبتان»، «ادمج» & دمج بثلاثة مؤشرات & $9$ \\
+\hline
+«لكلّ صفّ»، «لكلّ عمود» & عملية مساعدة على صفّ أو عمود & $10$ \\
+\hline
+«واجهة الفئة» & استعمل العمليات المعطاة فقط & $11$، $12$ \\
+\hline
+\end{longtable}}
+\filbreak
+\tablekeep{15}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.23\textwidth}I o{0.62\textwidth}|}
+\hline
+\inHead{العبارة في السؤال} & \outHead{الترجمة البرمجية الدقيقة} \\
+\hline
+\endhead
+\textbf{تستقبل} & \textenglish{Console.ReadLine()} داخل الجسم \\
+\hline
+\textbf{تتلقى} & مُعطى بين القوسين في تعريف العملية \\
+\hline
+\textbf{تطبع} & \textenglish{Console.WriteLine(...)}، ونمط الإرجاع عادةً \textenglish{void} \\
+\hline
+\textbf{تعيد} & \textenglish{return}، ونمط الإرجاع نمط القيمة \\
+\hline
+«على الأقلّ $5$» & \textenglish{x >= 5} \\
+\hline
+«على الأكثر $5$»، «لا يتجاوز $5$» & \textenglish{x <= 5} \\
+\hline
+«أكبر من $5$» & \textenglish{x > 5} \\
+\hline
+«بين $5$ و $9$ (يشمل)» & \textenglish{x >= 5 \&\& x <= 9} \\
+\hline
+\end{longtable}}
+\filbreak
+\clearpage
+\section{الورقة \texorpdfstring{$2$}{2}: المتغيرات والإدخال والحساب}
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+استقبال القيم حسب النمط &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+double d = double.Parse(Console.ReadLine());
+char ch = char.Parse(Console.ReadLine());
+string s = Console.ReadLine();
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+قيمة ثابتة &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+const double VAT = 0.18;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+تبديل قيمتين &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int temp = a;
+a = b;
+b = temp;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+معدّل من أعداد صحيحة عندما $\text{count}>0$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+double avg = (double)sum / count;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+تحويل دقائق إلى ساعات ودقائق &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int hours = total / 60;
+int minutes = total % 60;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+عدد المجموعات مع تقريب للأعلى عندما $n\ge0$ و$\text{size}>0$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int groups = n / size;
+if (n % size != 0)
+{
+    groups++;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+منازل عدد ثلاثي &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int units = n % 10;
+int tens = n / 10 % 10;
+int hundreds = n / 100;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+عدد عشوائي من $a$ حتّى $b$ (يشمل) &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+Random rnd = new Random();
+int r = rnd.Next(a, b + 1);
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\begin{boxWarning}[{— راجع قبل التسليم}]
+\begin{itemize}[nosep]
+    \item القسمة بين عددين صحيحين تحذف الكسر: \mbox{\textenglish{7 / 2}} يعطي $3$.
+    \item التحويل \textenglish{(int)x} يقصّ ولا يقرّب.
+    \item \textenglish{Math.Pow} و \textenglish{Math.Sqrt} و \textenglish{Math.Round} تعيد \textenglish{double}.
+\end{itemize}
+\end{boxWarning}
+\filbreak
+\clearpage
+\section{الورقة \texorpdfstring{$3$}{3}: الشروط}
+\textbf{ترتيب التنفيذ:} الأقواس، ثمّ \textenglish{!}، ثمّ العمليات الحسابية، ثمّ المقارنات، ثمّ \textenglish{\&\&}، ثمّ \textenglish{||}.
+
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+عدّة بدائل، يُنفَّذ واحد فقط (رتّب الحدود بانتظام) &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+if (x >= 90)
+{
+    res = "A";
+}
+else if (x >= 75)
+{
+    res = "B";
+}
+else
+{
+    res = "C";
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+القسمة عندما يُعطى أنّ $b \ne 0$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+Console.WriteLine((double)a / b);
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+داخل المجال أو خارجه &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+bool inside = x >= low && x <= high;
+bool outside = x < low || x > high;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+الأكبر بين ثلاثة أعداد &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int max = Math.Max(a, Math.Max(b, c));
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\tablekeep{10}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.22\textwidth}I o{0.22\textwidth}|o{0.41\textwidth}|}
+\hline
+\inHead{الشرط الأصلي} & \outHead{نفيه الدقيق} & \outHead{ملاحظة} \\
+\hline
+\endhead
+\textenglish{x > 5} & \textenglish{x <= 5} & المساواة تنتقل إلى الطرف الآخر. \\
+\hline
+\textenglish{x == 5} & \textenglish{x != 5} & لا تخلط بين \textenglish{=} و \textenglish{==}. \\
+\hline
+\textenglish{p \&\& q} & \textenglish{!p || !q} & «ليس كلاهما» تعني: أحدهما على الأقلّ لا يتحقّق. \\
+\hline
+\textenglish{p || q} & \textenglish{!p \&\& !q} & «ولا واحد منهما». \\
+\hline
+\end{longtable}}
+\filbreak
+\clearpage
+\section{الورقة \texorpdfstring{$4$}{4}: العمليات الخارجية}
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+عملية لا تعيد قيمة &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintLine(int n)
+{
+    for (int i = 1; i <= n; i++)
+    {
+        Console.Write("*");
+    }
+    Console.WriteLine();
+}
+// Call: PrintLine(5);
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+عملية تعيد قيمة &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+public static double Area(double w, double h)
+{
+    return w * h;
+}
+// Call: double a = Area(3, 4.5);
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+عملية بوليانية &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsEven(int n)
+{
+    return n % 2 == 0;
+}
+// Call: bool even = IsEven(num);
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+بند «ب» يستعمل بند «أ» &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+public static int CountEvens(int[] arr)
+{
+    int count = 0;
+    for (int i = 0; i < arr.Length; i++)
+    {
+        if (IsEven(arr[i]))
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\begin{boxWarning}[{— راجع قبل التسليم}]
+\begin{itemize}[nosep]
+    \item عند الاستدعاء لا نكتب الأنماط: \mbox{\textenglish{Area(w, h)}} وليس \mbox{\textenglish{Area(double w, double h)}}.
+    \item كلّ مسار في عملية غير \textenglish{void} ينتهي بأمر \textenglish{return}.
+    \item متغير معرّف داخل كتلة غير معروف خارجها.
+    \item في الاستدعاءات هنا تُنسَخ قيمة المُعطى. مع المصفوفة أو الكائن ننسخ المؤشر، فيظهر تعديل المحتوى لدى المستدعي. توجيه المُعطى إلى كائن آخر لا يغيّر مؤشر المستدعي.
+\end{itemize}
+\end{boxWarning}
+\filbreak
+\clearpage
+\section{الورقة \texorpdfstring{$5$}{5}: قوالب الحلقات}
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+عدد دورات معروف &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= n; i++)
+{
+    // runs n times
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+استقبال حتّى قيمة توقّف &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int x = int.Parse(Console.ReadLine());
+while (x != STOP)
+{
+    // use x
+    x = int.Parse(Console.ReadLine());
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+إذا طلب السؤال تكرار الاستقبال حتّى تقع العلامة بين $0$ و$100$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int g = int.Parse(Console.ReadLine());
+while (g < 0 || g > 100)
+{
+    g = int.Parse(Console.ReadLine());
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+اطبع معدّل الأعداد الموجبة إن وُجدت &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0, count = 0;
+for (int i = 1; i <= n; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x > 0)
+    {
+        sum += x;
+        count++;
+    }
+}
+if (count > 0)
+{
+    Console.WriteLine((double)sum / count);
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+أكبر قيمة ورقم أوّل ظهور لها، $n\ge1$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int max = int.Parse(Console.ReadLine());
+int pos = 1;
+for (int i = 2; i <= n; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x > max)
+    {
+        max = x;
+        pos = i;
+    }
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+أكبر قيمتين مع السماح بتساويهما. نقرأ أوّل عددين قبل الحلقة، $n\ge2$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int max1 = Math.Max(first, second);
+int max2 = Math.Min(first, second);
+for (int i = 3; i <= n; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x > max1)
+    {
+        max2 = max1; // Keep the old maximum
+        max1 = x;
+    }
+    else if (x > max2)
+    {
+        max2 = x;
+    }
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+هل كلّ القيم موجبة؟ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+bool all = true;
+for (int i = 1; i <= n; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x <= 0)
+    {
+        all = false; // No else branch!
+    }
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+توقّف عند إيجاد المطلوب أو فحص عشرة حدود من مصفوفة طولها $10$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int i = 0;
+bool found = false;
+while (i < 10 && !found)
+{
+    found = arr[i] == target;
+    i++;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\clearpage
+\section{الورقة \texorpdfstring{$6$}{6}: الأعداد والسلاسل والحلقات المتداخلة}
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+مسح خانات عدد موجب. عالج الصفر منفردًا إن كان ضمن المجال &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+while (n > 0)
+{
+    int d = n % 10;
+    // use d
+    n = n / 10;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+عكس العدد، نبدأ بـ $\text{rev}=0$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+rev = rev * 10 + d;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+البناء بترتيب الخانات الأصلي. نبدأ بـ $\text{res}=0$ و$\text{place}=1$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+res = res + d * place;
+place = place * 10;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+مجموع القواسم الأصغر من $n$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;
+for (int k = 1; k <= n / 2; k++)
+{
+    if (n % k == 0)
+    {
+        sum += k;
+    }
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+هل العدد أوّلي؟ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsPrime(int n)
+{
+    if (n < 2)
+    {
+        return false;
+    }
+    for (int k = 2; k <= n / k; k++)
+    {
+        if (n % k == 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+مقارنة كلّ مُدخل بسابقه، $n\ge1$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int prev = int.Parse(Console.ReadLine());
+for (int i = 2; i <= n; i++)
+{
+    int curr = int.Parse(Console.ReadLine());
+    // compare curr with prev
+    prev = curr;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+أطول سلسلة أصفار. صفّر \textenglish{currLen} و\textenglish{maxLen} قبل الحلقة، ثمّ نفّذ لكلّ قيمة &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+if (x == 0)
+{
+    currLen++;
+    if (currLen > maxLen)
+    {
+        maxLen = currLen;
+    }
+}
+else
+{
+    currLen = 0;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+مجموعات: أين نضع كلّ سطر؟ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int total = 0; // all groups
+for (int g = 1; g <= groups; g++)
+{
+    int sum = 0; // one group
+    for (int i = 1; i <= n; i++)
+    {
+        sum += int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(sum); // group summary
+    total += sum;
+}
+Console.WriteLine(total); // final summary
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\clearpage
+\section{الورقة \texorpdfstring{$7$}{7}: الحروف والنصوص}
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+تصنيف رمز &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+bool upper = c >= 'A' && c <= 'Z';
+bool lower = c >= 'a' && c <= 'z';
+bool digit = c >= '0' && c <= '9';
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+من رمز رقمي إلى عدد، وبالعكس &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int d = c - '0';
+char back = (char)('0' + d);
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+من حرف كبير إلى صغير &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+char low = (char)(c - 'A' + 'a');
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+إزاحة دائرية لحرف إنجليزي كبير &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int step = (k % 26 + 26) % 26;
+char shifted = (char)('A' + (c - 'A' + step) % 26);
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+بناء نصّ جديد &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+string res = "";
+for (int i = 0; i < s.Length; i++)
+{
+    if (s[i] != ' ')
+    {
+        res = res + s[i];
+    }
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+عكس نصّ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+rev = s[i] + rev;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+تغيير الرمز في مؤشر سليم $i$ (نصّ جديد) &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+s = s.Substring(0, i) + c + s.Substring(i + 1);
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+ما قبل أوّل فاصل وما بعده. معطى أنّ النصّ يحوي \textenglish{\#} &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int p = s.IndexOf('#');
+string before = s.Substring(0, p);
+string after = s.Substring(p + 1);
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+هل النصّ متماثل؟ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 0; i < s.Length / 2; i++)
+{
+    if (s[i] != s[s.Length - 1 - i])
+    {
+        return false;
+    }
+}
+return true;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\begin{boxWarning}[{— راجع قبل التسليم}]
+\begin{itemize}[nosep]
+    \item المُعطى الثاني في \textenglish{Substring} هو \textbf{الطول}، لا مؤشر النهاية.
+    \item إذا كان الفاصل معطًى فاستعمل مؤشره مباشرةً. إذا كان البحث قد يفشل فالقيمة $-1$ تعني أنّه لم يُعثر عليه.
+    \item مقارنة \textenglish{s[i]} مع \mbox{\textenglish{s[i + 1]}} تحتاج إلى الشرط \mbox{\textenglish{i < s.Length - 1}}.
+\end{itemize}
+\end{boxWarning}
+\filbreak
+\clearpage
+\section{الورقة \texorpdfstring{$8$}{8}: المصفوفة الأحادية — القوالب الأساسية}
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+إنشاء وتعبئة من لوحة المفاتيح &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int[] arr = new int[n];
+for (int i = 0; i < arr.Length; i++)
+{
+    arr[i] = int.Parse(Console.ReadLine());
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+أوّل مؤشر للقيمة الكبرى في مصفوفة غير فارغة &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int maxIndex = 0;
+for (int i = 1; i < arr.Length; i++)
+{
+    if (arr[i] > arr[maxIndex])
+    {
+        maxIndex = i;
+    }
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+بحث خطّي &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 0; i < arr.Length; i++)
+{
+    if (arr[i] == target)
+    {
+        return i;
+    }
+}
+return -1;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+هل المصفوفة مرتّبة تصاعديًّا مع السماح بالتساوي؟ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 0; i < arr.Length - 1; i++)
+{
+    if (arr[i] > arr[i + 1])
+    {
+        return false;
+    }
+}
+return true;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+عكس الحدود في مكانها &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 0; i < arr.Length / 2; i++)
+{
+    int temp = arr[i];
+    arr[i] = arr[arr.Length - 1 - i];
+    arr[arr.Length - 1 - i] = temp;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\begin{boxWarning}[{— راجع قبل التسليم}]
+\begin{itemize}[nosep]
+    \item هل طُلبت \textbf{قيمة} الحدّ أم \textbf{مؤشره}؟
+    \item لا تكتب \textenglish{else} مع \textenglish{return} داخل حلقة البحث.
+    \item الأمر \mbox{\textenglish{b = a}} لا ينسخ المصفوفة، بل مؤشرها فقط.
+\end{itemize}
+\end{boxWarning}
+\filbreak
+\clearpage
+\section{الورقة \texorpdfstring{$9$}{9}: خوارزميات المصفوفات}
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+تصفية على مرحلتين &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int count = 0;
+for (int i = 0; i < arr.Length; i++)
+{
+    if (arr[i] > 0)
+    {
+        count++;
+    }
+}
+int[] res = new int[count];
+int j = 0;
+for (int i = 0; i < arr.Length; i++)
+{
+    if (arr[i] > 0)
+    {
+        res[j] = arr[i];
+        j++;
+    }
+}
+return res;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+إزاحة لليمين وإدخال قيمة في البداية. المصفوفة غير فارغة ونفقد الحدّ الأخير &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = arr.Length - 1; i > 0; i--)
+{
+    arr[i] = arr[i - 1];
+}
+arr[0] = newValue;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+تدوير لليسار لمصفوفة غير فارغة &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int first = arr[0];
+for (int i = 0; i < arr.Length - 1; i++)
+{
+    arr[i] = arr[i + 1];
+}
+arr[arr.Length - 1] = first;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+مصفوفة عدّادات للمجال \textenglish{min..max} &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int[] freq = new int[max - min + 1];
+for (int i = 0; i < arr.Length; i++)
+{
+    freq[arr[i] - min]++;
+}
+// freq[c] counts occurrences of c + min.
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+دمج مصفوفتين مرتّبتين تصاعديًّا. نهيّئ المؤشرات ثمّ ننقل الأصغر &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int[] res = new int[a.Length + b.Length];
+int i = 0, j = 0, k = 0;
+while (i < a.Length && j < b.Length)
+{
+    if (a[i] <= b[j])
+    {
+        res[k] = a[i];
+        i++;
+    }
+    else
+    {
+        res[k] = b[j];
+        j++;
+    }
+    k++;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+دمج مصفوفتين مرتّبتين: البقايا &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+while (i < a.Length)
+{
+    res[k] = a[i];
+    i++;
+    k++;
+}
+while (j < b.Length)
+{
+    res[k] = b[j];
+    j++;
+    k++;
+}
+return res;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\clearpage
+\section{الورقة \texorpdfstring{$10$}{10}: المصفوفة ثنائية البعد}
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+مسح كامل &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int r = 0; r < mat.GetLength(0); r++)
+{
+    for (int c = 0; c < mat.GetLength(1); c++)
+    {
+        // mat[r, c]
+    }
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+مجموع صفّ واحد &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+public static int SumRow(int[,] mat, int r)
+{
+    int sum = 0;
+    for (int c = 0; c < mat.GetLength(1); c++)
+    {
+        sum += mat[r, c];
+    }
+    return sum;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+مجموع عمود واحد &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+public static int SumCol(int[,] mat, int c)
+{
+    int sum = 0;
+    for (int r = 0; r < mat.GetLength(0); r++)
+    {
+        sum += mat[r, c];
+    }
+    return sum;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}
+\clearpage
+\noindent\textbf{تابع الورقة $10$ — القطران ونتائج المسح وشروط المؤشرات}\par
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+القطران في مصفوفة \mbox{$n \times n$} (حلقة واحدة) &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int mainSum = 0, secondSum = 0;
+for (int i = 0; i < n; i++)
+{
+    mainSum += mat[i, i];
+    secondSum += mat[i, n - 1 - i];
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+نتيجة لكلّ صفّ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int[] res = new int[mat.GetLength(0)];
+for (int r = 0; r < res.Length; r++)
+{
+    res[r] = SumRow(mat, r);
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\tablekeep{10}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.36\textwidth}I o{0.49\textwidth}|}
+\hline
+\inHead{المنطقة المطلوبة} & \outHead{شرط المؤشرَين} \\
+\hline
+\endhead
+فوق القطر الرئيسي / تحته & \textenglish{c > r} / \textenglish{c < r} \\
+\hline
+فوق القطر الثانوي / تحته & \textenglish{r + c < n - 1} / \textenglish{r + c > n - 1} \\
+\hline
+الإطار & \textenglish{r == 0 || r == rows - 1 || c == 0 || c == cols - 1} \\
+\hline
+جار يمين موجود؟ جار أسفل موجود؟ & \textenglish{c < cols - 1} / \textenglish{r < rows - 1} \\
+\hline
+\end{longtable}}
+\filbreak
+\clearpage
+\section{الورقة \texorpdfstring{$11$}{11}: هيكل الفئة الكامل}
+نفترض أنّ السعر غير سالب وأنّ كلّ كائن تتلقّاه العمليات معطًى فعلًا.
+\begin{boxCodeLong}
+\begin{english}
+\begin{minted}{csharp}
+public class Item                                // 1. Definition
+{
+    private string name;                         // 2. Private attributes
+    private double price;
+
+    public Item(string name, double price)       // 3. Constructor
+    {
+        this.name = name;
+        this.price = price;
+    }
+
+    public Item(Item other)                      // 4. Copy constructor
+    {
+        this.name = other.name;
+        this.price = other.price;
+    }
+
+    public string GetName()                      // 5. Queries
+    {
+        return this.name;
+    }
+
+    public double GetPrice()
+    {
+        return this.price;
+    }
+
+    public void SetPrice(double price)           // 6. Command
+    {
+        this.price = price;
+    }
+
+    public bool IsCheaperThan(Item other)        // 7. Two objects
+    {
+        return this.price < other.price;
+    }
+
+    public override string ToString()            // 8. Text description
+    {
+        return this.name + ": " + this.price;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCodeLong}
+\tablekeep{12}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.42\textwidth}I o{0.43\textwidth}|}
+\hline
+\inHead{السؤال أو السطر البرمجي} & \outHead{المعنى الدقيق في الذاكرة} \\
+\hline
+\endhead
+عملية داخلية أم خارجية؟ & داخلية: بلا \textenglish{static} ومع \textenglish{this.} — خارجية: \textenglish{static} ومع عمليات \textenglish{Get}. \\
+\hline
+\textenglish{b = a;} & مؤشران للكائن نفسه. \\
+\hline
+\textenglish{b = new Item(a);} & كائن جديد مستقلّ. \\
+\hline
+\textenglish{a == b} & هل يشيران إلى الكائن نفسه؟ لا تفحص تساوي الصفات. \\
+\hline
+كم كائنًا أُنشئ؟ & عدّ إنشاء كائنات الفئة المطلوبة. تنشئ \textenglish{new Item[5]} مصفوفة واحدة دون إنشاء أيّ كائن من الفئة \textenglish{Item}. \\
+\hline
+\end{longtable}}
+\filbreak
+\clearpage
+\section{الورقة \texorpdfstring{$12$}{12}: مصفوفة كائنات وفئة مديرة}
+{\renewcommand{\arraystretch}{1.1}
+\small
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
+مسح مصفوفة يسمح السؤال بوجود أماكن شاغرة فيها &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 0; i < items.Length; i++)
+{
+    if (items[i] != null && items[i].GetPrice() > 50)
+    {
+        Console.WriteLine(items[i].GetName());
+    }
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+في المصفوفة نفسها، أعد أوّل كائن بالسعر الأعلى، أو \textenglish{null} إن كانت كلّ الأماكن شاغرة &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+Item best = null;
+for (int i = 0; i < items.Length; i++)
+{
+    if (items[i] != null)
+    {
+        if (best == null || items[i].GetPrice() > best.GetPrice())
+        {
+            best = items[i];
+        }
+    }
+}
+return best;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+فئة مديرة: الصفات والعملية البنائية &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+private Item[] items;
+private int count;
+
+public Shop(int capacity)
+{
+    this.items = new Item[capacity];
+    this.count = 0;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+إضافة كائن معطًى. تعيد العملية \textenglish{false} عند امتلاء المصفوفة &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+public bool Add(Item item)
+{
+    if (this.count == this.items.Length)
+    {
+        return false;
+    }
+    this.items[this.count] = item;
+    this.count++;
+    return true;
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+حذف لا يحفظ الترتيب. نفّذه فقط إذا كان $0\le\text{idx}<\text{this.count}$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+this.items[idx] = this.items[this.count - 1];
+this.items[this.count - 1] = null;
+this.count--;
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+مسح داخل الفئة المديرة &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 0; i < this.count; i++)
+{
+    // this.items[i] is never null here
+}
+\end{minted}
+\end{english}
+\end{pycell} \\
+\hline
+\end{longtable}}
+\tablekeep{9}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.42\textwidth}I o{0.43\textwidth}|}
+\hline
+\inHead{المقدار البرمجي} & \outHead{معناه في الفئة المديرة} \\
+\hline
+\endhead
+\textenglish{this.items.Length} & السعة القصوى \\
+\hline
+\textenglish{this.count} & العدد الفعلي، وهو مؤشر أوّل مكان فارغ عند التراصّ ووجود متّسع \\
+\hline
+\textenglish{this.count - 1} & مؤشر آخر كائن عند التراصّ إذا كان العدد الفعلي موجبًا \\
+\hline
+\end{longtable}}
+\filbreak
+\clearpage
+\section{الورقة \texorpdfstring{$13$}{13}: جدول المتابعة وصيد الأخطاء}
+هذه الورقة لأسئلة التتبّع، وللمراجعة الأخيرة قبل تسليم الدفتر.
+
+\textbf{لبناء جدول متابعة سليم:}
+\begin{enumerate}
+    \item عمود لكلّ متغير، وعمود لكلّ شرط، وعمود أخير للمُخرجات.
+    \item سطر جديد كلّما تغيّرت قيمة أو فُحص شرط.
+    \item سجّل الفحص الأخير إذا انتهت الحلقة بفشل الشرط. عند تنفيذ \textenglish{return} تنتهي العملية فورًا دون فحص آخر.
+    \item للمصفوفة: ارسم خاناتها بجانب الجدول، واشطب القيمة القديمة عند تغييرها.
+    \item للكائنات: ارسم مستطيلًا لكلّ \textenglish{new}، وسهمًا من كلّ متغير إلى كائنه.
+\end{enumerate}
+
+\textbf{لاكتشاف هدف مقطع مجهول:} جرّبه على مُدخل صغير، ثمّ على مُدخل يعكس النتيجة، ثمّ صِف \textbf{النتيجة النهائية} بجملة واحدة، لا الخطوات.
+\tablekeep{12}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.38\textwidth}I o{0.47\textwidth}|}
+\hline
+\inHead{الفخّ أو الخطأ الشائع} & \outHead{سؤال الفحص السريع لاكتشافه} \\
+\hline
+\endhead
+القسمة على $0$ في المعدّل & ماذا لو لم تحقّق أيّ قيمة الشرط؟ \\
+\hline
+تجاوز حدود المصفوفة & عوّض \textbf{آخر} قيمة للمؤشر داخل الجسم. \\
+\hline
+حلقة لا نهائية & أيّ سطر يغيّر المتغير الذي في الشرط؟ \\
+\hline
+تهيئة خاطئة للأكبر & ماذا لو كانت كلّ القيم سالبة؟ \\
+\hline
+نسيان تصفير متغير المجموعة & تتبّع المجموعة \textbf{الثانية}، لا الأولى فقط. \\
+\hline
+نسيان الخانة $0$ أو العدد $0$ & جرّب $1050$، وجرّب $0$ إذا كان ضمن المجال. \\
+\hline
+\textenglish{else} زائد في الفحص الشامل & هل ينهي الحدّ الأوّل العملية دائمًا؟ \\
+\hline
+\end{longtable}}
+\filbreak
+
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

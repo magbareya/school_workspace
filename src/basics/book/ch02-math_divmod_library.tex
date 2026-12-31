@@ -1,0 +1,1216 @@
+\ifdefined\isbookmaster\else
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+\begin{document}
+\setcounter{chapter}{1}
+\fi
+
+\chapter{التعابير الحسابية، القسمة والباقي، ومكتبتا \textenglish{Math} و \textenglish{Random}}\label{book:unit02}
+
+\begin{chapterGoals}
+\begin{itemize}[nosep]
+    \item كتابة التعابير الحسابية وفق أولويات التنفيذ الصحيحة، والتمييز بين \textbf{القسمة الصحيحة} والقسمة الحقيقية.
+    \item إجراء \textbf{التحويل الضمني والصريح} بين النمطين \textenglish{int} و \textenglish{double} دون الوقوع في أخطاء فقدان الكسور.
+    \item إتقان الأفكار الأساسية للعاملين $/$ و $\%$: قابلية القسمة، توزيع الرزم والزمن، وتفكيك الأعداد وتركيبها من منازلها.
+    \item استدعاء العمليات الرياضية الجاهزة من الفئة \textenglish{Math} (\textenglish{Abs}، \textenglish{Max}، \textenglish{Min}، \textenglish{Pow}، \textenglish{Sqrt}، \textenglish{Round}).
+    \item إنشاء كائن من الفئة \textenglish{Random} وتوليد أعداد عشوائية ضمن مجال محدّد باستخدام العملية \textenglish{Next}.
+\end{itemize}
+\end{chapterGoals}
+\recallPrompt{دون تشغيل الكود، ما قيمة $x$ بعد الأمرين \textenglish{int x = 8;} ثمّ \textenglish{x = x + 3;}؟ صف ما قرأه الحاسوب وما كتبه.}
+
+% =============================================================================
+\section{العمليات الحسابية، الأولويات، والتحويل بين الأنماط}
+% =============================================================================
+
+\subsection{العوامل الحسابية وأولويات التنفيذ}
+\begin{gameHook}[نقاط الجولة الأخيرة]
+معك $20$ نقطة، وفقدتَ $4$ نقاط في كلّ محاولة من ثلاث محاولات. أيّ تعبير يصف رصيدك، $20 - 4 \cdot 3$ أم $(20 - 4) \cdot 3$؟ احسب ما فقدته أوّلًا. خسرتَ $12$ نقطة فبقيت لك $8$. أمّا التعبير الثاني فيكرّر الرصيد بعد الخصم ثلاث مرّات.
+\end{gameHook}
+\filbreak
+عرفنا في الفصل الأوّل كيف نقرأ قيمة ونخزّنها. سنحسب الآن تعابير تستعمل خمسة عوامل، هي الجمع ($+$)، والطرح ($-$)، والضرب ($*$)، والقسمة ($/$)، وباقي القسمة ($\%$).
+عند حساب قيمة تعبير مركّب، يلتزم الحاسوب بالأولويات التالية:
+\begin{enumerate}[nosep]
+    \item \textbf{الأقواس \textenglish{( )}:} يُحسب ما بداخلها أوّلاً (ومن الأقواس الداخلية إلى الخارجية).
+    \item \textbf{الضرب $*$ والقسمة $/$ وباقي القسمة $\%$:} لها نفس الأولوية، وتُنفَّذ من \textbf{اليسار إلى اليمين}.
+    \item \textbf{الجمع $+$ والطرح $-$:} لهما الأولوية الأدنى، ويُنفَّذان من \textbf{اليسار إلى اليمين}.
+\end{enumerate}
+
+\begin{boxWarning}[— ترجمة الكسور الجبرية إلى كود]
+في الكسر $\dfrac{a + b}{c - d}$ نُتمّ حساب البسط والمقام قبل القسمة. لذلك نكتب \textenglish{(a + b) / (c - d)}. أمّا \textenglish{a + b / c - d} فالقسمة فيه بين $b$ و$c$ وحدهما. افترض أنّ المقام لا يساوي صفرًا.
+\end{boxWarning}
+
+\filbreak
+\subsection{القسمة الصحيحة مقابل القسمة الحقيقية والتحويل}
+نفترض أنّ المقسوم عليه لا يساوي صفرًا. تعتمد نتيجة العامل $/$ على \textbf{نمط} العددين اللذين نقسمهما:
+\begin{itemize}[nosep]
+    \item \textbf{قسمة عدد صحيح على عدد صحيح (\textenglish{int / int}):} النتيجة دائمًا من نمط \textenglish{int}، حيث \textbf{يُحذف الجزء الكسري تمامًا دون تقريب} (مثلاً: $7 / 2 = 3$، و $9 / 10 = 0$، و $-7 / 2 = -3$).
+    \item \textbf{قسمة يشترك فيها عدد عشري (\textenglish{double}):} يتحوّل الطرف الآخر تلقائيًّا إلى \textenglish{double} (\textbf{تحويل ضمني})، وتكون النتيجة من نمط \textenglish{double} وقد تكون تقريبيّة (مثلاً: $7.0 / 2 = 3.5$).
+\end{itemize}
+
+للتنقّل بين النمطين \textenglish{int} و \textenglish{double} مع المتغيرات، نميّز بين حالتين:
+\begin{enumerate}[nosep]
+    \item \textbf{التحويل الضمني (من \textenglish{int} إلى \textenglish{double}):} يتمّ تلقائيًّا لأنّه آمن ولا يفقد معطيات (مثلاً: \textenglish{double x = 6;} يخزّن $6.0$).
+    \item \textbf{التحويل الصريح (من \textenglish{double} إلى \textenglish{int} أو لفرض قسمة حقيقية):} نكتب النمط المطلوب بين قوسين قبل القيمة مباشرةً:
+\end{enumerate}
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+double price = 19.95;
+int wholePart = (int)price; // 19
+int sum = 15, count = 4;
+double avg1 = (double)(sum / count);
+double avg2 = (double)sum / count;
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+\begin{boxAttention}[— هل يغيّر موضع القوسين المعدّل؟]
+توقّع قيمة كلّ متغير من متغيرَي المعدّل قبل التشغيل. ضع خطًّا تحت التعبير الذي حوّلناه إلى \textenglish{double} في كلّ سطر، ثمّ افحص توقّعك.
+
+في \textenglish{avg1} تحوّل خارج القسمة بعد أن صار $3$، فخزّنّا $3.0$. في \textenglish{avg2} تحوّل المجموع نفسه قبل القسمة، فخزّنّا $3.75$. جرّب مجموعًا يساوي $16$. لماذا لا تكشف هذه التجربة وحدها الخطأ؟ في الحالتين تقبل $16$ القسمة على $4$ دون باقٍ.
+\end{boxAttention}
+\filbreak
+\subsection{سلّم الأنماط: كيف يُحسب تعبير مختلط خطوةً خطوة؟}
+\begin{gameHook}[الكوب الصغير والإبريق الكبير]
+صُبَّ ماء كوب صغير في إبريق فارغ يتّسع له. عند نقل قيمة من \textenglish{int} إلى \textenglish{double} تُحفَظ القيمة كلّها. أمّا عند نقل $19.95$ إلى متغير صحيح، فماذا سنفقد؟ لا مكان للجزء الكسريّ، ولذلك نكتب التحويل الصريح \textenglish{(int)} إذا أردنا الاحتفاظ بالجزء الصحيح فقط.
+\end{gameHook}
+\filbreak
+في الحسابات التي تشمل متغيرات من الأنماط \textenglish{char} و\textenglish{int} و\textenglish{double}، يمكن تحويل قيمة الأوّل إلى الثاني والثاني إلى الثالث ضمنيًّا. يحتاج الاتجاه العكسي بين هذه المتغيرات إلى تحويل صريح. لتتبّع تعبير مركّب، اكتب قيمة كلّ نتيجة وسيطة ونمطها قبل استعمالها في العملية التالية.
+\tablekeep{11}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.29\textwidth}I o{0.25\textwidth}|o{0.22\textwidth}|O{0.11\textwidth}|}
+\hline
+\inHead{التعبير} & \outHead{العامل الأوّل المنفَّذ} & \outHead{العامل الثاني} & \outHead{النتيجة} \\
+\hline
+\endhead
+\inCode{7 / 2 + 1.5} & \textenglish{7 / 2} يعطي $3$ (\textenglish{int}) & \textenglish{3 + 1.5} & $4.5$ \\
+\hline
+\inCode{7 / 2.0 + 1} & \textenglish{7 / 2.0} يعطي $3.5$ & \textenglish{3.5 + 1} & $4.5$ \\
+\hline
+\inCode{(double)7 / 2 + 1} & \textenglish{7.0 / 2} يعطي $3.5$ & \textenglish{3.5 + 1} & $4.5$ \\
+\hline
+\inCode{(double)(7 / 2) + 1} & \textenglish{7 / 2} يعطي $3$، ثمّ $3.0$ & \textenglish{3.0 + 1} & $4.0$ \\
+\hline
+\inCode{1.5 + 7 / 2} & \textenglish{7 / 2} يعطي $3$ (الأولوية للقسمة) & \textenglish{1.5 + 3} & $4.5$ \\
+\hline
+\end{longtable}}
+\filbreak
+\begin{boxAttention}[— وجود \textenglish{double} في مكان ما لا ينقذ قسمةً سبقته]
+في التعبير \mbox{\textenglish{7 / 2 + 1.5}} ضاع النصف عند القسمة، قبل أن يصل الحاسوب إلى العدد $1.5$. اسأل دائمًا: «ما نمط الطرفين \textbf{الملاصقين} لعلامة القسمة؟»
+\end{boxAttention}
+\filbreak
+
+\clearpage
+% =============================================================================
+\section{\texorpdfstring{القسمة الصحيحة ($/$) وباقي القسمة ($\%$) وأفكارهما الأساسية}{القسمة الصحيحة (/) وباقي القسمة (\%) وأفكارهما الأساسية}}
+% =============================================================================
+
+\begin{gameHook}[توزيع قطع البيتزا بالتساوي، ماكينة الصرّاف، وساعة الحائط]
+تخيّل أنّ لديك $17$ قطعة بيتزا تريد توزيعها بالتساوي على $5$ أصدقاء دون تقطيع أيّ شريحة: سيحصل كلّ صديق على $3$ قطع كاملة، وستبقى قطعتان على الصينية! في البرمجة، العدد $3$ هو \textbf{خارج القسمة الصحيحة} ($17 / 5 = 3$)، والعدد $2$ هو \textbf{باقي القسمة} ($17 \% 5 = 2$). هذه الفكرة البسيطة هي السرّ وراء تحويل $135$ دقيقة إلى ساعتين و $15$ دقيقة، وصرف المبالغ بأقلّ عدد من الأوراق النقدية في الصرّاف الآلي، وحتّى تفكيك أيّ عدد إلى آحاده وعشراته ومئاته!
+\end{gameHook}
+
+\filbreak
+
+عند قسمة عدد صحيح غير سالب $a$ على عدد صحيح موجب $b$:
+\begin{itemize}[nosep]
+    \item خارج القسمة الصحيحة \textenglish{a / b} يعطي \textbf{عدد المرّات الكاملة} التي يتّسع فيها $b$ داخل $a$.
+    \item باقي القسمة \textenglish{a \% b} يعطي \textbf{ما يتبقّى} بعد أخذ المرّات الكاملة، وتحقّق قيمته دائمًا $0 \le a \% b < b$.
+    \item تتحقّق دائمًا العلاقة الرياضية: $a = (a / b) \cdot b + (a \% b)$.
+    \item انتبه للحالة $a < b$: عندما نقسم عددًا صغيرًا على عدد أكبر منه، يكون خارج القسمة $0$ والباقي هو العدد الصغير نفسه! مثلاً: $4 / 10 = 0$ و $4 \% 10 = 4$.
+\end{itemize}
+
+\filbreak
+\subsection{\texorpdfstring{الأفكار الأساسية للعاملين $/$ و $\%$ في المسائل البرمجية}{الأفكار الأساسية للعاملين / و \% في المسائل البرمجية}}
+
+\begin{ideaCard}[فحص قابلية القسمة والزوجية]
+\begin{itemize}[nosep]
+    \item إذا كان $k>0$ فإنّ العدد الصحيح $n$ يقبل القسمة على $k$ دون باقٍ متى كان \textenglish{n \% k == 0}. الرمز \textenglish{==} يفحص التساوي.
+    \item نفحص الزوجيّة بـ\textenglish{n \% 2 == 0} والفرديّة بـ\textenglish{n \% 2 != 0}. تعني \textenglish{!=} «لا يساوي». لماذا لا نكتفي باختبار أنّ الباقي $1$؟ عند قسمة $-7$ على $2$ يكون الخارج $-3$ والباقي $-1$، إذ إنّ $-7=(-3)\cdot2+(-1)$.
+\end{itemize}
+\end{ideaCard}
+
+\filbreak
+\begin{ideaCard}[توزيع الرزم وتحويل الوحدات (الزمن والعملات)]
+لتوزيع $n$ من الوحدات، حيث $n\ge 0$، على مجموعات سعة كلّ منها $k>0$ (مثل تحويل الدقائق إلى ساعات بسعة $k = 60$):
+\begin{itemize}[nosep]
+    \item عدد المجموعات الكاملة هو \textenglish{n / k}.
+    \item عدد الوحدات المتبقّية خارج المجموعات الكاملة هو \textenglish{n \% k}.
+\end{itemize}
+\end{ideaCard}
+
+\filbreak
+\begin{ideaCard}[تفكيك عدد صحيح موجب إلى منازله وتركيب عدد جديد]
+القسمة على قوى العدد $10$ ($10, 100, 1000$) تقصّ المنازل اليمنى أو تستخرجها:
+\begin{itemize}[nosep]
+    \item \textbf{منزلة الآحاد} لأيّ عدد غير سالب $n$: \textenglish{n \% 10} \quad | \quad \textbf{العدد بعد حذف آحاده:} \textenglish{n / 10}.
+    \item في عدد \textbf{ثنائي المنزلة} $n$ (مثل $73$): العشرات \textenglish{n / 10} ($7$)، والآحاد \textenglish{n \% 10} ($3$).
+    \item في عدد \textbf{ثلاثي المنازل} $n$ (مثل $485$):
+\begin{english}
+\begin{minted}{csharp}
+int units = n % 10;          // 485 % 10 = 5
+int tens = (n / 10) % 10;    // (485 / 10) % 10 = 48 % 10 = 8
+int hundreds = n / 100;      // 485 / 100 = 4
+
+// Reconstructing the reversed 3-digit number (584):
+int reversed = units * 100 + tens * 10 + hundreds;
+\end{minted}
+\end{english}
+    \item بصورة عامّة: التعبير \textenglish{n \% 100} يستخرج العدد المكوّن من \textbf{آخر منزلتين من اليمين}، والتعبير \textenglish{n / 100} يحذف آخر منزلتين.
+    \item جرّب $n=405$. أتمّ ذهنيًّا خطوتَي استخراج العشرات. بعد حذف الآحاد يبقى $40$، وآحاده $0$. لو اكتفيت بالقسمة على $10$ لكتبت $40$ في مكان منزلة واحدة.
+\end{itemize}
+\end{ideaCard}
+
+\clearpage
+% =============================================================================
+\section{استدعاء العمليات الجاهزة: الفئة \textenglish{Math} والفئة \textenglish{Random}}
+% =============================================================================
+
+\subsection{عمليات مكتبة الرياضيات \textenglish{Math}}
+تضمّ الفئة \textenglish{Math} عمليات رياضية جاهزة نستدعيها بكتابة اسم الفئة متبوعًا بنقطة واسم العملية \textenglish{Math.MethodName(...)}. الجدول التالي يلخّص العمليات التي سنستعملها في هذا الفصل:
+
+\begingroup\setlength{\tabcolsep}{4pt}\tablekeep{7}
+\renewcommand{\arraystretch}{1.34}
+\small
+\begin{longtable}{|e{0.22\textwidth}|g{0.35\textwidth}|G{0.21\textwidth}I O{0.12\textwidth}|}
+\hline
+\multicolumn{3}{|cI}{\inHead{العملية الجاهزة واستدعاؤها (المعطى)}} & \outHead{القيمة المُعادة} \\
+\hline
+\inHead{العملية في \textenglish{C\#}} & \inHead{الوظيفة ونمط الإرجاع} & \inHead{مثال الاستدعاء} & \outHead{النتيجة} \\
+\hline\endhead
+\inCode{Math.Abs(x)} & القيمة المطلقة $|x|$ (تعيد نفس نمط المُعطى \textenglish{int} أو \textenglish{double}). & \inCode{Math.Abs(-9)} & \outCode{9} \\
+\hline
+\inCode{Math.Max(a, b)} & الأكبر بين العددين $a$ و $b$ (تعيد نفس نمطهما). & \inCode{Math.Max(4, 11)} & \outCode{11} \\
+\hline
+\inCode{Math.Min(a, b)} & الأصغر بين العددين $a$ و $b$ (تعيد نفس نمطهما). & \inCode{Math.Min(4, 11)} & \outCode{4} \\
+\hline
+\inCode{Math.Pow(x, y)} & القوّة $x^y$ — تعيد دائمًا قيمة من نمط \textenglish{double}. & \inCode{Math.Pow(2, 5)} & \outCode{32.0} \\
+\hline
+\inCode{Math.Sqrt(x)} & الجذر التربيعي $\sqrt{x}$ ($x \ge 0$) — تعيد دائمًا \textenglish{double}. & \inCode{Math.Sqrt(49)} & \outCode{7.0} \\
+\hline
+\inCode{Math.Round(x)} & تقريب العدد العشري لأقرب عدد صحيح (تعيد \textenglish{double}). & \inCode{Math.Round(3.7)} & \outCode{4.0} \\
+\hline
+\end{longtable}
+\endgroup
+
+\filbreak
+
+\begin{boxAttention}[— تنبيه عند تخزين نتيجة \textenglish{Pow} و \textenglish{Sqrt} في متغير \textenglish{int}]
+بما أنّ العمليتين \textenglish{Math.Pow} و \textenglish{Math.Sqrt} تعيدان دائمًا نمط \textenglish{double}، فإنّ كتابة \textenglish{int r = Math.Sqrt(25);} تسبّب \textbf{خطأ في التجميع}! إذا احتجتَ النتيجة كعدد صحيح فاكتب تحويلًا صريحًا: \textenglish{int r = (int)Math.Sqrt(25);}.
+\end{boxAttention}
+
+\filbreak
+\subsection{توليد الأعداد العشوائية بواسطة الفئة \textenglish{Random}}
+
+\begin{gameHook}[لعبة تخمين العدد السرّي خلف الستار]
+يختار الحاسوب عددًا سرّيًّا من $1$ إلى $10$. خمّن لاعبان العددين $4$ و$9$، ثمّ انكشف العدد السرّي فكان $6$. مَن كان أقرب؟ نقارن البُعدَين $|6-4|=2$ و$|6-9|=3$، فتفوز المحاولة الأولى. نستخدم \textenglish{Random} لاختيار عدد في كلّ جولة. من الممكن أن يظهر العدد نفسه مرّتين متتاليتين.
+\end{gameHook}
+
+\filbreak
+
+لإجراء قرعة عشوائية في البرنامج، ننشئ أوّلاً \textbf{كائنًا} من الفئة \textenglish{Random} باستخدام الكلمة المحجوزة \textenglish{new}، ثمّ نستدعي عليه العملية \textenglish{Next}:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Random rnd = new Random();
+
+int die = rnd.Next(1, 7);       // Random integer from 1 to 6 (7 is EXCLUDED!)
+int twoDigit = rnd.Next(10, 100); // Random integer from 10 to 99 (100 is EXCLUDED!)
+int index = rnd.Next(10);       // Random integer from 0 to 9 (10 is EXCLUDED!)
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+\begin{boxWarning}[— الحدّ الأعلى في \textenglish{rnd.Next(min, max)} غير مشمول!]
+إذا كان $a<b$ فإنّ العملية \textenglish{rnd.Next(a, b)} تعيد عددًا صحيحًا عشوائيًّا $r$ يحقّق $a \le r < b$ (أي أنّ $a$ مشمول، بينما $b$ \textbf{غير مشمول}). للحصول على عدد عشوائي بين $a$ و$m$ شاملاً الطرفين، حيث $a\le m$ و$m+1$ ضمن مجال \textenglish{int}، اكتب \textenglish{rnd.Next(a, m + 1)}.
+\end{boxWarning}
+
+\filbreak
+\subsection{القصّ والتقريب، ووصفات جاهزة للقرعة العشوائية}
+التحويل \textenglish{(int)} \textbf{يقصّ} الكسر كالمقصّ، أمّا \textenglish{Math.Round} \textbf{فتقفز} إلى أقرب عدد صحيح. راقب الفرق مع الأعداد السالبة أيضًا:
+\tablekeep{6}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|G{0.21\textwidth}I O{0.16\textwidth}|O{0.16\textwidth}|O{0.16\textwidth}|O{0.16\textwidth}|}
+\hline
+\inHead{التعبير} & \outHead{$x = 4.2$} & \outHead{$x = 4.8$} & \outHead{$x = -4.2$} & \outHead{$x = -4.8$} \\
+\hline
+\endhead
+\inCode{(int)x} & $4$ & $4$ & $-4$ & $-4$ \\
+\hline
+\inCode{Math.Round(x)} & $4$ & $5$ & $-4$ & $-5$ \\
+\hline
+\end{longtable}}
+\filbreak
+\textbf{وماذا لو وقع العدد في المنتصف تمامًا؟} في الاستدعاء \textenglish{Math.Round(x)} نختار عند التعادل العدد الصحيح الزوجيّ من الجارَين. لذلك $\text{Math.Round}(4.5)=4$، و$\text{Math.Round}(5.5)=6$. توقّع النتيجة للعدد $-3.5$، ثمّ قارنها بالتحويل إلى \textenglish{int}. التقريب يعطي $-4$ والقصّ يعطي $-3$.
+\filbreak
+
+وللقرعة العشوائيّة، حدّد أصغر قيمة وأكبر قيمة مطلوبتين، ثمّ افحص هل نريد كلّ الأعداد الصحيحة بينهما أم بعضها فقط.
+\tablekeep{9}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.46\textwidth}I o{0.43\textwidth}|}
+\hline
+\inHead{المطلوب} & \outHead{التعبير} \\
+\hline
+\endhead
+عدد من $a$ حتّى $b$ شاملًا الطرفين & \outCode{rnd.Next(a, b + 1)} \\
+\hline
+عدد من $-5$ حتّى $5$ شاملًا & \outCode{rnd.Next(-5, 6)} \\
+\hline
+عدد \textbf{زوجي} من $10$ حتّى $98$ & \outCode{rnd.Next(5, 50) * 2} \\
+\hline
+أحد مضاعفات $5$ من $0$ حتّى $100$ & \outCode{rnd.Next(0, 21) * 5} \\
+\hline
+\end{longtable}}
+\filbreak
+في السطرين الأخيرين قرعنا \textbf{رقم المضاعف} ثمّ ضربناه: الأعداد $5, 6, \dots, 49$ ضرب $2$ تعطي $10, 12, \dots, 98$.
+
+\filbreak
+
+\recallCheck{يقرأ الحاسوب القيمة القديمة $8$، ويحسب $11$، ثمّ يكتبها مكان $8$. عند تتبّع تعبير أطول احسب الطرف الأيمن كاملًا قبل تغيير القيمة.}
+\begin{chapterSummary}
+\begin{itemize}[nosep]
+    \item \textbf{تجنّب ضياع الكسر:} لإجراء قسمة عشرية بين متغيرين صحيحين $a$ و $b$ حيث $b\ne 0$، اكتب \textenglish{(double)a / b} ولا تكتب \textenglish{(double)(a / b)}.
+    \item \textbf{القصّ مقابل التقريب:} التحويل \textenglish{(int)x} يحذف الجزء الكسريّ ولا يقرّب، بينما \textenglish{Math.Round(x)} يقرّب لأقرب صحيح.
+    \item \textbf{استخراج المنازل:} منزلة العشرات لأيّ عدد موجب مكوّن من منزلتين فأكثر هي \textenglish{(n / 10) \% 10} (أمّا \textenglish{n / 10} فتصلح للعشرات في العدد ثنائي المنزلة فقط!).
+    \item \textbf{القرعة العشوائية:} أنشئ كائن \textenglish{Random} مرّة واحدة فقط في بداية الكود، واستدعِ \textenglish{rnd.Next(low, high + 1)} كلّما احتجتَ قرعة جديدة.
+\end{itemize}
+\end{chapterSummary}
+
+\clearpage
+% =============================================================================
+\section{أسئلة تأسيسية — حساب تعابير، أخطاء، وتتبّع}\label{book:diagnose02}
+% =============================================================================
+
+\begin{chapterExs}
+
+\item احسب القيمة الدقيقة ونمط النتيجة (\textenglish{int} أو \textenglish{double}) لكلّ تعبير من التعابير التالية في لغة \textenglish{C\#}:
+\begin{enumerate}
+    \item \textenglish{17 / 5}
+    \item \textenglish{17 \% 5}
+    \item \textenglish{17.0 / 5}
+    \item \textenglish{(double)(17 / 5)}
+    \item \textenglish{(double)17 / 5}
+    \item \textenglish{6 \% 15}
+    \item \textenglish{20 - 4 * 3 + 2}
+    \item \textenglish{(int)9.8 + (int)2.9}
+    \item \textenglish{Math.Pow(3, 2) + Math.Sqrt(16)}
+    \item \textenglish{Math.Abs(4 - 11) * Math.Min(3, 8)}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item $3$ (\textenglish{int})
+    \item $2$ (\textenglish{int})
+    \item $3.4$ (\textenglish{double})
+    \item $3.0$ (\textenglish{double} — لأنّ $17 / 5$ تُحسب أوّلاً كعدد صحيح $3$ ثمّ تتحوّل إلى $3.0$)
+    \item $3.4$ (\textenglish{double})
+    \item $6$ (\textenglish{int} — لأنّ $6 < 15$)
+    \item $10$ (\textenglish{int} — لأنّ $20 - 12 + 2 = 10$)
+    \item $11$ (\textenglish{int} — لأنّ $9 + 2 = 11$)
+    \item $13.0$ (\textenglish{double} — لأنّ $9.0 + 4.0 = 13.0$)
+    \item $21$ (\textenglish{int} — لأنّ $7 \cdot 3 = 21$)
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item حوّل كُلًّا من الصيغ الرياضية التالية إلى تعبير سليم في لغة \textenglish{C\#} (افتَرض أنّ المتغيرات جميعها معرّفة من نمط \textenglish{double}، وأنّ $x\ne y$ في البند الأوّل):
+\begin{enumerate}
+    \item $\dfrac{x + y}{x - y}$
+    \item مساحة شبه المنحرف: $\dfrac{(a + b) \cdot h}{2}$
+    \item طول الوتر: $\sqrt{a^2 + b^2}$
+    \item $|x - 5| + x^3$
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textenglish{(x + y) / (x - y)}
+    \item \textenglish{(a + b) * h / 2.0}
+    \item \textenglish{Math.Sqrt(Math.Pow(a, 2) + Math.Pow(b, 2))} (أو \textenglish{Math.Sqrt(a * a + b * b)})
+    \item \textenglish{Math.Abs(x - 5) + Math.Pow(x, 3)}
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتشف الخطأ في كلّ مقطع ممّا يلي، وحدّد نوعه (\textbf{خطأ في التجميع} أم \textbf{خطأ منطقي})، ثمّ اكتب السطر المصوَّب:
+\begin{enumerate}
+    \item حساب المعدّل الدقيق لعددين صحيحين:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int g1 = 85, g2 = 90;
+double avg = (g1 + g2) / 2;
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item حساب مربّع عدد صحيح وتخزينه في متغير صحيح:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int side = 6;
+int area = Math.Pow(side, 2);
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item استخراج منزلة العشرات من عدد ثلاثي المنازل:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int num = 749;
+int tens = num / 10;
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item اقتراع علامة عشوائية بين $0$ و $100$ (شامل $0$ و $100$):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Random rnd = new Random();
+int grade = rnd.Next(0, 100);
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textbf{خطأ منطقي:} القسمة \textenglish{(85 + 90) / 2} قسمة صحيحة تعطي $87$ فتُخزَّن $87.0$ بدلاً من $87.5$. التصويب: \textenglish{double avg = (g1 + g2) / 2.0;}.
+    \item \textbf{خطأ في التجميع:} العملية \textenglish{Math.Pow} تعيد \textenglish{double} ولا تُسند مباشرةً إلى \textenglish{int}. التصويب: \textenglish{int area = (int)Math.Pow(side, 2);} (أو \textenglish{int area = side * side;}).
+    \item \textbf{خطأ منطقي:} التعبير \textenglish{749 / 10} يعطي $74$ لا $4$. التصويب: \textenglish{int tens = (num / 10) \% 10;}.
+    \item \textbf{خطأ منطقي:} الحدّ الأعلى $100$ غير مشمول (تولّد بين $0$ و $99$ فقط). التصويب: \textenglish{int grade = rnd.Next(0, 101);}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item المتغير \textenglish{num} يحتوي على عدد صحيح موجب مكوّن من \textbf{أربع منازل} (مثلاً $3846$). أكمل الأسطر الناقصة لاستخراج كلّ منزلة في المتغير المخصّص لها:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int units = _______________________;      // 6
+int tens = ________________________;      // 4
+int hundreds = ____________________;      // 8
+int thousands = ___________________;      // 3
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int units = num % 10;
+int tens = (num / 10) % 10;
+int hundreds = (num / 100) % 10;
+int thousands = num / 1000;
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع مقطع البرنامج التالي بواسطة جدول متابعة، واكتب ما يطبعه:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int n = 538;
+int a = n % 10;
+n = n / 10;
+int b = n % 10;
+int c = n / 10;
+int m = Math.Max(a, Math.Max(b, c));
+Console.WriteLine(a + b + c);
+Console.WriteLine(m);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+جدول المتابعة:
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|G{1.6cm}I C{1.3cm}|C{1.3cm}|C{1.3cm}|C{1.3cm}J O{3.1cm}|}
+\hline
+\inHead{\textarabic{المعطى}} & \multicolumn{4}{cJ}{\stepHead{\textarabic{الخانات والمقارنة المحسوبة}}} & \outHead{\textarabic{المُخرَج}} \\
+\hline
+\inHead{\booktt n} & \stepHead{\booktt a} & \stepHead{\booktt b} & \stepHead{\booktt c} & \stepHead{\booktt m} & \outHead{\textarabic{المُخرجات}} \\
+\hline
+$538$ & — & — & — & — & \\ \hline
+$538$ & $8$ & — & — & — & \\ \hline
+$53$ & $8$ & — & — & — & \\ \hline
+$53$ & $8$ & $3$ & — & — & \\ \hline
+$53$ & $8$ & $3$ & $5$ & — & \\ \hline
+$53$ & $8$ & $3$ & $5$ & $8$ & \\ \hline
+$53$ & $8$ & $3$ & $5$ & $8$ & \outCode{16} \\ \hline
+$53$ & $8$ & $3$ & $5$ & $8$ & \outCode{8} \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+يطبع المجموع $16$ في السطر الأوّل، وأكبر منزلة $8$ في السطر الثاني.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اشرح بكلماتك ماذا يفعل مقطع البرنامج التالي على عدد موجب ثلاثي المنازل $n$. أعطِ مثالًا عدديًّا ثمّ افحص توقّعك على العدد $240$.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int res = (n % 10) * 100 + ((n / 10) % 10) * 10 + (n / 100);
+Console.WriteLine(res);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+يبني المقطع ويطبع \textbf{العدد المعكوس} للعدد ثلاثي المنازل $n$ (يبدّل منزلة الآحاد مع منزلة المئات ويبقي العشرات في مكانها)؛ مثلاً إذا كان $n = 249$ فإنّه يطبع $942$. وعند $n=240$ يطبع $42$، لأنّ الناتج عدد صحيح فلا يظهر الصفر على يساره.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item بفرض وجود الكائن \textenglish{Random rnd = new Random();}، اكتب التعبير البرمجي المناسب لتوليد عدد صحيح عشوائي في كلّ حالة من الحالات التالية:
+\begin{enumerate}
+    \item عدد عشوائي بين $1$ و $20$ (شامل الطرفين).
+    \item عدد عشوائي مكوّن من ثلاث منازل (من $100$ حتى $999$).
+    \item عدد عشوائي بين $-10$ و $10$ (شامل الطرفين).
+    \item عدد عشوائي \textbf{زوجي} بين $2$ و $30$ (شامل الطرفين).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textenglish{rnd.Next(1, 21)}
+    \item \textenglish{rnd.Next(100, 1000)}
+    \item \textenglish{rnd.Next(-10, 11)}
+    \item \textenglish{rnd.Next(1, 16) * 2} (نولّد عددًا عشوائيًّا بين $1$ و $15$ ثمّ نضربه في $2$).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item معطى مقطع البرنامج التالي، حيث $n$ عدد صحيح موجب مكوّن من \textbf{أربع منازل}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int leftPart = n / 100;
+int rightPart = n % 100;
+Console.WriteLine(leftPart + rightPart);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا يطبع المقطع إذا كان $n = 2025$؟
+    \item أعطِ مثالاً لعدد رباعي المنازل $n$ يطبع المقطع بالنسبة له العدد $100$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item عند $n = 2025$: يكون $\text{leftPart} = 20$ و $\text{rightPart} = 25$، فيطبع $45$.
+    \item أيّ عدد رباعي المنازل مجموع نصفه الأيسر ونصفه الأيمن يساوي $100$، مثل $n = 3070$ (لأنّ $30 + 70 = 100$) أو $n = 4555$ (لأنّ $45 + 55 = 100$).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item معطاة ثلاثة متغيرات صحيحة $a$ و $b$ و $c$. اشرح كيف نحسب في المتغير \textenglish{mid} \textbf{العدد الأوسط في قيمته} من بين الأعداد الثلاثة باستخدام \textenglish{Math.Max} و \textenglish{Math.Min} والجمع والطرح دون جمل شرطية. اكتب الأوامر اللازمة، وافحصها على $4,4,9$.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+نطرح من المجموع قيمة كبرى واحدة وقيمة صغرى واحدة. عند تساوي قيمتين مثل $4,4,9$ نحصل على $17-9-4=4$.
+\begin{english}
+\begin{minted}{csharp}
+int biggest = Math.Max(a, Math.Max(b, c));
+int smallest = Math.Min(a, Math.Min(b, c));
+int mid = (a + b + c) - biggest - smallest;
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item بفرض التعريفات \textenglish{int a = 9, b = 2; double d = 2;}، اكتب قيمة كلّ تعبير ونمطه. ابدأ بتحديد العامل الذي يُنفَّذ أوّلًا:
+\begin{enumerate}
+    \item \mbox{\textenglish{a / b * d}}
+    \item \mbox{\textenglish{a * d / b}}
+    \item \mbox{\textenglish{a / (b * d)}}
+    \item \mbox{\textenglish{a \% b + a / b}}
+    \item \mbox{\textenglish{(int)(a / d)}}
+    \item \mbox{\textenglish{(double)a / b}}
+    \item \mbox{\textenglish{(double)(a / b)}}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item $8.0$ من نمط \textenglish{double}: القسمة \mbox{\textenglish{9 / 2}} صحيحة وتعطي $4$، ثمّ $4 \cdot 2.0$.
+    \item $9.0$ من نمط \textenglish{double}: الضرب أوّلًا يعطي $18.0$، ثمّ القسمة على $2$.
+    \item $2.25$ من نمط \textenglish{double}: المقام $4.0$، فالقسمة حقيقية.
+    \item $5$ من نمط \textenglish{int}: \mbox{$1 + 4$}.
+    \item $4$ من نمط \textenglish{int}: القسمة الحقيقية تعطي $4.5$، ثمّ يقصّ التحويل الكسر.
+    \item $4.5$ من نمط \textenglish{double}.
+    \item $4.0$ من نمط \textenglish{double}: ضاع الكسر داخل القوسين قبل التحويل.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item حصل طالب على العلامات الصحيحة $7$ و $8$ و $8$ في المتغيرات \textenglish{q1} و \textenglish{q2} و \textenglish{q3} (من نمط \textenglish{int}). اقترح خمسة طلّاب تعابير لحساب معدّله الدقيق. احسب نتيجة كلّ تعبير، وحدّد \textbf{التعابير السليمة}:
+\begin{enumerate}
+    \item \mbox{\textenglish{(q1 + q2 + q3) / 3}}
+    \item \mbox{\textenglish{(q1 + q2 + q3) / 3.0}}
+    \item \mbox{\textenglish{q1 + q2 + q3 / 3.0}}
+    \item \textenglish{(double)((q1 + q2 + q3) / 3)}
+    \item \mbox{\textenglish{(double)(q1 + q2 + q3) / 3}}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+المجموع $23$ والمعدّل $\dfrac{23}{3}=7.666\ldots$. التعبيران الثاني والخامس يعطيان المعدّل من نمط \textenglish{double} دون حذف الجزء الكسريّ.
+
+\begin{enumerate}[nosep]
+    \item يعطي $7$: قسمة صحيحة.
+    \item \textbf{سليم.} المقام من نمط \textenglish{double}.
+    \item يعطي $17.66\dots$: القسمة أصابت \textenglish{q3} وحدها، لغياب القوسين.
+    \item يعطي $7.0$: جاء التحويل بعد ضياع الكسر.
+    \item \textbf{سليم.} تحوّل المجموع إلى \textenglish{double} قبل القسمة.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{أسئلة عكسية على القسمة والباقي.} في كلّ بند $n$ عدد صحيح غير سالب:
+\begin{enumerate}
+    \item ما قيمة $n$ إذا كان \mbox{\textenglish{n / 10}} يساوي $6$ و \mbox{\textenglish{n \% 10}} يساوي $4$؟
+    \item ما قيمة $n$ إذا كان \mbox{\textenglish{n / 7}} يساوي $3$ و \mbox{\textenglish{n \% 7}} يساوي $5$؟
+    \item لأيّ قيم $n$ يتحقّق أنّ \mbox{\textenglish{n \% 5}} يساوي $n$ نفسه؟
+    \item هل يوجد $n$ يحقّق أنّ \mbox{\textenglish{n \% 8}} يساوي $9$؟ علّل.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+نستعمل العلاقة $n = (n / b) \cdot b + (n \% b)$:
+
+\begin{enumerate}[nosep]
+    \item \mbox{$n = 6 \cdot 10 + 4 = 64$}.
+    \item \mbox{$n = 3 \cdot 7 + 5 = 26$}.
+    \item القيم $0, 1, 2, 3, 4$: كلّ عدد أصغر من المقسوم عليه يبقى كلّه باقيًا.
+    \item لا. الباقي على $8$ يقع دائمًا بين $0$ و $7$.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item بفرض وجود الكائن \textenglish{rnd} من الفئة \textenglish{Random}، ما \textbf{أصغر قيمة} وما \textbf{أكبر قيمة} يمكن أن يعطيها كلّ تعبير؟ وكم قيمة مختلفة ممكنة؟
+\begin{enumerate}
+    \item \textenglish{rnd.Next(8)}
+    \item \mbox{\textenglish{rnd.Next(3, 9)}}
+    \item \textenglish{rnd.Next(1, 7) + rnd.Next(1, 7)}
+    \item \mbox{\textenglish{rnd.Next(1, 7) * 2}}
+    \item \mbox{\textenglish{rnd.Next(1, 5) * 10 + 5}}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item من $0$ حتّى $7$، أي $8$ قيم.
+    \item من $3$ حتّى $8$، أي $6$ قيم.
+    \item من $2$ حتّى $12$، أي $11$ قيمة: مجموع حجرَي نرد.
+    \item من $2$ حتّى $12$، لكنّها $6$ قيم فقط، كلّها زوجية. المجالان في البندين $3$ و $4$ متطابقان، أمّا القيم الممكنة فمختلفة.
+    \item القيم $15, 25, 35, 45$ فقط، أي $4$ قيم.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item معطى عدد صحيح موجب $n$ مكوّن من ثلاث منازل. احسب كلّ تعبير عندما \mbox{$n = 738$}، ثمّ اشرح بجملة ماذا يفعل التعبير بأيّ عدد ثلاثي المنازل:
+\begin{enumerate}
+    \item \mbox{\textenglish{n - n \% 10}}
+    \item \mbox{\textenglish{n / 10 * 10 + 5}}
+    \item \mbox{\textenglish{n / 100 * 100 + n \% 100}}
+    \item \mbox{\textenglish{n \% 100 * 10 + n / 100}}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item $730$: يستبدل منزلة الآحاد بالصفر.
+    \item $735$: يستبدل منزلة الآحاد بالعدد $5$.
+    \item $738$: يفكّك العدد إلى مئاته وباقيه ثمّ يعيد تركيبه، فيعود العدد نفسه دائمًا.
+    \item $387$: ينقل منزلة المئات من أقصى اليسار إلى أقصى اليمين.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{الأفكار الأساسية — كتابة برامج متدرّجة}
+% =============================================================================
+
+\subsection{الفكرة الأولى: القسمة الحقيقية، التحويل، والأجزاء الكسرية}
+
+\begin{chapterExs}[resume]
+
+\item اكتب برنامجًا يستقبل ثلاث علامات صحيحة لطالب بين $0$ و$100$، ويطبع معدّله دون حذف الجزء الكسريّ (\textenglish{double})، وفي سطر ثانٍ يطبع المعدّل كعدد صحيح بعد حذف الجزء الكسري (\textenglish{int}).
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int g1 = int.Parse(Console.ReadLine());
+int g2 = int.Parse(Console.ReadLine());
+int g3 = int.Parse(Console.ReadLine());
+
+int sum = g1 + g2 + g3;
+double exactAvg = sum / 3.0;
+int truncatedAvg = sum / 3;
+
+Console.WriteLine("Exact average = " + exactAvg);
+Console.WriteLine("Integer average = " + truncatedAvg);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل عددًا عشريًّا موجبًا $x$ (مثلاً $27.625$)، ويطبع جزءه الصحيح ($27$) في سطر وجزءه الكسري ($0.625$) في السطر التالي. افترض أنّ الجزء الصحيح يقع ضمن مجال \textenglish{int}. عند تجربة $27.65$ قد ترى عددًا قريبًا جدًّا من $0.65$ بسبب تمثيل القيم العشرية بالتقريب.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+double x = double.Parse(Console.ReadLine());
+int whole = (int)x;
+double fraction = x - whole;
+Console.WriteLine("Whole part = " + whole);
+Console.WriteLine("Fractional part = " + fraction);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تقدّم طالب إلى اختبار محوسب مكوّن من \textenglish{total} أسئلة (عدد صحيح موجب)، وأجاب إجابة صحيحة عن \textenglish{correct} أسئلة منها، حيث $0\le\text{correct}\le\text{total}$. اكتب برنامجًا يستقبل \textenglish{total} ثمّ \textenglish{correct}، ويطبع النسبة المئوية الدقيقة للنجاح (من $100$).
+\ifdetailed
+\begin{boxExample}
+إذا كان عدد الأسئلة $8$ وأجاب الطالب عن $6$ أسئلة صحيحة، يطبع البرنامج $75$ (أو $75.0$)، وإذا أجاب عن $5$ من $8$ يطبع $62.5$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int total = int.Parse(Console.ReadLine());
+int correct = int.Parse(Console.ReadLine());
+double percentage = ((double)correct / total) * 100;
+Console.WriteLine("Success rate = " + percentage + "%");
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الثانية: توزيع الرزم والزمن والفئات النقدية}
+
+\begin{chapterExs}[resume]
+
+\item اكتب برنامجًا يستقبل عدد دقائق صحيحًا موجبًا (مثلاً $135$)، ويطبع كم ساعة كاملة وكم دقيقة متبقّية يعادل هذا الزمن (ساعتان و$15$ دقيقة).
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int totalMinutes = int.Parse(Console.ReadLine());
+int hours = totalMinutes / 60;
+int minutes = totalMinutes % 60;
+Console.WriteLine(hours + " hours and " + minutes + " minutes");
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل عددًا صحيحًا غير سالب يمثّل زمنًا بالثواني (مثلاً $3665$)، ويفكّكه إلى ساعات كاملة، ودقائق متبقّية، وثوانٍ متبقّية.
+\ifdetailed
+\begin{boxExample}
+للمُدخل $3665$ يطبع البرنامج:
+\begin{english}
+\begin{minted}{text}
+Hours = 1, Minutes = 1, Seconds = 5
+\end{minted}
+\end{english}
+لأنّ الساعة الواحدة $3600$ ثانية، ويتبقّى $65$ ثانية هي دقيقة واحدة و $5$ ثوانٍ.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int totalSeconds = int.Parse(Console.ReadLine());
+int hours = totalSeconds / 3600;
+int remaining = totalSeconds % 3600;
+int minutes = remaining / 60;
+int seconds = remaining % 60;
+Console.WriteLine("Hours = " + hours + ", Minutes = " + minutes + ", Seconds = " + seconds);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يعبّئ مصنع البيض في قوالب يتّسع كلّ قالب منها لـ $12$ بيضة، ثمّ يجمع كلّ $10$ قوالب مملوءة في صندوق شحن كبير واحد. اكتب برنامجًا يستقبل عدد البيض المُنتَج (عدد صحيح غير سالب)، ويطبع: عدد صناديق الشحن الكبيرة المملوءة، وعدد القوالب المملوءة الإضافية خارج الصناديق، وعدد البيضات المفردة المتبقّية. اختبر حلك على $119$ و$120$ و$121$ بيضة. ما الذي يتغيّر عند اكتمال أوّل صندوق؟
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int eggs = int.Parse(Console.ReadLine());
+int totalCartons = eggs / 12;
+int looseEggs = eggs % 12;
+int boxes = totalCartons / 10;
+int extraCartons = totalCartons % 10;
+
+Console.WriteLine("Boxes = " + boxes);
+Console.WriteLine("Extra cartons = " + extraCartons);
+Console.WriteLine("Loose eggs = " + looseEggs);
+\end{minted}
+\end{english}
+لعدد $119$ لا يكتمل صندوق، وتبقى $9$ قوالب مملوءة و$11$ بيضة. عند $120$ يكتمل الصندوق دون باقٍ، وعند $121$ تبقى بيضة مفردة معه.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يصرف صرّاف آلي المبالغ المالية بأقلّ عدد ممكن من الأوراق والقطع النقدية من الفئات: $100$ شيكل، $20$ شيكلاً، $5$ شواكل، و $1$ شيكل. اكتب برنامجًا يستقبل مبلغًا صحيحًا موجبًا، ويطبع عدد الوحدات من كلّ فئة.
+\ifdetailed
+\begin{boxExample}
+للمبلغ $278$ يطبع البرنامج: $2$ من فئة $100$، و $3$ من فئة $20$، و $3$ من فئة $5$، و $3$ من فئة $1$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int amount = int.Parse(Console.ReadLine());
+
+int n100 = amount / 100;
+amount = amount % 100;
+
+int n20 = amount / 20;
+amount = amount % 20;
+
+int n5 = amount / 5;
+int n1 = amount % 5;
+
+Console.WriteLine("100 NIS: " + n100);
+Console.WriteLine("20 NIS: " + n20);
+Console.WriteLine("5 NIS: " + n5);
+Console.WriteLine("1 NIS: " + n1);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الثالثة: تفكيك الأعداد وتركيبها من منازلها}
+
+\begin{chapterExs}[resume]
+
+\item اكتب برنامجًا يستقبل عددًا صحيحًا موجبًا مكوّنًا من \textbf{منزلتين} (بين $10$ و $99$)، ويطبع مجموع منزلتيه، والعدد الناتج عن عكس منزلتيه، والفرق المطلق بين العدد الأصلي ومعكوسه.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int num = int.Parse(Console.ReadLine());
+int tens = num / 10;
+int units = num % 10;
+int reversed = units * 10 + tens;
+
+Console.WriteLine("Digits sum = " + (tens + units));
+Console.WriteLine("Reversed = " + reversed);
+Console.WriteLine("Difference = " + Math.Abs(num - reversed));
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل عددًا صحيحًا موجبًا مكوّنًا من \textbf{ثلاث منازل} (بين $100$ و $999$)، ويطبع مجموع منازله الثلاث، وحاصل ضربها، والعدد الناتج عن حذف منزلته الوسطى (منزلة العشرات).
+\ifdetailed
+\begin{boxExample}
+إذا أُدخل العدد $649$، فإنّ مجموع المنازل هو $19$، وحاصل ضربها $216$، والعدد بعد حذف العشرات هو $69$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int num = int.Parse(Console.ReadLine());
+int hundreds = num / 100;
+int tens = (num / 10) % 10;
+int units = num % 10;
+
+int sum = hundreds + tens + units;
+int product = hundreds * tens * units;
+int withoutMiddle = hundreds * 10 + units;
+
+Console.WriteLine("Sum = " + sum);
+Console.WriteLine("Product = " + product);
+Console.WriteLine("Without middle digit = " + withoutMiddle);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل عددًا صحيحًا موجبًا مكوّنًا من \textbf{أربع منازل} (مثلاً $5829$)، ويكوّن منه عددين: الأوّل من منزلتيه الخارجيتين (الآلاف والآحاد: $59$)، والثاني من منزلتيه الداخليتين (المئات والعشرات: $82$)، ثمّ يطبع العددين ومجموعهما. إذا كان العدد $5029$ فالقيمة الداخلية $2$، وتُطبع دون صفر بادئ.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int num = int.Parse(Console.ReadLine());
+int thousands = num / 1000;
+int units = num % 10;
+int outerNum = thousands * 10 + units;
+int innerNum = (num / 10) % 100;
+
+Console.WriteLine("Outer number = " + outerNum);
+Console.WriteLine("Inner number = " + innerNum);
+Console.WriteLine("Sum = " + (outerNum + innerNum));
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يتكوّن رمز منتج في مخزن من \textbf{خمس منازل}: المنزلتان اليسريان رقم القسم، والمنزلة الوسطى رقم الرفّ، والمنزلتان اليمنيان رقم الصنف. مثلًا الرمز $48217$ يعني: القسم $48$، الرفّ $2$، الصنف $17$. رقم القسم من $10$ إلى $99$، ورقم الرفّ من $0$ إلى $9$، ورقم الصنف من $0$ إلى $99$. اطبع كلّ جزء كعدد صحيح، فمثلًا أجزاء $48007$ هي $48$ و$0$ و$7$.
+\begin{enumerate}
+    \item اكتب برنامجًا يستقبل رمزًا سليمًا ويطبع أجزاءه الثلاثة.
+    \item اكتب برنامجًا يستقبل الأجزاء الثلاثة، ويبني الرمز ويطبعه.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+// Part 1: splitting the code
+int code = int.Parse(Console.ReadLine());
+int department = code / 1000;
+int shelf = code / 100 % 10;
+int item = code % 100;
+Console.WriteLine(department + " | " + shelf + " | " + item);
+\end{minted}
+\end{english}
+\begin{english}
+\begin{minted}{csharp}
+// Part 2: building the code
+int dep = int.Parse(Console.ReadLine());
+int sh = int.Parse(Console.ReadLine());
+int it = int.Parse(Console.ReadLine());
+int fullCode = dep * 1000 + sh * 100 + it;
+Console.WriteLine(fullCode);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تعرض ساعة رقمية الوقت كعدد صحيح واحد دون نقطتين: $1350$ تعني $13{:}50$، و $945$ تعني $9{:}45$. اكتب برنامجًا يستقبل وقتًا بهذه الصيغة، ساعته بين $0$ و$23$ ودقائقه بين $0$ و$59$، ويطبع كم دقيقة مضت منذ منتصف الليل. (مثلًا: للمُدخل $945$ يطبع $585$.)
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int clock = int.Parse(Console.ReadLine());
+int hours = clock / 100;
+int minutes = clock % 100;
+int total = hours * 60 + minutes;
+Console.WriteLine(total); // 945 -> 9 * 60 + 45 = 585
+\end{minted}
+\end{english}
+نقسم على $100$ لأنّ الدقائق تشغل \textbf{منزلتين} في العدد، ونضرب في $60$ لأنّ الساعة $60$ دقيقة. الخلط بين العددين خطأ منطقي شائع.
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الرابعة: مكتبة \textenglish{Math} والقرعة العشوائية \textenglish{Random}}
+
+\begin{chapterExs}[resume]
+
+\item اكتب برنامجًا يستقبل طولَي ضلعَي القائمة $a$ و$b$، وهما عددان موجبان، في مثلّث قائم الزاوية (\textenglish{double})، ويحسب طول الوتر $c = \sqrt{a^2 + b^2}$ باستخدام \textenglish{Math.Sqrt} و \textenglish{Math.Pow}، ثمّ يطبع طول الوتر ومحيط المثلّث ومساحته.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+double a = double.Parse(Console.ReadLine());
+double b = double.Parse(Console.ReadLine());
+double c = Math.Sqrt(Math.Pow(a, 2) + Math.Pow(b, 2));
+double perimeter = a + b + c;
+double area = (a * b) / 2.0;
+
+Console.WriteLine("Hypotenuse = " + c);
+Console.WriteLine("Perimeter = " + perimeter);
+Console.WriteLine("Area = " + area);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\bookjoinnext
+
+\item اكتب برنامجًا يستقبل إحداثيات نقطتين في المستوى: $x_1$ و $y_1$ للنقطة الأولى، ثمّ $x_2$ و $y_2$ للنقطة الثانية (جميعها من نمط \textenglish{double}). يحسب البرنامج ويطبع المسافة الهندسية بين النقطتين وفق القانون $d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$، ثمّ يطبع هذه المسافة مقرَّبةً إلى أقرب عدد صحيح باستخدام \textenglish{Math.Round}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+double x1 = double.Parse(Console.ReadLine());
+double y1 = double.Parse(Console.ReadLine());
+double x2 = double.Parse(Console.ReadLine());
+double y2 = double.Parse(Console.ReadLine());
+
+double dist = Math.Sqrt(Math.Pow(x2 - x1, 2) + Math.Pow(y2 - y1, 2));
+Console.WriteLine("Distance = " + dist);
+Console.WriteLine("Rounded distance = " + Math.Round(dist));
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\bookjoinnext
+
+\item \textbf{لعبة رمي حجرَي النرد والتخمين السريع:}
+\begin{enumerate}
+    \item اكتب برنامجًا يحاكي رمي حجرَي نرد متوازنين (كلّ حجر يولّد عددًا عشوائيًّا بين $1$ و $6$) باستخدام الفئة \textenglish{Random}، ويطبع نتيجة كلّ حجر، ومجموعهما، والعدد الأكبر بينهما.
+    \item في نفس البرنامج، يختار الحاسوب عددًا سرّيًّا عشوائيًّا بين $1$ و $20$، ثمّ يستقبل تخمين اللاعب من المجال نفسه (\textenglish{int})، ويكشف العدد السرّي ويطبع بُعد اللاعب عن الإجابة الصحيحة $|\text{secret} - \text{guess}|$، ونقاط الدقّة وفق المعادلة $\max(0, 100 - 10 \cdot |\text{secret} - \text{guess}|)$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+Random rnd = new Random();
+int die1 = rnd.Next(1, 7);
+int die2 = rnd.Next(1, 7);
+Console.WriteLine("Die 1 = " + die1 + ", Die 2 = " + die2);
+Console.WriteLine("Sum = " + (die1 + die2) + ", Max = " + Math.Max(die1, die2));
+
+int secret = rnd.Next(1, 21);
+int guess = int.Parse(Console.ReadLine());
+int diff = Math.Abs(secret - guess);
+int points = Math.Max(0, 100 - 10 * diff);
+Console.WriteLine("Secret = " + secret + ", Distance = " + diff);
+Console.WriteLine("Accuracy points = " + points);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply02}
+% =============================================================================
+
+\begin{chapterExs}[resume]
+
+\item ساعة رقمية بنظام $24$ ساعة تعرض الوقت الحالي بالساعة $h$ ($0 \le h \le 23$) والدقيقة $m$ ($0 \le m \le 59$). اكتب برنامجًا يستقبل $h$ و $m$، ثمّ يستقبل عددًا صحيحًا موجبًا $d$ يمثّل مدّة رحلة جوية بالدقائق (قد تتجاوز منتصف الليل أو يومًا كاملاً)، ويطبع ساعة الوصول ودقيقة الوصول على الساعة الرقمية \textbf{دون استخدام جمل شرطية}. افترض أنّ الانطلاق والوصول في التوقيت نفسه، ولا حاجة إلى طباعة صفر على يسار الدقيقة إذا كانت أصغر من $10$.
+\ifdetailed
+\begin{boxExample}
+إذا انطلقت الطائرة في الساعة $22$ والدقيقة $40$ ($h = 22, m = 40$)، وكانت مدّة الرحلة $d = 155$ دقيقة، فإنّ وقت الوصول هو الساعة $1$ والدقيقة $15$ من اليوم التالي (\textenglish{1:15}).
+\end{boxExample}
+\begin{boxHint}
+إذا أضفتَ إلى مدّة الرحلة يومًا كاملًا، فهل تتغيّر ساعة الوصول؟ حدّد عدد الدقائق في اليوم، ثمّ جرّب رحلة تبدأ عند $23{:}59$ وتستغرق دقيقة واحدة.
+\end{boxHint}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int h = int.Parse(Console.ReadLine());
+int m = int.Parse(Console.ReadLine());
+int d = int.Parse(Console.ReadLine());
+
+int tripMinutes = d % (24 * 60);
+int totalMinutes = h * 60 + m + tripMinutes;
+int arrivalHour = (totalMinutes / 60) % 24;
+int arrivalMinute = totalMinutes % 60;
+
+Console.WriteLine(arrivalHour + ":" + arrivalMinute);
+\end{minted}
+\end{english}
+كلّ $1440$ دقيقة تعيد الساعة إلى الموضع نفسه، فنحتفظ بباقي قسمة المدّة على $1440$. عند الانطلاق في $23{:}59$ واستغراق دقيقة، يصبح المجموع $1440$، فتعود الساعة والدقيقة إلى الصفر.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يريد $n$ طلاب عبور بحيرة على متن قوارب يتّسع كلّ قارب منها لـ $k$ طلاب على الأكثر ($n$ و $k$ عددان صحيحان، $k > 0$ و $n \ge 0$). اكتب برنامجًا يستقبل $n$ و $k$ ويطبع \textbf{أقلّ عدد من القوارب} يكفي لنقل جميع الطلاب (حتّى لو لم يمتلئ القارب الأخير بالكامل)، \textbf{دون استخدام جمل شرطية}.
+\ifdetailed
+\begin{boxExample}
+عند $n = 24$ و $k = 6$ نحتاج $4$ قوارب، وعند $n = 25$ و $k = 6$ نحتاج $5$ قوارب.
+\end{boxExample}
+\begin{boxHint}
+قارن $24$ و$25$ و$29$ طالبًا عندما تكون السعة $6$. ما أصغر عدد ثابت تستطيع إضافته إلى الأعداد الثلاثة قبل القسمة الصحيحة لتحصل على $4$ و$5$ و$5$ قوارب بالترتيب؟ عمّم الفكرة لسعة $k$.
+\end{boxHint}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int k = int.Parse(Console.ReadLine());
+int boats = (n + (k - 1)) / k;
+Console.WriteLine("Required boats = " + boats);
+\end{minted}
+\end{english}
+إذا كان الباقي صفرًا، فإضافة $k-1$ تبقيه أصغر من $k$، فلا يزداد خارج القسمة. أمّا إذا كان الباقي من $1$ إلى $k-1$، فبعد الإضافة يصبح ما نوزّعه فوق المجموعات الكاملة بين $k$ و$2k-2$، فيزيد عدد القوارب بواحد فقط. وعند $n=0$ نحصل على صفر من القوارب.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل عددًا صحيحًا موجبًا مكوّنًا من ثلاث منازل $n$ (مثلاً $479$)، ويطبع:
+\begin{enumerate}
+    \item العدد الناتج عن إزاحة منازله دائريًّا خطوة واحدة إلى \textbf{اليمين} (تنتقل الآحاد إلى المئات: $947$).
+    \item العدد الناتج عن إزاحة منازله دائريًّا خطوة واحدة إلى \textbf{اليسار} (تنتقل المئات إلى الآحاد: $794$).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int rightShift = (n % 10) * 100 + (n / 10);
+int leftShift = (n % 100) * 10 + (n / 100);
+
+Console.WriteLine("Right circular shift = " + rightShift);
+Console.WriteLine("Left circular shift = " + leftShift);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يولّد عشوائيًّا عددًا صحيحًا مكوّنًا من ثلاث منازل باستخدام \textenglish{Random}، ويطبعه على الشاشة، ثمّ يجد ويطبع \textbf{أكبر منزلة} و\textbf{أصغر منزلة} فيه باستخدام عمليّتَي \textenglish{Math.Max} و \textenglish{Math.Min}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+Random rnd = new Random();
+int num = rnd.Next(100, 1000);
+
+int h = num / 100;
+int t = (num / 10) % 10;
+int u = num % 10;
+
+int maxDigit = Math.Max(h, Math.Max(t, u));
+int minDigit = Math.Min(h, Math.Min(t, u));
+
+Console.WriteLine("Generated number = " + num);
+Console.WriteLine("Max digit = " + maxDigit);
+Console.WriteLine("Min digit = " + minDigit);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} أمامك مقطع البرنامج التالي الذي يستقبل عددًا صحيحًا موجبًا $n$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int root = (int)Math.Sqrt(n);
+int square = (int)Math.Pow(root, 2);
+int rem = n - square;
+Console.WriteLine(root + " , " + rem);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item تتبّع المقطع واكتب مُخرجه بالنسبة لـ $n = 30$ وبالنسبة لـ $n = 49$.
+    \item ما الصفة الرياضية المشتركة بين جميع الأعداد الموجبة $n$ التي يطبع البرنامج بالنسبة لها القيمة $0$ في المتغير \textenglish{rem}؟
+    \item أوجد عددًا موجبًا $n > 20$ يطبع البرنامج بالنسبة له القيمة $8$ في المتغير \textenglish{rem}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item عند $n = 30$: يكون $\sqrt{30} \approx 5.48$ فيصبح $\text{root} = 5$، و $\text{square} = 25$، و $\text{rem} = 30 - 25 = 5$؛ يطبع \textenglish{5 , 5}. عند $n = 49$: يكون $\text{root} = 7$، و $\text{square} = 49$، و $\text{rem} = 0$؛ يطبع \textenglish{7 , 0}.
+    \item يكون $\text{rem} = 0$ إذا وفقط إذا كان $n$ \textbf{مربّعًا كاملاً} لعدد صحيح (مثل $1, 4, 9, 16, 25, 36, 49, \dots$).
+    \item نحتاج عددًا أكبر بـ $8$ من أكبر مربّع كامل أصغر منه أو يساويه (بشرط أن يظلّ أصغر من المربّع الكامل التالي له!)؛ مثلاً نأخذ المربّع الكامل $25 = 5^2$ ونضيف $8$ فنحصل على $n = 33$ (لأنّ $33 < 36$، فيكون $\text{root} = 5$ و $\text{rem} = 33 - 25 = 8$).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\bookjoinnext
+
+\item \bagrutTag{بمستوى البجروت} اكتب برنامجًا يستقبل عددين صحيحين موجبين $a$ و $b$، كلّ واحد منهما مكوّن من \textbf{ثلاث منازل}:
+\begin{enumerate}
+    \item يكوّن البرنامج ويطبع عددًا من ستّ منازل ينتج عن إلصاق العدد $a$ عن يسار العدد $b$ (مثلاً: لـ $a = 315$ و $b = 482$ يطبع $315482$).
+    \item يبدّل البرنامج منزلتَي الآحاد بين العددين $a$ و $b$ (بحيث يأخذ $a$ آحاد $b$، ويأخذ $b$ آحاد $a$؛ ففي المثال يصبحان $312$ و $485$)، ثمّ يطبع العددين الجديدين ومجموعهما. توقّع قبل التشغيل هل يتغيّر مجموع العددين، وعلّل.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int a = int.Parse(Console.ReadLine());
+int b = int.Parse(Console.ReadLine());
+
+int joined = a * 1000 + b;
+Console.WriteLine("Joined 6-digit number = " + joined);
+
+int unitsA = a % 10;
+int unitsB = b % 10;
+int newA = (a / 10) * 10 + unitsB;
+int newB = (b / 10) * 10 + unitsA;
+
+Console.WriteLine("New a = " + newA + ", New b = " + newB);
+Console.WriteLine("New sum = " + (newA + newB));
+\end{minted}
+\end{english}
+يبقى المجموع $797$ في المثال. وبصورة عامّة تبقى العشرات والمئات كما هي، ويُضاف الرقمان نفسُهما في الآحاد بترتيب معكوس، فيبقى المجموع ثابتًا.
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

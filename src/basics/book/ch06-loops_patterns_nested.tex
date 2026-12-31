@@ -1,0 +1,2825 @@
+\ifdefined\isbookmaster\else
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+\begin{document}
+\setcounter{chapter}{5}
+\fi
+
+\chapter{قوالب الحلقات المتقدّمة والحلقات المتداخلة}\label{book:unit06}
+
+\begin{chapterGoals}
+\begin{itemize}[nosep]
+    \item تفكيك أيّ عدد صحيح إلى خاناته من اليمين إلى اليسار باستخدام العاملَين $\%$ و $/$، ومعالجة حالتَي الصفر والأعداد السالبة بدقّة.
+    \item عكس العدد وإعادة بنائه انتقائيًّا (بحذف خانات أو إضافتها مع الحفاظ على الترتيب الأصلي) والاحتفاظ بنسخة من العدد قبل تفكيكه.
+    \item مسح قواسم العدد وحساب مجموعها، وفحص الأعداد المثالية والأعداد الأوّلية بكفاءة داخل عمليات بوليانية مساعدة.
+    \item مقارنة القيم المتجاورة في سلسلة مُدخلات (\textenglish{prev} و \textenglish{curr}) وحساب طول أطول سلسلة متتالية (\textenglish{currLen} و \textenglish{maxLen}).
+    \item بناء الحلقات المتداخلة (\textenglish{for} داخل \textenglish{for}، أو \textenglish{while} داخل \textenglish{for}، أو استدعاء عملية تحوي حلقة داخل حلقة خارجية) وتحديد مواضع تهيئة المتغيرات بدقّة.
+\end{itemize}
+\end{chapterGoals}
+\recallPrompt{للعدد $503$، احسب \textenglish{503 \% 10} و\textenglish{503 / 10}. أعد الحسابين على ناتج القسمة الصحيحة. أين ظهر الصفر؟}
+
+% =============================================================================
+\section{تفكيك العدد إلى خاناته وبناؤه}
+% =============================================================================
+
+\begin{gameHook}[أنبوب الكرات المرقّمة وخزنة الشيفرة]
+شيفرة الخزنة $5042$. تخيّل خاناتها كرات في أنبوب لا يفتح إلّا من اليمين. أيّ كرة تسقط أوّلًا؟ كيف تقرأ رقمها دون إسقاطها؟
+\begin{itemize}[nosep]
+    \item \textbf{اقرأ.} الباقي \textenglish{5042 \% 10} هو $2$، والعدد ما زال $5042$.
+    \item \textbf{أسقط.} بعد \textenglish{n = n / 10;} يبقى $504$، فتصبح $4$ في الآحاد. كرّر الخطوتين. متى تصل إلى الكرة التي تحمل صفرًا؟
+    \item \textbf{أعِد البناء.} ابدأ بأنبوب فارغ قيمته صفر. أضف كلّ خانة $d$ من اليمين بالأمر \textenglish{rev = rev * 10 + d;} فتحصل بالتتابع على $2 \rightarrow 24 \rightarrow 240 \rightarrow 2405$.
+\end{itemize}
+عندما يفرغ الأنبوب يصبح $n$ صفرًا. إذا احتجت إلى الشيفرة الأصلية لاحقًا فاحفظها قبل البدء بالأمر \textenglish{int copy = n;}.
+\end{gameHook}
+
+\filbreak
+\subsection{قالب تفكيك الخانات بحلقة \textenglish{while} ومعالجة حالة الصفر}
+في الفصل الثاني استخرجنا خانات عدد معروف الطول مسبقًا (مكوّن من $3$ منازل مثلاً) بتعابير حسابية ثابتة. أمّا عندما نتلقى عددًا صحيحًا موجبًا $n$ \textbf{غير معروف عدد المنازل مسبقًا}، فإنّنا نفكّكه داخل حلقة \textenglish{while (n > 0)}: في كلّ دورة نلتقط خانة الآحاد الحالية بـ \textenglish{int d = n \% 10;}، نعالجها، ثمّ نحذفها بـ \textenglish{n = n / 10;} (أو باختصار \textenglish{n /= 10;}).
+
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    box/.style={draw=bookaccent, very thick, rounded corners=3.5pt, fill=booklight, minimum width=1.65cm, minimum height=0.8cm, font=\ttfamily\bfseries\normalsize, text=bookaccent!90!black},
+    endbox/.style={draw=red!70!black, very thick, rounded corners=3.5pt, fill=red!5!white, minimum width=1.35cm, minimum height=0.8cm, font=\ttfamily\bfseries\normalsize, text=red!75!black},
+    arr/.style={-{Stealth[length=2.3mm]}, thick, color=bookslate}
+]
+    \node[box] (n0) at (0, 0) {5042};
+    \node[box] (n1) at (3.0, 0) {504};
+    \node[box] (n2) at (6.0, 0) {50};
+    \node[box] (n3) at (9.0, 0) {5};
+    \node[endbox] (n4) at (11.8, 0) {0};
+
+    \draw[arr] (n0) -- node[above, font=\ttfamily\footnotesize\bfseries, text=bookteal!85!black]{d = 2} node[below, font=\ttfamily\scriptsize, text=bookslate]{/ 10} (n1);
+    \draw[arr] (n1) -- node[above, font=\ttfamily\footnotesize\bfseries, text=bookteal!85!black]{d = 4} node[below, font=\ttfamily\scriptsize, text=bookslate]{/ 10} (n2);
+    \draw[arr] (n2) -- node[above, font=\ttfamily\footnotesize\bfseries, text=bookteal!85!black]{d = 0} node[below, font=\ttfamily\scriptsize, text=bookslate]{/ 10} (n3);
+    \draw[arr] (n3) -- node[above, font=\ttfamily\footnotesize\bfseries, text=bookteal!85!black]{d = 5} node[below, font=\ttfamily\scriptsize, text=bookslate]{/ 10} (n4);
+\end{tikzpicture}
+\end{english}
+\end{center}
+
+\filbreak
+
+\begin{ideaCard}[تفكيك عدد صحيح غير سالب ومسح خاناته]
+\begin{english}
+\begin{minted}{csharp}
+// Assuming n > 0 (handle n == 0 separately before loop if needed)
+while (n > 0)
+{
+    int d = n % 10;   // 1. Extract current rightmost digit (0..9)
+    // 2. Process digit d here (count, sum, max/min, boolean check...)
+    n = n / 10;       // 3. Drop rightmost digit to advance to the next
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+
+\begin{boxWarning}[— ثلاث حالات حدّية لا تغفل عنها عند تفكيك الأعداد]
+\begin{enumerate}[nosep]
+    \item \textbf{حالة الصفر ($n = 0$):} العدد $0$ يتكوّن من خانة واحدة هي $0$، لكنّ الشرط \textenglish{n > 0} يكون \textenglish{false} منذ البداية فلا تدور الحلقة ولا مرّة! إذا كان السؤال يضمن أنّ $n$ موجب فلا نحتاج إلى فحص الصفر. أمّا إذا سُمح بالصفر وكان إغفال خانته يغيّر النتيجة (كعدّ الخانات، أو إيجاد أصغر خانة، أو البحث عن وجود خانة $d$ قد تكون $0$)، فافحص \textenglish{if (n == 0)} في بداية العملية قبل الحلقة.
+    \item \textbf{الأعداد السالبة ($n < 0$):} في لغة \textenglish{C\#} يعطي التعبير \textenglish{-47 \% 10} القيمة $-7$، كما أنّ الشرط \textenglish{n > 0} يفشل مباشرةً. لعدد قد يكون سالبًا استخدم \textenglish{while (n != 0)} وخذ \textenglish{Math.Abs(n \% 10)} ثمّ اقسم $n$ على $10$. نأخذ القيمة المطلقة للباقي وحده لأنّ القيمة المطلقة لأصغر عدد من نمط \textenglish{int} لا تتّسع في النمط نفسه.
+    \item \textbf{تصفير المتغير $n$ في نهاية الحلقة:} تخرج الحلقة دائمًا وقيمة $n$ قد أصبحت $0$. إذا احتجت إلى قيمة العدد الأصلي بعد انتهاء الحلقة، احفظها مسبقًا في متغير مثل \textenglish{int copy = n;}.
+\end{enumerate}
+\end{boxWarning}
+
+\filbreak
+
+لنطبّق هذا القالب في عملية خارجية باسم \textenglish{MinDigit} تتلقى عددًا صحيحًا غير سالب $n$ ($n \ge 0$) وتعيد \textbf{أصغر خانة} تظهر فيه (مثلاً $\text{MinDigit}(5839) \rightarrow 3$، و $\text{MinDigit}(407) \rightarrow 0$، و $\text{MinDigit}(0) \rightarrow 0$):
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int MinDigit(int n)
+{
+    if (n == 0)
+    {
+        return 0;
+    }
+    int minD = 9; // Largest possible single digit
+    while (n > 0)
+    {
+        int d = n % 10;
+        if (d < minD)
+        {
+            minD = d;
+        }
+        n = n / 10;
+    }
+    return minD;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+\subsection{عكس العدد وإعادة بنائه انتقائيًّا}
+عندما نستخرج الخانات من اليمين إلى اليسار ونريد تركيب عدد جديد منها، نميّز بين هدفين مختلفين تمامًا:
+\begin{enumerate}[nosep]
+    \item \textbf{التركيب بترتيب معكوس:} في كلّ مرّة نضيف خانةً $d$ إلى يمين العدد المتراكم بعد إزاحته منزلةً إلى اليسار بالضرب في $10$: \textenglish{rev = rev * 10 + d;}. لاحظ أنّ الأصفار الواقعة في يمين العدد الأصلي تصبح أصفارًا بادئةً في اليسار فتختفي عدديًّا (مثلاً عند عكس $1200$ نحصل على $21$).
+    \item \textbf{التركيب الانتقائي مع الحفاظ على الترتيب الأصلي:} إذا أردنا حذف خانات معيّنة أو تعديلها \textbf{دون عكس ترتيب الخانات المتبقية}، نحتفظ بمتغير يمثّل وزن المنزلة العشرية الحالية \textenglish{int place = 1;} ($1$ للآحاد، ثمّ $10$ للعشرات، ثمّ $100$ للمئات...). كلّما قرّرنا الإبقاء على الخانة $d$، نضعها في منزلتها بـ \textenglish{res = res + d * place;} ثمّ نضرب وزن المنزلة في $10$ بـ \textenglish{place = place * 10;}.
+\end{enumerate}
+\filbreak
+\textbf{توقّع ثمّ تتبّع.} نريد الاحتفاظ بالخانات الفردية في $85231$ بالترتيب الأصلي. بعد الخانتين $1$ و$3$ أصبحت النتيجة $31$. ماذا نفعل بوزن المنزلة عندما نتخطّى $2$؟ غطِّ الأسطر الثلاثة الأخيرة في الجدول، وأكملها قبل المقارنة.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{|G{1.4cm}|G{1.9cm}I C{1.5cm}|C{2.4cm}|C{2.3cm}J O{2.7cm}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{المعطى في بداية الدورة}} & \multicolumn{3}{cJ}{\stepHead{تفكيك الخانة وفحصها}} & \outHead{النتيجة المتراكمة} \\
+\hline
+\inHead{الدورة} & \inHead{$n$ قبل الدورة} & \stepHead{$d = n \% 10$} & \stepHead{هل $d$ فردية؟} & \stepHead{$\text{place}$} & \outHead{$\text{res}$ المتراكم} \\
+\hline
+قبل الحلقة & $85231$ & — & — & $1$ & $0$ \\ \hline
+$1$ & $85231$ & $1$ & \resTrue & $1 \rightarrow 10$ & $0 + 1 \times 1 = \mathbf{1}$ \\ \hline
+$2$ & $8523$ & $3$ & \resTrue & $10 \rightarrow 100$ & $1 + 3 \times 10 = \mathbf{31}$ \\ \hline
+$3$ & $852$ & $2$ & \resFalse & $100$ (ثابت) & $31$ \\ \hline
+$4$ & $85$ & $5$ & \resTrue & $100 \rightarrow 1000$ & $31 + 5 \times 100 = \mathbf{531}$ \\ \hline
+$5$ & $8$ & $8$ & \resFalse & $1000$ (ثابت) & \resVal{$531$} \\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{تحقّق:} لو غيّرنا الوزن عند تخطّي $2$ لحصلنا على $5031$. لماذا ظهر صفرٌ مع أنّنا لم نقرأ خانةً قيمتها صفر؟
+\filbreak
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int KeepOddDigits(int n)
+{
+    int res = 0;
+    int place = 1;
+    while (n > 0)
+    {
+        int d = n % 10;
+        if (d % 2 != 0)
+        {
+            res = res + d * place;
+            place = place * 10;
+        }
+        n = n / 10;
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+نفترض في مسائل بناء الأعداد أنّ الناتج ووزن المنزلة وجميع النتائج الوسيطة تتّسع في أنماطها. مثلًا، يكفي حصر العدد الأصلي في ثماني خانات عند إلصاق خانة واحدة يساره وإعادة الناتج من نمط \textenglish{int}.
+
+\begin{ideaCard}[الفرق الجوهري بين معادلتَي بناء العدد]
+\begin{english}
+\begin{minted}{csharp}
+// A) Reversing digit order (e.g., 5042 -> 2405):
+rev = rev * 10 + d;
+
+// B) Keeping original left-to-right order (using int place = 1):
+res = res + d * place;
+place = place * 10; // Multiply ONLY when a digit is actually appended!
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+\subsection{مقارنة الخانات المتجاورة داخل العدد الواحد}
+عندما نحتاج إلى فحص علاقة بين كلّ خانتين متجاورتين داخل عدد موجب $n$ (مثل فحص ما إذا كانت الخانات متساوية أو متناوبة أو مرتّبة)، نلتقط خانة الآحاد الأولى في متغير \textenglish{prevDigit} \textbf{قبل الحلقة} ونحذفها، ثمّ نمسح الخانات المتبقية في الحلقة ونقارن كلّ خانة جديدة \textenglish{currDigit} (وهي جارتها الواقعة على \textbf{يسارها} مباشرةً في العدد الأصلي!) مع \textenglish{prevDigit}، ونحدّث \textenglish{prevDigit = currDigit;} في نهاية كلّ دورة.
+
+\begin{boxAttention}[— انتبه لاتّجاه المسح عند فحص ترتيب الخانات]
+تذكّر أنّ التفكيك يسير \textbf{من اليمين إلى اليسار}! ففي العدد $1359$ نستخرج $9$ أوّلاً، ثمّ $5$، ثمّ $3$، ثمّ $1$. لذلك فإنّ كون الخانات «تصاعدية تمامًا من اليسار إلى اليمين» يعني أنّ كلّ خانة جديدة نلتقطها من اليسار يجب أن تكون \textbf{أصغر تمامًا} من الخانة التي التقطناها قبلها ($\text{currDigit} < \text{prevDigit}$).
+\end{boxAttention}
+
+\filbreak
+\subsection{إضافة خانة من اليمين أم من اليسار؟}
+\begin{gameHook}[الجلوس في آخر الصفّ أو في أوّله]
+وصل طالب متأخّر إلى صفّ مقاعد متلاصقة. الجلوس في \textbf{الطرف الأيمن} يتطلّب أن يتزحزح الجميع خطوة واحدة نحو اليسار. أمّا الجلوس في \textbf{الطرف الأيسر} فلا يزعج أحدًا، لكن على الطالب أن يعرف أوّلًا \textbf{كم شخصًا يجلس} ليعرف أين مكانه!
+\end{gameHook}
+\filbreak
+وكذلك عند إضافة خانة إلى عدد موجب:
+\begin{itemize}[nosep]
+    \item \textbf{من اليمين:} نضرب العدد في $10$ (الكلّ يتزحزح) ونجمع الخانة: \mbox{\textenglish{n * 10 + d}}. مثلًا $65$ مع الخانة $3$ يعطي $653$.
+    \item \textbf{من اليسار:} نضرب \textbf{الخانة الجديدة} في وزن منزلتها ونجمع العدد: \mbox{\textenglish{d * place + n}}. مثلًا \mbox{$3 \cdot 100 + 65 = 365$}. وزن المنزلة يتعلّق بعدد خانات $n$، فنحسبه بحلقة:
+\end{itemize}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Precondition: 1 <= n && n <= 99999999 and 1 <= d <= 9
+// Postcondition: returns the number obtained by writing d to the left of n
+public static int AddDigitLeft(int n, int d)
+{
+    int place = 1;
+    int copy = n;
+    while (copy > 0)
+    {
+        place = place * 10; // One more digit in n -> weight grows by 10
+        copy = copy / 10;
+    }
+    return d * place + n;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+
+\clearpage
+% =============================================================================
+\section{القواسم، الأعداد الأوّلية، والسلاسل المتجاورة}
+% =============================================================================
+
+\begin{gameHook}[توزيع الكنوز بالتساوي وسلسلة الانتصارات المتتالية في الألعاب]
+لنربط قالبَي هذا القسم بمشهدين مألوفين:
+\begin{itemize}[nosep]
+    \item \textbf{ترتيب العملات الذهبية في صفوف متساوية (القواسم والعدد الأوّلي):} تخيّل أنّك عثرت على $12$ عملة ذهبية وتريد رصّها في صفوف متساوية تمامًا دون أن تزيد عملة واحدة. يمكنك رصّها في صفّ واحد، أو صفّين ($6$ في كلّ صف)، أو $3$ صفوف، أو $4$، أو $6$، أو $12$ صفًّا — هذه الأعداد التي يقسم عليها $12$ بدون باقٍ (\textenglish{12 \% k == 0}) هي \textbf{قواسم} العدد $12$. أمّا لو عثرت على $13$ عملة، فلن تنجح أبدًا في تقسيمها بالتساوي إلّا في صفّ واحد أو $13$ صفًّا مفردًا؛ ولذلك يُسمّى $13$ \textbf{عددًا أوّليًّا} عصيًّا على التقسيم!
+    \item \textbf{سلسلة الانتصارات المتتالية:} في الألعاب التنافسية، تراقب اللعبة نتيجتك الحالية (\textenglish{curr}) مقارنةً بالجولة السابقة مباشرةً (\textenglish{prev})، وتحتفظ بعدّادَين: عدّاد السلسلة المتواصلة الحالية (\textenglish{currLen}) والرقم القياسي لأطول سلسلة حقّقتها (\textenglish{maxLen}). كلّما واصلت الفوز يرتفع \textenglish{currLen} ويُحدَّث \textenglish{maxLen} فورًا إذا تخطّاه؛ وحين تخسر جولةً واحدة ينكسر التسلسل فيعود \textenglish{currLen} إلى نقطة البداية، بينما يظلّ رقمك القياسي \textenglish{maxLen} محفوظًا!
+\end{itemize}
+\end{gameHook}
+
+\filbreak
+\subsection{قواسم العدد وفحص العدد الأوّلي}
+نقول إنّ العدد الصحيح الموجب $k$ هو \textbf{قاسم} للعدد الصحيح الموجب $n$ إذا كان $n$ يقبل القسمة على $k$ بدون باقٍ، أي إذا تحقّق الشرط \textenglish{n \% k == 0}. وعند مسح القواسم بحلقة \textenglish{for} نميّز بدقّة بين مجالين شائعين في الأسئلة:
+\begin{itemize}[nosep]
+    \item \textbf{جميع قواسم $n$ الموجبة (شاملاً $1$ و $n$ نفسه):} نمسح $k$ من $1$ حتى $n$.
+    \item \textbf{القواسم الفعلية الأصغر من $n$ (دون العدد $n$ نفسه):} يكفي مسح $k$ من $1$ حتى $n / 2$ فقط؛ لأنّه لا يوجد أيّ عدد صحيح يقع بين $n / 2$ و $n$ يمكن أن يقسم $n$ بدون باقٍ! فمثلاً أكبر قاسم للعدد $28$ (غير $28$ نفسه) هو $14 = 28 / 2$.
+\end{itemize}
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Prints all even divisors of n (1 <= k <= n)
+public static void PrintEvenDivisors(int n)
+{
+    for (int k = 2; k <= n; k += 2)
+    {
+        if (n % k == 0)
+        {
+            Console.Write(k + " ");
+        }
+    }
+    Console.WriteLine();
+}
+
+// Precondition: n >= 2. Returns the smallest divisor greater than 1.
+public static int SmallestDivisorAboveOne(int n)
+{
+    for (int k = 2; k <= n / 2; k++)
+    {
+        if (n % k == 0)
+        {
+            return k; // Early exit on first divisor found!
+        }
+    }
+    return n; // No divisor in 2..n/2 means n itself is prime
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+\textbf{العدد الأوّلي:} هو كلّ عدد صحيح \textbf{أكبر من $1$} ($n \ge 2$) لا يقبل القسمة بدون باقٍ إلّا على $1$ وعلى نفسه (مثل $2, 3, 5, 7, 11, 13$). لفحص ما إذا كان $n$ أوّليًّا داخل عملية بوليانية:
+\begin{enumerate}[nosep]
+    \item نفحص أوّلاً الحالة الحدّية: كلّ عدد $n < 2$ (بما في ذلك $1$ و $0$ والأعداد السالبة) \textbf{ليس أوّليًّا}، فنعيد \textenglish{false} فورًا. لاحظ أنّ العدد $2$ هو العدد الأوّلي الزوجي الوحيد!
+    \item نبحث عن قاسم $k$ يبدأ من $2$: إذا وجدنا قاسمًا واحدًا يحقّق \textenglish{n \% k == 0}، فليس هناك حاجة لإكمال الفحص — نعيد \textenglish{false} فورًا.
+    \item \textbf{أين نتوقّف؟} لو كان $n = a \cdot b$ حيث $2 \le a \le b$، لكان $a^2 \le n$. لذلك يكفي فحص القواسم من $2$ حتّى $\sqrt{n}$ \textbf{شاملًا} الجذر. نكتب \textenglish{k <= n / k}، وهو يكافئ \textenglish{k * k <= n} للأعداد الصحيحة الموجبة ويتجنّب تجاوز مجال \textenglish{int} عند الضرب. إذا لم نجد قاسمًا في هذا المجال نعيد \textenglish{true}.
+\end{enumerate}
+\filbreak
+\begin{boxAttention}[— متى تغيّر علامة المساواة النتيجة؟]
+اختبر الشرط \textenglish{k < n / k} بدلًا من \textenglish{k <= n / k} للعدد $4$. يبدأ $k$ من $2$، فلا تُفحص القسمة على $2$، ونحكم خطأً بأنّ $4$ أوّلي. أعد الفحص بنفسك للعددين $3$ و$9$، وحدّد أوّل دورة يختلف فيها الشرطان إن وُجدت.
+\end{boxAttention}
+
+\filbreak
+\subsection{مقارنة القيم المتجاورة (\textenglish{prev} و \textenglish{curr})}
+كيف نقارن كلّ عدد يُدخله المستخدم بالعدد الذي أُدخل \textbf{قبله مباشرةً} دون تخزين السلسلة كلّها؟ المفتاح هو \textbf{القراءة التمهيدية قبل الحلقة}:
+\begin{enumerate}[nosep]
+    \item نستقبل العدد الأوّل وحده قبل الحلقة ونحفظه في \textenglish{prev} (إذ لا يوجد عدد يسبقه لمقارنته به).
+    \item ندير حلقةً بعدد القيم المتبقية ($N - 1$ دورات عند استقبال $N$ أعداد): في كلّ دورة نستقبل العدد الجديد في \textenglish{curr}، نقارن بين \textenglish{curr} و \textenglish{prev}، ثمّ \textbf{ننسخ \textenglish{prev = curr;} في آخر سطر داخل الحلقة} ليصبح عدد اليوم هو «السابق» في الدورة القادمة!
+\end{enumerate}
+
+\filbreak
+\begin{ideaCard}[مقارنة كلّ مُدخل بالمُدخل السابق له مباشرةً]
+مثال: استقبال درجات الحرارة لـ $30$ يومًا متتالية، وعدّ المرّات التي قفزت أو هبطت فيها الحرارة بمقدار $5$ درجات على الأقل بين يومين متتاليين ($29$ مقارنة متجاورة):
+\begin{english}
+\begin{minted}{csharp}
+int sharpChanges = 0;
+int prev = int.Parse(Console.ReadLine()); // Day 1 (priming read)
+
+for (int day = 2; day <= 30; day++)       // Remaining 29 days
+{
+    int curr = int.Parse(Console.ReadLine());
+    if (Math.Abs(curr - prev) >= 5)
+    {
+        sharpChanges++;
+    }
+    prev = curr; // Crucial: shift current into previous for next turn!
+}
+Console.WriteLine("Sharp changes = " + sharpChanges);
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+
+\begin{boxWarning}[— خطآن كلاسيكيان في مقارنة المتجاورين]
+\begin{itemize}[nosep]
+    \item \textbf{نسيان السطر \textenglish{prev = curr;} في نهاية الحلقة:} يجعل البرنامج يقارن جميع المُدخلات بالمُدخل \textbf{الأوّل} فقط بدلاً من جيرانها المباشرين!
+    \item \textbf{تشغيل الحلقة $N$ مرّات بدلاً من $N - 1$ بعد القراءة التمهيدية:} يجعل البرنامج ينتظر إدخال عدد إضافي رقم $N + 1$ غير موجود. (وإذا احتجنا إلى المقارنة مع العددَين السابقَين معًا، نقرأ عددَين تمهيديَّين \textenglish{prev2} و \textenglish{prev1} قبل الحلقة، ونديرها $N - 2$ مرّات مع التحديث بالترتيب: \textenglish{prev2 = prev1;} ثمّ \textenglish{prev1 = curr;}).
+\end{itemize}
+\end{boxWarning}
+
+\filbreak
+\subsection{أطول سلسلة متتالية (\textenglish{currLen} و \textenglish{maxLen})}
+لحساب طول \textbf{أطول سلسلة متواصلة} تحقّق شرطًا معيّنًا، نستخدم عدّادَين معًا: \textenglish{currLen} لطول السلسلة الجارية حاليًّا، و \textenglish{maxLen} لحفظ أقصى طول وصلت إليه أيّ سلسلة منذ البداية. ونميّز بين صورتين:
+\begin{itemize}[nosep]
+    \item \textbf{سلسلة تحقّق كلّ قيمة فيها صفةً بمفردها} (مثل أطول سلسلة أيام متتالية بلا أمطار $\text{rain} == 0$): نبدأ بـ $\text{currLen} = 0$ و $\text{maxLen} = 0$ (لأنّه قد لا يتحقّق الشرط في أيّ يوم فيكون الجواب $0$)، وعند انكسار الشرط نصفّر $\text{currLen} = 0$.
+    \item \textbf{سلسلة نتحقّق فيها من العلاقة بين كلّ قيمتين متجاورتين} (مثل أطول سلسلة متساوية أو تصاعدية في $N \ge 1$ أعداد): نقرأ العدد الأوّل في \textenglish{prev} ونبدأ بـ $\text{currLen} = 1$ و $\text{maxLen} = 1$ (لأنّ العدد المفرد يشكّل سلسلةً طولها $1$)، وعند انكسار العلاقة نعيد $\text{currLen} = 1$ ليبدأ عدّ سلسلة جديدة من العدد الحالي نفسه!
+\end{itemize}
+\filbreak
+\textbf{لماذا نبدأ مرّةً من صفر ومرّةً من واحد؟} تأمّل القراءات $3$ ثمّ $2$ ثمّ $1$. لا يوجد يوم جافّ، فأطول سلسلة جفاف طولها $0$. أمّا أطول سلسلة متصاعدة تمامًا فطولها $1$. غيّر القراءة الأخيرة وحدها حتّى يصبح طول السلسلة المتصاعدة $2$، وعلّل اختيارك.
+
+\filbreak
+\begin{ideaCard}[حساب طول أطول سلسلة متتالية والتحديث الفوري للرقم القياسي]
+مثال: استقبال كمّية المطر في $30$ يومًا وطباعة أطول سلسلة أيام جافّة متتالية ($\text{rain} == 0$):
+\begin{english}
+\begin{minted}{csharp}
+int currLen = 0;
+int maxLen = 0;
+for (int day = 1; day <= 30; day++)
+{
+    int rain = int.Parse(Console.ReadLine());
+    if (rain == 0)
+    {
+        currLen++;
+        if (currLen > maxLen) // Update maxLen IMMEDIATELY on every rise!
+        {
+            maxLen = currLen;
+        }
+    }
+    else
+    {
+        currLen = 0;          // Streak broken: reset current streak only
+    }
+}
+Console.WriteLine("Longest dry streak = " + maxLen);
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+
+\begin{boxAttention}[— لماذا نحدّث \textenglish{maxLen} فور زيادة \textenglish{currLen} وليس داخل \textenglish{else} فقط؟]
+لو وضعنا تحديث \textenglish{maxLen} داخل فرع \textenglish{else} فقط (أي لحظة انكسار السلسلة)، فإنّ أطول سلسلة إذا جاءت \textbf{في آخر المُدخلات} واستمرّت حتى انتهاء الحلقة لن تدخل فرع \textenglish{else} أبدًا، فيضيع طولها الحقيقي! أمّا التحديث الفوري عقب \textenglish{currLen++} فيضمن رصد الرقم القياسي دائمًا حتى لو انتهى الإدخال في قمّة السلسلة.
+\end{boxAttention}
+
+\clearpage
+% =============================================================================
+\section{الحلقات المتداخلة}
+% =============================================================================
+
+\begin{gameHook}[عقربا الساعة، مقاعد المدرّج، وصناديق المفاجآت في الألعاب]
+تظهر \textbf{الحلقات المتداخلة} (حلقة داخل جسم حلقة أخرى) في حياتنا وألعابنا كلّما تكرّرت عمليةٌ كاملةٌ في كلّ خطوة من خطوات عملية أوسع:
+\begin{itemize}[nosep]
+    \item \textbf{عقربا الساعة:} مقابل خطوة واحدة يتحرّكها عقرب الساعات (الحلقة الخارجية)، ينفّذ عقرب الدقائق دورةً كاملةً من $0$ إلى $59$ (الحلقة الداخلية)، ثمّ يعود للصفر ليبدأ دورةً كاملةً جديدةً مع الساعة التالية!
+    \item \textbf{مقاعد المدرّج:} يمرّ المنظّم على الصفوف $i = 1, 2, \dots, R$ (حلقة خارجية)، وفي كلّ صفّ يمسح المقاعد $j = 1, 2, \dots, C$ مقعدًا تلو مقعد في نفس السطر، وحين ينتهي الصفّ ينتقل إلى سطر جديد للصفّ التالي.
+    \item \textbf{حدث صناديق المفاجآت للاعبين:} يتناوب $5$ لاعبين معروفو العدد (حلقة \textenglish{for} خارجية)، لكن في دور كلّ لاعب لا نعرف مسبقًا كم صندوقًا سيشتري، فتدور له حلقة \textenglish{while} داخلية خاصّة به حتى ينفد ذهبه أو يختار التوقف!
+\end{itemize}
+\end{gameHook}
+
+\filbreak
+\subsection{آلية عمل الحلقات المتداخلة وقاعدة موضع المتغيرات}
+في الحلقات المتداخلة، \textbf{في كلّ دورة واحدة} من دورات الحلقة الخارجية، تبدأ الحلقة الداخلية من تهيئتها الأولى وتنفّذ \textbf{جميع دوراتها حتى يصبح شرطها \textenglish{false}}، ثمّ تستكمل الحلقة الخارجية بقيّة أوامرها وتنتقل إلى دورتها التالية لتُعيد تشغيل الحلقة الداخلية من الصفر مرّةً أخرى.
+\begin{itemize}[nosep]
+    \item إذا دارت الحلقة الخارجية $R$ مرّات، وفي كلّ مرّة دارت الحلقة الداخلية عددًا ثابتًا $C$ من المرّات، فإنّ جسم الحلقة الداخلية يُنفَّذ $R \times C$ مرّات.
+    \item إذا كان حدّ الحلقة الداخلية مرتبطًا بمؤشر الخارجية (مثلاً $i$ من $1$ إلى $n$، و $j$ من $1$ إلى $i$)، فإنّ جسم الداخلية يُنفَّذ $1 + 2 + \dots + n = \frac{n(n+1)}{2}$ مرّات.
+\end{itemize}
+
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    outerbox/.style={draw=bookaccent, very thick, rounded corners=5pt, fill=booklight, inner sep=8pt},
+    innerbox/.style={draw=bookteal, very thick, rounded corners=4pt, fill=teal!5!white, minimum width=8.2cm, minimum height=0.85cm, font=\sffamily\small\bfseries, text=bookteal!85!black},
+    stepbox/.style={draw=bookslate!70, thick, rounded corners=3pt, fill=white, minimum width=8.2cm, minimum height=0.68cm, font=\sffamily\footnotesize}
+]
+    \node[stepbox, draw=bookgold!85!black, very thick, fill=yellow!7!white] (ginit) at (0, 2.75) {1. BEFORE outer loop: Initialize global totals / best-group trackers};
+    \node[stepbox] (linit) at (0, 1.55) {2. Inside outer, BEFORE inner: Reset per-group sum / count / flag};
+    \node[innerbox] (inner) at (0, 0.55) {3. INNER LOOP: Process items of the current group / row};
+    \node[stepbox] (lafter) at (0, -0.45) {4. Inside outer, AFTER inner: Print group result \& update global stats};
+    \node[stepbox, draw=bookgold!85!black, very thick, fill=yellow!7!white] (gafter) at (0, -1.65) {5. AFTER outer loop: Print overall summary across all groups};
+
+    \begin{scope}[on background layer]
+        \node[outerbox, fit=(linit)(inner)(lafter), label={[font=\sffamily\footnotesize\bfseries, text=bookaccent]above:OUTER LOOP (repeats once per group / row)}] {};
+    \end{scope}
+\end{tikzpicture}
+\end{english}
+\end{center}
+
+\filbreak
+
+القرار الأهمّ عند كتابة حلقات متداخلة لمعالجة مجموعات من البيانات هو \textbf{تحديد الموضع الدقيق لكلّ متغير وأمر طباعة}:
+
+\tablekeep{14}
+{\renewcommand{\arraystretch}{1.35}
+\small
+\begin{longtable}{|g{0.27\textwidth}I o{0.34\textwidth}|o{0.29\textwidth}|}
+\hline
+\inHead{الموضع في الكود} & \outHead{ما الذي نضعه فيه؟} & \outHead{ماذا يحدث لو أخطأنا موضعه؟} \\
+\hline
+\endhead
+\textbf{قبل الحلقة الخارجية} & متغيرات الإحصاء الشامل لكلّ المجموعات (\textenglish{totalAll = 0}، \textenglish{bestGroup = 0}، \textenglish{maxGroupSum = int.MinValue}). & لو وضعناها داخل الخارجية ستُصفَّر مع كلّ مجموعة جديدة وتضيع المحصّلة العامّة! \\
+\hline
+\textbf{داخل الخارجية، قبل الداخلية مباشرةً} & متغيرات المجموعة الواحدة الحالية (\textenglish{groupSum = 0}، \textenglish{groupCount = 0})، والقراءة التمهيدية لحلقة \textenglish{while} الداخلية. & لو عرّفنا \textenglish{groupSum = 0} قبل الخارجية سيتراكم مجموع المجموعات السابقة فوق المجموعة الحالية! \\
+\hline
+\textbf{داخل الخارجية، بعد انتهاء الداخلية} & طباعة ملخّص المجموعة الحالية (أو \textenglish{Console.WriteLine()} للنزول سطرًا)، ومقارنة نتيجتها بـ \textenglish{maxGroupSum} وإضافتها إلى \textenglish{totalAll}. & لو طبعنا داخل الداخلية سيتكرّر الملخّص بعد كلّ مفردة بدلاً من مرّة واحدة لكلّ مجموعة. \\
+\hline
+\textbf{بعد انتهاء الحلقة الخارجية} & طباعة المجموع العامّ أو المعدّل العامّ أو رقم المجموعة صاحبة الرقم القياسي. & — \\
+\hline
+\end{longtable}}
+
+\filbreak
+\subsection{الأشكال الهندسية، البحث الشامل، وحلقة \textenglish{while} داخل \textenglish{for}}
+تتنوّع تطبيقات الحلقات المتداخلة في ثلاثة أنماط رئيسية:
+
+\textbf{$1$. طباعة الجداول والأشكال ثنائية الأبعاد:} تمثّل الحلقة الخارجية رقم السطر $i$، وتطبع الحلقة الداخلية مفردات السطر الواحد جنبًا إلى جنب باستخدام \textenglish{Console.Write}، وعقب انتهاء الحلقة الداخلية مباشرةً نضع \textenglish{Console.WriteLine()} للانتقال إلى السطر التالي:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Prints a staircase where row i repeats number i exactly i times
+public static void PrintRepeatedRows(int n)
+{
+    for (int i = 1; i <= n; i++)
+    {
+        for (int j = 1; j <= i; j++)
+        {
+            Console.Write(i + " ");
+        }
+        Console.WriteLine(); // New line after finishing row i
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+\textbf{$2$. البحث الشامل عن أزواج أو ثلاثيات تحقّق شروطًا رياضية:} نمسح جميع التوافيق الممكنة لمتغيرَين أو أكثر داخل مجالات محدودة؛ فمثلاً لطباعة جميع الأزواج الصحيحة الموجبة $(a, b)$ في المجال $1..20$ التي حاصل ضربها $36$ ومجموعها أصغر من $16$:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int a = 1; a <= 20; a++)
+{
+    for (int b = 1; b <= 20; b++)
+    {
+        if (a * b == 36 && a + b < 16)
+        {
+            Console.WriteLine("(" + a + ", " + b + ")");
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+\textbf{$3$. معالجة عدد معروف من المجموعات بطول غير معروف لكلّ مجموعة (\textenglish{while} داخل \textenglish{for}):} مثل برنامج يتابع $4$ شاحنات توزيع، ويستقبل لكلّ شاحنة أوزان الطرود المحمّلة فيها (أعدادًا صحيحة موجبة) حتى إدخال $0$، فيطبع الوزن الإجمالي لكلّ شاحنة ثمّ يطبع رقم الشاحنة الأثقل حمولةً (أوّل شاحنة عند التعادل):
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int heaviestTruck = 1;
+int maxLoad = -1;
+
+for (int truck = 1; truck <= 4; truck++)
+{
+    int truckLoad = 0; // Reset for EACH truck!
+    int w = int.Parse(Console.ReadLine());
+    while (w != 0)
+    {
+        truckLoad += w;
+        w = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine("Truck " + truck + " load = " + truckLoad);
+    if (truckLoad > maxLoad)
+    {
+        maxLoad = truckLoad;
+        heaviestTruck = truck;
+    }
+}
+Console.WriteLine("Heaviest truck: #" + heaviestTruck);
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+\subsection{التداخل المقنَّع: استدعاء عملية خارجية داخل حلقة}
+لا يشترط في التداخل أن نرى حلقتَين مكتوبتَين صراحةً داخل نفس العملية! فعندما تدير حلقة \textenglish{for} خارجية على جميع الأعداد في مجال معيّن (مثل $10..99$) وتستدعي في كلّ دورة \textbf{عمليةً خارجيةً مساعدةً} تحوي بداخلها حلقةً لتفكيك العدد أو فحص قواسمه، فإنّ البرنامج ينفّذ فعليًّا حلقةً متداخلةً، لكن بكود أنظف وأسهل قراءةً وأبعد عن أخطاء خلط المتغيرات:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Prints all 2-digit integers whose smallest digit is at least 4
+for (int num = 10; num <= 99; num++)
+{
+    if (MinDigit(num) >= 4) // MinDigit runs a while loop internally!
+    {
+        Console.Write(num + " ");
+    }
+}
+Console.WriteLine();
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+\subsection{جدول التخطيط قبل رسم الأشكال}
+الشاشة تُكتب سطرًا بعد سطر ومن اليسار إلى اليمين. لذلك لا نبدأ بالكود، بل \textbf{بجدول} نسأل فيه عن كلّ سطر: كم فراغًا؟ وكم رمزًا؟ ثمّ نبحث عن تعبير بدلالة رقم السطر $i$. لنرسم مثلّثًا ملتصقًا بالجهة اليمنى بارتفاع \mbox{$n = 4$}:
+\tablekeep{10}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|G{0.18\textwidth}I O{0.18\textwidth}|O{0.18\textwidth}|o{0.31\textwidth}|}
+\hline
+\inHead{السطر $i$} & \outHead{الفراغات} & \outHead{النجوم} & \outHead{ما يظهر على الشاشة} \\
+\hline
+\endhead
+$1$ & $3$ & $1$ & ثلاثة فراغات ثمّ نجمة \\
+\hline
+$2$ & $2$ & $2$ & فراغان ثمّ نجمتان \\
+\hline
+$3$ & $1$ & $3$ & فراغ ثمّ ثلاث نجوم \\
+\hline
+$4$ & $0$ & $4$ & أربع نجوم \\
+\hline
+\textbf{القاعدة} & $n - i$ & $i$ & — \\
+\hline
+\end{longtable}}
+\filbreak
+نخصّص حلقتين داخليتين متتاليتين في كلّ سطر. تطبع الأولى $n-i$ فراغات، وتطبع الثانية $i$ نجوم، ثمّ ننتقل إلى السطر التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= n; i++)
+{
+    for (int s = 1; s <= n - i; s++)
+    {
+        Console.Write(" ");
+    }
+    for (int j = 1; j <= i; j++)
+    {
+        Console.Write("*");
+    }
+    Console.WriteLine();
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+
+\recallCheck{نقرأ $3$ ويتبقّى $50$، ثمّ نقرأ $0$ ويتبقّى $5$. الصفر خانة تحتاج إلى معالجة، فلا تتوقّف لمجرّد أنّ الخانة الحالية تساوي صفرًا.}
+\begin{chapterSummary}
+\begin{itemize}[nosep]
+    \item \textbf{تفكيك الخانات:} استخرج الآحاد بـ \textenglish{n \% 10} واحذفها بـ \textenglish{n /= 10} داخل \textenglish{while (n > 0)}. عالج حالة $n == 0$ قبل الحلقة، واحفظ \textenglish{int copy = n;} إذا احتجت إلى العدد الأصلي بعد الحلقة.
+    \item \textbf{إعادة بناء العدد:} للعكس استخدم \textenglish{rev = rev * 10 + d;}؛ وللحفاظ على الترتيب الأصلي استخدم وزن المنزلة \textenglish{res += d * place;} مع \textenglish{place *= 10;} عند كلّ خانة تُضاف.
+    \item \textbf{القواسم والأوّلي:} القواسم الفعلية الأصغر من $n$ تقع في المجال $1..n/2$. العدد الأوّلي يحقّق $n \ge 2$ ولا يقبل القسمة على أيّ عدد صحيح $k$ يحقّق $2 \le k \le \sqrt{n}$. شرط الاستمرار هو \textenglish{k <= n / k}.
+    \item \textbf{المتجاوران وأطول سلسلة:} اقرأ \textenglish{prev} قبل الحلقة وحدّث \textenglish{prev = curr;} في آخر كلّ دورة. وفي أطول سلسلة، حدّث \textenglish{maxLen} \textbf{فورًا} بعد كلّ زيادة لـ \textenglish{currLen} لا داخل \textenglish{else} فقط!
+    \item \textbf{الحلقات المتداخلة:} صفّر متغيرات المجموعة الواحدة \textbf{داخل الخارجية وقبل الداخلية}، وعرّف متغيرات الإحصاء العامّ \textbf{قبل الخارجية}، واستعن بعمليات مساعدة لفصل حلقة فحص العدد عن حلقة مسح المجال.
+\end{itemize}
+\end{chapterSummary}
+
+\clearpage
+% =============================================================================
+\section{أسئلة تأسيسية — فهم، تتبّع، واكتشاف أخطاء}\label{book:diagnose06}
+% =============================================================================
+
+\begin{chapterExs}
+
+\item لفكّ قفل «الخزنة الرقمية»، يشغّل الحارس مقطع البرنامج التالي على رقم البطاقة الأوّلي $n = 4729$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int n = 4729;
+int code = 0;
+int count = 0;
+while (n > 0)
+{
+    int d = n % 10;
+    if (d % 2 != 0)
+    {
+        code = code * 10 + d;
+    }
+    count++;
+    n = n / 10;
+}
+Console.WriteLine(code + " (" + count + ")");
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item أكمل جدول المتابعة التالي خطوةً بخطوة حتى توقّف الحلقة وطباعة الناتج:
+    \begin{center}
+    \begin{english}
+    \renewcommand{\arraystretch}{1.36}
+    \begin{tabular}{|G{1.4cm}I U{1.6cm}|U{1.0cm}|U{2.1cm}|U{1.4cm}|U{1.5cm}J U{2.4cm}|}
+    \hline
+    \inHead{\textarabic{المعطى}} & \multicolumn{5}{cJ}{\stepHead{\textarabic{تتبّع الخانات والمتغيرات (أكمل)}}} & \outHead{\textarabic{المُخرَج}} \\
+    \hline
+    \inHead{$n$} & \stepHead{$n > 0$} & \stepHead{$d$} & \stepHead{$d \% 2 \neq 0$} & \stepHead{\booktt code} & \stepHead{\booktt count} & \outHead{\textarabic{المُخرجات}} \\
+    \hline
+    $4729$ & \resTrue & $9$ & \resTrue & $9$ & $1$ & \\ \hline
+    $472$ & & & & & & \\ \hline
+    & & & & & & \\ \hline
+    & & & & & & \\ \hline
+    & & & & & & \\ \hline
+    \end{tabular}
+    \end{english}
+    \end{center}
+    \item صِف بجملة واحدة ماذا يمثّل كلّ من المتغيرَين \textenglish{code} و \textenglish{count} لأيّ عدد صحيح موجب $n$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item جدول المتابعة المكتمل:
+    \begin{center}
+    \begin{english}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{4pt}\begin{tabular}{|G{1.3cm}I C{1.6cm}|C{1.0cm}|C{2.1cm}|C{1.4cm}|C{1.5cm}J O{2.4cm}|}
+    \hline
+    \inHead{\textarabic{المعطى}} & \multicolumn{5}{cJ}{\stepHead{\textarabic{تتبّع الخانات والمتغيرات}}} & \outHead{\textarabic{المُخرَج}} \\
+    \hline
+    \inHead{$n$} & \stepHead{$n > 0$} & \stepHead{$d$} & \stepHead{$d \% 2 \neq 0$} & \stepHead{\booktt code} & \stepHead{\booktt count} & \outHead{\textarabic{المُخرجات}} \\
+    \hline
+    $4729$ & \resTrue & $9$ & \resTrue & $9$ & $1$ & — \\ \hline
+    $472$ & \resTrue & $2$ & \resFalse & $9$ & $2$ & — \\ \hline
+    $47$ & \resTrue & $7$ & \resTrue & $97$ & $3$ & — \\ \hline
+    $4$ & \resTrue & $4$ & \resFalse & $97$ & $4$ & — \\ \hline
+    $0$ & \resFalse & — & — & $97$ & $4$ & \outCode{97 (4)} \\ \hline
+    \end{tabular}
+    \end{english}
+    \end{center}
+    \item المتغير \textenglish{count} يمثّل عدد خانات العدد الأصلي $n$، بينما يمثّل \textenglish{code} العدد الناتج من استخراج الخانات الفردية فقط في $n$ معكوسة الترتيب من اليمين إلى اليسار (أو $0$ إذا خلا العدد من الخانات الفردية).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item كلّ عملية من العمليتين التاليتين تحوي خطأً منطقيًّا شهيرًا في قوالب تفكيك الأعداد. اشرح الخطأ بدقّة واكتب التصويب الكامل لكلّ عملية:
+\begin{enumerate}
+    \item عملية تهدف إلى فحص ما إذا كان العدد الصحيح الموجب $n$ مساويًا لمجموع مكعّبات خاناته (مثل $153 = 1^3 + 5^3 + 3^3$):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsCubesEqual(int n)
+{
+    int sum = 0;
+    while (n > 0)
+    {
+        int d = n % 10;
+        sum += d * d * d;
+        n = n / 10;
+    }
+    return sum == n;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item عملية تهدف إلى إعادة عدد خانات أيّ عدد صحيح غير سالب $n$ ($n \ge 0$):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int DigitsCount(int n)
+{
+    int count = 0;
+    while (n > 0)
+    {
+        count++;
+        n = n / 10;
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— تشخيص الخطأَين وتصويب الكود]
+\begin{itemize}[nosep]
+    \item \textbf{في (أ):} عند انتهاء الحلقة \textenglish{while (n > 0)} تصبح قيمة $n$ دائمًا $0$! لذلك فإنّ المقارنة \textenglish{sum == n} تقارن المجموع بـ $0$ بدلاً من العدد الأصلي (فتعيد \textenglish{false} للعدد $153$). التصويب: حفظ نسخة \textenglish{int copy = n;} قبل الحلقة ومقارنة \textenglish{sum == copy}.
+    \item \textbf{في (ب):} عند استدعاء $\text{DigitsCount}(0)$ يكون الشرط $0 > 0$ خاطئًا منذ البداية، فتعيد العملية $0$ بدلاً من $1$ (علماً أنّ للعدد $0$ خانةً واحدة). التصويب: فحص \textenglish{if (n == 0)} في البداية وإعادة $1$.
+\end{itemize}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsCubesEqual(int n)
+{
+    int copy = n;
+    int sum = 0;
+    while (n > 0)
+    {
+        int d = n % 10;
+        sum += d * d * d;
+        n = n / 10;
+    }
+    return sum == copy;
+}
+
+public static int DigitsCount(int n)
+{
+    if (n == 0)
+    {
+        return 1;
+    }
+    int count = 0;
+    while (n > 0)
+    {
+        count++;
+        n = n / 10;
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع مقطع البرنامج التالي الذي يستقبل نقاط لاعب في $7$ جولات متتالية (المُدخلات بالترتيب): $12$ ثمّ $15$ ثمّ $20$ ثمّ $18$ ثمّ $22$ ثمّ $25$ ثمّ $30$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int prev = int.Parse(Console.ReadLine());
+int currLen = 1;
+int maxLen = 1;
+for (int i = 2; i <= 7; i++)
+{
+    int curr = int.Parse(Console.ReadLine());
+    if (curr > prev)
+    {
+        currLen++;
+        if (currLen > maxLen)
+        {
+            maxLen = currLen;
+        }
+    }
+    else
+    {
+        currLen = 1;
+    }
+    prev = curr;
+}
+Console.WriteLine("Record = " + maxLen);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item أنشئ جدول متابعة يوضّح في كلّ دورة قيم: $i$، و \textenglish{prev} (قبل المقارنة)، و \textenglish{curr}، وقيمة الشرط \textenglish{curr > prev}، و \textenglish{currLen}، و \textenglish{maxLen}، واكتب المُخرج النهائي.
+    \item ما الهدف العامّ من مقطع البرنامج؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item القراءة التمهيدية قبل الحلقة تضع $\text{prev} = 12$، $\text{currLen} = 1$، $\text{maxLen} = 1$:
+    \begin{center}
+    \begin{english}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{|G{1.0cm}|G{1.6cm}|G{1.6cm}I C{2.55cm}|C{1.9cm}J O{1.9cm}|}
+    \hline
+    \multicolumn{3}{|cI}{\inHead{\textarabic{الجولة والزوج المعطى}}} & \multicolumn{2}{cJ}{\stepHead{\textarabic{فحص التصاعد والطول}}} & \outHead{\textarabic{الرقم القياسي}} \\
+    \hline
+    \inHead{$i$} & \inHead{\booktt prev} & \inHead{\booktt curr} & \stepHead{\booktt curr > prev} & \stepHead{\booktt currLen} & \outHead{\booktt maxLen} \\
+    \hline
+    $2$ & $12$ & $15$ & \resTrue & $2$ & $2$ \\ \hline
+    $3$ & $15$ & $20$ & \resTrue & $3$ & $3$ \\ \hline
+    $4$ & $20$ & $18$ & \resFalse & $1$ & $3$ \\ \hline
+    $5$ & $18$ & $22$ & \resTrue & $2$ & $3$ \\ \hline
+    $6$ & $22$ & $25$ & \resTrue & $3$ & $3$ \\ \hline
+    $7$ & $25$ & $30$ & \resTrue & $4$ & \resVal{$4$} \\ \hline
+    \end{tabular}
+    \end{english}
+    \end{center}
+    المُخرج النهائي: \textenglish{Record = 4} (وهو طول السلسلة المتصاعدة $18, 22, 25, 30$).
+    \item الهدف: حساب وطباعة طول \textbf{أطول سلسلة جولات متتالية تصاعدية تمامًا} في النقاط من بين الجولات الـ $7$.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أكمل الفراغات في العمليتين الخارجيتين التاليتين لتعملا بصورة صحيحة على جميع المُدخلات:
+\begin{enumerate}
+    \item عملية تتلقى عددًا صحيحًا غير سالب $n$ ($n \ge 0$) وتعيد العدد الناتج من عكس ترتيب خاناته (افترض أنّ المعكوس يتّسع في نمط \textenglish{int}):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int ReverseNumber(int n)
+{
+    int rev = ________;
+    while ( ____________ )
+    {
+        int d = n % 10;
+        rev = ________________________;
+        n = ____________;
+    }
+    return rev;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item عملية تتلقى عددًا صحيحًا $n$ وتعيد \textenglish{true} إذا كان $n$ عددًا أوّليًّا، و \textenglish{false} خلاف ذلك:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsPrime(int n)
+{
+    if (n < 2)
+    {
+        return ____________;
+    }
+    for (int k = 2; ________________; k++)
+    {
+        if ( ________________ )
+        {
+            return false;
+        }
+    }
+    return ____________;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int ReverseNumber(int n)
+{
+    int rev = 0;
+    while (n > 0)
+    {
+        int d = n % 10;
+        rev = rev * 10 + d;
+        n = n / 10;
+    }
+    return rev;
+}
+
+public static bool IsPrime(int n)
+{
+    if (n < 2)
+    {
+        return false;
+    }
+    for (int k = 2; k <= n / k; k++) // Also valid: k <= n / 2
+    {
+        if (n % k == 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع مقطع الحلقات المتداخلة التالي وأجب عن الأسئلة التي تليه:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 4; i++)
+{
+    int s = 0;
+    for (int j = 1; j <= i; j++)
+    {
+        Console.Write((i * 10 + j) + " ");
+        s += j;
+    }
+    Console.WriteLine("= " + s);
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item اكتب المُخرجات الدقيقة للبرنامج سطرًا بسطر.
+    \item كم مرّة إجمالاً نُفِّذ جسم الحلقة الداخلية؟
+    \item كيف سيتغيّر العدد المطبوع بعد الرمز \textenglish{"= "} في السطر الرابع لو نقلنا السطر \textenglish{int s = 0;} ليصبح \textbf{قبل} الحلقة الخارجية؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item المُخرجات الدقيقة ($4$ أسطر):
+\begin{english}
+\begin{minted}{text}
+11 = 1
+21 22 = 3
+31 32 33 = 6
+41 42 43 44 = 10
+\end{minted}
+\end{english}
+    \item نُفِّذ جسم الحلقة الداخلية $1 + 2 + 3 + 4 = 10$ مرّات.
+    \item لو نُقل \textenglish{int s = 0;} إلى ما قبل الحلقة الخارجية فلن يُصفَّر بين السطور، بل سيتراكم مجموع السطور الأربعة كلّها ليطبع في السطر الرابع $1 + 3 + 6 + 10 = 20$ (أي \textenglish{= 20}).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{سؤال عكسي:} تمعّن في العملية البوليانية الخارجية التالية التي تتلقى عددًا صحيحًا موجبًا $n$ ($n > 0$):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static bool MysteryCheck(int n)
+{
+    int prev = n % 10;
+    n = n / 10;
+    while (n > 0)
+    {
+        int curr = n % 10;
+        if (curr % 2 == prev % 2)
+        {
+            return false;
+        }
+        prev = curr;
+        n = n / 10;
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ما ناتج استدعاء \textenglish{MysteryCheck} لكلّ من $274$ و$285$؟
+    \item أعطِ مثالاً لعدد مكوّن من $3$ منازل أكبر من $500$ تعيد له العملية \textenglish{true}، ومثالاً آخر أكبر من $500$ تعيد له \textenglish{false}.
+    \item صِف بالكلمات ما الصفة العامّة التي تفحصها العملية \textenglish{MysteryCheck} على خانات العدد $n$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item $\text{MysteryCheck}(274)$ تعيد \textenglish{true} (لأنّ $4$ زوجية، تليها $7$ فردية، تليها $2$ زوجية)؛ أمّا $\text{MysteryCheck}(285)$ فتعيد \textenglish{false} (لأنّ $8$ و $2$ متجاورتان وكلتاهما زوجية: $2 \% 2 == 8 \% 2$).
+    \item عدد أكبر من $500$ يعيد \textenglish{true}: $614$ (أو $529$)؛ وعدد أكبر من $500$ يعيد \textenglish{false}: $538$ (لأنّ $5$ و $3$ فرديتان متجاورتان).
+    \item هدف العملية: تفحص ما إذا كانت خانات العدد $n$ \textbf{متناوبة الزوجية والفردية} (أي لا توجد فيه أيّ خانتين متجاورتين لهما نفس الزوجية — كلّ زوجية تجاورها فردية والعكس).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أراد طالب كتابة برنامج يستقبل نتائج $8$ تصويبات للاعب سلة ($1$ لإصابة السلة، و $0$ لإضاعتها) ويطبع طول أطول سلسلة إصابات متتالية، فكتب المقطع التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int currStreak = 0;
+int maxStreak = 0;
+for (int i = 1; i <= 8; i++)
+{
+    int hit = int.Parse(Console.ReadLine());
+    if (hit == 1)
+    {
+        currStreak++;
+    }
+    else
+    {
+        if (currStreak > maxStreak)
+        {
+            maxStreak = currStreak;
+        }
+        currStreak = 0;
+    }
+}
+Console.WriteLine(maxStreak);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا سيطبع هذا البرنامج للمُدخلات الثمانية: $1, 1, 0, 1, 1, 1, 1, 1$؟ وما الجواب الصحيح المفترض؟
+    \item اشرح السبب المنطقي للخطأ، ثمّ اكتب التعديل الصحيح لجسم الحلقة.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item سيطبع البرنامج القيمة الخاطئة $2$، بينما الجواب الصحيح هو $5$!
+    \item السبب: الطالب حدّث \textenglish{maxStreak} داخل فرع \textenglish{else} فقط (عند إضاعة تصويبة $0$)؛ فلمّا امتدّت السلسلة الأطول ($5$ إصابات) حتى الرمية الثامنة والأخيرة، انتهت الحلقة دون دخول \textenglish{else} فضاعت قيمة $\text{currStreak} = 5$. التصويب هو تحديث \textenglish{maxStreak} فور زيادة \textenglish{currStreak}:
+\end{enumerate}
+\begin{english}
+\begin{minted}{csharp}
+    if (hit == 1)
+    {
+        currStreak++;
+        if (currStreak > maxStreak)
+        {
+            maxStreak = currStreak;
+        }
+    }
+    else
+    {
+        currStreak = 0;
+    }
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع مقطع البرنامج التالي الذي يجمع الغنائم الذهبية لـ $3$ لاعبين متتاليين، للمُدخلات بالترتيب: $10$ ثمّ $25$ ثمّ $0$ ثمّ $40$ ثمّ $0$ ثمّ $0$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int grandTotal = 0;
+for (int p = 1; p <= 3; p++)
+{
+    int bag = 0;
+    int coin = int.Parse(Console.ReadLine());
+    while (coin != 0)
+    {
+        bag += coin;
+        coin = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine("P" + p + ": " + bag);
+    grandTotal += bag;
+}
+Console.WriteLine("All: " + grandTotal);
+\end{minted}
+\end{english}
+\end{boxCode}
+أكمل جدول المتابعة واكتب أسطر المُخرجات الأربعة بالترتيب. عند قراءة $0$ سجّل في السطر نفسه طباعة حصيلة اللاعب وتحديث المجموع العامّ.
+\filbreak
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{|G{1.1cm}|G{1.7cm}I U{1.9cm}|U{1.3cm}|U{2.7cm}J U{2.3cm}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{\textarabic{المدخلات المعطاة}}} & \multicolumn{3}{cJ}{\stepHead{\textarabic{المجموع المحلّي والعام}}} & \outHead{\textarabic{المُخرَج}} \\
+\hline
+\inHead{$p$} & \inHead{\booktt coin} & \stepHead{\booktt coin != 0} & \stepHead{\booktt bag} & \stepHead{\booktt grandTotal} & \outHead{\textarabic{المُخرجات}} \\
+\hline
+$1$ & $10$ & \resTrue & $10$ & $0$ & — \\ \hline
+$1$ & $25$ & & & & \\ \hline
+$1$ & $0$ & & & & \\ \hline
+$2$ & $40$ & & & & \\ \hline
+$2$ & $0$ & & & & \\ \hline
+$3$ & $0$ & & & & \\ \hline
+— & — & — & — & & \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{|G{1.1cm}|G{1.7cm}I C{1.9cm}|C{1.3cm}|C{2.7cm}J O{2.3cm}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{\textarabic{المدخلات المعطاة}}} & \multicolumn{3}{cJ}{\stepHead{\textarabic{المجموع المحلّي والعام}}} & \outHead{\textarabic{المُخرَج}} \\
+\hline
+\inHead{$p$} & \inHead{\booktt coin} & \stepHead{\booktt coin != 0} & \stepHead{\booktt bag} & \stepHead{\booktt grandTotal} & \outHead{\textarabic{المُخرجات}} \\
+\hline
+$1$ & $10$ & \resTrue & $10$ & $0$ & — \\ \hline
+$1$ & $25$ & \resTrue & $35$ & $0$ & — \\ \hline
+$1$ & $0$ & \resFalse & $35$ & $35$ & \outCode{P1: 35} \\ \hline
+$2$ & $40$ & \resTrue & $40$ & $35$ & — \\ \hline
+$2$ & $0$ & \resFalse & $40$ & $75$ & \outCode{P2: 40} \\ \hline
+$3$ & $0$ & \resFalse & $0$ & $75$ & \outCode{P3: 0} \\ \hline
+— & — & — & — & $75$ & \outCode{All: 75} \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أمامك عملية تتلقى عددين صحيحين غير سالبين، لكلّ منهما تسع خانات على الأكثر:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int Mix(int a, int b)
+{
+    int res = 0;
+    int place = 1;
+    while (a > 0 || b > 0)
+    {
+        int diff = Math.Abs(a % 10 - b % 10);
+        res = res + diff * place;
+        place = place * 10;
+        a = a / 10;
+        b = b / 10;
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item تتبّع بجدول متابعة الاستدعاء \mbox{\textenglish{Mix(583, 217)}} واكتب القيمة المُعادة.
+    \item ماذا تعيد \mbox{\textenglish{Mix(42, 9)}}؟ اشرح كيف تعاملت العملية مع اختلاف عدد الخانات.
+    \item متى تعيد العملية القيمة $0$؟
+    \item اكتب ادّعاء الخروج للعملية.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item نسجّل $a$ و$b$ عند فحص الشرط، والفرق والنتيجة والوزن بعد معالجة الخانة. تعيد العملية $374$.
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|G{1cm}|G{1cm}I C{3cm}|C{1.4cm}|C{1.6cm}J O{1.4cm}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{\textarabic{قبل الدورة}}} & \multicolumn{3}{cJ}{\stepHead{\textarabic{الفحص والحساب}}} & \outHead{\textarabic{الناتج}} \\ \hline
+\inHead{$a$} & \inHead{$b$} & \stepHead{\booktt a > 0 || b > 0} & \stepHead{\booktt diff} & \stepHead{\booktt place} & \outHead{\booktt res} \\ \hline
+$583$ & $217$ & \resTrue & $4$ & $10$ & $4$ \\ \hline
+$58$ & $21$ & \resTrue & $7$ & $100$ & $74$ \\ \hline
+$5$ & $2$ & \resTrue & $3$ & $1000$ & $374$ \\ \hline
+$0$ & $0$ & \resFalse & — & $1000$ & $374$ \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+    \item الدورة الأولى: \mbox{$|2 - 9| = 7$}. في الثانية أصبح \mbox{$b = 0$}، فتُعدّ خانته $0$: \mbox{$|4 - 0| = 4$}. تعيد $47$. العامل \textenglish{||} هو الذي أبقى الحلقة تعمل بعد انتهاء العدد الأقصر.
+    \item عندما يتساوى العددان.
+    \item تعيد عددًا، كلّ خانة فيه هي الفرق المطلق بين الخانتين المتقابلتين في العددين، بدءًا من الآحاد، مع اعتبار الخانات الناقصة في يسار العدد الأقصر أصفارًا.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item كم مرّة يُنفَّذ أمر الطباعة في كلّ مقطع؟ حاول الحساب دون تتبّع كامل:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 5; i++)            // (A)
+{
+    for (int j = 1; j <= 4; j++)
+    {
+        Console.Write("*");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 5; i++)            // (B)
+{
+    for (int j = i; j <= 5; j++)
+    {
+        Console.Write("*");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 6; i++)            // (C)
+{
+    if (i % 2 == 0)
+    {
+        for (int j = 1; j <= 3; j++)
+        {
+            Console.Write("*");
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 4; i++)            // (D)
+{
+    Console.Write("*");
+}
+for (int j = 1; j <= 5; j++)
+{
+    Console.Write("*");
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item $A$: \mbox{$5 \cdot 4 = 20$} مرّة.
+    \item $B$: \mbox{$5 + 4 + 3 + 2 + 1 = 15$} مرّة، لأنّ الحلقة الداخلية تقصر في كلّ دورة.
+    \item $C$: \mbox{$3 \cdot 3 = 9$} مرّات، لأنّ الداخلية تعمل عند \mbox{$i = 2, 4, 6$} فقط.
+    \item $D$: \mbox{$4 + 5 = 9$} مرّات. الحلقتان \textbf{متتاليتان} فنجمع. وفي التداخل نجمع أعداد دورات الحلقة الداخلية، ونختصر ذلك بالضرب إذا كان عددها ثابتًا في كلّ دورة خارجية.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يستقبل المقطع التالي علامات طالبَين، لكلّ طالب علامتان، والمطلوب أن يطبع معدّل كلّ طالب:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;
+for (int student = 1; student <= 2; student++)
+{
+    for (int k = 1; k <= 2; k++)
+    {
+        int grade = int.Parse(Console.ReadLine());
+        sum += grade;
+    }
+    Console.WriteLine("Average = " + sum / 2.0);
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا يطبع للمُدخلات $80$ ثمّ $90$ ثمّ $60$ ثمّ $70$؟
+    \item لماذا كان معدّل الطالب الأوّل سليمًا ومعدّل الثاني خاطئًا؟
+    \item صوّب المقطع بنقل \textbf{سطر واحد}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item يطبع \mbox{\textenglish{Average = 85}} ثمّ \mbox{\textenglish{Average = 150}}.
+    \item لم يُصفَّر المجموع بين الطالبين، فأُضيفت علامات الثاني فوق $170$ وأصبح المجموع $300$. مع الطالب الأوّل لم يظهر الخطأ لأنّ المجموع كان $0$ أصلًا. لذلك لا يكفي فحص البرنامج على مجموعة واحدة!
+    \item ننقل \mbox{\textenglish{int sum = 0;}} إلى داخل الحلقة الخارجية، قبل الحلقة الداخلية مباشرةً:
+\end{enumerate}
+
+\begin{english}
+\begin{minted}{csharp}
+for (int student = 1; student <= 2; student++)
+{
+    int sum = 0;
+    for (int k = 1; k <= 2; k++)
+    {
+        int grade = int.Parse(Console.ReadLine());
+        sum += grade;
+    }
+    Console.WriteLine("Average = " + sum / 2.0);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{الأفكار الأساسية — قوالب متقدّمة وحلقات متداخلة متدرّجة}
+% =============================================================================
+
+\subsection{الفكرة الأولى: تفكيك الخانات، فحصها، وإعادة تركيب العدد}
+
+\begin{chapterExs}[resume]
+
+\item \textbf{لعبة $7$-بوم! (\textenglish{7-BOOM}):} في النسخة الكاملة من اللعبة، يُستبدل كلّ عدد يقبل القسمة على $7$ بدون باقٍ \textbf{أو} تظهر الخانة $7$ في \textbf{أيّ منزلة من منازله} (مثل $17, 70, 174$) بالنداء \textenglish{"BOOM!"}.
+\begin{enumerate}
+    \item اكتب عملية بوليانية خارجية باسم \textenglish{DigitExists} تتلقى عددًا صحيحًا غير سالب $n$ ($n \ge 0$) وخانةً واحدةً $d$ ($0 \le d \le 9$)، وتعيد \textenglish{true} إذا كانت الخانة $d$ تظهر مرّةً واحدةً على الأقل في $n$، و \textenglish{false} خلاف ذلك (احرص على معالجة حالة $n = 0$ و $d = 0$ بدقّة!).
+    \item اكتب عملية خارجية من نمط \textenglish{void} باسم \textenglish{PrintBoomGame} تتلقى عددًا صحيحًا موجبًا \textenglish{limit}، وتطبع مخرجات اللعبة للأعداد من $1$ حتى \textenglish{limit} سطرًا بسطر بالاستعانة بالعملية \textenglish{DigitExists}.
+\end{enumerate}
+\ifdetailed
+\begin{boxExample}
+عند استدعاء $\text{PrintBoomGame}(72)$، تُطبع الكلمة \textenglish{"BOOM!"} بدلاً من $7$ و $14$ و $17$ و $21$، وكذلك بدلاً من $70$ و $71$ و $72$ لاحتوائها على الخانة $7$ في عشراتها!
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: العملية \textenglish{DigitExists}]
+\begin{english}
+\begin{minted}{csharp}
+public static bool DigitExists(int n, int d)
+{
+    if (n == 0)
+    {
+        return d == 0;
+    }
+    while (n > 0)
+    {
+        if (n % 10 == d)
+        {
+            return true;
+        }
+        n = n / 10;
+    }
+    return false;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: العملية \textenglish{PrintBoomGame}]
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintBoomGame(int limit)
+{
+    for (int i = 1; i <= limit; i++)
+    {
+        if (i % 7 == 0 || DigitExists(i, 7))
+        {
+            Console.WriteLine("BOOM!");
+        }
+        else
+        {
+            Console.WriteLine(i);
+        }
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب العمليتين الخارجيتين التاليتين (حيث $n$ عدد صحيح غير سالب $n \ge 0$):
+\begin{enumerate}
+    \item العملية \textenglish{DigitsCount(int n)} التي تعيد عدد خانات $n$. للصفر خانة واحدة.
+    \item العملية \textenglish{EvenDigitsSum(int n)} التي تعيد مجموع الخانات الزوجية فقط في العدد $n$ (مثلاً $\text{EvenDigitsSum}(47298) \rightarrow 14$، و $\text{EvenDigitsSum}(351) \rightarrow 0$).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int DigitsCount(int n)
+{
+    if (n == 0)
+    {
+        return 1;
+    }
+    int count = 0;
+    while (n > 0)
+    {
+        count++;
+        n = n / 10;
+    }
+    return count;
+}
+
+public static int EvenDigitsSum(int n)
+{
+    int sum = 0;
+    while (n > 0)
+    {
+        int d = n % 10;
+        if (d % 2 == 0)
+        {
+            sum += d;
+        }
+        n = n / 10;
+    }
+    return sum;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية خارجية من نمط \textenglish{void} باسم \textenglish{PrintDigitsStats(int n)} تتلقى عددًا صحيحًا غير سالب $n$ ($n \ge 0$)، وتفكّكه في \textbf{حلقة واحدة فقط} دون استدعاء عمليات مساعدة، ثمّ تطبع: عدد خاناته، ومجموع خاناته، والمعدّل العشري الدقيق لخاناته.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintDigitsStats(int n)
+{
+    if (n == 0)
+    {
+        Console.WriteLine("Count = 1, Sum = 0, Avg = 0");
+        return;
+    }
+    int count = 0;
+    int sum = 0;
+    while (n > 0)
+    {
+        sum += n % 10;
+        count++;
+        n = n / 10;
+    }
+    double avg = (double)sum / count;
+    Console.WriteLine("Count = " + count + ", Sum = " + sum + ", Avg = " + avg);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{MaxDigit(int n)} تتلقى عددًا صحيحًا غير سالب $n$ ($n \ge 0$) وتعيد أكبر خانة تظهر فيه ($0..9$).
+    \item اكتب عملية رئيسية \textenglish{Main} تستقبل $50$ عددًا صحيحًا موجبًا، وتطبع بالاستعانة بـ \textenglish{MaxDigit} العدد المُدخل الذي يحوي \textbf{أكبر خانة} من بين جميع الأعداد؛ وإذا تساوى عددان أو أكثر في امتلاك نفس الخانة الكبرى، يطبع البرنامج \textbf{العدد الأكبر قيمةً} بينها.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: العملية \textenglish{MaxDigit}]
+\begin{english}
+\begin{minted}{csharp}
+public static int MaxDigit(int n)
+{
+    int maxD = 0;
+    while (n > 0)
+    {
+        int d = n % 10;
+        if (d > maxD)
+        {
+            maxD = d;
+        }
+        n = n / 10;
+    }
+    return maxD;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: العملية الرئيسية \textenglish{Main}]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int bestDigit = -1;
+    int bestNum = -1;
+    for (int i = 1; i <= 50; i++)
+    {
+        int num = int.Parse(Console.ReadLine());
+        int topD = MaxDigit(num);
+        if (topD > bestDigit || (topD == bestDigit && num > bestNum))
+        {
+            bestDigit = topD;
+            bestNum = num;
+        }
+    }
+    Console.WriteLine("Winner number = " + bestNum);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية بوليانية خارجية باسم \textenglish{AreDigitsAscending(int n)} تتلقى عددًا صحيحًا موجبًا $n$ ($n > 0$)، وتعيد \textenglish{true} إذا كانت خاناته مرتّبةً \textbf{تصاعديًّا تمامًا من اليسار إلى اليمين} (أي كلّ خانة أكبر تمامًا من الخانة التي على يسارها)، وخلاف ذلك تعيد \textenglish{false}. ملاحظة: العدد المكوّن من خانة واحدة يُعدّ مرتّبًا تصاعديًّا ويعيد \textenglish{true}.
+\ifdetailed
+\begin{boxExample}
+$\text{AreDigitsAscending}(1359) \rightarrow \text{true}$، و $\text{AreDigitsAscending}(7) \rightarrow \text{true}$، بينما $\text{AreDigitsAscending}(1428) \rightarrow \text{false}$، و $\text{AreDigitsAscending}(1337) \rightarrow \text{false}$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool AreDigitsAscending(int n)
+{
+    int prevRight = n % 10;
+    n = n / 10;
+    while (n > 0)
+    {
+        int currLeft = n % 10;
+        if (currLeft >= prevRight)
+        {
+            return false;
+        }
+        prevRight = currLeft;
+        n = n / 10;
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يُسمّى العدد غير السالب «عددًا متناظرًا» (قراءته من اليمين إلى اليسار تطابق قراءته من اليسار إلى اليمين، مثل $4884$ و $707$ و $6$).
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{ReverseNumber(int n)} تتلقى عددًا غير سالب $n$ وتعيد معكوسه الرقمي.
+    \item اكتب عملية بوليانية خارجية باسم \textenglish{IsPalindrome(int n)} تتلقى عددًا غير سالب $n$ وتستعين بـ \textenglish{ReverseNumber} لتعيد \textenglish{true} إذا كان $n$ متناظرًا، و \textenglish{false} خلاف ذلك.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int ReverseNumber(int n)
+{
+    int rev = 0;
+    while (n > 0)
+    {
+        rev = rev * 10 + (n % 10);
+        n = n / 10;
+    }
+    return rev;
+}
+
+public static bool IsPalindrome(int n)
+{
+    return n == ReverseNumber(n);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب العمليتين الخارجيتين التاليتين لبناء عدد جديد مع الحفاظ على ترتيب المنازل (افترض أنّ $n$ من ثماني خانات على الأكثر):
+\begin{enumerate}
+    \item العملية \textenglish{RemoveDigit(int n, int d)} التي تتلقى عددًا صحيحًا موجبًا $n$ وخانةً $d$ ($0 \le d \le 9$)، وتعيد العدد الناتج بعد \textbf{حذف جميع ظهورات الخانة $d$} من $n$ دون عكس الخانات المتبقية (باستخدام \textenglish{place = 1} و \textenglish{place *= 10}؛ مثلاً $\text{RemoveDigit}(43037, 3) \rightarrow 407$، و $\text{RemoveDigit}(333, 3) \rightarrow 0$).
+    \item العملية \textenglish{AppendDigitToLeft(int n, int d)} التي تتلقى عددًا صحيحًا موجبًا $n$ وخانةً غير صفرية $d$ ($1 \le d \le 9$)، وتعيد العدد الناتج بعد \textbf{إلصاق الخانة $d$ في أقصى يسار} العدد $n$ (مثلاً $\text{AppendDigitToLeft}(407, 9) \rightarrow 9407$).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: حذف خانة مع الحفاظ على الترتيب]
+\begin{english}
+\begin{minted}{csharp}
+public static int RemoveDigit(int n, int d)
+{
+    int res = 0;
+    int place = 1;
+    while (n > 0)
+    {
+        int curr = n % 10;
+        if (curr != d)
+        {
+            res = res + curr * place;
+            place = place * 10;
+        }
+        n = n / 10;
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: إلصاق خانة في أقصى يسار العدد]
+\begin{english}
+\begin{minted}{csharp}
+public static int AppendDigitToLeft(int n, int d)
+{
+    int copy = n;
+    int place = 1;
+    while (copy > 0)
+    {
+        place = place * 10;
+        copy = copy / 10;
+    }
+    return d * place + n;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item نريد «تأطير» عدد بخانة: للعدد $572$ والخانة $4$ نحصل على $45724$. اكتب عملية خارجية \mbox{\textenglish{Frame(int n, int d)}} تتلقى عددًا صحيحًا موجبًا $n$ (حتّى خمس منازل) وخانة $d$ (\mbox{$1 \le d \le 9$})، وتعيد العدد المؤطَّر. استعن بالعملية \textenglish{AddDigitLeft} من شرح هذا الفصل.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int Frame(int n, int d)
+{
+    int withRight = n * 10 + d;
+    return AddDigitLeft(withRight, d);
+}
+\end{minted}
+\end{english}
+للعدد $572$: من اليمين نحصل على $5724$، ثمّ من اليسار $4 \cdot 10000 + 5724 = 45724$.
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الثانية: القواسم والأعداد الأوّلية}
+
+\begin{chapterExs}[resume]
+
+\item اكتب العمليتين الخارجيتين التاليتين (حيث $n$ عدد صحيح موجب $n > 0$):
+\begin{enumerate}
+    \item العملية \textenglish{PrintOddDivisors(int n)} التي تطبع جميع القواسم الفردية للعدد $n$.
+    \item العملية \textenglish{CountDivisors(int n)} التي تعيد العدد الكلّي لقواسم $n$ الموجبة (بما فيها $1$ و $n$).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintOddDivisors(int n)
+{
+    for (int k = 1; k <= n; k += 2)
+    {
+        if (n % k == 0)
+        {
+            Console.Write(k + " ");
+        }
+    }
+    Console.WriteLine();
+}
+
+public static int CountDivisors(int n)
+{
+    int count = 0;
+    for (int k = 1; k <= n; k++)
+    {
+        if (n % k == 0)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يُسمّى العدد الصحيح الموجب $n$ ($n > 1$) «عددًا مثاليًّا» إذا ساوى مجموع قواسمه الموجبة الفعلية الأصغر منه (دون $n$ نفسه)، مثل $6 = 1 + 2 + 3$ و $28 = 1 + 2 + 4 + 7 + 14$.
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{DivisorsSum(int n)} تتلقى عددًا صحيحًا موجبًا $n$ وتعيد مجموع قواسمه الموجبة \textbf{باستثناء $n$ نفسه} (لـ $n = 1$ تعيد $0$).
+    \item اكتب عملية بوليانية خارجية باسم \textenglish{IsPerfectNumber(int n)} تستعين بـ \textenglish{DivisorsSum} لتعيد \textenglish{true} إذا كان $n$ عددًا مثاليًّا، و \textenglish{false} خلاف ذلك.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int DivisorsSum(int n)
+{
+    int sum = 0;
+    for (int k = 1; k <= n / 2; k++)
+    {
+        if (n % k == 0)
+        {
+            sum += k;
+        }
+    }
+    return sum;
+}
+
+public static bool IsPerfectNumber(int n)
+{
+    return n > 1 && DivisorsSum(n) == n;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يُسمّى العددان الصحيحان الموجبان \textbf{المختلفان} $a$ و $b$ ($a \neq b$) «عددين متحابّين» إذا كان مجموع القواسم الفعلية الأصغر من $a$ يساوي $b$، وفي الوقت نفسه مجموع القواسم الفعلية الأصغر من $b$ يساوي $a$ (أشهر زوج متحابّ هو $220$ و $284$). بالاعتماد على العملية \textenglish{DivisorsSum} من السؤال السابق، اكتب عملية بوليانية خارجية باسم \textenglish{AreAmicable(int a, int b)} تفحص ما إذا كان $a$ و $b$ متحابّين، واكتب في \textenglish{Main} مقطعًا يستقبل عددين موجبين ويطبع \textenglish{"Amicable"} أو \textenglish{"Not Amicable"}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool AreAmicable(int a, int b)
+{
+    return a != b && DivisorsSum(a) == b && DivisorsSum(b) == a;
+}
+
+public static void Main(string[] args)
+{
+    int x = int.Parse(Console.ReadLine());
+    int y = int.Parse(Console.ReadLine());
+    if (AreAmicable(x, y))
+    {
+        Console.WriteLine("Amicable");
+    }
+    else
+    {
+        Console.WriteLine("Not Amicable");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item
+\begin{enumerate}
+    \item اكتب عملية بوليانية خارجية باسم \textenglish{IsPrime(int n)} تتلقى عددًا صحيحًا $n$ وتعيد \textenglish{true} إذا كان $n$ عددًا أوّليًّا، و \textenglish{false} خلاف ذلك.
+    \item اكتب عملية خارجية من نمط \textenglish{void} باسم \textenglish{PrintPrimesUpTo(int n)} تتلقّى عددًا صحيحًا $n \ge 2$ وتطبع جميع الأعداد الأوّلية في المجال من $2$ حتى $n$، وتطبع في السطر الأخير عددها الإجمالي.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsPrime(int n)
+{
+    if (n < 2)
+    {
+        return false;
+    }
+    for (int k = 2; k <= n / k; k++)
+    {
+        if (n % k == 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+public static void PrintPrimesUpTo(int n)
+{
+    int count = 0;
+    for (int i = 2; i <= n; i++)
+    {
+        if (IsPrime(i))
+        {
+            Console.Write(i + " ");
+            count++;
+        }
+    }
+    Console.WriteLine();
+    Console.WriteLine("Total primes = " + count);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item بالاعتماد على العملية \textenglish{IsPrime(int n)}، اكتب العمليتين الخارجيتين التاليتين:
+\begin{enumerate}
+    \item العملية \textenglish{PrintTwinPrimes(int n)} التي تتلقّى عددًا صحيحًا $n \ge 2$ وتطبع جميع أزواج «الأعداد الأوّلية التوأم» $(p, p + 2)$ التي لا يتجاوز حدّها الأكبر $n$ (أي $p$ أوّلي و $p + 2$ أوّلي أيضًا و $p + 2 \le n$، مثل $(3, 5)$ و $(5, 7)$ و $(11, 13)$).
+    \item العملية \textenglish{PrintPrimeFactors(int n)} التي تتلقى عددًا صحيحًا $n$ ($n \ge 2$) وتطبع جميع \textbf{القواسم الأوّلية المختلفة} للعدد $n$ دون تكرار (مثلاً للعدد $n = 60$ تطبع \textenglish{2 3 5}).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintTwinPrimes(int n)
+{
+    for (int p = 2; p + 2 <= n; p++)
+    {
+        if (IsPrime(p) && IsPrime(p + 2))
+        {
+            Console.WriteLine("(" + p + ", " + (p + 2) + ")");
+        }
+    }
+}
+
+public static void PrintPrimeFactors(int n)
+{
+    for (int k = 2; k <= n; k++)
+    {
+        if (n % k == 0 && IsPrime(k))
+        {
+            Console.Write(k + " ");
+        }
+    }
+    Console.WriteLine();
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الثالثة: مقارنة المتجاورين وأطول سلسلة متتالية}
+
+\begin{chapterExs}[resume]
+
+\item اكتب برنامجًا (\textenglish{Main}) يستقبل $20$ عددًا صحيحًا \textbf{غير صفري} (موجبًا أو سالبًا)، ويعدّ ويطبع كم مرّة \textbf{تغيّرت الإشارة} بين عددين متتاليين مباشرةً (من موجب إلى سالب، أو من سالب إلى موجب).
+\ifdetailed
+\begin{boxExample}
+في السلسلة المصغّرة $4, 9, -3, -8, 5, -1$ حدثت $3$ تغيّرات في الإشارة: بين $9$ و $-3$، وبين $-8$ و $5$، وبين $5$ و $-1$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int changes = 0;
+    int prev = int.Parse(Console.ReadLine());
+    for (int i = 2; i <= 20; i++)
+    {
+        int curr = int.Parse(Console.ReadLine());
+        if ((prev > 0 && curr < 0) || (prev < 0 && curr > 0))
+        {
+            changes++;
+        }
+        prev = curr;
+    }
+    Console.WriteLine("Sign changes = " + changes);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا (\textenglish{Main}) يستقبل $25$ عددًا صحيحًا، ويعدّ ويطبع كم عددًا منها (ابتداءً من العدد الثالث فصاعدًا) يساوي \textbf{مجموع العددَين السابقَين له مباشرةً} (أي يحقّق العلاقة $x_i = x_{i-1} + x_{i-2}$).
+\ifdetailed
+\begin{boxExample}
+في السلسلة المصغّرة $2, 5, 7, 12, 10, 22$ تحقّق الشرط $3$ مرّات: عند $7 = 5 + 2$، وعند $12 = 7 + 5$، وعند $22 = 10 + 12$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int count = 0;
+    int prev2 = int.Parse(Console.ReadLine());
+    int prev1 = int.Parse(Console.ReadLine());
+    for (int i = 3; i <= 25; i++)
+    {
+        int curr = int.Parse(Console.ReadLine());
+        if (curr == prev1 + prev2)
+        {
+            count++;
+        }
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    Console.WriteLine("Count = " + count);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب مقطعي برنامج مستقلّين (يستقبل كلّ منهما $15$ عددًا صحيحًا):
+\begin{enumerate}
+    \item المقطع الأوّل يفحص ما إذا كانت الأعداد الـ $15$ المُدخلة مرتّبةً \textbf{تصاعديًّا تمامًا} من الأوّل حتى الأخير، فيطبع \textenglish{"Ascending"} إذا تحقّق ذلك، و \textenglish{"Not Ascending"} خلاف ذلك.
+    \item المقطع الثاني يفحص ما إذا ظهر العدد $5$ في السلسلة \textbf{$3$ مرّات متتالية على الأقل}، فيطبع \textenglish{"Three 5s Found"} أو \textenglish{"Not Found"}.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: فحص الترتيب التصاعدي التام]
+\begin{english}
+\begin{minted}{csharp}
+bool isAsc = true;
+int prev = int.Parse(Console.ReadLine());
+for (int i = 2; i <= 15; i++)
+{
+    int curr = int.Parse(Console.ReadLine());
+    if (curr <= prev)
+    {
+        isAsc = false;
+    }
+    prev = curr;
+}
+if (isAsc)
+{
+    Console.WriteLine("Ascending");
+}
+else
+{
+    Console.WriteLine("Not Ascending");
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: فحص ظهور العدد $5$ ثلاث مرّات متتالية]
+\begin{english}
+\begin{minted}{csharp}
+int streak5 = 0;
+bool found = false;
+for (int i = 1; i <= 15; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x == 5)
+    {
+        streak5++;
+        if (streak5 >= 3)
+        {
+            found = true;
+        }
+    }
+    else
+    {
+        streak5 = 0;
+    }
+}
+if (found)
+{
+    Console.WriteLine("Three 5s Found");
+}
+else
+{
+    Console.WriteLine("Not Found");
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{أطول سلسلة انتصارات وتطوّر النقاط:} في دوري الألعاب الإلكترونية، نريد تحليل أداء فريق عبر مهمّتين مستقلّتين:
+\begin{enumerate}
+    \item اكتب برنامجًا يستقبل نتائج $20$ مباراة خاضها الفريق ($1$ للفوز، و $0$ للخسارة)، ويطبع طول \textbf{أطول سلسلة انتصارات متتالية} حقّقها الفريق (إذا خسر جميع المباريات يطبع $0$).
+    \item اكتب برنامجًا ثانيًا يستقبل النقاط التي أحرزها الفريق في $15$ مباراة متتالية، ويطبع طول \textbf{أطول سلسلة مباريات متتالية ارتفعت فيها النقاط تصاعديًّا تمامًا} من مباراة إلى التي تليها (أقلّ طول ممكن هو $1$).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: أطول سلسلة انتصارات متتالية]
+\begin{english}
+\begin{minted}{csharp}
+int currWins = 0;
+int maxWins = 0;
+for (int i = 1; i <= 20; i++)
+{
+    int res = int.Parse(Console.ReadLine());
+    if (res == 1)
+    {
+        currWins++;
+        if (currWins > maxWins)
+        {
+            maxWins = currWins;
+        }
+    }
+    else
+    {
+        currWins = 0;
+    }
+}
+Console.WriteLine("Longest win streak = " + maxWins);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: أطول سلسلة صعود متواصلة في النقاط]
+\begin{english}
+\begin{minted}{csharp}
+int prevScore = int.Parse(Console.ReadLine());
+int currAsc = 1;
+int maxAsc = 1;
+for (int i = 2; i <= 15; i++)
+{
+    int currScore = int.Parse(Console.ReadLine());
+    if (currScore > prevScore)
+    {
+        currAsc++;
+        if (currAsc > maxAsc)
+        {
+            maxAsc = currAsc;
+        }
+    }
+    else
+    {
+        currAsc = 1;
+    }
+    prevScore = currScore;
+}
+Console.WriteLine("Longest ascending streak = " + maxAsc);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الرابعة: الحلقات المتداخلة، الأشكال، وتدفّقات المجموعات}
+
+\begin{chapterExs}[resume]
+
+\item اكتب العمليتين الخارجيتين التاليتين من نمط \textenglish{void} باستخدام حلقات متداخلة:
+\begin{enumerate}
+    \item العملية \textenglish{PrintStarRect(int r, int c)} التي تطبع مستطيلاً من النجوم \textenglish{*} مكوّنًا من $r$ أسطر وفي كلّ سطر $c$ نجوم مفصولة بمسافات.
+    \item العملية \textenglish{PrintNumTriangle(int n)} التي تطبع مثلّثًا قائمًا من الأعداد بارتفاع $n$؛ يطبع السطر الأوّل $1$، والثاني \textenglish{1 2}، وهكذا حتى السطر الأخير الذي يطبع الأعداد من $1$ حتى $n$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintStarRect(int r, int c)
+{
+    for (int i = 1; i <= r; i++)
+    {
+        for (int j = 1; j <= c; j++)
+        {
+            Console.Write("* ");
+        }
+        Console.WriteLine();
+    }
+}
+
+public static void PrintNumTriangle(int n)
+{
+    for (int i = 1; i <= n; i++)
+    {
+        for (int j = 1; j <= i; j++)
+        {
+            Console.Write(j + " ");
+        }
+        Console.WriteLine();
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب العمليتين الخارجيتين التاليتين من نمط \textenglish{void} (حيث $n \ge 1$):
+\begin{enumerate}
+    \item العملية \textenglish{PrintPeakStars(int n)} التي تطبع مثلّث نجوم متماثلاً يصعد من نجمة واحدة حتى يبلغ عرض قمّته $n$ نجوم، ثمّ يهبط تدريجيًّا حتى نجمة واحدة (المجموع $2n - 1$ أسطر).
+    \item العملية \textenglish{PrintMultGrid(int n)} التي تطبع جدول الضرب الكامل للأعداد من $1$ حتى $n$ على هيئة شبكة من $n$ أسطر و $n$ أعمدة مفصولة بمسافة جدولة \textenglish{"\textbackslash t"}.
+\end{enumerate}
+\ifdetailed
+\begin{boxExample}
+لاستدعاء $\text{PrintPeakStars}(3)$ تطبع العملية $5$ أسطر متتالية تحتوي على: نجمة واحدة، ثمّ نجمتين، ثمّ $3$ نجوم، ثمّ نجمتين، ثمّ نجمة واحدة.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: مثلّث النجوم الصاعد ثمّ الهابط]
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintPeakStars(int n)
+{
+    for (int i = 1; i <= n; i++)
+    {
+        for (int j = 1; j <= i; j++)
+        {
+            Console.Write("* ");
+        }
+        Console.WriteLine();
+    }
+    for (int i = n - 1; i >= 1; i--)
+    {
+        for (int j = 1; j <= i; j++)
+        {
+            Console.Write("* ");
+        }
+        Console.WriteLine();
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: شبكة جدول الضرب $n \times n$]
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintMultGrid(int n)
+{
+    for (int i = 1; i <= n; i++)
+    {
+        for (int j = 1; j <= n; j++)
+        {
+            Console.Write((i * j) + "\t");
+        }
+        Console.WriteLine();
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{لغز شحن طرود المحطّة الفضائية:} تُشحَن على متن مركبة إمداد فضائية $50$ حاويةً بالضبط موزّعةً على ثلاثة أصناف: حاوية غذاء بوزن $2$ كغم، وحاوية وقود بوزن $7$ كغم، وحاوية معدّات علمية بوزن $12$ كغم. عُلم أنّ الوزن الإجمالي للشحنة يبلغ $240$ كغم بالضبط، وأنّ المركبة تحمل \textbf{حاويةً واحدةً على الأقل} من كلّ صنف ($f \ge 1$، $u \ge 1$، $e \ge 1$). اكتب برنامجًا يستخدم الحلقات المتداخلة للبحث الشامل عن جميع التوزيعات الممكنة $(f, u, e)$ وطباعتها، وطباعة عدد التوزيعات السليمة.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int ways = 0;
+    for (int f = 1; f <= 48; f++)
+    {
+        for (int u = 1; u <= 48; u++)
+        {
+            for (int e = 1; e <= 48; e++)
+            {
+                if (f + u + e == 50 && 2 * f + 7 * u + 12 * e == 240)
+                {
+                    Console.WriteLine("(" + f + ", " + u + ", " + e + ")");
+                    ways++;
+                }
+            }
+        }
+    }
+    Console.WriteLine("Valid configurations = " + ways);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{مهمّة استخراج بلورات الطاقة في الكهف:} يدخل $6$ مستكشفين بالتناوب إلى كهف البلورات. لكلّ مستكشف يستقبل البرنامج في البداية سعة بطّارية الحفّار التي يحملها (\textenglish{energy} $> 0$)، ثمّ يستقبل في حلقة داخلية تكلفة الطاقة اللازمة لاستخراج كلّ بلورة يصادفها تباعًا (السعة والتكلفة عددان صحيحان موجبان). تنتهي جولة المستكشف الحالي فورًا إذا نفدت طاقته تمامًا (دون استقبال تكلفة أخرى) \textbf{أو} إذا أدخل قيمة الخروج $0$ \textbf{أو} إذا صادف بلورةً تتجاوز تكلفتها رصيد الطاقة المتبقّي في بطّاريته (فلا تُستخرَج تلك البلورة). مقابل كلّ بلورة ينجح المستكشف في استخراجها:
+\begin{itemize}[nosep]
+    \item تُخصم تكلفتها من رصيد البطّارية ويُطبع \textenglish{"Crystal Mined"}.
+    \item إذا كانت تكلفة البلورة من مضاعفات العدد $25$، يُطبع أيضًا \textenglish{"Pure Crystal!"} وتُحتسب ضمن البلورات النقية.
+\end{itemize}
+عقب انتهاء جولة كلّ مستكشف يُطبع رصيد الطاقة المتبقّي لديه، وبعد انتهاء المستكشفين الـ $6$ جميعًا يُطبع العدد الإجمالي للبلورات النقية المستخرَجة. اكتب البرنامج الكامل.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int pureCrystals = 0;
+    for (int exp = 1; exp <= 6; exp++)
+    {
+        int energy = int.Parse(Console.ReadLine());
+        int cost = int.Parse(Console.ReadLine());
+        while (energy > 0 && cost != 0 && cost <= energy)
+        {
+            energy -= cost;
+            Console.WriteLine("Crystal Mined");
+            if (cost % 25 == 0)
+            {
+                Console.WriteLine("Pure Crystal!");
+                pureCrystals++;
+            }
+            if (energy > 0)
+            {
+                cost = int.Parse(Console.ReadLine());
+            }
+        }
+        Console.WriteLine("Explorer " + exp + " energy left = " + energy);
+    }
+    Console.WriteLine("Total pure crystals = " + pureCrystals);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item خطّط في جدول لعدد الفراغات والأعداد في كلّ سطر من الشكل الآتي. اكتب عملية خارجية \textenglish{PrintCountdown(int n)} لطباعته بارتفاع $n$، حيث $1 \le n \le 9$.\par هذا مثال عند $n = 4$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+   1
+  21
+ 321
+4321
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+في السطر $i$ يوجد $n - i$ فراغات، ثمّ الأعداد من $i$ نزولًا حتّى $1$:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|G{1.8cm}I O{2.6cm}|O{3.4cm}|}
+\hline
+\inHead{السطر} & \outHead{عدد الفراغات} & \outHead{الأعداد بالترتيب} \\ \hline
+$1$ & $3$ & $1$ \\ \hline
+$2$ & $2$ & $2,1$ \\ \hline
+$3$ & $1$ & $3,2,1$ \\ \hline
+$4$ & $0$ & $4,3,2,1$ \\ \hline
+\end{tabular}
+\end{center}
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintCountdown(int n)
+{
+    for (int i = 1; i <= n; i++)
+    {
+        for (int s = 1; s <= n - i; s++)
+        {
+            Console.Write(" ");
+        }
+        for (int j = i; j >= 1; j--)
+        {
+            Console.Write(j);
+        }
+        Console.WriteLine();
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply06}
+% =============================================================================
+
+\begin{chapterExs}[resume]
+
+\item \bagrutTag{بمستوى البجروت} يُسمّى العدد الصحيح الموجب $n$ المكوّن من $k$ خانات «عددًا نرجسيًّا» إذا كان مجموع قِيَم خاناته بعد رفع كلّ منها للقوّة $k$ يساوي العدد $n$ نفسه (مثلاً: العدد $153$ مكوّن من $3$ خانات ويحقّق $1^3 + 5^3 + 3^3 = 1 + 125 + 27 = 153$؛ والعدد $9474$ مكوّن من $4$ خانات ويحقّق $9^4 + 4^4 + 7^4 + 4^4 = 9474$).
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{DigitsCount(int n)} تتلقى عددًا صحيحًا موجبًا $n$ وتعيد عدد خاناته.
+    \item اكتب عملية بوليانية خارجية باسم \textenglish{IsNarc(int n)} تتلقى عددًا صحيحًا موجبًا $n$، وتستعين بـ \textenglish{DigitsCount} لتعيد \textenglish{true} إذا كان $n$ عددًا نرجسيًّا، و \textenglish{false} خلاف ذلك.
+    \item اكتب عملية خارجية من نمط \textenglish{void} باسم \textenglish{PrintNarcUpTo(int maxNum)} تطبع جميع الأعداد النرجسية من $1$ حتى \textenglish{maxNum} وتطبع عددها في النهاية.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البندان $1$ و $2$: عدّ الخانات وفحص العدد النرجسي]
+\begin{english}
+\begin{minted}{csharp}
+public static int DigitsCount(int n)
+{
+    int count = 0;
+    while (n > 0)
+    {
+        count++;
+        n = n / 10;
+    }
+    return count;
+}
+
+public static bool IsNarc(int n)
+{
+    int k = DigitsCount(n);
+    int copy = n;
+    long sum = 0;
+    while (n > 0)
+    {
+        int d = n % 10;
+        long power = 1;
+        for (int i = 1; i <= k; i++)
+        {
+            power *= d;
+        }
+        sum += power;
+        n = n / 10;
+    }
+    return sum == copy;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $3$: طباعة الأعداد النرجسية في المجال]
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintNarcUpTo(int maxNum)
+{
+    int count = 0;
+    for (int i = 1; i <= maxNum; i++)
+    {
+        if (IsNarc(i))
+        {
+            Console.Write(i + " ");
+            count++;
+        }
+    }
+    Console.WriteLine();
+    Console.WriteLine("Count = " + count);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} نعرّف «المجموع العميق» لعدد صحيح غير سالب بأنّه النتيجة المكوّنة من خانة واحدة ($0..9$) التي نحصل عليها من تكرار استبدال العدد بمجموع خاناته مرّةً بعد مرّة حتى يصبح ذا خانة واحدة (مثلاً: للعدد $9875$ مجموع الخانات هو $29$، ومجموع خانات $29$ هو $11$، ومجموع خانات $11$ هو $2$، إذن مجموعه العميق هو $2$).
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{DigitSum(int num)} تتلقى عددًا صحيحًا غير سالب وتعيد مجموع خاناته.
+    \item اكتب عملية خارجية باسم \textenglish{DeepSum(int num)} تتلقى عددًا صحيحًا غير سالب وتستعين بـ \textenglish{DigitSum} لتعيد مجموعه العميق.
+    \item بالاستعانة بالعملية \textenglish{DigitExists(int n, int d)} (التي تعيد \textenglish{true} إذا ظهرت الخانة $d$ في العدد $n$)، اكتب عملية بوليانية خارجية باسم \textenglish{InBoth(int num1, int num2)} تتلقى عددين صحيحين موجبين، وتعيد \textenglish{true} إذا كانت كلّ خانة تظهر في \textenglish{num1} تظهر أيضًا في \textenglish{num2}، وكلّ خانة تظهر في \textenglish{num2} تظهر أيضًا في \textenglish{num1} (بغضّ النظر عن عدد مرّات التكرار أو الترتيب، مثلاً $1224$ و $4121$ يعيدان \textenglish{true}).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البندان $1$ و $2$: مجموع الخانات والمجموع العميق]
+\begin{english}
+\begin{minted}{csharp}
+public static int DigitSum(int num)
+{
+    int sum = 0;
+    while (num > 0)
+    {
+        sum += num % 10;
+        num = num / 10;
+    }
+    return sum;
+}
+
+public static int DeepSum(int num)
+{
+    while (num >= 10)
+    {
+        num = DigitSum(num);
+    }
+    return num;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $3$: العملية \textenglish{InBoth} بالاستعانة بـ \textenglish{DigitExists}]
+\begin{english}
+\begin{minted}{csharp}
+public static bool InBoth(int num1, int num2)
+{
+    for (int d = 0; d <= 9; d++)
+    {
+        if (DigitExists(num1, d) != DigitExists(num2, d))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} \textbf{بطولة الرماية بالقوس الإلكترونية:} يشارك في البطولة $8$ رماة مرقّمين من $1$ إلى $8$. لكلّ رامٍ يستقبل البرنامج نقاط الرميات المتتالية التي سددها (أعداد صحيحة بين $0$ و $100$) واحدةً تلو الأخرى حتّى إدخال القيمة $-1$ للإشارة إلى انتهاء جولة ذلك الرامي. اكتب عملية رئيسية \textenglish{Main} تنفّذ ما يلي:
+\begin{itemize}[nosep]
+    \item لكلّ رامٍ: إذا سدد رميةً واحدةً على الأقل، تطبع معدّل نقاطه العشري الدقيق، وإذا سدد $4$ رميات على الأقل وكان معدّله $85.0$ فصاعدًا تطبع له أيضًا اللقب \textenglish{"Master Archer"} (وإذا أدخل $-1$ مباشرةً دون أيّ رمية تطبع \textenglish{"No Shots"}).
+    \item بعد انتهاء جولات الرماة الـ $8$ جميعًا، تطبع \textbf{رقم الرامي} ($1..8$) صاحب أعلى رمية مفردة في البطولة كلّها مع قيمة تلك الرمية (عند التعادل يُختار أوّل مَن حقّقها، مع افتراض تسجيل رمية واحدة على الأقل في البطولة).
+\end{itemize}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int bestArcher = 1;
+    int topShot = -1;
+    for (int a = 1; a <= 8; a++)
+    {
+        int shots = 0;
+        double sum = 0;
+        int score = int.Parse(Console.ReadLine());
+        while (score != -1)
+        {
+            sum += score;
+            shots++;
+            if (score > topShot)
+            {
+                topShot = score;
+                bestArcher = a;
+            }
+            score = int.Parse(Console.ReadLine());
+        }
+        if (shots == 0)
+        {
+            Console.WriteLine("Archer " + a + ": No Shots");
+        }
+        else
+        {
+            double avg = sum / shots;
+            Console.WriteLine("Archer " + a + " avg = " + avg);
+            if (shots >= 4 && avg >= 85.0)
+            {
+                Console.WriteLine("Master Archer");
+            }
+        }
+    }
+    Console.WriteLine("Best single shot = " + topShot + " by archer #" + bestArcher);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} يُسمّى العدد الصحيح الموجب «عددًا متوازنًا» إذا تحقّق فيه شرطان معًا: \textbf{لا تظهر فيه الخانة $0$ إطلاقًا}، وعدد خاناته الزوجية يساوي عدد خاناته الفردية (مثلاً: $4729$ متوازن؛ أمّا $4029$ فغير متوازن لاحتوائه على $0$؛ و $472$ غير متوازن لعدم تساوي العددَين).
+\begin{enumerate}
+    \item اكتب عملية بوليانية خارجية باسم \textenglish{IsBalancedNumber(int n)} تتلقى عددًا صحيحًا موجبًا $n$ وتعيد \textenglish{true} إذا كان متوازنًا، و \textenglish{false} خلاف ذلك.
+    \item اكتب عملية رئيسية \textenglish{Main} تستقبل أزواجًا من الأعداد الصحيحة $(a, b)$ تباعًا حتى إدخال زوج التوقف $(0, 0)$، وتطبع كلّ زوج يكون فيه \textbf{كلا العددَين موجبًا ومتوازنًا}، وتطبع في النهاية عدد الأزواج المتوازنة التي طُبعت.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: العملية \textenglish{IsBalancedNumber}]
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsBalancedNumber(int n)
+{
+    int evenCount = 0;
+    int oddCount = 0;
+    while (n > 0)
+    {
+        int d = n % 10;
+        if (d == 0)
+        {
+            return false;
+        }
+        if (d % 2 == 0)
+        {
+            evenCount++;
+        }
+        else
+        {
+            oddCount++;
+        }
+        n = n / 10;
+    }
+    return evenCount == oddCount;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: استقبال الأزواج في \textenglish{Main} حتى $(0, 0)$]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int balancedPairs = 0;
+    int a = int.Parse(Console.ReadLine());
+    int b = int.Parse(Console.ReadLine());
+    while (a != 0 || b != 0)
+    {
+        if (a > 0 && b > 0 && IsBalancedNumber(a) && IsBalancedNumber(b))
+        {
+            Console.WriteLine("(" + a + ", " + b + ")");
+            balancedPairs++;
+        }
+        a = int.Parse(Console.ReadLine());
+        b = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine("Balanced pairs = " + balancedPairs);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} تنصّ «حدسية غولدباخ» في نظرية الأعداد على أنّ كلّ عدد زوجي أكبر من $2$ يمكن تمثيله كمجموع عددين أوّليين (مثلاً $28 = 5 + 23$، و $10 = 3 + 7$).
+\begin{enumerate}
+    \item اكتب عملية بوليانية خارجية باسم \textenglish{PrintGoldbachPair(int evenNum)} تتلقى عددًا زوجيًّا أكبر من $2$، وتبحث بالاستعانة بـ \textenglish{IsPrime} عن \textbf{أصغر عدد أوّلي} $p$ ($2 \le p \le \text{evenNum} / 2$) يكون فيه $\text{evenNum} - p$ عددًا أوّليًّا أيضًا؛ فإذا وجدته تطبع المعادلة وتعيد \textenglish{true} فورًا، وإلّا تعيد \textenglish{false}.
+    \item اكتب عملية رئيسية \textenglish{Main} تختبر الحدسية على جميع الأعداد الزوجية من $4$ حتى $100$ باستدعاء \textenglish{PrintGoldbachPair}، وتطبع في النهاية \textenglish{"All Verified"} إذا نجح التمثيل لها جميعًا.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: العمليتان \textenglish{IsPrime} و \textenglish{PrintGoldbachPair}]
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsPrime(int n)
+{
+    if (n < 2)
+    {
+        return false;
+    }
+    for (int k = 2; k <= n / k; k++)
+    {
+        if (n % k == 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+public static bool PrintGoldbachPair(int evenNum)
+{
+    for (int p = 2; p <= evenNum / 2; p++)
+    {
+        if (IsPrime(p) && IsPrime(evenNum - p))
+        {
+            Console.WriteLine(evenNum + " = " + p + " + " + (evenNum - p));
+            return true;
+        }
+    }
+    return false;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: اختبار جميع الأعداد الزوجية من $4$ حتى $100$]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    bool allOk = true;
+    for (int num = 4; num <= 100; num += 2)
+    {
+        if (!PrintGoldbachPair(num))
+        {
+            allOk = false;
+        }
+    }
+    if (allOk)
+    {
+        Console.WriteLine("All Verified");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} يُسمّى العدد الصحيح الموجب «عددًا جبليًّا» إذا كان مكوّنًا من \textbf{$3$ خانات على الأقل}، وكانت خاناته عند قراءتها من اليسار إلى اليمين تصعد تصاعدًا تامًّا حتى تبلغ خانة قمّة وحيدة (ليست في الطرف الأيسر ولا في الطرف الأيمن)، ثمّ تهبط تنازلاً تامًّا حتى أقصى اليمين دون أيّ تساوٍ أو صعود جديد.
+\ifdetailed
+\begin{boxExample}
+الأعداد $14962$ و $385$ و $2574$ هي أعداد جبلية (\textenglish{true})؛ بينما $149$ (لا يهبط يمينًا)، و $962$ (لا يصعد يسارًا)، و $15261$ (قمّتان)، و $1442$ (خانتان متساويتان)، و $48$ (أقلّ من $3$ خانات) ليست أعدادًا جبلية (\textenglish{false}).
+\end{boxExample}
+\fi
+\begin{enumerate}
+    \item اكتب عملية بوليانية خارجية باسم \textenglish{IsMountainNumber(int n)} تتلقى عددًا صحيحًا موجبًا $n$ وتعيد \textenglish{true} إذا كان عددًا جبليًّا، و \textenglish{false} خلاف ذلك.
+    \item اكتب عملية رئيسية \textenglish{Main} تستقبل $20$ عددًا صحيحًا موجبًا، وتطبع كلّ عدد جبلي من بينها، ثمّ تطبع عددها الإجمالي.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: العملية \textenglish{IsMountainNumber}]
+\begin{english}
+\begin{minted}{csharp}
+public static bool IsMountainNumber(int n)
+{
+    if (n < 100)
+    {
+        return false;
+    }
+    int prev = n % 10;
+    n = n / 10;
+    int upFromRight = 0;
+    int downToLeft = 0;
+    while (n > 0)
+    {
+        int curr = n % 10;
+        if (curr == prev)
+        {
+            return false;
+        }
+        if (curr > prev)
+        {
+            if (downToLeft > 0)
+            {
+                return false;
+            }
+            upFromRight++;
+        }
+        else
+        {
+            if (upFromRight == 0)
+            {
+                return false;
+            }
+            downToLeft++;
+        }
+        prev = curr;
+        n = n / 10;
+    }
+    return upFromRight > 0 && downToLeft > 0;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: العملية الرئيسية \textenglish{Main}]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    int count = 0;
+    for (int i = 1; i <= 20; i++)
+    {
+        int num = int.Parse(Console.ReadLine());
+        if (IsMountainNumber(num))
+        {
+            Console.WriteLine("Mountain: " + num);
+            count++;
+        }
+    }
+    Console.WriteLine("Total mountain numbers = " + count);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} \textbf{محاكاة شبّاك تذاكر السينما لأسبوع كامل:} يبلغ سعر التذكرة الواحدة في قاعة السينما $40$ شاقلاً، وتمنح القاعة تخفيضًا بنسبة $15\%$ على كلّ طلبية تشمل $5$ تذاكر أو أكثر (أي يُدفع $85\%$ من ثمن الطلبية). على مدار $7$ أيام (مرقّمة من $1$ إلى $7$)، يستقبل البرنامج في كلّ يوم عدد التذاكر في كلّ طلبية تباعًا حتى إدخال $0$ لإغلاق شبّاك التذاكر لذلك اليوم.
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{CalcOrderCost(int tickets)} تتلقى عدد التذاكر في طلبية واحدة وتعيد المبلغ المطلوب دفعه (\textenglish{double}).
+    \item اكتب عملية رئيسية \textenglish{Main} تحاكي الأيام الـ $7$، فتطبع مدخول كلّ يوم عند إغلاقه، وبعد انتهاء الأسبوع تطبع إجمالي مدخول الأسبوع ورقم اليوم الأعلى مدخولاً ($1..7$). عند التعادل يُطبع رقم أوّل يوم حقّق أعلى مدخول.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: حساب تكلفة الطلبية الواحدة]
+\begin{english}
+\begin{minted}{csharp}
+public static double CalcOrderCost(int tickets)
+{
+    double cost = tickets * 40.0;
+    if (tickets >= 5)
+    {
+        cost = cost * 0.85;
+    }
+    return cost;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البند $2$: محاكاة الأيام السبعة في \textenglish{Main}]
+\begin{english}
+\begin{minted}{csharp}
+public static void Main(string[] args)
+{
+    double weekRevenue = 0;
+    double bestRevenue = -1;
+    int bestDay = 1;
+    for (int day = 1; day <= 7; day++)
+    {
+        double dayRevenue = 0;
+        int tickets = int.Parse(Console.ReadLine());
+        while (tickets != 0)
+        {
+            dayRevenue += CalcOrderCost(tickets);
+            tickets = int.Parse(Console.ReadLine());
+        }
+        Console.WriteLine("Day " + day + " revenue = " + dayRevenue);
+        weekRevenue += dayRevenue;
+        if (dayRevenue > bestRevenue)
+        {
+            bestRevenue = dayRevenue;
+            bestDay = day;
+        }
+    }
+    Console.WriteLine("Weekly revenue = " + weekRevenue);
+    Console.WriteLine("Best day = #" + bestDay);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} في «لعبة تصفير العدد»، يبدأ اللاعب بعدد صحيح موجب $n > 0$، وفي كلّ خطوة يجد أكبر خانة فيه $m = \text{MaxDigit}(n)$:
+\begin{itemize}[nosep]
+    \item إذا كانت الخانة الكبرى $m$ \textbf{زوجية}، يحذف اللاعب \textbf{أوّل ظهور واحد فقط} للخانة $m$ من جهة اليمين (جهة الآحاد) مع الحفاظ على ترتيب بقيّة الخانات (مثلاً $4828 \rightarrow 482$).
+    \item إذا كانت الخانة الكبرى $m$ \textbf{فردية}، يطرحها اللاعب من العدد نفسه ($n = n - m$، مثلاً $253 \rightarrow 253 - 5 = 248$).
+\end{itemize}
+تستمرّ الخطوات حتى يصبح العدد $0$ تمامًا.
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{RemoveFirstOccurrence(int n, int d)} تتلقى عددًا صحيحًا موجبًا $n$ وخانةً $d$ ($0 \le d \le 9$)، وتعيد العدد الناتج بعد حذف أوّل ظهور واحد فقط للخانة $d$ من جهة اليمين. إذا لم تظهر الخانة تعيد العدد كما هو. مثلًا، عند حذف $4$ من $414$ نحصل على $41$، وعند حذف $8$ من $8$ نحصل على $0$.
+    \item بالاستعانة بـ \textenglish{MaxDigit(int n)} و \textenglish{RemoveFirstOccurrence}، اكتب عملية خارجية باسم \textenglish{CountStepsToZero(int n)} تتلقى عددًا صحيحًا موجبًا $n$ وتعيد عدد الخطوات اللازمة لتصفيره وفق قواعد اللعبة.
+    \item اكتب عملية رئيسية \textenglish{Main} تستقبل عددين صحيحين موجبين للاعبَين أوّل وثانٍ، وتطبع عدد خطوات كلّ منهما، ثمّ تطبع رقم اللاعب الفائز الذي صفّر عدده بعدد خطوات \textbf{أقلّ} (أو تطبع \textenglish{"Tie"} عند التعادل).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}[— البند $1$: حذف أوّل ظهور من اليمين والعملية المساعدة \textenglish{MaxDigit}]
+\begin{english}
+\begin{minted}{csharp}
+public static int MaxDigit(int n)
+{
+    int maxD = 0;
+    while (n > 0)
+    {
+        int d = n % 10;
+        if (d > maxD)
+        {
+            maxD = d;
+        }
+        n = n / 10;
+    }
+    return maxD;
+}
+
+public static int RemoveFirstOccurrence(int n, int d)
+{
+    int res = 0;
+    int place = 1;
+    bool removed = false;
+    while (n > 0)
+    {
+        int curr = n % 10;
+        if (curr == d && !removed)
+        {
+            removed = true;
+        }
+        else
+        {
+            res = res + curr * place;
+            place = place * 10;
+        }
+        n = n / 10;
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— البندان $2$ و $3$: عدّ خطوات التصفير والمقارنة في \textenglish{Main}]
+\begin{english}
+\begin{minted}{csharp}
+public static int CountStepsToZero(int n)
+{
+    int steps = 0;
+    while (n > 0)
+    {
+        int m = MaxDigit(n);
+        if (m % 2 == 0)
+        {
+            n = RemoveFirstOccurrence(n, m);
+        }
+        else
+        {
+            n = n - m;
+        }
+        steps++;
+    }
+    return steps;
+}
+
+public static void Main(string[] args)
+{
+    int num1 = int.Parse(Console.ReadLine());
+    int num2 = int.Parse(Console.ReadLine());
+    int s1 = CountStepsToZero(num1);
+    int s2 = CountStepsToZero(num2);
+    Console.WriteLine("P1 steps = " + s1 + ", P2 steps = " + s2);
+    if (s1 < s2)
+    {
+        Console.WriteLine("Player 1 Wins");
+    }
+    else if (s2 < s1)
+    {
+        Console.WriteLine("Player 2 Wins");
+    }
+    else
+    {
+        Console.WriteLine("Tie");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} يُسمّى العدد الصحيح الموجب \textbf{«عددًا كريمًا»} إذا كان يقبل القسمة على مجموع خاناته دون باقٍ. مثلًا $24$ كريم، لأنّ \mbox{$2 + 4 = 6$} و $24$ يقبل القسمة على $6$.
+\begin{enumerate}
+    \item اكتب عملية خارجية \mbox{\textenglish{DigitSum(int n)}} تتلقى عددًا صحيحًا موجبًا وتعيد مجموع خاناته.
+    \item اكتب عملية بوليانية \mbox{\textenglish{IsGenerous(int n)}} تستعين بالعملية السابقة.
+    \item اكتب عملية \textenglish{CountGenerous(int low, int high)} تعيد كم عددًا كريمًا يوجد في المجال من \textenglish{low} حتّى \textenglish{high} شاملًا الطرفين ($0 < \text{low} \le \text{high}$).
+    \item أين توجد هنا حلقات متداخلة، مع أنّنا لم نكتب حلقة داخل حلقة؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int DigitSum(int n)
+{
+    int sum = 0;
+    while (n > 0)
+    {
+        sum += n % 10;
+        n = n / 10;
+    }
+    return sum;
+}
+
+public static bool IsGenerous(int n)
+{
+    return n % DigitSum(n) == 0;
+}
+
+public static int CountGenerous(int low, int high)
+{
+    int count = 0;
+    for (int num = low; num <= high; num++)
+    {
+        if (IsGenerous(num))
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+حلقة \textenglish{for} في \textenglish{CountGenerous} تستدعي في كلّ دورة عمليةً تصل في النهاية إلى حلقة \textenglish{while} في \textenglish{DigitSum}؛ فهذا تداخل مقنَّع. ولا توجد قسمة على صفر، لأنّ مجموع خانات عدد موجب هو $1$ على الأقلّ.
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

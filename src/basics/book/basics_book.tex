@@ -1,0 +1,252 @@
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+
+% Signal to included chapter files that they are compiled inside the master book
+\newcommand{\isbookmaster}{1}
+
+\begin{document}
+
+% =============================================================================
+% الغلاف الاحترافي للكتاب
+% =============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+
+\vspace*{0.4cm}
+
+{\color{bookaccent}\rule{\textwidth}{2.2pt}}\\[0.35cm]
+{\large\bfseries\color{booksecondary} منهاج علوم الحاسوب للمرحلة الثانوية في إسرائيل — نموذج البجروت $899371$}\\[0.25cm]
+{\color{bookgold}\rule{0.35\textwidth}{1.6pt}}
+
+\vspace{1.4cm}
+
+{\fontsize{34}{44}\selectfont\bfseries\color{bookaccent!92!black} أساسيات البرمجة بلغة \textenglish{C\#}}\\[0.6cm]
+{\LARGE\bfseries\color{bookslate} الشرح المنهجي، القوالب الخوارزمية، والتدريب المتدرّج}\\[0.25cm]
+{\Large\color{bookmuted} من أوّل برنامج إلى حلّ مسائل البجروت}
+
+\vspace{1.1cm}
+
+\ifwithsols
+  \mbox{\tikz{\node[fill=green!10!white, draw=green!55!black, line width=1.1pt, rounded corners=6pt, inner xsep=18pt, inner ysep=8pt]{\Large\bfseries\color{green!45!black}\textarabic{نسخة المعلّم مع الحلول}};}}
+\else
+  \mbox{\tikz{\node[fill=booklight, draw=bookaccent!65!white, line width=1.0pt, rounded corners=6pt, inner xsep=20pt, inner ysep=8pt]{\Large\bfseries\color{bookaccent}\textarabic{\ifdetailed كتاب الطالب مع الشرح والأمثلة\else نسخة الطالب المختصرة للطباعة\fi}};}}
+\fi
+
+\vspace{1.4cm}
+
+% Decorative Algorithmic Flow Graphic
+\begin{english}
+\begin{tikzpicture}[
+    box/.style={draw=bookaccent!80, thick, rounded corners=5pt, fill=booklight, minimum width=2.55cm, minimum height=1.15cm, align=center, font=\ttfamily\small\bfseries, text=bookaccent!90!black},
+    arr/.style={-{Stealth[length=2.8mm]}, very thick, color=bookgold!90!black}
+]
+    \node[box] (n1) at (0, 0) {Variables\\\& Math};
+    \node[box] (n2) at (3.4, 0) {if / else\\\& Methods};
+    \node[box] (n3) at (6.8, 0) {while / for\\\& Patterns};
+    \node[box] (n4) at (10.2, 0) {Strings \&\\1D/2D Arrays};
+    \node[box, fill=bookgold!12!white, draw=bookgold!85!black, text=bookgold!75!black] (n5) at (5.1, -1.85) {Classes \& Objects};
+
+    \draw[arr] (n1) -- (n2);
+    \draw[arr] (n2) -- (n3);
+    \draw[arr] (n3) -- (n4);
+    \draw[arr] (n4.south) to[out=-90, in=0] (n5.east);
+
+\end{tikzpicture}
+\end{english}
+
+\vfill
+
+\begin{tcolorbox}[
+    enhanced,
+    colback=booklight,
+    colframe=bookaccent!45!white,
+    boxrule=0.6pt,
+    arc=4pt,
+    borderline east={3.5pt}{0pt}{bookgold},
+    borderline west={3.5pt}{0pt}{bookaccent},
+    left=14pt, right=14pt, top=10pt, bottom=10pt,
+    width=0.82\textwidth
+]
+\begin{center}
+{\Large\bfseries\color{bookaccent!95!black} تأليف وإعداد: الأستاذ محمود اغبارية}\\[0.25cm]
+{\large\color{bookslate} مدرسة التسامح الشاملة}
+\end{center}
+\end{tcolorbox}
+
+\vspace{0.28cm}
+{\small\color{bookmuted} متاح مجّانًا للاستعمال التعليمي غير التجاري — يُمنع استخدامه للتجارة أو التكسّب بأيّ طريقة}
+
+\vspace{0.28cm}
+{\color{bookaccent}\rule{\textwidth}{1.4pt}}
+
+\end{center}
+\end{titlepage}
+
+% =============================================================================
+% صفحة حقوق التأليف والنشر وشروط الاستخدام غير التجاري
+% =============================================================================
+\clearpage
+\thispagestyle{empty}
+\vspace*{1.5cm}
+
+\begin{center}
+{\LARGE\bfseries\color{bookaccent!92!black} أساسيات البرمجة بلغة \textenglish{C\#}}\\[0.25cm]
+{\large\color{bookslate} الشرح المنهجي، القوالب الخوارزمية، والتدريب المتدرّج — نموذج البجروت $899371$}\\[0.35cm]
+{\normalsize\bfseries\color{bookaccent} تأليف وإعداد: الأستاذ محمود اغبارية — مدرسة التسامح الشاملة}
+\end{center}
+
+\vspace{1.2cm}
+
+\begin{tcolorbox}[
+    enhanced,
+    colback=booklight,
+    colframe=bookaccent!50!white,
+    colbacktitle=bookaccent,
+    coltitle=white,
+    boxrule=0.6pt,
+    arc=3.5pt,
+    outer arc=3.5pt,
+    borderline east={3.5pt}{0pt}{bookgold},
+    left=12pt, right=14pt, top=8pt, bottom=8pt,
+    toptitle=5pt, bottomtitle=5pt,
+    fonttitle=\large\bfseries,
+    title={حقوق التأليف والنشر وشروط الاستخدام}
+]
+\textbf{© جميع حقوق التأليف محفوظة للمؤلّف — الأستاذ محمود اغبارية.}
+
+\vspace{0.35cm}
+\begin{itemize}[itemsep=6pt]
+    \item \textbf{الإتاحة المجّانية للاستعمال غير التجاري:} هذا الكتاب وقفٌ علميٌّ وتعليميٌّ متاحٌ \textbf{مجّانًا} للطلّاب والمعلّمين للاستعمال الشخصي والتعليمي غير التجاري (قراءةً، ومذاكرةً، وطباعةً للاستخدام الدراسي المباشر، شريطةَ الحفاظ على نسبة الكتاب لمؤلّفه وعدم طمس إشعار الحقوق أو تحريفه).
+    \item \textbf{حظر الاستخدام التجاري والتكسّب المادّي:} \textbf{يُمنع منعًا باتًّا} استخدام هذا الكتاب أو أيّ جزءٍ من شروحاته أو تمارينه أو حلوله لأغراض التجارة أو التكسّب المادّي بأيّ طريقة أو وسيلة كانت — سواء أكان ذلك ببيعه مطبوعًا أو رقميًّا، أم بتضمينه في دورات أو منصّات أو رزم مدفوعة، أم بإعادة نشره وتوزيعه مقابل أيّ عوض مالي مباشر أو غير مباشر — إلّا بإذنٍ خطّيٍّ صريحٍ ومسبَق من المؤلّف.
+\end{itemize}
+\end{tcolorbox}
+
+\vfill
+\begin{center}
+{\small\color{bookmuted} تاريخ الإصدار: \today}\\[0.2cm]
+{\color{bookaccent!35}\rule{0.55\textwidth}{0.6pt}}
+\end{center}
+\vspace*{0.8cm}
+\clearpage
+
+% =============================================================================
+% مقدّمة الكتاب ودليل الدراسة والامتحان
+% =============================================================================
+\chapter*{كيف تدرس بهذا الكتاب؟}
+\addcontentsline{toc}{chapter}{كيف تدرس بهذا الكتاب؟}
+
+أبنائي وبناتي، عندما يطبع البرنامج الجواب الذي توقّعتموه، هل يكفي ذلك لنقول إنّ الحلّ صحيح؟ قد يعطي حساب المعدّل جوابًا صحيحًا للعلامتين $80$ و$90$، ثمّ يخطئ إذا غيّرنا العلامة الثانية إلى $91$. جرّبوا تغيير معطًى واحد في كلّ مثال، واسألوا أنفسكم أيّ سطر في البرنامج يفسّر الفرق.
+
+\subsection*{خمس محطّات في كلّ فصل}
+\begin{enumerate}[itemsep=3pt]
+    \item \textbf{توقّع.} أجب عن سؤال «قبل أن تبدأ» على ورقة. اقرأ الموقف الذي يفتتح الدرس وحدّد ما تعرفه وما تريد حسابه.
+    \item \textbf{تتبّع.} غطِّ ناتج المثال وتابع المتغيرات سطرًا سطرًا. قارن ما كتبت بالشرح، ثمّ راجع إجابتك عن سؤال البداية قبل الملخّص.
+    \item \textbf{اختبر فهمك.} حلّ سؤالًا تأسيسيًّا. إن اختلفت النتيجة، عُد إلى أوّل سطر اختلفت عنده القيم، وفسّر السبب بكلماتك.
+    \item \textbf{اكتب حلّك.} اختر سؤالًا من الأفكار الأساسية. اكتب الحلّ دون النظر إلى بطاقة الفكرة، وجرّبه على حالتين تتوقّع لهما نتيجتين مختلفتين.
+    \item \textbf{اربط بين الأفكار.} في مسألة الدمج حدّد ما تتلقّاه العملية في البند الأوّل وما تعيده. أين تستعمل هذه النتيجة في البند التالي؟
+\end{enumerate}
+
+\begin{boxNote}[— افترض صحّة المعطيات المُدخلة]
+في جميع أسئلة الكتاب، افترض أنّ المعطيات تحقّق الشروط المذكورة في السؤال. استعملها مباشرةً دون إعادة فحصها. إذا أُعطيت نصًّا غير فارغ، فاقرأ رمزه الأوّل مباشرةً، وإذا كان العدد موجبًا فلا تكتب شرطًا للتأكّد من ذلك.
+
+ميّز بين \textbf{المعطى والمطلوب}. إذا أُعطيت مصفوفة مرتّبة، فاستعمل ترتيبها. أمّا إذا طُلب منك تحديد هل هي مرتّبة، فهذا الفحص هو الحلّ.
+\end{boxNote}
+
+{\small نفترض أنّ نتائج الحساب تقع ضمن مجال النمط المستعمل ما لم يذكر السؤال خلاف ذلك. نكتب النقطة للفصل العشري، وقد يختلف الفاصل بحسب إعدادات الجهاز.\par}
+
+
+\clearpage
+\phantomsection\section*{دليل الوصول السريع}
+\addcontentsline{toc}{section}{دليل الوصول السريع}
+اختر الفصل من الجدول. ينقلك رقم الصفحة في النسخة الرقمية إلى بداية الفصل، أو إلى أسئلة التأسيس، أو إلى مسائل الدمج. استعمل العمود الأخير في الحصّة التالية لمراجعة مهارة سابقة من الذاكرة.
+\begingroup\tablekeep{12}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.32}
+\small
+\begin{longtable}{|g{0.26\textwidth}I O{0.092\textwidth}|O{0.097\textwidth}|O{0.08\textwidth}|u{0.33\textwidth}|}
+\hline
+\inHead{الفصل} & \outHead{البداية} & \outHead{التأسيس} & \outHead{الدمج} & \outHead{سؤال للمراجعة} \\ \hline\endhead
+$1$ المتغيرات والإدخال & \pageref{book:unit01} & \pageref{book:diagnose01} & \pageref{book:apply01} & متى نجمع ومتى نربط نصّين؟ \\ \hline
+$2$ الحساب والقرعة & \pageref{book:unit02} & \pageref{book:diagnose02} & \pageref{book:apply02} & متى نفقد الجزء الكسري؟ \\ \hline
+$3$ الجمل الشرطية & \pageref{book:unit03} & \pageref{book:diagnose03} & \pageref{book:apply03} & كيف تختبر طرفَي مجال؟ \\ \hline
+$4$ العمليات & \pageref{book:unit04} & \pageref{book:diagnose04} & \pageref{book:apply04} & ما الفرق بين الطباعة والإعادة؟ \\ \hline
+$5$ الحلقات & \pageref{book:unit05} & \pageref{book:diagnose05} & \pageref{book:apply05} & ما أوّل قيمة تُنهي الحلقة؟ \\ \hline
+$6$ قوالب الحلقات & \pageref{book:unit06} & \pageref{book:diagnose06} & \pageref{book:apply06} & كيف نعالج الصفر في وسط عدد؟ \\ \hline
+$7$ النصوص والرموز & \pageref{book:unit07} & \pageref{book:diagnose07} & \pageref{book:apply07} & ما الفرق بين الطول وآخر مؤشر؟ \\ \hline
+$8$ المصفوفة الأحادية & \pageref{book:unit08} & \pageref{book:diagnose08} & \pageref{book:apply08} & ماذا تنسخ عند إسناد مصفوفة؟ \\ \hline
+$9$ خوارزميات المصفوفة & \pageref{book:unit09} & \pageref{book:diagnose09} & \pageref{book:apply09} & متى نحتاج إلى مسحين؟ \\ \hline
+$10$ المصفوفة الثنائية & \pageref{book:unit10} & \pageref{book:diagnose10} & \pageref{book:apply10} & أين تصفّر عدّاد الصفّ؟ \\ \hline
+$11$ الفئات والكائنات & \pageref{book:unit11} & \pageref{book:diagnose11} & \pageref{book:apply11} & متى يتأثّر متغيّران بتعديل واحد؟ \\ \hline
+$12$ التركيب ومصفوفة الكائنات & \pageref{book:unit12} & \pageref{book:diagnose12} & \pageref{book:apply12} & هل السعة هي عدد الكائنات؟ \\ \hline
+\end{longtable}
+\endgroup
+\textbf{بعد نحو أسبوع،} اختر سؤالًا جديدًا من فصل سابق وآخر من الفصل الحالي. قبل كتابة الكود اشرح لماذا تناسب كلّ مسألة طريقة الحلّ التي اخترتها. إذا أخطأت، صحّح السبب ثمّ جرّب مدخلًا آخر.
+
+\ifdetailed
+\clearpage
+\section*{للمعلّم والطالب}
+يضمّ الكتاب بنكًا غزيرًا من الأسئلة المتدرّجة يفوق ما يتّسع له وقت الحصص الصفّية وحده، وذلك ليتيح للمعلّم مرونة الانتقاء بين التدرّب الصفّي والوظائف البيتية والمراجعة قبل البجروت:
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\small
+\begin{tabular}{|G{0.23\textwidth}I o{0.34\textwidth}|o{0.34\textwidth}|}
+\hline
+\inHead{المسار الدراسي} & \outHead{ما يُنجَز داخل الحصّة ومع المعلّم} & \outHead{ما يُخصَّص للتعمّق والمراجعة للامتحان} \\
+\hline
+\textbf{المسار الأساسي} \newline {\footnotesize (لإتقان المادّة بوقت محدّد)} & الشرح وبطاقات القوالب + مختارات من \textbf{الأسئلة التأسيسية} (التتبّع واكتشاف الأخطاء) + أوّل سؤالين أو ثلاثة من كلّ فكرة أساسية. & سؤالان نموذجيّان من قسم \textbf{بمستوى البجروت} في كلّ فصل، مع مراجعة أوراق القوالب في الملحق~\ref{app:exam_sheets}. \\
+\hline
+\textbf{المسار الموسَّع} \newline {\footnotesize (للتفوّق والتمكّن الشامل)} & جميع \textbf{الأسئلة التأسيسية} وأسئلة «تقييم خطأ طالب» + كامل تمارين \textbf{الأفكار الأساسية} بجميع تدرّجاتها البينية. & جميع مسائل الدمج في قسم \textbf{بمستوى البجروت} + خوارزميات البحث الثنائي والترتيب في ملحق الإثراء (\ref{app:search_sort}). \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{في المسار الأساسي،} عندما يستطيع الطالب تفسير الحلّ وكتابته مستقلًّا واختباره، انتقل إلى مسألة دمج. إذا تعثّر، حدّد الخطوة التي غابت عنه، وقدّم له هذه الخطوة وحدها ثمّ دعه يُكمل.
+
+\textbf{في المسار الموسَّع،} اطلب مدخلًا يكشف الخطأ قبل إصلاحه. ثمّ اختر مسألتين مختلفتين في السياق تتشابهان في طريقة الحلّ، واطلب تفسير ما يتغيّر في الكود وما يبقى ثابتًا.
+
+\subsection*{كيف تستفيد من الملاحق؟}
+\begin{itemize}[itemsep=5pt]
+    \item في الملحق~\ref{app:bagrut_ref} تجد مصطلحات بثلاث لغات، وتذكيرًا بالعمليات الشائعة وقائمة فحص لحلّك.
+    \item يضمّ الملحق~\ref{app:exam_sheets} ثلاث عشرة ورقة قوالب. حدّد بنفسك متى يبدأ المسح ومتى ينتهي، ثمّ قارن اختيارك بالقالب. وجود كلمة «أكبر» مثلًا لا يحسم إن كان المطلوب قيمة أم مؤشرًا.
+    \item يخصّص الملحق~\ref{app:search_sort} للإثراء في البحث الثنائي وترتيب المصفوفات.
+\end{itemize}
+
+\begin{boxNote}[— عند الاستعداد للبجروت]
+تدرّب على نموذج كامل وحدّد زمنًا للحلّ والمراجعة. راجع تعليمات النموذج الرسميّ لدورتك بشأن الموادّ المساعدة والعمليات التي يجوز استعمالها. إذا سُمح لك بالاستعانة بالكتاب، فاستعمل دليل الوصول والفهرس للعثور على الفكرة، وراجع شروط السؤال قبل استعمال أيّ قالب.
+\end{boxNote}
+\fi
+
+\clearpage
+% =============================================================================
+% جدول المحتويات
+% =============================================================================
+\tableofcontents
+
+% =============================================================================
+% فصول الكتاب الاثنا عشر
+% =============================================================================
+\input{src/basics/book/ch01-intro_variables_io.tex}
+\input{src/basics/book/ch02-math_divmod_library.tex}
+\input{src/basics/book/ch03-conditionals.tex}
+\input{src/basics/book/ch04-methods.tex}
+\input{src/basics/book/ch05-loops_basics.tex}
+\input{src/basics/book/ch06-loops_patterns_nested.tex}
+\input{src/basics/book/ch07-strings_chars.tex}
+\input{src/basics/book/ch08-arrays_1d_basics.tex}
+\input{src/basics/book/ch09-arrays_1d_algorithms.tex}
+\input{src/basics/book/ch10-arrays_2d.tex}
+\input{src/basics/book/ch11-classes_objects.tex}
+\input{src/basics/book/ch12-composite_classes_object_arrays.tex}
+
+% =============================================================================
+% ملاحق الكتاب المرجعية والإثرائية
+% =============================================================================
+\appendix
+\input{src/basics/book/appA-bagrut_reference.tex}
+\input{src/basics/book/appB-exam_sheets.tex}
+\input{src/basics/book/appC-enrichment_search_sort.tex}
+
+\bookclosing
+
+\end{document}

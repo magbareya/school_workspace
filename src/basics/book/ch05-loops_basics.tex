@@ -1,0 +1,2629 @@
+\ifdefined\isbookmaster\else
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+\begin{document}
+\setcounter{chapter}{4}
+\fi
+
+\chapter{حلقات التكرار الأساسية (\textenglish{while} و \textenglish{for}) وقوالبها}\label{book:unit05}
+
+\begin{chapterGoals}
+\begin{itemize}[nosep]
+    \item فهم آلية التكرار المشروط في حلقة \textenglish{while}، وصياغة \textbf{شرط الاستمرار} بوصفه عكس شرط التوقف.
+    \item إتقان نمط الاستقبال حتى قيمة توقف (القراءة التمهيدية قبل الحلقة والقراءة في نهاية جسمها) ونمط \textbf{تصفية المُدخلات المتكررة}.
+    \item كتابة حلقة \textenglish{for} بتحديد التهيئة وشرط الاستمرار ومقدار القفزة (تصاعديًّا وتنازليًّا)، والتحويل المتبادل بين \textenglish{for} و \textenglish{while}.
+    \item تتبّع الحلقات بدقّة عبر \textbf{جدول متابعة} يشمل أعمدة المتغيرات والشرط والمُخرجات، وتشخيص الحلقات اللانهائية.
+    \item توظيف القوالب الخوارزمية الخمسة الأساسية: العدّاد، التراكم (المجموع وحاصل الضرب والمعدّل المشروط)، القيمة القصوى والدنيا، شرط التوقف المركّب، والعلم المنطقي \textenglish{bool}.
+\end{itemize}
+\end{chapterGoals}
+\recallPrompt{المجال المقبول من $1$ إلى $6$ شاملًا. اكتب شرطًا يعني «القيمة خارج المجال»، وافحصه عند $0$ و$1$ و$6$ و$7$. متى نطلب قراءة أخرى؟}
+
+% =============================================================================
+\section{حلقة \textenglish{while}: التكرار المشروط، قيمة التوقف، وتصفية المُدخلات}
+% =============================================================================
+
+\begin{gameHook}[اللعب حتّى نفاد المحاولات وتحدّي العدد السرّي]
+في الألعاب الحقيقية لا نكتفي بمحاولة تخمين واحدة! عندما يخفي الحاسوب عددًا سرّيًّا بين $1$ و $100$، لا نعرف مسبقًا هل سيكتشفه اللاعب من المحاولة الأولى أم الخامسة أم السابعة؛ نحن نقول للحاسوب: \textbf{«طالما أنّ التخمين لا يساوي العدد السرّي وَلم تنفد المحاولات السبع بعد — استمرّ في استقبال تخمين جديد وتقديم التلميح!»}. هذا التكرار المشروط الذي يستمرّ طالما بقي شرطٌ ما متحقّقًا هو جوهر حلقة \textenglish{while}.
+\end{gameHook}
+
+\subsection{مفهوم حلقة \textenglish{while} وصياغة شرط الاستمرار}
+تُتيح الحلقة للبرنامج إعادة تنفيذ مجموعة أوامر عدّة مرّات دون تكرار كتابتها. نختار عادةً حلقة \textenglish{while} عندما \textbf{لا نعرف عدد التكرارات مسبقًا}، بل يرتبط استمرار التكرار بتحقّق شرط بولياني: \textbf{طالما أنّ الشرط متحقّق (\textenglish{true})، استمرّ في تنفيذ جسم الحلقة}.
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+while (condition)
+{
+    // Loop body: executed repeatedly as long as condition is true
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+يُفحص الشرط \textbf{قبل} كلّ دورة (بما في ذلك المرّة الأولى)؛ فإذا كانت قيمته \textenglish{false} منذ البداية، يتخطّى البرنامج جسم الحلقة بالكامل ولا ينفّذه ولا مرّة ($0$ مرّات).
+\filbreak
+\begin{boxNote}[— اتّفاق في مسائل الحساب]
+نفترض أنّ المُدخلات من النمط المطلوب وتحقّق الشروط المعطاة في السؤال وأنّ القيم، بما فيها النتائج الوسيطة وتحديث العدّادات، تبقى ضمن مجال أنماطها. وعند تحليل حلقة خاطئة على الورق، نتتبّع نمط القيم دون الاعتماد على تجاوز مجال النمط لإيقافها.
+\end{boxNote}
+
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    node distance=1.3cm,
+    startstop/.style={draw=bookslate, thick, rounded corners=3pt, fill=booklight, minimum width=3.4cm, minimum height=0.75cm, font=\sffamily\small},
+    cond/.style={diamond, aspect=2.3, draw=bookaccent, very thick, fill=yellow!10, inner sep=2pt, font=\ttfamily\small\bfseries},
+    body/.style={draw=bookteal, very thick, rounded corners=4pt, fill=teal!5!white, minimum width=4.0cm, minimum height=0.9cm, font=\sffamily\small\bfseries, text=bookteal!80!black},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, color=bookslate}
+]
+    \node[startstop] (before) at (0, 2.1) {Statements before loop};
+    \node[cond] (c) at (0, 0.4) {condition ?};
+    \node[body] (b) at (4.8, 0.4) {Loop Body \{ ... \}};
+    \node[startstop] (after) at (0, -1.4) {Next statement after loop};
+
+    \draw[arr] (before) -- (c);
+    \draw[arr] (c.east) -- node[above, font=\ttfamily\footnotesize\bfseries, text=green!55!black]{true} (b.west);
+    \draw[arr] (b.north) |- (0, 1.35);
+    \draw[arr] (c.south) -- node[right, font=\ttfamily\footnotesize\bfseries, text=red!70!black]{false} (after.north);
+\end{tikzpicture}
+\end{english}
+\end{center}
+
+\filbreak
+
+\begin{boxAttention}[— القاعدة الذهبية: شرط الاستمرار هو عكس شرط التوقف]
+في نصّ السؤال يُذكر غالبًا \textbf{متى تتوقف الحلقة}، بينما نكتب داخل قوسَي \textenglish{while (...)} \textbf{متى تستمرّ الحلقة} (أي نفي شرط التوقف تمامًا):
+\end{boxAttention}
+
+\filbreak
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|g{0.56\textwidth}I O{0.36\textwidth}|}
+\hline
+\inHead{متى نريد أن تتوقف الحلقة؟ (المعطى: شرط التوقف)} & \outHead{شرط الاستمرار المقابل في \textenglish{while}} \\
+\hline
+عندما يُدخل المستخدم الرمز \textenglish{'Q'} في المتغير \textenglish{cmd}. & \outCode{while (cmd != 'Q')} \\
+\hline
+عندما يصل منسوب الماء \textenglish{liters} إلى $500$ لتر أو أكثر. & \outCode{while (liters < 500)} \\
+\hline
+عندما ينفد الرصيد \textenglish{balance} (يصبح $0$ أو سالبًا). & \outCode{while (balance > 0)} \\
+\hline
+عندما يُدخل المستخدم شهرًا خارج المجال القانوني ($1..12$). & \outCode{while (m >= 1 \&\& m <= 12)} \\
+\hline
+\end{tabular}
+\end{center}
+
+\filbreak
+\subsection{نمط الاستقبال حتى قيمة توقف}
+في مسائل كثيرة نستقبل سلسلة قيم غير محدودة العدد، وننهي الاستقبال عند إدخال قيمة خاصّة تُسمّى \textbf{قيمة التوقف} (مثل $0$ أو $-1$ عند استقبال أسعار موجبة). قيمة التوقف هي مجرّد إشارة لإنهاء الإدخال، لذا \textbf{يجب ألّا تدخل في الحسابات أو الطباعة}! ولضمان ذلك نتّبع الهيكل القياسي المزدوج القراءة:
+\begin{enumerate}[nosep]
+    \item \textbf{قراءة تمهيدية مرّة واحدة قبل الحلقة:} لفحص القيمة الأولى فورًا في شرط \textenglish{while}.
+    \item \textbf{معالجة القيمة السليمة ثمّ قراءة القيمة التالية في آخر سطر داخل جسم الحلقة:} حتّى تُفحص القيمة الجديدة في رأس الحلقة قبل معالجتها.
+\end{enumerate}
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+double weight = double.Parse(Console.ReadLine()); // 1. Priming read BEFORE loop
+while (weight != 0)
+{
+    Console.WriteLine("Shipping fee = " + (weight * 15));
+    weight = double.Parse(Console.ReadLine());    // 2. Next read at END of body
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+\begin{boxAttention}[— تنبّأ قبل أن تشغّل]
+أُدخل الوزنان $2$ ثمّ $3$، وبعدهما $0$. كم مرّة يُنفَّذ أمر الاستقبال؟ وكم مرّة تُطبع الأجرة؟ غطِّ السطر التالي وعلّل الفرق.
+
+\textbf{تحقّق:} ثلاث قراءات وطباعتان. القراءة الثالثة أعطت $0$ فتوقّفنا قبل حساب الأجرة. أعد التجربة على الورق إذا كان $0$ أوّل مُدخل، وحدّد أوّل سطر يتخطّاه البرنامج.
+\end{boxAttention}
+
+\filbreak
+
+\begin{boxWarning}[— خطآن شائعان في نمط قيمة التوقف]
+\begin{itemize}[nosep]
+    \item \textbf{نسيان سطر القراءة في نهاية جسم الحلقة:} إذا كانت القيمة الأولى غير صفريّة ظلّت ثابتة في المتغير إلى الأبد، فتنشأ \textbf{حلقة لانهائية}!
+    \item \textbf{وضع القراءة في بداية جسم الحلقة قبل المعالجة:} يُضيع القيمة الأولى، ويؤدّي إلى معالجة قيمة التوقف نفسها (كأن تُطبع لها رسوم شحن أو تُضاف إلى المجموع) قبل أن يُفحص الشرط في الدورة التالية.
+\end{itemize}
+\end{boxWarning}
+
+\filbreak
+\subsection{نمط تصفية المُدخلات المتكررة}
+تعلّمنا في الفصل الثالث التحقّق من سلامة المُدخل بجملة \textenglish{if} التي ترفض المُدخل الخاطئ مرّةً واحدة. أمّا باستخدام حلقة \textenglish{while} فيمكننا \textbf{إلزام المستخدم بإعادة الإدخال مرارًا طالما كانت القيمة غير سليمة}، ولا يغادر البرنامج الحلقة إلّا ومعه قيمة في المجال المطلوب (نفترض هنا أنّ كلّ مُدخل عدد صحيح):
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int ReadValidMonth()
+{
+    int month = int.Parse(Console.ReadLine());
+    while (month < 1 || month > 12) // Continue loop while input is INVALID
+    {
+        Console.WriteLine("Invalid month! Enter a value between 1 and 12:");
+        month = int.Parse(Console.ReadLine());
+    }
+    return month;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\clearpage
+% =============================================================================
+\section{حلقة \textenglish{for}، العلاقة بين الحلقتين، وجدول المتابعة}
+% =============================================================================
+
+\begin{gameHook}[عدّاد اللفّات في سباق السيارات]
+تخيّل سباق سيارات مكوّنًا من $12$ لفّة معروفة العدد مسبقًا: يضبط الحكم العدّاد في البداية على اللفّة $1$، وقبل كلّ لفّة يتأكّد أنّ رقم اللفّة لم يتجاوز $12$، وفي نهاية كلّ لفّة يزيد العدّاد بواحد تلقائيًّا. عندما نعرف عدد الدورات قبل الانطلاق، تجمع حلقة \textenglish{for} هذه الخطوات الثلاث (البداية، والشرط، والزيادة) في سطر قيادة واحد أنيق وآمن!
+\end{gameHook}
+
+\subsection{مبنى حلقة \textenglish{for} وترتيب تنفيذ أجزائها الثلاثة}
+نختار عادةً حلقة \textenglish{for} عندما \textbf{نعرف عدد التكرارات مسبقًا} (سواء أكان عددًا ثابتًا مثل $30$ طالبًا، أم محدّدًا بمتغير $n$، أم مسحًا لمجال عددي معروف من $a$ إلى $b$). تجمع حلقة \textenglish{for} عناصر التحكّم الثلاثة بالعدّاد في سطر تعريف واحد منظّم:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (initialization; condition; update)
+{
+    // Loop body
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    part/.style={draw=bookaccent, thick, rounded corners=3pt, fill=booklight, inner xsep=7pt, inner ysep=5pt, font=\ttfamily\small\bfseries},
+    bodybox/.style={draw=bookteal, thick, rounded corners=3pt, fill=teal!5!white, minimum width=5.6cm, minimum height=0.8cm, font=\sffamily\small\bfseries, text=bookteal!85!black},
+    badge/.style={circle, fill=bookgold, text=white, inner sep=1.3pt, font=\sffamily\scriptsize\bfseries},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=bookslate}
+]
+    \node[font=\ttfamily\bfseries\normalsize, text=bookaccent] at (-4.3, 0) {for (};
+    \node[part] (init) at (-2.2, 0) {int i = 1;};
+    \node[part] (cond) at (0.8, 0) {i <= n;};
+    \node[part] (upd)  at (3.5, 0) {i++};
+    \node[font=\ttfamily\bfseries\normalsize, text=bookaccent] at (4.7, 0) {)};
+
+    \node[badge] at (-2.2, 0.62) {1};
+    \node[badge] at (0.8, 0.62) {2};
+    \node[badge] at (3.5, 0.62) {4};
+
+    \node[bodybox] (body) at (2.15, -1.55) {Loop Body \{ ... \}};
+    \node[badge] at (-0.95, -1.55) {3};
+
+    \draw[arr] (init.east) -- (cond.west);
+    \draw[arr] (cond.south) -- node[left, font=\ttfamily\scriptsize\bfseries, text=green!55!black]{true} (0.8, -1.15);
+    \draw[arr] (3.5, -1.15) -- (upd.south);
+    \draw[arr] (upd.north) to[out=135, in=45] node[above, font=\sffamily\scriptsize]{repeat check} (cond.north);
+\end{tikzpicture}
+\end{english}
+\end{center}
+
+\filbreak
+
+تسير دورة الحياة في حلقة \textenglish{for} وفق الترتيب الصارم التالي:
+\begin{enumerate}[nosep]
+    \item \textbf{التهيئة (\textenglish{initialization}):} تُنفَّذ \textbf{مرّة واحدة فقط} عند الوصول إلى الحلقة (مثل \textenglish{int i = 1}).
+    \item \textbf{شرط الاستمرار (\textenglish{condition}):} يُفحص \textbf{قبل} كلّ دورة؛ فإذا كان \textenglish{true} ندخل إلى جسم الحلقة، وإذا كان \textenglish{false} تنتهي الحلقة فورًا.
+    \item \textbf{جسم الحلقة:} تُنفَّذ الأوامر المحصورة بين القوسين المجعّدين \textenglish{\{ \}}.
+    \item \textbf{التحديث (\textenglish{update}):} يُنفَّذ في نهاية كلّ دورة \textbf{بعد} انتهاء جسم الحلقة (مثل \textenglish{i++})، ثمّ نعود مباشرةً إلى الخطوة ($2$) لفحص الشرط من جديد.
+\end{enumerate}
+
+\filbreak
+\subsection{مقدار القفزة، العدّ التنازلي، والتحويل بين \textenglish{for} و \textenglish{while}}
+لا يقتصر تحديث العدّاد في \textenglish{for} على الزيادة بـ $1$ (\textenglish{i++})، بل يمكننا القفز بأيّ خطوة ثابتة أو مضاعفة، أو العدّ تنازليًّا باستخدام \textenglish{\texttt{i--}} أو \textenglish{i -= k} مع تعديل اتّجاه الشرط:
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+// Ascending by step of 10: prints 10 20 30 40
+for (int i = 10; i <= 40; i += 10)
+{
+    Console.Write(i + " ");
+}
+
+// Descending from 5 down to 1: prints 5 4 3 2 1
+for (int i = 5; i >= 1; i--)
+{
+    Console.Write(i + " ");
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+لتحويل حلقة العدّ التالية إلى \textenglish{while}، نضع التهيئة قبل الحلقة، والشرط داخل قوسَي \textenglish{while}، والتحديث في نهاية جسمها. تتطابق القيم المطبوعة في المقطعين. انتبه إلى أنّ $i$ المعرّف في سطر \textenglish{for} يقتصر استعماله على الحلقة، أمّا في المقطع الآخر فيمكن استعماله بعدها أيضًا.
+
+{\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|p{0.46\textwidth}|p{0.46\textwidth}|}
+\hline
+\multicolumn{1}{|c|}{\textbf{باستخدام حلقة \textenglish{for}}} & \multicolumn{1}{c|}{\textbf{المخرجات نفسها باستخدام حلقة \textenglish{while}}} \\
+\hline
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= n; i++)
+{
+    Console.WriteLine(i * i);
+}
+\end{minted}
+\end{english}
+\end{pycell}
+&
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int i = 1;
+while (i <= n)
+{
+    Console.WriteLine(i * i);
+    i++;
+}
+\end{minted}
+\end{english}
+\end{pycell}
+\\
+\hline
+\end{longtable}}
+
+\filbreak
+
+\begin{boxNote}[— متى نختار \textenglish{for} ومتى نختار \textenglish{while}؟]
+إذا كان عدد الدورات معروفًا عند لحظة بدء الحلقة (مثل قراءة $25$ عددًا، أو مسح الأعداد من $1$ حتى $n$)، فاختر \textenglish{for} لأنّها تجمع التهيئة والشرط والتحديث أمامك. أمّا إذا كان التوقف يعتمد على حدث يطرأ أثناء التنفيذ (قيمة توقف، تصفية مُدخلات، أو وصول مجموع إلى سقف معيّن)، فاختر \textenglish{while}.
+\end{boxNote}
+
+\filbreak
+\subsection{الحلقات اللانهائية وجدول المتابعة للحلقات}
+تحدث \textbf{الحلقة اللانهائية} عندما يظلّ شرط الاستمرار \textenglish{true} إلى الأبد ولا يتحوّل إلى \textenglish{false} أبدًا، فيتجمّد البرنامج في تكرار لا ينتهي.
+
+\begin{boxWarning}[— ثلاثة مسبّبات كلاسيكية للحلقات اللانهائية والأخطاء الصامتة]
+\begin{enumerate}[nosep]
+    \item \textbf{غياب التحديث في \textenglish{while}:} نسيان تغيير المتغير المفحوص في الشرط داخل جسم الحلقة.
+    \item \textbf{تحديث بالاتّجاه المعاكس:} مثل كتابة \textenglish{for (int i = 10; i >= 1; i++)} حيث يزداد $i$ بدلاً من أن ينقص، فيبقى $i \ge 1$ صحيحًا ما دام العدّاد ضمن مجال النمط.
+    \item \textbf{الفاصلة المنقوطة الخاطئة بعد تعريف الحلقة:} كتابة \textenglish{while (x > 0);} تنشئ حلقةً جسمها فارغ تدور بلا نهاية إذا كان $x$ موجبًا منذ البداية، وكتابة \textenglish{for (int i = 1; i <= 5; i++);} تُنهي الحلقة الفارغة ثمّ تنفّذ القوسين بعدها مرّةً واحدةً فقط!
+\end{enumerate}
+\end{boxWarning}
+
+\filbreak
+
+عند بناء \textbf{جدول متابعة} لحلقة، نخصّص عمودًا لعدّاد الحلقة ومتغيراتها، و\textbf{عمودًا لشرط الحلقة} نسجّل فيه \textenglish{true} في بداية كلّ دورة، ولا ننسى تسجيل السطر الأخير الذي يصبح فيه الشرط \textenglish{false} فتنتهي عنده الحلقة!
+
+\filbreak
+\begin{boxExample}[— تتبّع حلقة بجدول متابعة كامل]
+غطِّ الجدول. عند $k = 6$، هل تتخطّى الحلقة الجمع وحده أم الطباعة أيضًا؟ توقّع السطر المطبوع، ثمّ قارن إجابتك بما في الجدول.
+\begin{english}
+\begin{minted}{csharp}
+int k = 3, total = 0;
+while (k <= 10)
+{
+    if (k % 2 != 0)
+    {
+        total += k;
+    }
+    Console.WriteLine(k + " -> " + total);
+    k += 3;
+}
+\end{minted}
+\end{english}
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|G{1.2cm}I C{2.0cm}|C{2.4cm}|C{1.5cm}J O{3.1cm}|}
+\hline
+\inHead{\textarabic{العدّاد}} & \multicolumn{3}{cJ}{\stepHead{\textarabic{فحص الشروط والتراكم}}} & \outHead{\textarabic{المُخرَج}} \\
+\hline
+\inHead{\booktt k} & \stepHead{\booktt k <= 10} & \stepHead{\booktt k \% 2 != 0} & \stepHead{\booktt total} & \outHead{\textarabic{المُخرجات}} \\
+\hline
+$3$ & \resTrue & \resTrue & $3$ & \outCode{3 -> 3} \\ \hline
+$6$ & \resTrue & \resFalse & $3$ & \outCode{6 -> 3} \\ \hline
+$9$ & \resTrue & \resTrue & $12$ & \outCode{9 -> 12} \\ \hline
+$12$ & \resFalse & — & $12$ & — \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+\end{boxExample}
+
+\clearpage
+% =============================================================================
+\section{القوالب الخوارزمية الخمسة الأساسية في الحلقات}
+% =============================================================================
+
+\begin{gameHook}[شاشة ملخّص الجولة في نهاية المباراة]
+عند انتهاء جولة في أيّ لعبة إلكترونية، تظهر لك شاشة الإحصاءات: كم وحشًا هزمتَ؟ (\textbf{العدّاد})، كم عملةً ذهبيةً جمعتَ؟ (\textbf{المجموع التراكمي})، ما أقوى ضربةٍ سجّلتَها؟ (\textbf{القيمة القصوى})، هل انتهت الجولة لنفاد الوقت أو المحاولات؟ (\textbf{شرط التوقّف المركّب})، وهل أنهيتَ المرحلة دون تلقّي أيّ إصابة؟ (\textbf{العلم المنطقي \textenglish{bool}}). إتقان هذه القوالب الخمسة يمنحك مفاتيح الحلّ الجاهزة لأغلب مسائل الحلقات والمصفوفات في البجروت!
+\end{gameHook}
+
+\filbreak
+
+أغلب مسائل الحلقات في البجروت تُبنى من خمسة قوالب خوارزمية معيارية أو من دمج اثنين أو أكثر منها في حلقة واحدة.
+
+\begin{ideaCard}[قالب العدّاد (\textenglish{count}) وحساب النسبة المئوية]
+لإحصاء عدد المرّات التي يتحقّق فيها شرط معيّن أثناء الحلقة:
+\begin{itemize}[nosep]
+    \item نعرّف العدّاد ونهيّئه بالقيمة $0$ \textbf{قبل} الحلقة: \textenglish{int count = 0;}.
+    \item داخل الحلقة، كلّما تحقّق الشرط نزيد العدّاد بـ $1$: \textenglish{count++;}.
+    \item بعد الحلقة، النسبة المئوية من إجمالي $n$ حيث $n > 0$ هي: \textenglish{(double)count / n * 100.0}.
+\end{itemize}
+\begin{english}
+\begin{minted}{csharp}
+public static int CountFreezingDays(int days)
+{
+    int count = 0;
+    for (int i = 1; i <= days; i++)
+    {
+        double temp = double.Parse(Console.ReadLine());
+        if (temp < 0)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+\begin{ideaCard}[قالب التراكم: المجموع (\textenglish{sum})، حاصل الضرب (\textenglish{prod})، والمعدّل المشروط]
+لتجميع سلسلة قيم في متغير تراكمي واحد:
+\begin{itemize}[nosep]
+    \item في \textbf{الجمع التراكمي} نبدأ بالقيمة المحايدة للجمع $0$ (\textenglish{int sum = 0;}) ونضيف بـ \textenglish{sum += x;}.
+    \item في \textbf{الضرب التراكمي} نبدأ بالقيمة المحايدة للضرب $1$ (\textenglish{long prod = 1;} أو \textenglish{double prod = 1.0;}) ونضرب بـ \textenglish{prod *= x;} (إيّاك وتهيئة حاصل الضرب بـ $0$!).
+    \item في \textbf{المعدّل المشروط} نحتاج إلى متغيّرَين (\textenglish{sum} و\textenglish{count}). إن أمكن ألّا تحقّق أيّ قيمة الشرط، نفحص \textenglish{count > 0} بعد الحلقة وقبل القسمة. فحتى إن استقبلنا عشر علامات سليمة، قد لا ينجح أحد!
+\end{itemize}
+\begin{english}
+\begin{minted}{csharp}
+double sumLuxury = 0;
+int countLuxury = 0;
+double price = double.Parse(Console.ReadLine());
+while (price > 0)
+{
+    if (price > 500)
+    {
+        sumLuxury += price;
+        countLuxury++;
+    }
+    price = double.Parse(Console.ReadLine());
+}
+if (countLuxury > 0)
+{
+    Console.WriteLine("Luxury average = " + (sumLuxury / countLuxury));
+}
+else
+{
+    Console.WriteLine("No luxury items found");
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+\begin{ideaCard}[قالب القيمة القصوى (\textenglish{max}) والقيمة الدنيا (\textenglish{min})]
+للبحث عن أكبر قيمة أو أصغر قيمة بين سلسلة مُدخلات، نعتمد إحدى طريقتَي التهيئة السليمتين:
+\begin{enumerate}[nosep]
+    \item \textbf{التهيئة بأوّل قيمة مُدخلة قبل الحلقة} (عندما نضمن وجود مُدخل واحد على الأقل)، ثمّ تبدأ الحلقة من المُدخل الثاني.
+    \item \textbf{التهيئة بأصغر/أكبر قيمة ممكنة في النمط:} نهيّئ الأكبر بـ \textenglish{int max = int.MinValue;}، ونهيّئ الأصغر بـ \textenglish{int min = int.MaxValue;}.
+\end{enumerate}
+\textbf{حذارِ من الخطأ الشهير:} تهيئة \textenglish{int max = 0;} عندما قد تكون جميع المُدخلات \textbf{سالبة} (فتطبع $0$ خطأً!)، أو تهيئة \textenglish{int min = 0;} عندما تكون جميع المُدخلات \textbf{موجبة}!
+\begin{english}
+\begin{minted}{csharp}
+int first = int.Parse(Console.ReadLine());
+int maxVal = first, minVal = first, maxPos = 1;
+
+for (int i = 2; i <= n; i++)
+{
+    int curr = int.Parse(Console.ReadLine());
+    if (curr > maxVal)
+    {
+        maxVal = curr;
+        maxPos = i; // Remember the 1-based position of the maximum
+    }
+    if (curr < minVal)
+    {
+        minVal = curr;
+    }
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+\begin{ideaCard}[شرط التوقف المركّب في حلقة \textenglish{while}]
+تستقبل محطّة شحن طلباتٍ متتالية. تتوقّف بعد أوّل طلب يبلغ معه مجموع الأوزان $60$ كغم على الأقل \textbf{أو} مجموع الرسوم $250$ شيكلًا على الأقل. لكلّ طلب وزن وأجرة موجبان يُستقبلان منفصلين. نستمرّ ما دام الوزن \textbf{أقلّ} من $60$ \textbf{وَ} الرسوم \textbf{أقلّ} من $250$.
+\begin{english}
+\begin{minted}{csharp}
+double weight = 0, fees = 0;
+while (weight < 60.0 && fees < 250.0)
+{
+    weight += double.Parse(Console.ReadLine());
+    fees += double.Parse(Console.ReadLine());
+}
+\end{minted}
+\end{english}
+\textbf{اختبر الشرط:} عند $60$ كغم و$180$ شيكلًا نتوقّف. أيّ خطأ نحصل عليه عند استبدال \textenglish{\&\&} بالعامل \textenglish{||}؟
+\end{ideaCard}
+
+\filbreak
+\begin{ideaCard}[قالب العلم المنطقي (\textenglish{bool}) بدون كسر الحلقة]
+لفحص خاصّية على جميع المُدخلات أو البحث عن وجود مُدخل يحقّق شرطًا دون استعمال أوامر قفز:
+\begin{itemize}[nosep]
+    \item \textbf{شرط «لجميع المُدخلات» (كلّي):} نبدأ بـ \textenglish{bool allSafe = true;}، وعند مصادفة أيّ مُدخل \textbf{يخالف} الشرط نغيّره إلى \textenglish{false} فقط.
+    \item \textbf{شرط «يوجد مُدخل واحد على الأقل» (وجودي):} نبدأ بـ \textenglish{bool hasPeak = false;}، وعند مصادفة أيّ مُدخل \textbf{يحقّق} الشرط نغيّره إلى \textenglish{true} فقط.
+    \item \textbf{تنبيه حاسم:} لا تكتب فرع \textenglish{else} يعيد العلم المنطقي إلى قيمته الابتدائية داخل الحلقة، حتّى لا يمحو المُدخلُ الأخيرُ نتيجةَ الفحص السابقة!
+\end{itemize}
+\begin{english}
+\begin{minted}{csharp}
+bool allSafe = true;
+bool hasPeak = false;
+for (int i = 0; i < 12; i++)
+{
+    int pressure = int.Parse(Console.ReadLine());
+    if (pressure < 50 || pressure > 120)
+    {
+        allSafe = false;
+    }
+    if (pressure > 110)
+    {
+        hasPeak = true;
+    }
+}
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+\subsection{كم مرّة تدور الحلقة؟ مسألة السياج والأعمدة}
+\begin{gameHook}[سياج الحديقة]
+تريد بناء سياج طوله $10$ أمتار، مع عمود كلّ متر. كم عمودًا تحتاج؟ كثيرون يجيبون فورًا «عشرة»، لكنّ الجواب \textbf{أحد عشر}: عمود عند المتر $0$، وعمود عند $1$، ... وعمود عند $10$! الخطأ نفسه ينتظرنا في الحلقات: هل عددنا الطرفين أم طرفًا واحدًا؟
+\end{gameHook}
+\filbreak
+\tablekeep{10}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.42\textwidth}I o{0.27\textwidth}|O{0.20\textwidth}|}
+\hline
+\inHead{سطر تعريف الحلقة} & \outHead{عدد الدورات (إذا \mbox{$a \le b$})} & \outHead{مثال: \mbox{$a = 3, b = 10$}} \\
+\hline
+\endhead
+\inCode{for (int i = a; i <= b; i++)} & \mbox{$b - a + 1$} & $8$ \\
+\hline
+\inCode{for (int i = a; i < b; i++)} & $b - a$ & $7$ \\
+\hline
+\inCode{for (int i = a; i <= b; i += 2)} & \mbox{$(b - a) / 2 + 1$} (قسمة صحيحة) & $4$ \\
+\hline
+\end{longtable}}
+\filbreak
+وبعد انتهاء الحلقة تكون قيمة العدّاد هي \textbf{أوّل قيمة كسرت الشرط}، لا آخر قيمة عملت بها الحلقة. فإذا بدأ $i$ من $1$، ففي حلقة \mbox{\textenglish{while (i <= 10)}} مع \textenglish{i++} تنتهي الحلقة وقيمة $i$ هي $11$.
+\filbreak
+\subsection{الجندب الذي قفز فوق الحفرة: خطر الشرط \textenglish{!=}}
+يقفز جندب $5$ سم في كلّ قفزة، ويقرّر التوقّف عندما يقف \textbf{بالضبط} عند العلامة $20$. إذا انطلق من $0$ سيصل إليها، أمّا إذا انطلق من $4$ فسيقفز من $19$ إلى $24$ ويبتعد عن العلامة! كذلك الحلقة التي شرطها \textenglish{!=}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 4;
+while (k < 20)         // Safe: stops at the first value that is 20 or more
+{
+    Console.Write(k + " ");
+    k += 5;
+}
+// Prints: 4 9 14 19
+// With the condition (k != 20) this loop would jump over 20 and not stop there
+\end{minted}
+\end{english}
+\end{boxCode}
+لذلك نفضّل في العدّ شروط المجال (\mbox{$<$}, \mbox{$\le$}, \mbox{$>$}, \mbox{$\ge$})، ونترك \textenglish{!=} لقيمة توقّف يُدخلها المستخدم نفسه.
+\filbreak
+\subsection{أين أضع هذا السطر؟}
+قبل كتابة أيّ حلقة وزّع الأسطر على ثلاثة أماكن. تخيّل أنّك تعبّئ صندوق تفّاح: تحضّر صندوقًا فارغًا \textbf{مرّة واحدة}، وتضع التفّاحات \textbf{واحدة واحدة}، ثمّ تغلق الصندوق وتزنه \textbf{مرّة واحدة}:
+\tablekeep{11}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.18\textwidth}I o{0.33\textwidth}|o{0.38\textwidth}|}
+\hline
+\inHead{المكان} & \outHead{ماذا نضع فيه؟} & \outHead{ماذا يحدث لو أخطأنا؟} \\
+\hline
+\endhead
+قبل الحلقة & التهيئة: \textenglish{sum = 0} و \textenglish{count = 0} والقراءة التمهيدية. & لو وضعنا \textenglish{sum = 0} في الداخل لأفرغنا الصندوق في كلّ دورة. \\
+\hline
+داخل الحلقة & ما يتكرّر لكلّ قيمة: قراءة، فحص، تحديث. & لو وضعنا القراءة في الخارج فقط لعالجنا القيمة نفسها دائمًا. \\
+\hline
+بعد الحلقة & النتيجة النهائية: المعدّل، الطباعة، \textenglish{return}. & لو وضعنا الطباعة في الداخل لطُبعت نتيجة جزئية بعد كلّ قيمة. \\
+\hline
+\end{longtable}}
+\filbreak
+
+\recallCheck{الشرط هو \textenglish{x < 1 || x > 6}. نعيد القراءة عند $0$ و$7$ فقط. لا يمكن لعدد أن يكون أصغر من $1$ وأكبر من $6$ في الوقت نفسه.}
+\begin{chapterSummary}
+\begin{itemize}[nosep]
+    \item \textbf{شرط الاستمرار في \textenglish{while}:} هو عكس شرط التوقف تمامًا؛ فالتوقف عند «أ أو ب» يتحوّل في الاستمرار إلى «عكس أ \textenglish{\&\&} عكس ب».
+    \item \textbf{نمط قيمة التوقف:} اقرأ القيمة الأولى قبل \textenglish{while} واقرأ القيمة التالية في آخر سطر داخل \textenglish{while} إن لم يتحقّق سبب توقّف آخر، حتّى لا تدخل قيمة التوقف في الحسابات.
+    \item \textbf{تهيئة المتغيرات خارج الحلقة:} عرّف العدّاد (\textenglish{count = 0}) والمجموع (\textenglish{sum = 0}) وحاصل الضرب (\textenglish{prod = 1}) والقيمة القصوى (مثلًا بأوّل قيمة عند ضمان وجودها) \textbf{قبل الحلقة}، لا بداخلها!
+    \item \textbf{المعدّل المشروط:} احسب \textenglish{(double)sum / count}. إن لم يضمن السؤال وجود قيمة واحدة على الأقلّ تحقّق الشرط، افحص \textenglish{count > 0} قبل القسمة.
+    \item \textbf{العلم المنطقي \textenglish{bool}:} يتحوّل في اتّجاه واحد فقط داخل الحلقة (من \textenglish{true} إلى \textenglish{false} للفحص الكلّي، أو من \textenglish{false} إلى \textenglish{true} للفحص الوجودي) دون فرع \textenglish{else}.
+\end{itemize}
+\end{chapterSummary}
+
+\clearpage
+% =============================================================================
+\section{أسئلة تأسيسية — تتبّع، جدول متابعة، شروط استمرار، وأخطاء}\label{book:diagnose05}
+% =============================================================================
+
+\begin{chapterExs}
+
+\item تتبّع مقطع البرنامج التالي وأجب عن الأسئلة التي تليه:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int x = 4;
+while (x <= 17)
+{
+    Console.Write(x + " ");
+    x = x + 5;
+}
+Console.WriteLine("Final: " + x);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ما الأعداد التي يطبعها البرنامج أثناء دوران الحلقة؟ وكم دورة نفّذت الحلقة؟
+    \item ما قيمة $x$ النهائية التي جعلت شرط الحلقة يصبح \textenglish{false}؟
+    \item ماذا سيطبع البرنامج لو كانت القيمة الابتدائية \textenglish{int x = 20;}؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item يطبع أثناء الحلقة: \textenglish{4 9 14 }، وقد نفّذت الحلقة $3$ دورات.
+    \item قيمة $x$ عند التوقف هي $19$ (لأنّ $19 \le 17$ قيمته \textenglish{false})، فيطبع في النهاية \textenglish{Final: 19}.
+    \item عند $x = 20$ يكون الشرط $20 \le 17$ خاطئًا منذ البداية ($0$ دورات)، فيطبع فقط \textenglish{Final: 20}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع مقطع البرنامج التالي للمُدخلات بالترتيب: $8$ ثمّ $3$ ثمّ $12$ ثمّ $-1$ ثمّ $10$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;
+int x = int.Parse(Console.ReadLine());
+while (x != -1)
+{
+    if (x > 5)
+    {
+        sum += x;
+    }
+    x = int.Parse(Console.ReadLine());
+}
+Console.WriteLine("Result = " + sum);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item أكمل جدول المتابعة التالي:
+    \begin{center}
+    \begin{english}
+    \renewcommand{\arraystretch}{1.38}
+    \begin{tabular}{|G{1.8cm}I U{2.5cm}|U{2.3cm}|U{1.9cm}J U{3.3cm}|}
+    \hline
+    \inHead{\textarabic{المُدخَل المعطى}} & \multicolumn{3}{cJ}{\stepHead{\textarabic{فحص الشروط والمجموع (أكمل)}}} & \outHead{\textarabic{المُخرَج النهائي}} \\
+    \hline
+    \inHead{\booktt x} & \stepHead{\booktt x != -1} & \stepHead{\booktt x > 5} & \stepHead{\booktt sum} & \outHead{\textarabic{المُخرجات}} \\
+    \hline
+    — & — & — & $0$ & \\ \hline
+    $8$ & \resTrue & & & \\ \hline
+    $3$ & & & & \\ \hline
+    $12$ & & & & \\ \hline
+    $-1$ & & & & \\ \hline
+    \end{tabular}
+    \end{english}
+    \end{center}
+    \item هل استُقبل العدد $10$ المكتوب بعد $-1$؟ ولماذا؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item جدول المتابعة المكتمل:
+    \begin{center}
+    \begin{english}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{|G{1.8cm}I C{2.3cm}|C{2.1cm}|C{1.8cm}J O{3.3cm}|}
+    \hline
+    \inHead{\textarabic{المُدخَل المعطى}} & \multicolumn{3}{cJ}{\stepHead{\textarabic{فحص الشروط والمجموع}}} & \outHead{\textarabic{المُخرَج النهائي}} \\
+    \hline
+    \inHead{\booktt x} & \stepHead{\booktt x != -1} & \stepHead{\booktt x > 5} & \stepHead{\booktt sum} & \outHead{\textarabic{المُخرجات}} \\
+    \hline
+    — & — & — & $0$ & — \\ \hline
+    $8$ & \resTrue & \resTrue & $8$ & — \\ \hline
+    $3$ & \resTrue & \resFalse & $8$ & — \\ \hline
+    $12$ & \resTrue & \resTrue & $20$ & — \\ \hline
+    $-1$ & \resFalse & — & $20$ & \outCode{Result = 20} \\ \hline
+    \end{tabular}
+    \end{english}
+    \end{center}
+    \item كلا، لم يُستقبل العدد $10$؛ لأنّ الحلقة توقّفت فور قراءة قيمة التوقف $-1$ وفحص الشرط \textenglish{x != -1} الذي أعاد \textenglish{false}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item لكلّ وصف في الجدول التالي، اكتب \textbf{شرط الاستمرار} الصحيح داخل قوسَي \textenglish{while (...)}:
+
+{\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{|g{0.58\textwidth}I U{0.35\textwidth}|}
+\hline
+\inHead{متى نريد أن تتوقف الحلقة؟ (المعطى)} & \outHead{شرط الاستمرار المطلوب في \textenglish{while}} \\
+\hline
+\endhead
+$1$. تتوقف عندما يُدخل المستخدم العدد $999$ في المتغير \textenglish{code}. & \\
+\hline
+$2$. تتوقف عندما يُدخل المستخدم عددًا \textbf{سالبًا} في المتغير $n$. & \\
+\hline
+$3$. تتوقف عندما يتجاوز المجموع \textenglish{sum} القيمة $250$ (يصبح أكبر تمامًا من $250$). & \\
+\hline
+$4$. تتوقف عندما يُدخل المستخدم عددًا يقبل القسمة على $6$ بدون باقٍ في $x$. & \\
+\hline
+$5$. تتوقف عندما يُدخل المستخدم رمزًا \textbf{سليمًا} هو عدد صحيح موجب من $4$ منازل ($1000..9999$) في \textenglish{pin}. & \\
+\hline
+$6$. تتوقف عندما يصل العدّاد \textenglish{tries} إلى $5$ \textbf{أو} تصبح القيمة \textenglish{solved} مساويةً لـ \textenglish{true}. & \\
+\hline
+\end{longtable}}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textenglish{while (code != 999)}
+    \item \textenglish{while (n >= 0)}
+    \item \textenglish{while (sum <= 250)}
+    \item \textenglish{while (x \% 6 != 0)}
+    \item \textenglish{while (pin < 1000 || pin > 9999)}
+    \item \textenglish{while (tries < 5 \&\& !solved)}
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب المُخرج الدقيق لكلّ مقطع من مقاطع \textenglish{for} الستّة التالية (انتبه للبداية والشرط ومقدار القفزة):
+
+{\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{3.4pt}\begin{longtable}{|C{0.9cm}|p{0.41\textwidth}|C{0.9cm}|p{0.41\textwidth}|}
+\hline
+$A$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 0; i < 4; i++)
+{
+    Console.Write(i + " ");
+}
+\end{minted}
+\end{english}
+\end{pycell}
+& $D$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 32; i *= 2)
+{
+    Console.Write(i + " ");
+}
+\end{minted}
+\end{english}
+\end{pycell}
+\\ \hline
+$B$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 2; i <= 11; i += 3)
+{
+    Console.Write((i * 2) + " ");
+}
+\end{minted}
+\end{english}
+\end{pycell}
+& $E$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 9; i >= 3; i -= 2)
+{
+    Console.Write(i + " ");
+}
+\end{minted}
+\end{english}
+\end{pycell}
+\\ \hline
+$C$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 5; i >= 1; i--)
+{
+    Console.Write("#");
+}
+\end{minted}
+\end{english}
+\end{pycell}
+& $F$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 10; i <= 5; i++)
+{
+    Console.Write(i + " ");
+}
+Console.Write("Done");
+\end{minted}
+\end{english}
+\end{pycell}
+\\ \hline
+\end{longtable}}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item $A$: \textenglish{0 1 2 3 } ($4$ تكرارات).
+    \item $B$: \textenglish{4 10 16 22 } (لأنّ $i$ يأخذ القيم $2, 5, 8, 11$).
+    \item $C$: \textenglish{\#\#\#\#\#} ($5$ مرّات على نفس السطر).
+    \item $D$: \textenglish{1 2 4 8 16 32 } (يتضاعف $i$ في كلّ خطوة).
+    \item $E$: \textenglish{9 7 5 3 } (تنازلي بقفزة $-2$).
+    \item $F$: \textenglish{Done} فقط (الشرط $10 \le 5$ خاطئ منذ البداية فلا تتنفّذ الحلقة ولا مرّة).
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع تفعيل العملية الخارجية \textenglish{MysteryRange(4, 9)} بواسطة جدول متابعة، واكتب القيمة التي تعيدها واشرح بسطر واحد هدف العملية العام لأيّ $a \le b$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int MysteryRange(int a, int b)
+{
+    int res = 0;
+    for (int i = a; i <= b; i++)
+    {
+        if (i % 3 == 0)
+        {
+            res += i;
+        }
+        else
+        {
+            res += 1;
+        }
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{|G{1.5cm}I C{2.2cm}|C{2.6cm}J O{2.3cm}|}
+\hline
+\inHead{\textarabic{العدّاد}} & \multicolumn{2}{cJ}{\stepHead{\textarabic{فحص الشروط}}} & \outHead{\textarabic{القيمة المتراكمة}} \\
+\hline
+\inHead{\booktt i} & \stepHead{\booktt i <= 9} & \stepHead{\booktt i \% 3 == 0} & \outHead{\booktt res} \\
+\hline
+$4$ & \resTrue & \resFalse & $1$ \\ \hline
+$5$ & \resTrue & \resFalse & $2$ \\ \hline
+$6$ & \resTrue & \resTrue & $8$ \\ \hline
+$7$ & \resTrue & \resFalse & $9$ \\ \hline
+$8$ & \resTrue & \resFalse & $10$ \\ \hline
+$9$ & \resTrue & \resTrue & $19$ \\ \hline
+$10$ & \resFalse & — & \resVal{$19$} \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+تعيد العملية القيمة $19$. وهدفها العام: مسح الأعداد من $a$ حتى $b$، وجمع مضاعفات العدد $3$ بقيمتها الكاملة مع إضافة $1$ عن كلّ عدد لا يقبل القسمة على $3$.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item التحويل المتبادل بين \textenglish{for} و \textenglish{while}:
+\begin{enumerate}
+    \item حوّل حلقة \textenglish{for} التالية إلى حلقة \textenglish{while} مكافئة تمامًا تؤدّي نفس العمل:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int prod = 1;
+for (int k = 15; k >= 3; k -= 4)
+{
+    prod *= k;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item حوّل حلقة \textenglish{while} التالية إلى حلقة \textenglish{for} مكافئة تمامًا:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int step = 2;
+int sum = 0;
+while (step < 50)
+{
+    sum += step;
+    step *= 3;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+// a) Equivalent while loop:
+int prod = 1;
+int k = 15;
+while (k >= 3)
+{
+    prod *= k;
+    k -= 4;
+}
+
+// b) Equivalent for loop:
+int sum = 0;
+for (int step = 2; step < 50; step *= 3)
+{
+    sum += step;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item كلّ مقطع من المقاطع الأربعة التالية يحوي خطأً منطقيًّا أو حلقةً لا نهائية. اشرح المشكلة في كلّ مقطع واكتب تصويبه:
+\begin{enumerate}
+    \item طباعة الأعداد التنازلية من $10$ إلى $1$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 10; i >= 1; i++)
+{
+    Console.WriteLine(i);
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item استقبال أعداد وجمعها حتى إدخال $0$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;
+int n = int.Parse(Console.ReadLine());
+while (n != 0)
+{
+    sum += n;
+}
+Console.WriteLine(sum);
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item طباعة كلمة \textenglish{"Go"} أربع مرّات:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = 1; i <= 4; i++);
+{
+    Console.WriteLine("Go");
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item إيجاد أعلى درجة حرارة بين $7$ قراءات شتوية في قارة قطبية (قد تكون كلّها سالبة):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int maxTemp = 0;
+for (int i = 0; i < 7; i++)
+{
+    int t = int.Parse(Console.ReadLine());
+    if (t > maxTemp)
+    {
+        maxTemp = t;
+    }
+}
+Console.WriteLine(maxTemp);
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item عدّاد الحلقة يزداد بـ \textenglish{i++} بدلاً من أن ينقص، فيبقى $i \ge 1$ صحيحًا. التصويب: تغيير \textenglish{i++} إلى \textenglish{\texttt{i--}}.
+    \item نُسيت قراءة العدد التالي داخل الحلقة فتنشأ حلقة لانهائية إذا كان المُدخل الأوّل غير صفري. التصويب: إضافة \textenglish{n = int.Parse(Console.ReadLine());} في نهاية جسم \textenglish{while}.
+    \item الفاصلة المنقوطة بعد \textenglish{for (...);} أنهت الحلقة بجسم فارغ، فتُطبع \textenglish{"Go"} مرّةً واحدةً فقط! التصويب: حذف الفاصلة المنقوطة بعد قوس \textenglish{for}.
+    \item تهيئة \textenglish{maxTemp = 0} خاطئة مع القيم السالبة (فلو كانت القراءات كلّها تحت الصفر مثل $-5, -12$ سيطبع $0$ بدلاً من $-5$). التصويب: \textenglish{int maxTemp = int.MinValue;}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أمامك مقطع البرنامج التالي حيث $a$ و $b$ عددان صحيحان (حلّل تغيّر الفرق بينهما على الورق وفق اتّفاق بداية الفصل):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+while (a != b)
+{
+    a += 2;
+    b -= 1;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item أعطِ مثالاً لقيمتَي $a$ و $b$ لا تتنفّذ بالنسبة لهما الحلقة ولا مرّة ($0$ مرّات).
+    \item أعطِ مثالاً لقيمتَي $a$ و $b$ تتنفّذ بالنسبة لهما الحلقة مرّتين بالضبط.
+    \item أعطِ مثالاً لقيمتَي $a$ و $b$ ($a < b$) تدخل بالنسبة لهما الحلقة في \textbf{تكرار لا نهائي}، واشرح السبب.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item أيّ عددين متساويين منذ البداية، مثلاً $a = 4$ و $b = 4$.
+    \item في كلّ دورة يتقلّص الفرق $b - a$ بمقدار $3$؛ ولكي يتساويا بعد دورتين نختار فرقًا يساوي $6$، مثلاً $a = 2$ و $b = 8$ (بعد دورة: $4$ و $7$، وبعد الثانية: $6$ و $6$).
+    \item مثلاً $a = 1$ و $b = 5$ (أيّ قيمتين لا يقبل فيهما الفرق $b - a$ القسمة على $3$): تصبح القيم $(3, 4)$ ثمّ $(5, 3)$ فيتجاوز $a$ قيمة $b$ دون أن يتساويا أبدًا، وتستمرّ الفجوة بالاتّساع إلى ما لا نهاية!
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item وظيفة المقاطع الأربعة التالية هي استقبال علامات $30$ طالبًا وطباعة \textbf{عدد} الطلّاب الناجحين (علامة $55$ فصاعدًا). حدّد المقطع الوحيد الصحيح، واشرح الخطأ المنطقي في كلّ مقطع من المقاطع الثلاثة الأخرى:
+
+{\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{3.2pt}\begin{longtable}{|C{0.5cm}|p{0.436\textwidth}|C{0.5cm}|p{0.436\textwidth}|}
+\hline
+$A$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}[fontsize=\footnotesize]{csharp}
+for (int i = 0; i < 30; i++)
+{
+    int pass = 0;
+    int g = int.Parse(Console.ReadLine());
+    if (g >= 55)
+    {
+        pass++;
+    }
+    Console.WriteLine(pass);
+}
+\end{minted}
+\end{english}
+\end{pycell}
+& $C$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}[fontsize=\footnotesize]{csharp}
+int pass = 0;
+for (int i = 0; i < 30; i++)
+{
+    int g = int.Parse(Console.ReadLine());
+    if (g >= 55)
+    {
+        pass++;
+    }
+}
+Console.WriteLine(pass);
+\end{minted}
+\end{english}
+\end{pycell}
+\\ \hline
+$B$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}[fontsize=\footnotesize]{csharp}
+int pass = 0;
+for (int i = 0; i < 30; i++)
+{
+    int g = int.Parse(Console.ReadLine());
+    if (g >= 55)
+    {
+        i++;
+    }
+}
+Console.WriteLine(pass);
+\end{minted}
+\end{english}
+\end{pycell}
+& $D$ &
+\begin{pycell}
+\begin{english}
+\begin{minted}[fontsize=\footnotesize]{csharp}
+int pass = 0;
+int g = int.Parse(Console.ReadLine());
+for (int i = 0; i < 30; i++)
+{
+    if (g >= 55)
+    {
+        pass++;
+    }
+}
+Console.WriteLine(pass);
+\end{minted}
+\end{english}
+\end{pycell}
+\\ \hline
+\end{longtable}}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item \textbf{المقطع الصحيح الوحيد هو $C$.}
+    \item \textbf{الخطأ في $A$:} جرى تعريف وتصفير \textenglish{pass = 0} وطباعته \textbf{داخل} الحلقة، فيُصفَّر في كلّ طالب ويطبع $30$ سطرًا ($0$ أو $1$).
+    \item \textbf{الخطأ في $B$:} زاد عدّاد الحلقة \textenglish{i++} عند تحقّق الشرط بدلاً من \textenglish{pass++}، فيقلّ عدد الدورات ويبقى \textenglish{pass} صفرًا!
+    \item \textbf{الخطأ في $D$:} استُقبلت العلامة $g$ مرّةً واحدةً قبل الحلقة بدلاً من استقبال علامة جديدة داخل الحلقة لكلّ طالب، فيطبع إمّا $30$ وإمّا $0$.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item افحص المقطعين التاليين، واشرح الخطأ المنطقي الدقيق في كلّ واحد منهما وكيفية تصويبه:
+\begin{enumerate}
+    \item العملية التالية يُفترض أن تعيد \textenglish{true} إذا كانت \textbf{جميع} الأعداد الـ $10$ المُدخلة زوجية، وإلّا تعيد \textenglish{false}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static bool AreAllEven()
+{
+    bool allEven = true;
+    for (int i = 0; i < 10; i++)
+    {
+        int x = int.Parse(Console.ReadLine());
+        if (x % 2 != 0)
+        {
+            allEven = false;
+        }
+        else
+        {
+            allEven = true;
+        }
+    }
+    return allEven;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item المقطع التالي يحسب معدّل الأعداد الموجبة فقط من بين $8$ أعداد مُدخلة:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0, count = 0;
+for (int i = 0; i < 8; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x > 0)
+    {
+        sum += x;
+        count++;
+    }
+}
+double avg = (double)(sum / count);
+Console.WriteLine("Average = " + avg);
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item وجود الفرع \textenglish{else \{ allEven = true; \}} يجعل النتيجة تعتمد على \textbf{العدد العاشر الأخير وحده}! فلو أُدخلت $9$ أعداد فردية ثمّ عدد زوجي واحد في النهاية، ستعيد العملية \textenglish{true} خطأً. التصويب: حذف فرع \textenglish{else} بالكامل.
+    \item في المقطع الثاني خطآن: أوّلاً إذا لم يُدخل أيّ عدد موجب يكون \textenglish{count == 0} فتحدث قسمة على $0$ (خطأ في زمن التشغيل)؛ وثانيًا التعبير \textenglish{(double)(sum / count)} يُجري قسمة صحيحة تحذف الكسور قبل التحويل. التصويب: فحص \textenglish{if (count > 0)} وحساب \textenglish{double avg = (double)sum / count;}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أكمل الأجزاء الناقصة في المقطعين التاليين:
+\begin{enumerate}
+    \item عملية خارجية تستقبل عددًا من المستخدم، وتلزمه بإعادة الإدخال طالما لم يكن العدد \textbf{موجبًا وفرديًّا معًا}، ثمّ تعيد العدد السليم:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int ReadPositiveOdd()
+{
+    int n = int.Parse(Console.ReadLine());
+    while ( ________________________ )
+    {
+        Console.WriteLine("Invalid! Enter a positive odd integer:");
+        n = ________________________;
+    }
+    return n;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+    \item برنامج يستقبل أعدادًا صحيحة موجبة حتى يصل مجموعها إلى $100$ أو أكثر \textbf{أو} يُدخل المستخدم القيمة $0$، ويطبع في النهاية أصغر عدد موجب أُدخل (بافتراض إدخال عدد موجب واحد على الأقل). \textbf{لا تستقبل قيمة إضافية بعد بلوغ المجموع المطلوب}. اختبر إجابتك بالعددين $40$ ثمّ $60$ وحدهما:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;
+int minVal = ________________;
+int x = int.Parse(Console.ReadLine());
+while ( ________________________ )
+{
+    sum += x;
+    if ( ________________ )
+    {
+        minVal = x;
+    }
+    if ( ________________________ )
+    {
+        x = int.Parse(Console.ReadLine());
+    }
+}
+Console.WriteLine("Smallest = " + minVal);
+\end{minted}
+\end{english}
+\end{boxCode}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+// a)
+public static int ReadPositiveOdd()
+{
+    int n = int.Parse(Console.ReadLine());
+    while (n <= 0 || n % 2 == 0)
+    {
+        Console.WriteLine("Invalid! Enter a positive odd integer:");
+        n = int.Parse(Console.ReadLine());
+    }
+    return n;
+}
+
+// b)
+int sum = 0;
+int minVal = int.MaxValue;
+int x = int.Parse(Console.ReadLine());
+while (x != 0 && sum < 100)
+{
+    sum += x;
+    if (x < minVal)
+    {
+        minVal = x;
+    }
+    if (sum < 100)
+    {
+        x = int.Parse(Console.ReadLine());
+    }
+}
+Console.WriteLine("Smallest = " + minVal);
+\end{minted}
+\end{english}
+عند استقبال $40$ ثمّ $60$ يصبح المجموع $100$، فلا نقرأ عددًا ثالثًا. نطبع $40$. أمّا إذا أُدخل $40$ ثمّ $0$، فنستبعد الصفر من المقارنة ونطبع $40$ أيضًا.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب \textbf{عدد مرّات} تنفيذ جسم كلّ حلقة، دون كتابة كلّ القيم إن أمكن:
+\begin{enumerate}
+    \item \textenglish{for (int i = 3; i <= 17; i++)}
+    \item \textenglish{for (int i = 0; i < 20; i += 3)}
+    \item \textenglish{for (int i = 10; i > 0; i -= 4)}
+    \item \textenglish{for (int i = 1; i <= 100; i *= 2)}
+    \item \mbox{\textenglish{for (int i = 5; i < 5; i++)}}
+    \item \textenglish{for (int i = -3; i <= 3; i++)}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \mbox{$17 - 3 + 1 = 15$}.
+    \item $7$ مرّات: القيم $0, 3, 6, 9, 12, 15, 18$.
+    \item $3$ مرّات: القيم $10, 6, 2$.
+    \item $7$ مرّات: القيم $1, 2, 4, 8, 16, 32, 64$.
+    \item $0$ مرّات: الشرط خاطئ منذ البداية.
+    \item $7$ مرّات: لا تنسَ الصفر!
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item حدّد لكلّ مقطع: هل الحلقة \textbf{نهائية} أم \textbf{لا نهائية}؟ إذا كانت نهائية فاكتب عدد الدورات وقيمة $k$ بعد انتهائها:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 3;          // (A)
+while (k != 15)
+{
+    k += 4;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 2;          // (B)
+while (k != 15)
+{
+    k += 4;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 50;         // (C)
+while (k > 0)
+{
+    k = k / 2;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 50;         // (D)
+while (k >= 0)
+{
+    k = k / 2;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int k = 1;          // (E)
+while (k < 10)
+{
+    if (k % 2 == 1)
+    {
+        k++;
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item \textbf{المقطع $A$ نهائي:} $3$ دورات ($3, 7, 11$)، وتنتهي الحلقة عند \mbox{$k = 15$}.
+    \item \textbf{المقطع $B$ لا نهائي:} القيم $2, 6, 10, 14, 18, \dots$ كلّها زوجية، فلا تساوي $15$ أبدًا.
+    \item \textbf{المقطع $C$ نهائي:} $6$ دورات: $50 \rightarrow 25 \rightarrow 12 \rightarrow 6 \rightarrow 3 \rightarrow 1 \rightarrow 0$، وتنتهي عند $k = 0$.
+    \item \textbf{المقطع $D$ لا نهائي:} عندما تصل $k$ إلى $0$ تبقى $0$، والشرط \mbox{$0 \ge 0$} متحقّق دائمًا.
+    \item \textbf{المقطع $E$ لا نهائي:} بعد الدورة الأولى تصبح \mbox{$k = 2$}، ولا يتغيّر الزوجي داخل الحلقة.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع المقطع التالي ثمّ أجب:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int a = int.Parse(Console.ReadLine());
+int b = int.Parse(Console.ReadLine());
+int count = 0;
+while (a >= b)
+{
+    a = a - b;
+    count++;
+}
+Console.WriteLine(count + " " + a);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا يُطبع للمُدخلين \mbox{$a = 17$} و \mbox{$b = 5$}؟
+    \item بفرض \mbox{$a \ge 0$} و \mbox{$b > 0$}: ما هدف المقطع؟ أيّ عاملين في اللغة يعطيان النتيجتين مباشرةً؟
+    \item أعطِ زوجًا من المُدخلات تكون الحلقة لأجله لا نهائية.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item $17 \rightarrow 12 \rightarrow 7 \rightarrow 2$ بثلاث دورات، فيُطبع \mbox{\textenglish{3 2}}.
+    \item يحسب خارج القسمة الصحيحة وباقيها بالطرح المتكرّر: \mbox{\textenglish{a / b}} و \mbox{\textenglish{a \% b}}. القسمة هي سؤال «كم مرّة أستطيع أن أطرح؟».
+    \item مثلًا \mbox{$a = 5$} و \mbox{$b = 0$}: لا يتغيّر $a$ عند طرح الصفر. والقيم السالبة للعدد $b$ تزيد $a$ بدل أن تنقصه.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item ثلاثة طلّاب كتبوا مقطعًا يجمع ثلاثة أعداد ويطبع المجموع. المُدخلات بالترتيب: $4$ ثمّ $6$ ثمّ $5$. ماذا يطبع كلّ مقطع؟ وأيّها السليم؟
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;                                   // (A)
+for (int i = 1; i <= 3; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    sum += x;
+    Console.WriteLine(sum);
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int result = 0;                                // (B)
+for (int i = 1; i <= 3; i++)
+{
+    int sum = 0;
+    int x = int.Parse(Console.ReadLine());
+    sum += x;
+    result = sum;
+}
+Console.WriteLine(result);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int sum = 0;                                   // (C)
+for (int i = 1; i <= 3; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    sum += x;
+}
+Console.WriteLine(sum);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item المقطع $A$ يطبع ثلاثة أسطر: $4$ ثمّ $10$ ثمّ $15$، لأنّ الطباعة داخل الحلقة.
+    \item المقطع $B$ يطبع $5$: التصفير داخل الحلقة أضاع القيم السابقة، فبقي العدد الأخير وحده.
+    \item المقطع $C$ \textbf{هو السليم} ويطبع $15$: التهيئة قبل الحلقة، والتجميع داخلها، والطباعة بعدها.
+\end{itemize}
+\end{boxSolution}
+\fi
+\bookjoinnext
+\bookkeepsols{16}
+
+\item \textbf{سؤال عكسي.} طبع المقطع التالي بالضبط: \mbox{\textenglish{4 7 10}} (مع فراغ بعد كلّ عدد). اكتب قيمة $a$، وكلّ القيم الصحيحة الممكنة للعدد $b$:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+for (int i = a; i < b; i += 3)
+{
+    Console.Write(i + " ");
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+القيمة الأولى المطبوعة هي \mbox{$a = 4$}. يجب أن يتحقّق الشرط عند $10$، أي \mbox{$b > 10$}، وألّا يتحقّق عند القيمة التالية $13$، أي \mbox{$b \le 13$}. إذًا $b$ هو $11$ أو $12$ أو $13$.
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{الأفكار الأساسية — قوالب الحلقات المتدرّجة}
+% =============================================================================
+
+\subsection{الفكرة الأولى: تأسيس \textenglish{while} و \textenglish{for}، القفزات، وتصفية المُدخلات}
+
+\begin{chapterExs}[resume]
+
+\item اكتب عملية خارجية باسم \textenglish{PrintMultiplesDesc} تتلقى عددين صحيحين موجبين $n$ و $k$، وتطبع \textbf{تنازليًّا} جميع الأعداد في المجال من $n$ نزولاً إلى $1$ التي تقبل القسمة على $k$ بدون باقٍ. ثمّ اكتب في \textenglish{Main} مقطعًا يستقبل عددين موجبين ويفعّل العملية عليهما.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void PrintMultiplesDesc(int n, int k)
+{
+    for (int i = n; i >= 1; i--)
+    {
+        if (i % k == 0)
+        {
+            Console.WriteLine(i);
+        }
+    }
+}
+
+public static void Main(string[] args)
+{
+    int n = int.Parse(Console.ReadLine());
+    int k = int.Parse(Console.ReadLine());
+    PrintMultiplesDesc(n, k);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item في لعبة «العدد سبعة»، تُطبع الأعداد المتتالية من $1$ حتى $n$، لكن بدلاً من كلّ عدد يقبل القسمة على $7$ بدون باقٍ \textbf{أو} تكون منزلة آحاده $7$ تُطبع الكلمة \textenglish{"BOOM"}. اكتب برنامجًا يستقبل عددًا صحيحًا موجبًا $n$ ويطبع مخرجات اللعبة من $1$ حتى $n$.
+\ifdetailed
+\begin{boxExample}
+للمُدخل $n = 18$ يطبع البرنامج (في أسطر متتالية أو مفصولة بمسافات):
+\textenglish{1 2 3 4 5 6 BOOM 8 9 10 11 12 13 BOOM 15 16 BOOM 18}
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+for (int i = 1; i <= n; i++)
+{
+    if (i % 7 == 0 || i % 10 == 7)
+    {
+        Console.WriteLine("BOOM");
+    }
+    else
+    {
+        Console.WriteLine(i);
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل أعدادًا صحيحة الواحد تلو الآخر، ويتوقف عند إدخال قيمة التوقف $-999$ (دون معالجتها). بالنسبة لكلّ عدد مُدخل: إذا كان عددًا موجبًا مكوّنًا من منزلتين ($10..99$) يطبع البرنامج مجموع منزلتيه، وإلّا يطبع \textenglish{"Not 2-digit"}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int num = int.Parse(Console.ReadLine());
+while (num != -999)
+{
+    if (num >= 10 && num <= 99)
+    {
+        int sumDigits = (num / 10) + (num % 10);
+        Console.WriteLine("Digits sum = " + sumDigits);
+    }
+    else
+    {
+        Console.WriteLine("Not 2-digit");
+    }
+    num = int.Parse(Console.ReadLine());
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية خارجية باسم \textenglish{ReadValidScore} لا تتلقى معطيات، وتستقبل من المستخدم عددًا صحيحًا يمثّل علامة امتحان قد تكون خارج المجال القانوني. طالما كانت العلامة خارج المجال القانوني ($0..100$) تطبع \textenglish{"Invalid score! Enter 0..100:"} وتستقبل علامةً جديدة، وعندما تكون قانونية تعيدها. ثمّ اكتب برنامجًا في \textenglish{Main} يستدعي العملية ثلاث مرّات لحساب وطباعة معدّل ثلاث علامات قانونية لطالب.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int ReadValidScore()
+{
+    int score = int.Parse(Console.ReadLine());
+    while (score < 0 || score > 100)
+    {
+        Console.WriteLine("Invalid score! Enter 0..100:");
+        score = int.Parse(Console.ReadLine());
+    }
+    return score;
+}
+
+public static void Main(string[] args)
+{
+    int s1 = ReadValidScore();
+    int s2 = ReadValidScore();
+    int s3 = ReadValidScore();
+    double avg = (s1 + s2 + s3) / 3.0;
+    Console.WriteLine("Average = " + avg);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{لعبة فكّ قفل خزنة الكنز مع رادار القرب:} يختار الحاسوب رمزًا سرّيًّا عشوائيًّا بين $1$ و $60$ باستخدام \textenglish{Random}، ويمنح اللاعب حتّى $6$ محاولات بتخمينات من نمط \textenglish{int} في المجال نفسه لفتح الخزنة باستخدام حلقة \textenglish{while} ذات شرط استمرار مركّب:
+\begin{itemize}[nosep]
+    \item في كلّ محاولة خاطئة، يطبع البرنامج تلميح الاتّجاه (\textenglish{"Try Higher!"} أو \textenglish{"Try Lower!"})، كما يفحص الفرق المطلق $|\text{secret} - \text{guess}|$: إذا كان لا يتجاوز $2$ يطبع \textenglish{"Radar: Burning!"}، وإذا كان بين $3$ و $8$ يطبع \textenglish{"Radar: Close"}.
+    \item عند انتهاء الحلقة، إذا فتح اللاعب الخزنة يطبع البرنامج نقاط السرعة وفق المعادلة $(7 - \text{attempts}) \cdot 100$، وإلّا يطبع \textenglish{"Vault Locked!"} ويكشف الرمز السرّي.
+\end{itemize}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+Random rnd = new Random();
+int secret = rnd.Next(1, 61);
+int attempts = 0;
+bool unlocked = false;
+
+while (!unlocked && attempts < 6)
+{
+    int guess = int.Parse(Console.ReadLine());
+    attempts++;
+    if (guess == secret)
+    {
+        unlocked = true;
+    }
+    else
+    {
+        if (guess < secret)
+        {
+            Console.WriteLine("Try Higher!");
+        }
+        else
+        {
+            Console.WriteLine("Try Lower!");
+        }
+        int diff = Math.Abs(secret - guess);
+        if (diff <= 2)
+        {
+            Console.WriteLine("Radar: Burning!");
+        }
+        else if (diff <= 8)
+        {
+            Console.WriteLine("Radar: Close");
+        }
+    }
+}
+
+if (unlocked)
+{
+    int score = (7 - attempts) * 100;
+    Console.WriteLine("Unlocked! Speed score = " + score);
+}
+else
+{
+    Console.WriteLine("Vault Locked! Code was " + secret);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{قائمة خيارات.} اكتب برنامجًا يدير رصيد بطاقة كافتيريا يبدأ من $0$. في كلّ مرّة يعرض البرنامج الخيارات ويستقبل رقم خيار: $1$ لشحن البطاقة (يستقبل مبلغًا صحيحًا موجبًا ويضيفه)، و $2$ لعرض الرصيد، و $0$ للخروج. أيّ رقم آخر يطبع \mbox{\textenglish{Unknown option}}. يستمرّ البرنامج حتّى يختار المستخدم $0$.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int balance = 0;
+Console.WriteLine("1 - Charge, 2 - Show balance, 0 - Exit");
+int option = int.Parse(Console.ReadLine());
+while (option != 0)
+{
+    if (option == 1)
+    {
+        Console.WriteLine("Enter amount:");
+        int amount = int.Parse(Console.ReadLine());
+        balance += amount;
+    }
+    else if (option == 2)
+    {
+        Console.WriteLine("Balance = " + balance);
+    }
+    else
+    {
+        Console.WriteLine("Unknown option");
+    }
+    Console.WriteLine("1 - Charge, 2 - Show balance, 0 - Exit");
+    option = int.Parse(Console.ReadLine());
+}
+Console.WriteLine("Goodbye");
+\end{minted}
+\end{english}
+هذا هو نمط قيمة التوقّف نفسه: الخيار $0$ هو قيمة التوقّف، والخيار يُقرأ قبل الحلقة ثمّ في آخرها.
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الثانية: قالب المجموع، حاصل الضرب، والمعدّل المشروط}
+
+\begin{chapterExs}[resume]
+
+\item اكتب عملية خارجية باسم \textenglish{SumBetween} تتلقى عددين صحيحين $a$ و $b$ (\textbf{لا تفترض} أنّ $a \le b$؛ فقد يكون الأوّل أكبر من الثاني أو العكس)، وتحسب وتعيد مجموع جميع الأعداد الصحيحة الواقعة بينهما شاملاً الطرفين.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int SumBetween(int a, int b)
+{
+    int low = Math.Min(a, b);
+    int high = Math.Max(a, b);
+    int sum = 0;
+    for (int i = low; i <= high; i++)
+    {
+        sum += i;
+    }
+    return sum;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية خارجية باسم \textenglish{PowerLoop} تتلقى عددًا حقيقيًّا \textenglish{baseNum} وأُسًّا صحيحًا غير سالب \textenglish{exp} ($\text{exp} \ge 0$)، وتحسب وتعيد قيمة القوّة $\text{baseNum}^{\text{exp}}$ باستخدام حلقة وقالب الضرب التراكمي \textbf{دون} استخدام \textenglish{Math.Pow} (اتّفق في هذه العملية على إعادة $1.0$ عندما يكون الأُسّ $0$، حتّى لو كانت القاعدة صفرًا).
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static double PowerLoop(double baseNum, int exp)
+{
+    double prod = 1.0;
+    for (int i = 1; i <= exp; i++)
+    {
+        prod *= baseNum;
+    }
+    return prod;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية خارجية باسم \textenglish{AlternatingSquares} تتلقى عددًا صحيحًا موجبًا $n$ لا يتجاوز $46000$، وتحسب وتعيد قيمة التعبير المتناوب الإشارة:
+\[ 1^2 - 2^2 + 3^2 - 4^2 + 5^2 - \dots \pm n^2 \]
+(مربّعات الأعداد الفردية تُضاف، ومربّعات الأعداد الزوجية تُطرح.)
+\ifdetailed
+\begin{boxExample}
+عند $n = 4$ تعيد العملية $-10$، لأنّ $1 - 4 + 9 - 16 = -10$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int AlternatingSquares(int n)
+{
+    int sum = 0;
+    for (int i = 1; i <= n; i++)
+    {
+        int sq = i * i;
+        if (i % 2 != 0)
+        {
+            sum += sq;
+        }
+        else
+        {
+            sum -= sq;
+        }
+    }
+    return sum;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل رواتب موظّفين في مصنع (\textenglish{double}) الواحد تلو الآخر حتى إدخال عدد سالب للتوقف. يطبع البرنامج في النهاية:
+\begin{enumerate}
+    \item مجموع الرواتب الكلّي لجميع الموظّفين.
+    \item \textbf{معدّل} رواتب الموظّفين الذين يقلّ راتبهم عن $6000.0$ شيكل (وإذا لم يوجد أيّ موظّف راتبه أقلّ من $6000.0$ شيكل، يطبع \textenglish{"No salaries below 6000"}).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+double totalSum = 0;
+double lowSum = 0;
+int lowCount = 0;
+
+double salary = double.Parse(Console.ReadLine());
+while (salary >= 0)
+{
+    totalSum += salary;
+    if (salary < 6000.0)
+    {
+        lowSum += salary;
+        lowCount++;
+    }
+    salary = double.Parse(Console.ReadLine());
+}
+
+Console.WriteLine("Total payroll = " + totalSum);
+if (lowCount > 0)
+{
+    Console.WriteLine("Average below 6000 = " + (lowSum / lowCount));
+}
+else
+{
+    Console.WriteLine("No salaries below 6000");
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \textbf{حصّالة الدرّاجة.} يريد سعيد شراء درّاجة. اكتب برنامجًا يستقبل ثمن الدرّاجة، ثمّ يستقبل المبلغ الذي يوفّره في كلّ يوم (الثمن والمبالغ أعداد صحيحة موجبة)، ويتوقّف \textbf{بمجرّد} أن يكفي المبلغ المتجمّع لشراء الدرّاجة. يطبع البرنامج عدد الأيّام، والمبلغ المتبقّي معه بعد الشراء. هل تختار \textenglish{for} أم \textenglish{while}؟ علّل. (مثال: للثمن $50$ والمبالغ $20$ ثمّ $15$ ثمّ $25$ يطبع $3$ و $10$.)
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+نختار \textenglish{while}، لأنّ عدد الأيّام غير معروف مسبقًا ويتعلّق بالمُدخلات.
+\begin{english}
+\begin{minted}{csharp}
+int price = int.Parse(Console.ReadLine());
+int saved = 0;
+int days = 0;
+while (saved < price)
+{
+    int today = int.Parse(Console.ReadLine());
+    saved += today;
+    days++;
+}
+Console.WriteLine("Days: " + days);
+Console.WriteLine("Left: " + (saved - price));
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الثالثة: قالب العدّاد، النسب المئوية، والمحاكاة بـ \textenglish{Random}}
+
+\begin{chapterExs}[resume]
+
+\item اكتب برنامجًا يستقبل في البداية عددًا صحيحًا موجبًا $k$، ثمّ يستقبل سلسلة أعداد صحيحة حتى إدخال العدد $0$ للتوقف. يطبع البرنامج في النهاية: كم عددًا \textbf{موجبًا} من بينها يقبل القسمة على $k$ بدون باقٍ، وكم عددًا \textbf{سالبًا} أُدخل في السلسلة.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int k = int.Parse(Console.ReadLine());
+int divPosCount = 0;
+int negCount = 0;
+
+int num = int.Parse(Console.ReadLine());
+while (num != 0)
+{
+    if (num > 0 && num % k == 0)
+    {
+        divPosCount++;
+    }
+    else if (num < 0)
+    {
+        negCount++;
+    }
+    num = int.Parse(Console.ReadLine());
+}
+
+Console.WriteLine("Positive multiples of k = " + divPosCount);
+Console.WriteLine("Negative numbers = " + negCount);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تُحسب العلامة النهائية لطالب في مساق الحاسوب وفق الأوزان: $20\%$ للوظائف، و $30\%$ للامتحان النصفي، و $50\%$ للامتحان النهائي. اكتب برنامجًا يستقبل عدد طلّاب الصف $n$ ($n > 0$)، ثمّ يستقبل لكلّ طالب علاماته الثلاث (أعدادًا صحيحة من $0$ حتى $100$)، ويطبع علامته النهائية الموزونة. وبعد انتهاء جميع الطلّاب، يطبع البرنامج \textbf{عدد} الطلّاب الناجحين (علامة نهائية $55.0$ فصاعدًا) و\textbf{نسبتهم المئوية} من الصف.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int passedCount = 0;
+
+for (int i = 1; i <= n; i++)
+{
+    int hw = int.Parse(Console.ReadLine());
+    int mid = int.Parse(Console.ReadLine());
+    int fin = int.Parse(Console.ReadLine());
+
+    double finalGrade = (2 * hw + 3 * mid + 5 * fin) / 10.0;
+    Console.WriteLine("Student " + i + " final grade = " + finalGrade);
+    if (finalGrade >= 55.0)
+    {
+        passedCount++;
+    }
+}
+
+double passPercentage = (double)passedCount / n * 100.0;
+Console.WriteLine("Passed count = " + passedCount);
+Console.WriteLine("Pass percentage = " + passPercentage + "%");
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا ينشئ كائن قرعة \textenglish{Random} مرّةً واحدة، ويحاكي رمي حجرَي نرد متوازنين (كلّ حجر من $1$ إلى $6$) معًا $1000$ مرّة. يحسب البرنامج ويطبع:
+\begin{enumerate}
+    \item عدد المرّات التي ظهر فيها الرقمان متطابقين (مثل $(4, 4)$).
+    \item النسبة المئوية للمرّات التي كان فيها مجموع الحجرين يساوي $7$ أو $11$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+Random rnd = new Random();
+int doublesCount = 0;
+int luckySumCount = 0;
+
+for (int i = 0; i < 1000; i++)
+{
+    int d1 = rnd.Next(1, 7);
+    int d2 = rnd.Next(1, 7);
+    if (d1 == d2)
+    {
+        doublesCount++;
+    }
+    int sum = d1 + d2;
+    if (sum == 7 || sum == 11)
+    {
+        luckySumCount++;
+    }
+}
+
+double luckyPct = luckySumCount / 1000.0 * 100.0;
+Console.WriteLine("Doubles count = " + doublesCount);
+Console.WriteLine("Sum 7 or 11 percentage = " + luckyPct + "%");
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل $20$ عددًا صحيحًا، ويعدّ ويطبع كم عددًا منها كان \textbf{أكبر تمامًا} من معدّل الأعداد التي استُقبلت منذ البداية وحتى تلك اللحظة (شاملاً العدد نفسه؛ أي في الدورة $i$ نقارن العدد الـ $i$ بمعدّل أوّل $i$ أعداد).
+\ifdetailed
+\begin{boxExample}
+لو كانت أوّل $4$ أعداد هي $10, 16, 4, 18$:
+\begin{itemize}[nosep]
+    \item الدورة $1$ ($10$): المعدّل الجاري $10 / 1 = 10.0$ $\leftarrow$ ليس أكبر من $10.0$.
+    \item الدورة $2$ ($16$): المعدّل الجاري $(10 + 16) / 2 = 13.0$ $\leftarrow$ العدد $16 > 13.0$ (نعدّه: $1$).
+    \item الدورة $3$ ($4$): المعدّل الجاري $30 / 3 = 10.0$ $\leftarrow$ ليس أكبر من $10.0$.
+    \item الدورة $4$ ($18$): المعدّل الجاري $48 / 4 = 12.0$ $\leftarrow$ العدد $18 > 12.0$ (نعدّه: $2$).
+\end{itemize}
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int runningSum = 0;
+int aboveAvgCount = 0;
+
+for (int i = 1; i <= 20; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    runningSum += x;
+    double currentAvg = (double)runningSum / i;
+    if (x > currentAvg)
+    {
+        aboveAvgCount++;
+    }
+}
+Console.WriteLine("Count above running average = " + aboveAvgCount);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الرابعة: قالب القيمة القصوى والدنيا وموقعها وثاني أكبر قيمة}
+
+\begin{chapterExs}[resume]
+
+\item في بطولة رمي الرمح تنافس $n$ لاعبين ($n \ge 1$ يُستقبل في البداية). اكتب برنامجًا يستقبل مسافة الرمية بالأمتار (\textenglish{double}) لكلّ لاعب بالترتيب من اللاعب رقم $1$ حتى اللاعب رقم $n$، ويطبع في النهاية: أفضل مسافة سُجّلت، و\textbf{رقم اللاعب} صاحب أفضل مسافة (موقع القيمة القصوى؛ إذا تكرّرت يطبع أوّل مَن حقّقها)، والفرق بين أفضل مسافة وأقلّ مسافة.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+double firstDist = double.Parse(Console.ReadLine());
+double maxDist = firstDist;
+double minDist = firstDist;
+int winnerNumber = 1;
+
+for (int i = 2; i <= n; i++)
+{
+    double dist = double.Parse(Console.ReadLine());
+    if (dist > maxDist)
+    {
+        maxDist = dist;
+        winnerNumber = i;
+    }
+    if (dist < minDist)
+    {
+        minDist = dist;
+    }
+}
+
+Console.WriteLine("Best distance = " + maxDist);
+Console.WriteLine("Winner player number = " + winnerNumber);
+Console.WriteLine("Range difference = " + (maxDist - minDist));
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل أعدادًا صحيحة (قد تكون موجبة أو سالبة أو صفرًا) حتى إدخال قيمة التوقف $9999$. يطبع البرنامج في النهاية \textbf{أكبر عدد زوجي} أُدخل قبل $9999$؛ وإذا لم يُدخل المستخدم أيّ عدد زوجي على الإطلاق، يطبع \textenglish{"No even numbers entered"}.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int maxEven = int.MinValue;
+bool foundEven = false;
+
+int x = int.Parse(Console.ReadLine());
+while (x != 9999)
+{
+    if (x % 2 == 0)
+    {
+        if (!foundEven || x > maxEven)
+        {
+            maxEven = x;
+            foundEven = true;
+        }
+    }
+    x = int.Parse(Console.ReadLine());
+}
+
+if (foundEven)
+{
+    Console.WriteLine("Largest even = " + maxEven);
+}
+else
+{
+    Console.WriteLine("No even numbers entered");
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل عددًا صحيحًا يمثّل هدفًا (\textenglish{target})، ثمّ يستقبل $15$ عددًا صحيحًا، ويطبع في النهاية العدد \textbf{الأقرب} إلى \textenglish{target} من بين الأعداد الـ $15$ (أي صاحب أصغر مسافة مطلقة $|\text{x} - \text{target}|$). إذا تساوت المسافات اختر أوّل عدد أُدخل من بين الأقرب.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int target = int.Parse(Console.ReadLine());
+int closest = int.Parse(Console.ReadLine());
+double minDiff = Math.Abs((double)closest - target);
+
+for (int i = 2; i <= 15; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    double diff = Math.Abs((double)x - target);
+    if (diff < minDiff)
+    {
+        minDiff = diff;
+        closest = x;
+    }
+}
+Console.WriteLine("Closest to target = " + closest);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل عدد المتسابقين $n$ ($n \ge 2$)، ثمّ يستقبل نقاط كلّ متسابق (\textenglish{int})، ويطبع في النهاية \textbf{أعلى رصيد نقاط} (\textenglish{max1}) و\textbf{ثاني أعلى رصيد نقاط} (\textenglish{max2}) باستخدام حلقة واحدة فقط. يُسمح بالتعادل. فمثلًا، إذا كانت النقاط $9$ ثمّ $7$ ثمّ $9$، فالرصيدان المطلوبان هما $9$ و$9$.
+\begin{boxHint}
+عند استقبال قيمة جديدة $x$: إذا تفوّقت على \textenglish{max1}، تنتقل قيمة \textenglish{max1} القديمة لتصبح هي المركز الثاني \textenglish{max2} قبل تحديث \textenglish{max1 = x}؛ وإلّا إذا لم تتفوّق على \textenglish{max1} ولكنّها تفوّقت على \textenglish{max2}، نحدّث \textenglish{max2 = x} فقط.
+\end{boxHint}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int max1 = int.MinValue;
+int max2 = int.MinValue;
+
+for (int i = 0; i < n; i++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x > max1)
+    {
+        max2 = max1;
+        max1 = x;
+    }
+    else if (x > max2)
+    {
+        max2 = x;
+    }
+}
+
+Console.WriteLine("First place = " + max1);
+Console.WriteLine("Second place = " + max2);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\filbreak
+\subsection{الفكرة الخامسة: شروط التوقف المركّبة والعلم المنطقي \textenglish{bool}}
+
+\begin{chapterExs}[resume]
+
+\item تنظّم جمعية خيرية حملة لجمع طرود غذائية، وتستمرّ باستقبال وزن كلّ طرد (\textenglish{double} موجب) الواحد تلو الآخر حتى يتحقّق \textbf{أحد} الشرطين التاليين:
+\begin{itemize}[nosep]
+    \item وصول الوزن الإجمالي للطرود إلى $500.0$ كيلوغرام أو أكثر.
+    \item أو وصول عدد الطرود المستلَمة إلى $40$ طردًا.
+\end{itemize}
+اكتب برنامجًا يستقبل أوزان الطرود حتى توقّف الحملة، ويطبع في النهاية: عدد الطرود المستلَمة، ووزنها الإجمالي، ورسالة توضّح ما إذا توقّفت الحملة بسبب بلوغ هدف الوزن (\textenglish{"Weight goal reached"}) أم بسبب اكتمال عدد الطرود (\textenglish{"Max packages reached"}). إذا تحقّق الشرطان معًا عند الطرد الأربعين، فاطبع رسالة بلوغ هدف الوزن فقط.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+double totalWeight = 0;
+int packagesCount = 0;
+
+while (totalWeight < 500.0 && packagesCount < 40)
+{
+    double w = double.Parse(Console.ReadLine());
+    totalWeight += w;
+    packagesCount++;
+}
+
+Console.WriteLine("Packages = " + packagesCount + ", Weight = " + totalWeight);
+if (totalWeight >= 500.0)
+{
+    Console.WriteLine("Weight goal reached");
+}
+else
+{
+    Console.WriteLine("Max packages reached");
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل السعة القصوى لمصعد شحن بالكيلوغرام (\textenglish{int capacity} موجب)، ثمّ يستقبل أوزان الصناديق المنتظرة على الرصيف الواحد تلو الآخر (الأوزان أعداد صحيحة موجبة). يحمّل البرنامج الصندوق في المصعد \textbf{طالما لم يُدخل المستخدم القيمة $0$ (انتهاء الصناديق) وطالما أنّ إضافة الصندوق الجديد لا تجعل الحمولة تتجاوز \textenglish{capacity}}. توقّف فور امتلاء المصعد تمامًا دون طلب وزن إضافي. عند التوقف، يطبع البرنامج عدد الصناديق التي حُمّلت في المصعد، والسعة المتبقّية بالكيلوغرام.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int capacity = int.Parse(Console.ReadLine());
+int loadedWeight = 0;
+int boxesCount = 0;
+
+int box = int.Parse(Console.ReadLine());
+while (box != 0 && box <= capacity - loadedWeight)
+{
+    loadedWeight += box;
+    boxesCount++;
+    if (loadedWeight < capacity)
+    {
+        box = int.Parse(Console.ReadLine());
+    }
+}
+
+Console.WriteLine("Loaded boxes = " + boxesCount);
+Console.WriteLine("Remaining capacity = " + (capacity - loadedWeight));
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية خارجية باسم \textenglish{CheckExamBatch} تتلقى عدد طلّاب المجموعة $n$ ($n > 0$)، وتستقبل علامات الطلّاب الـ $n$ ($0..100$). باستخدام أعلام منطقية (\textenglish{bool}) وبدون كسر الحلقة، تطبع العملية في السطر الأوّل \textenglish{"All passed"} إذا كانت \textbf{جميع} العلامات $55$ فصاعدًا (وإلّا تطبع \textenglish{"Some failed"})، وتطبع في السطر الثاني \textenglish{"Full mark achieved"} إذا حصل طالب \textbf{واحد على الأقل} على العلامة $100$ (وإلّا تطبع \textenglish{"No full mark"}).
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static void CheckExamBatch(int n)
+{
+    bool allPassed = true;
+    bool hasHundred = false;
+
+    for (int i = 0; i < n; i++)
+    {
+        int grade = int.Parse(Console.ReadLine());
+        if (grade < 55)
+        {
+            allPassed = false;
+        }
+        if (grade == 100)
+        {
+            hasHundred = true;
+        }
+    }
+
+    if (allPassed)
+    {
+        Console.WriteLine("All passed");
+    }
+    else
+    {
+        Console.WriteLine("Some failed");
+    }
+
+    if (hasHundred)
+    {
+        Console.WriteLine("Full mark achieved");
+    }
+    else
+    {
+        Console.WriteLine("No full mark");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل \textbf{حتّى} $10$ قراءات صحيحة من جهاز قياس، ويتوقّف عن الاستقبال فورًا عند أوّل قراءة سالبة. يطبع البرنامج رقم القراءة السالبة ($1..10$)، أو \mbox{\textenglish{All valid}} إذا كانت القراءات العشر كلّها غير سالبة. لا تستعمل أيّ أمر لكسر الحلقة، بل اجعل الشرط نفسه يوقفها.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+للتوقّف سببان محتملان، فنربط شرطَي الاستمرار بالعامل \textenglish{\&\&}:
+\begin{english}
+\begin{minted}{csharp}
+int i = 0;
+bool found = false;
+while (i < 10 && !found)
+{
+    int reading = int.Parse(Console.ReadLine());
+    i++;
+    if (reading < 0)
+    {
+        found = true;
+    }
+}
+if (found)
+{
+    Console.WriteLine("Negative at reading " + i);
+}
+else
+{
+    Console.WriteLine("All valid");
+}
+\end{minted}
+\end{english}
+بعد الحلقة نسأل العلم \textenglish{found} \textbf{لماذا توقّفنا}. فحص \mbox{$i == 10$} لا يكفي، فقد تكون القراءة السالبة هي العاشرة.
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply05}
+% =============================================================================
+
+\begin{chapterExs}[resume]
+
+\item \bagrutTag{بمستوى البجروت} في لعبة رمي الأسهم نحو الهدف، يرمي اللاعب \textenglish{num} أسهم ($\text{num} > 0$)، ويحرز في كلّ رمية درجةً صحيحةً بين $0$ (رمية ضائعة) و $10$ (إصابة مركز الهدف). ينجح اللاعب في اللعبة إذا تحقّقت \textbf{واحدة على الأقل} من الحالات الثلاث التالية:
+\begin{itemize}[nosep]
+    \item معدّل درجاته في جميع الرميات \textbf{أعلى تمامًا} من $5.0$.
+    \item في \textbf{أغلبية} الرميات (أكثر تمامًا من نصف عدد الرميات) أحرز $6$ درجات فصاعدًا.
+    \item أحرز $10$ درجات في رمية واحدة أو أكثر.
+\end{itemize}
+\begin{enumerate}
+    \item اكتب عملية بوليانية خارجية باسم \textenglish{Success} تتلقى عدد الأسهم \textenglish{num}، وتستقبل الدرجات التي أحرزها اللاعب في كلّ رمية، وتعيد \textenglish{true} إذا نجح اللاعب في اللعبة، وخلاف ذلك تعيد \textenglish{false}.
+    \item في مسابقة شارك $25$ لاعبًا. اكتب عملية رئيسية \textenglish{Main} تستقبل لكلّ لاعب اسمه (\textenglish{string}) وعدد الأسهم التي رماها (\textenglish{int})، ثمّ تستعين بالعملية \textenglish{Success} لتطبع أسماء اللاعبين الناجحين، وتطبع في النهاية عددهم الإجمالي.
+\end{enumerate}
+\ifdetailed
+\begin{boxExample}
+\begin{itemize}[nosep]
+    \item لـ $\text{num} = 5$ والدرجات $5, 7, 9, 3, 3$: المعدّل $27 / 5 = 5.4 > 5.0$ $\leftarrow$ تعيد \textenglish{true}.
+    \item لـ $\text{num} = 6$ والدرجات $0, 8, 7, 1, 6, 7$: في $4$ رميات من أصل $6$ أحرز $6$ فصاعدًا $\leftarrow$ تعيد \textenglish{true}.
+    \item لـ $\text{num} = 3$ والدرجات $0, 10, 2$: أصاب $10$ في إحدى الرميات $\leftarrow$ تعيد \textenglish{true}.
+    \item للدرجتين $4$ ثمّ $6$ تعيد \textenglish{false}. المعدّل $5$ بالضبط، ونصف الرميات فقط بلغ $6$، ولم يُصِب اللاعب مركز الهدف.
+\end{itemize}
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool Success(int num)
+{
+    int sum = 0;
+    int countSixPlus = 0;
+    bool hitTen = false;
+
+    for (int i = 0; i < num; i++)
+    {
+        int score = int.Parse(Console.ReadLine());
+        sum += score;
+        if (score >= 6)
+        {
+            countSixPlus++;
+        }
+        if (score == 10)
+        {
+            hitTen = true;
+        }
+    }
+
+    double avg = (double)sum / num;
+    return (avg > 5.0) || (countSixPlus > num / 2.0) || hitTen;
+}
+
+public static void Main(string[] args)
+{
+    int winnersCount = 0;
+    for (int i = 0; i < 25; i++)
+    {
+        string playerName = Console.ReadLine();
+        int arrows = int.Parse(Console.ReadLine());
+        if (Success(arrows))
+        {
+            Console.WriteLine("Winner: " + playerName);
+            winnersCount++;
+        }
+    }
+    Console.WriteLine("Total winners = " + winnersCount);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} في منظومة طلبات لمحمصة ومتجر، لكلّ طلبية زبون ثلاثة معطيات: سعر الرزمة الواحدة \textenglish{unitPrice} (\textenglish{double} موجب)، وعدد الرزم المطلوبة \textenglish{packs} (\textenglish{int} موجب)، وهل تشمل الطلبية توصيلاً منزليًّا \textenglish{homeDelivery} (\textenglish{bool}). تبلغ رسوم التوصيل المنزلي $40.0$ شيكلاً، إلّا أنّه إذا اشترى الزبون $8$ رزم \textbf{على الأقل} في الطلبية، \textbf{وبالإضافة إلى ذلك} كان مبلغ الرزم (قبل التوصيل) \textbf{أعلى تمامًا} من $180.0$ شيكلاً، يصبح التوصيل المنزلي \textbf{مجّانيًّا}.
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{OrderCost} تتلقى \textenglish{unitPrice} و \textenglish{packs} و \textenglish{homeDelivery}، وتعيد المبلغ النهائي الذي سيدفعه الزبون شاملاً رسوم التوصيل (إن وُجدت).
+    \item اكتب عملية رئيسية \textenglish{Main} تستقبل طلبيات الزبائن خلال اليوم حتى إدخال سعر رزمة \textenglish{unitPrice} يساوي $0$ (قيمة توقف؛ لا تُستقبل باقي معطيات الطلبية عند إدخال $0$). لكلّ طلبية تطبع \textenglish{Main} مبلغها النهائي باستعمال \textenglish{OrderCost}، وعند إغلاق المتجر تطبع: إجمالي مدخول اليوم، وعدد الطلبيات التي طلبت توصيلاً منزليًّا، وأعلى مبلغ طلبية دُفع في ذلك اليوم ($0$ إذا لم تُستقبل أيّ طلبية).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static double OrderCost(double unitPrice, int packs, bool homeDelivery)
+{
+    double total = unitPrice * packs;
+    if (homeDelivery)
+    {
+        if (!(packs >= 8 && total > 180.0))
+        {
+            total += 40.0;
+        }
+    }
+    return total;
+}
+
+public static void Main(string[] args)
+{
+    double dailyRevenue = 0;
+    double maxPayment = 0;
+    int deliveryOrders = 0;
+
+    double unitPrice = double.Parse(Console.ReadLine());
+    while (unitPrice != 0)
+    {
+        int packs = int.Parse(Console.ReadLine());
+        bool homeDelivery = bool.Parse(Console.ReadLine());
+
+        double payment = OrderCost(unitPrice, packs, homeDelivery);
+        Console.WriteLine("Order total = " + payment);
+
+        dailyRevenue += payment;
+        if (homeDelivery)
+        {
+            deliveryOrders++;
+        }
+        if (payment > maxPayment)
+        {
+            maxPayment = payment;
+        }
+
+        unitPrice = double.Parse(Console.ReadLine());
+    }
+
+    Console.WriteLine("Daily revenue = " + dailyRevenue);
+    Console.WriteLine("Delivery orders = " + deliveryOrders);
+    Console.WriteLine("Max order payment = " + maxPayment);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} يُفتح التسجيل لرحلة تخييم بعدد محدّد من المقاعد الشاغرة يُستقبل في بداية البرنامج (\textenglish{available}، عدد صحيح موجب). تستمرّ منظومة التسجيل باستقبال طلبات العائلات \textbf{طالما بقي مقعد شاغر واحد على الأقل}. في كلّ طلب يُستقبل اسم العائلة (\textenglish{string}) وعدد أفرادها (\textenglish{int} موجب):
+\begin{itemize}[nosep]
+    \item إذا كان عدد أفراد العائلة \textbf{أكبر} من عدد المقاعد الشاغرة المتبقّية، لا تُقبَل العائلة ويطبع البرنامج اسمها متبوعًا بالكلمة \textenglish{"Rejected"} (وتستمرّ المنظومة لاستقبال عائلات أصغر قد تتّسع لها المقاعد المتبقّية!).
+    \item وإلّا تُقبَل العائلة، وتنقص المقاعد الشاغرة بمقدار أفرادها، وتُحسب تكلفة الرحلة بواقع $120$ شيكلاً للفرد (مع منح خصم $15\%$ على المبلغ للعائلة المكوّنة من $5$ أفراد فصاعدًا)، ويطبع البرنامج اسم العائلة ومبلغ دفعها.
+\end{itemize}
+اكتب برنامجًا يدير عملية التسجيل حتى نفاد جميع المقاعد الشاغرة تمامًا (افترض أنّ الطلبات ستملأ المقاعد في النهاية)، ثمّ يطبع عدد العائلات المقبولة، وعدد العائلات المرفوضة، وإجمالي المبالغ المحصَّلة.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int available = int.Parse(Console.ReadLine());
+int acceptedFamilies = 0;
+int rejectedFamilies = 0;
+double totalCollected = 0;
+
+while (available > 0)
+{
+    string familyName = Console.ReadLine();
+    int members = int.Parse(Console.ReadLine());
+
+    if (members > available)
+    {
+        Console.WriteLine(familyName + " Rejected");
+        rejectedFamilies++;
+    }
+    else
+    {
+        available -= members;
+        acceptedFamilies++;
+        double cost = members * 120.0;
+        if (members >= 5)
+        {
+            cost *= 0.85;
+        }
+        totalCollected += cost;
+        Console.WriteLine(familyName + " " + cost);
+    }
+}
+
+Console.WriteLine("Accepted families = " + acceptedFamilies);
+Console.WriteLine("Rejected families = " + rejectedFamilies);
+Console.WriteLine("Total collected = " + totalCollected);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} تطرح شركة اتّصالات ثلاث رزم ترويجية مرمّزة بالأرقام $0$ و $1$ و $2$، وتخصّص $300$ اشتراك كحدّ أقصى لكلّ رزمة. تتوقف الحملة الترويجية \textbf{فور نفاد مخزون إحدى الرزم الثلاث} (أي وصول عدد الاشتراكات المبيعة في إحداها إلى $300$).
+اكتب برنامجًا يستقبل في البداية أسعار الرزم الثلاث (\textenglish{price0}، \textenglish{price1}، \textenglish{price2} من نمط \textenglish{int})، ثمّ يستقبل طلبات الزبائن الواحد تلو الآخر: اسم الزبون (\textenglish{string}) ورمز الرزمة التي اختارها ($0$ أو $1$ أو $2$). لكلّ زبون يطبع البرنامج اسمه وسعر رزمته، وبعد توقّف الحملة يطبع رمز الرزمة التي نفدت وأوقفت الحملة، وإجمالي الإيرادات من الرزم الثلاث مجتمعة.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int price0 = int.Parse(Console.ReadLine());
+int price1 = int.Parse(Console.ReadLine());
+int price2 = int.Parse(Console.ReadLine());
+
+int cnt0 = 0, cnt1 = 0, cnt2 = 0;
+int totalRevenue = 0;
+
+while (cnt0 < 300 && cnt1 < 300 && cnt2 < 300)
+{
+    string customer = Console.ReadLine();
+    int code = int.Parse(Console.ReadLine());
+
+    if (code == 0)
+    {
+        Console.WriteLine(customer + " -> " + price0);
+        cnt0++;
+        totalRevenue += price0;
+    }
+    else if (code == 1)
+    {
+        Console.WriteLine(customer + " -> " + price1);
+        cnt1++;
+        totalRevenue += price1;
+    }
+    else if (code == 2)
+    {
+        Console.WriteLine(customer + " -> " + price2);
+        cnt2++;
+        totalRevenue += price2;
+    }
+}
+
+if (cnt0 == 300)
+{
+    Console.WriteLine("Sold out package: 0");
+}
+else if (cnt1 == 300)
+{
+    Console.WriteLine("Sold out package: 1");
+}
+else
+{
+    Console.WriteLine("Sold out package: 2");
+}
+Console.WriteLine("Total revenue = " + totalRevenue);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} في أكاديمية لتشغيل الروبوتات الجراحية، يخضع كلّ متدرّب لثلاثة اختبارات (نظري، محاكاة، وتطبيقي — علامات صحيحة $0..100$).
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{CountAtLeast} تتلقى العلامات الثلاث \textenglish{g1} و \textenglish{g2} و \textenglish{g3} وحدًّا أدنى \textenglish{minScore}، وتعيد كم علامة من الثلاث كانت أكبر من أو تساوي \textenglish{minScore}.
+    \item يتأهّل المتدرّب للشهادة إذا كانت \textbf{جميع} علاماته الثلاث $60$ فصاعدًا، وحصل في اختبارين \textbf{على الأقل} على علامة $85$ فصاعدًا. اكتب عملية بوليانية باسم \textenglish{IsCertified} تتلقى العلامات الثلاث وتستعين بالعملية \textenglish{CountAtLeast} لتعيد \textenglish{true} إذا تأهّل المتدرّب، و \textenglish{false} خلاف ذلك.
+    \item اكتب عملية رئيسية \textenglish{Main} تستقبل عدد المتدرّبين $n$ ($n > 0$)، ثمّ تستقبل لكلّ متدرّب اسمه وعلاماته الثلاث، وتطبع في النهاية: عدد المتدرّبين المتأهّلين، واسم المتدرّب المتأهّل صاحب أعلى مجموع علامات (عند التعادل يُختار أوّل المتعادلين في ترتيب الإدخال، وإذا لم يتأهّل أحد تطبع \textenglish{"No certified trainees"}).
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int CountAtLeast(int g1, int g2, int g3, int minScore)
+{
+    int count = 0;
+    if (g1 >= minScore)
+    {
+        count++;
+    }
+    if (g2 >= minScore)
+    {
+        count++;
+    }
+    if (g3 >= minScore)
+    {
+        count++;
+    }
+    return count;
+}
+
+public static bool IsCertified(int g1, int g2, int g3)
+{
+    return CountAtLeast(g1, g2, g3, 60) == 3 && CountAtLeast(g1, g2, g3, 85) >= 2;
+}
+
+public static void Main(string[] args)
+{
+    int n = int.Parse(Console.ReadLine());
+    int certifiedCount = 0;
+    int bestSum = -1;
+    string bestName = "";
+
+    for (int i = 0; i < n; i++)
+    {
+        string name = Console.ReadLine();
+        int g1 = int.Parse(Console.ReadLine());
+        int g2 = int.Parse(Console.ReadLine());
+        int g3 = int.Parse(Console.ReadLine());
+
+        if (IsCertified(g1, g2, g3))
+        {
+            certifiedCount++;
+            int sum = g1 + g2 + g3;
+            if (sum > bestSum)
+            {
+                bestSum = sum;
+                bestName = name;
+            }
+        }
+    }
+
+    Console.WriteLine("Certified count = " + certifiedCount);
+    if (certifiedCount > 0)
+    {
+        Console.WriteLine("Top certified trainee = " + bestName);
+    }
+    else
+    {
+        Console.WriteLine("No certified trainees");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} في لعبة «سباق الخمسين»، يبدأ اللاعب برصيد $0$ نقطة، وفي كلّ دور يقترع عددًا عشوائيًّا صحيحًا بين $1$ و $10$ (شاملاً الطرفين): إذا كان العدد المقترَع زوجيًّا يُضاف كاملاً إلى رصيده، وإذا كان فرديًّا يُضاف نصفه الصحيح (\textenglish{r / 2}) إلى رصيده. يستمرّ اللاعب في اقتراع الأدوار حتى يصل رصيده إلى $50$ نقطة أو أكثر.
+\begin{enumerate}
+    \item اكتب عملية خارجية باسم \textenglish{PlaySingleGame} تتلقى كائن قرعة \textenglish{Random rnd}، وتحاكي جولةً كاملةً للاعب واحد وتعيد \textbf{عدد الأدوار} التي احتاجها لبلوغ $50$ نقطة فصاعدًا.
+    \item أنشئ في \textenglish{Main} كائنًا من الفئة \textenglish{Random}. استدعِ العملية السابقة \textenglish{PlaySingleGame} لمحاكاة $500$ جولة، ثمّ اطبع معدّل عدد الأدوار في الجولة الواحدة، وأقلّ عدد أدوار سُجّل في أيّ جولة (أسرع فوز)، وعدد الجولات السريعة التي حُسمت في $9$ أدوار على الأكثر.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int PlaySingleGame(Random rnd)
+{
+    int points = 0;
+    int turns = 0;
+    while (points < 50)
+    {
+        int r = rnd.Next(1, 11);
+        if (r % 2 == 0)
+        {
+            points += r;
+        }
+        else
+        {
+            points += (r / 2);
+        }
+        turns++;
+    }
+    return turns;
+}
+
+public static void Main(string[] args)
+{
+    Random rnd = new Random();
+    int totalTurns = 0;
+    int fastestTurns = int.MaxValue;
+    int fastGamesCount = 0;
+
+    for (int i = 0; i < 500; i++)
+    {
+        int t = PlaySingleGame(rnd);
+        totalTurns += t;
+        if (t < fastestTurns)
+        {
+            fastestTurns = t;
+        }
+        if (t <= 9)
+        {
+            fastGamesCount++;
+        }
+    }
+
+    Console.WriteLine("Average turns = " + (totalTurns / 500.0));
+    Console.WriteLine("Fastest win turns = " + fastestTurns);
+    Console.WriteLine("Fast games (<= 9 turns) = " + fastGamesCount);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

@@ -1,0 +1,1284 @@
+\ifdefined\isbookmaster\else
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+\begin{document}
+\setcounter{chapter}{0}
+\fi
+
+\chapter{مدخل إلى البرمجة، المتغيرات، والإدخال والإخراج}\label{book:unit01}
+
+\begin{chapterGoals}
+\begin{itemize}[nosep]
+    \item فهم مفهوم \textbf{الخوارزمية} ومبنى البرنامج الأساسي في لغة \textenglish{C\#} داخل العملية الرئيسية \textenglish{Main}.
+    \item التمييز بين أوامر الطباعة \textenglish{Console.WriteLine} و \textenglish{Console.Write} ودمج النصوص مع القيم بالعامل $+$.
+    \item إتقان \textbf{تعريف المتغيرات} بالأنماط الأساسية الخمسة (\textenglish{int}، \textenglish{double}، \textenglish{bool}، \textenglish{char}، \textenglish{string}) وفهم أمر الإسناد كعملية \textbf{نسخ للقيمة}.
+    \item استقبال المعطيات من لوحة المفاتيح باستخدام \textenglish{Console.ReadLine} وتحويلها بواسطة \textenglish{Parse}.
+    \item بناء \textbf{جدول متابعة} دقيق لتتبّع تنفيذ الأوامر، والتمييز بين أخطاء التجميع، وأخطاء زمن التشغيل، والأخطاء المنطقية.
+\end{itemize}
+\end{chapterGoals}
+\recallPrompt{معك بطاقتان تحملان $4$ و$7$. اكتب على ورقة ما تتوقّع أن يظهر إذا جمعنا العددين، ثمّ إذا وضعنا البطاقتين متجاورتين بالترتيب نفسه. ما الذي تغيّر؟}
+
+% =============================================================================
+\section{الخوارزمية ومبنى البرنامج والطباعة إلى الشاشة}
+% =============================================================================
+
+\begin{gameHook}[لوحة بطاقة البطل في لعبة إلكترونية]
+تخيّل أنّك تشغّل لعبة إلكترونية جديدة: فور بدء الجولة تسألك الشاشة عن اسم بطلك، ثمّ تعرض في أعلى الشاشة شريطًا حيًّا فيه اسم البطل، وعدد العملات الذهبية ($150$)، ونسبة الطاقة ($98.5$)، وهل يرتدي درع الحماية أم لا. كيف يتذكّر الحاسوب كلّ معلومة من هذه المعلومات؟ وكيف ينفّذ خطوات اللعبة بالترتيب الدقيق دون أن يخلط بين النصوص والأرقام؟ هذا تمامًا ما تفعله \textbf{الخوارزمية} و\textbf{المتغيرات} وأوامر \textbf{الإدخال والإخراج} التي سنبنيها في هذا الفصل!
+\end{gameHook}
+
+\subsection{من الخوارزمية إلى البرنامج}
+عندما نواجه مسألة حسابية أو منطقية، نبدأ بتحديد خطوات حلّها بترتيب واضح ومحدّد قبل كتابة الكود.
+
+\begin{boxDef}[— الخوارزمية والبرنامج]
+\begin{itemize}[nosep]
+    \item \textbf{الخوارزمية:} سلسلة خطوات محدّدة وواضحة ومرتّبة تؤدّي إلى حلّ مشكلة معيّنة خلال عدد منتهٍ من الخطوات.
+    \item \textbf{البرنامج} ترجمة خطوات الحلّ إلى أوامر بلغة برمجة مثل \textenglish{C\#}. في برامج هذا الفصل تُنفَّذ الأوامر بالتتابع، من الأعلى إلى الأسفل.
+\end{itemize}
+\end{boxDef}
+
+\filbreak
+
+لنحوّل بداية اللعبة إلى ثلاث خطوات. نعرض سؤالًا عن الاسم، ونقرأ الاسم الذي يكتبه اللاعب، ثمّ نطبع ترحيبًا يتضمّن اسمه. أيّ خطوتين لا نستطيع تبديل ترتيبهما؟ نحتاج إلى قراءة الاسم قبل استعماله في الترحيب.
+
+في برامج الكتاب نكتب الأوامر داخل \textbf{فئة} (\textenglish{class})، ويبدأ التنفيذ من \textbf{العملية الرئيسية} \textenglish{Main}. نبدأ هنا بطباعة ترحيب ثابت، وسنقرأ الاسم لاحقًا.
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+using System;
+
+class Program
+{
+    public static void Main(string[] args)
+    {
+        // Program statements are written here in order
+        Console.WriteLine("Welcome to C#!");
+    }
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+\begin{boxNote}[— قواعد أساسية في كتابة الأوامر]
+\begin{itemize}[nosep]
+    \item ننهي أوامر الطباعة والتعريف والإسناد بفاصلة منقوطة \textenglish{;}. في الأمثلة القصيرة نعرض الأوامر داخل \textenglish{Main} ونختصر الإطار المحيط بها.
+    \item لغة \textenglish{C\#} حسّاسة لحالة الأحرف؛ فالكلمة \textenglish{Main} تختلف عن \textenglish{main}، و \textenglish{Console} تختلف عن \textenglish{console}.
+    \item الملاحظات التوضيحية تبدأ بالرمز \textenglish{//} لسطر واحد (أو توضع بين \textenglish{/*} و \textenglish{*/})، ويتجاهلها الحاسوب تمامًا عند التنفيذ.
+\end{itemize}
+\end{boxNote}
+
+\filbreak
+\subsection{الطباعة إلى الشاشة وربط النصوص}
+لعرض المُخرجات على الشاشة نستخدم إحدى العمليتين التاليتين:
+\begin{itemize}[nosep]
+    \item \textenglish{Console.WriteLine(...)}: تطبع القيمة المعطاة ثمّ تنقل مؤشر الطباعة إلى \textbf{سطر جديد}.
+    \item \textenglish{Console.Write(...)}: تطبع القيمة المعطاة وتُبقي مؤشر الطباعة على \textbf{نفس السطر}.
+\end{itemize}
+
+يمكن ربط نصّ بقيمة باستخدام العامل $+$. \textbf{توقّع قبل التشغيل.} كم سطرًا ستراه؟ اكتب السطرين الأخيرين كما تتوقّع ظهورهما، وضع دائرة حول أوّل عملية تنفّذها في كلّ منهما.
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Console.Write("Score: ");
+Console.WriteLine(95);
+Console.WriteLine("Sum = " + (10 + 20));
+Console.WriteLine("Sum = " + 10 + 20);
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+
+\begin{boxWarning}[— انتبه لترتيب الربط مع العامل $+$]
+تظهر ثلاثة أسطر. تطبع التعليمتان الأوليان \textenglish{Score: 95} معًا لأنّ \textenglish{Write} أبقت المؤشر في السطر نفسه. في السطر الثاني نحسب ما بين القوسين أوّلًا، فنرى \textenglish{Sum = 30}. في الثالث نبدأ من اليسار، فنربط النصّ بالعدد $10$ ثمّ بالعدد $20$، فنرى \textenglish{Sum = 1020}.
+
+\textbf{جرّب تغييرًا واحدًا.} انقل النصّ إلى النهاية في التعبير \textenglish{10 + 20 + " points"}. لماذا يظهر \textenglish{30 points}؟ عند أوّل $+$ كان الطرفان عددين، وعند الثاني كان أحد الطرفين نصًّا.
+\end{boxWarning}
+
+\clearpage
+% =============================================================================
+\section{المتغيرات، الأنماط الأساسية، وأمر الإسناد}
+% =============================================================================
+
+\begin{gameHook}[خزائن المدرسة المرقّمة ولغز تبديل كوبَي العصير]
+فكّر في ذاكرة الحاسوب كممرّ طويل من الخزائن المدرسية: لكلّ خزانة \textbf{ملصق اسم} واضح على بابها، وشكل داخلي مخصّص لنوع واحد فقط من الأغراض (خزانة للأعداد الصحيحة فقط، وأخرى للأعداد العشرية، وثالثة للنصوص). تتّسع كلّ خزانة لقيمة \textbf{واحدة فقط} في اللحظة نفسها؛ فإذا وضعتَ فيها قيمةً جديدةً اختفت القيمة القديمة تمامًا! والآن فكّر قبل أن نقرأ الكود: لو كان لديك كوبٌ مملوء بعصير البرتقال وكوبٌ ثانٍ مملوء بعصير التفاح، كيف تبدّل محتوى الكوبين دون أن يضيع أيّ عصير؟ ستحتاج حتمًا إلى \textbf{كوب ثالث فارغ} مؤقّت!
+\end{gameHook}
+
+\subsection{مفهوم المتغير والأنماط الأساسية}
+نُمثّل المتغير بخانة في الذاكرة نحدّد اسمها ونمطها عند تعريفها. قد تتغيّر قيمتها أثناء التنفيذ، أمّا النمط فيبقى ثابتًا.
+
+\tablekeep{14}
+{\renewcommand{\arraystretch}{1.35}
+\small
+\begin{longtable}{|G{1.5cm}I o{3.3cm}|o{0.50\textwidth}|}
+\hline
+\inHead{النمط} & \outHead{مثال تعريف وتهيئة} & \outHead{الوصف والاستخدام في البجروت} \\
+\hline
+\endhead
+\textenglish{int} & \textenglish{int count = 25;} & أعداد صحيحة (موجبة، سالبة، أو $0$) بدون كسور. مجاله محدود في الذاكرة (من \textenglish{int.MinValue} حتى \textenglish{int.MaxValue}، أي قرابة $\pm 2.14 \times 10^9$). \\
+\hline
+\textenglish{double} & \textenglish{double price = 14.5;} & أعداد قد تحتوي على كسر. تُخزَّن بعض القيم العشريّة بالتقريب، ويمكن تخزين قيمة مثل $8.0$ أيضًا. \\
+\hline
+\textenglish{bool} & \textenglish{bool isReady = true;} & قيمة بوليانية (منطقية) تأخذ إحدى قيمتين فقط: \textenglish{true} أو \textenglish{false}. \\
+\hline
+\textenglish{char} & \textenglish{char grade = 'A';} & رمز واحد فقط (حرف، رقم كرمز، أو علامة) يُكتب بين علامتي اقتباس \textbf{مفردتين} \textenglish{' '}. \\
+\hline
+\textenglish{string} & \textenglish{string city = "Haifa";} & سلسلة نصّية من صفر أو أكثر من الرموز، تُكتب بين علامتي اقتباس \textbf{مزدوجتين} \textenglish{" "}. \\
+\hline
+\end{longtable}}
+
+\filbreak
+
+\begin{boxNote}[— قواعد تسمية المتغيرات]
+\begin{itemize}[nosep]
+    \item نستعمل في أسماء المتغيرات في الكتاب أحرفًا إنجليزية وأرقامًا والشرطة السفلية \textenglish{\_} فقط، ويجب ألّا يبدأ برقم، وألّا يحتوي على مسافة، وألّا يكون كلمة محجوزة في اللغة (مثل \textenglish{int} أو \textenglish{class}).
+    \item نلتزم في لغة \textenglish{C\#} باختيار أسماء معبّرة بأسلوب \textenglish{camelCase} (تبدأ بحرف صغير، وكل كلمة تالية تبدأ بحرف كبير، مثل: \textenglish{studentAge}، \textenglish{totalCost}).
+    \item أرقام الهوية وأرقام الهواتف التي قد تبدأ بالصفر (مثل \textenglish{"0521234567"}) تُحفظ بنمط \textenglish{string} حتّى لا يُحذف الصفر الأيسر.
+\end{itemize}
+\end{boxNote}
+
+\filbreak
+\subsection{\texorpdfstring{أمر الإسناد ($=$): نسخ القيمة وتحديث المتغير}{أمر الإسناد (=): نسخ القيمة وتحديث المتغير}}
+العامل $=$ في البرمجة لا يعني المساواة الجبرية، بل يعني \textbf{أمر إسناد}:
+\begin{enumerate}[nosep]
+    \item يحسب الحاسوب قيمة التعبير الموجود في \textbf{الطرف الأيمن} كاملاً.
+    \item \textbf{ينسخ} النتيجة ويخزّنها داخل المتغير الموجود في \textbf{الطرف الأيسر} (فتُمحى قيمته القديمة).
+\end{enumerate}
+
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+    cell/.style={draw=bookaccent, thick, rounded corners=3pt, fill=booklight, minimum width=2.2cm, minimum height=0.95cm, font=\ttfamily\normalsize},
+    lbl/.style={font=\ttfamily\small\bfseries, text=bookslate},
+    arr/.style={-{Stealth[length=2.5mm]}, thick, color=bookgold!90!black}
+]
+    \node[lbl] at (0, 1.35) {1) int a = 7;};
+    \node[cell] (a1) at (0, 0.55) {a: 7};
+
+    \node[lbl] at (4.4, 1.35) {2) int b = a;};
+    \node[cell] (a2) at (3.7, 0.55) {a: 7};
+    \node[cell] (b2) at (5.3, -0.55) {b: 7};
+    \draw[arr] (a2.south) to[out=-90,in=180] node[midway, left, font=\scriptsize\sffamily]{copy} (b2.west);
+
+    \node[lbl] at (9.4, 1.35) {3) a = 12;};
+    \node[cell, fill=yellow!12] (a3) at (8.7, 0.55) {a: 12};
+    \node[cell] (b3) at (10.3, -0.55) {b: 7};
+\end{tikzpicture}
+\end{english}
+\end{center}
+
+\filbreak
+
+\textbf{غطِّ الخطوة الثالثة.} إذا طبعنا $b$ بعد تغيير $a$، فهل نرى $7$ أم $12$؟ اذكر آخر أمر كتب قيمةً في $b$ ثمّ اكشف الرسم. أخذ $b$ نسخة من $7$ في الخطوة الثانية، وفي الثالثة تغيّر $a$ وحده. ماذا لو أضفنا \textenglish{b = a;} بعد الخطوة الثالثة؟ ستُنسخ عندئذٍ القيمة الجديدة $12$.
+
+\filbreak
+\begin{ideaCard}[تبديل قيمتي متغيرين باستخدام متغير مساعد]
+لتبديل قيمتي متغيرين $x$ و $y$ من نفس النمط دون ضياع إحداهما، نحتفظ بنسخة من قيمة $x$ في متغير مساعد \textenglish{temp}، ثمّ ننسخ $y$ إلى $x$، وأخيرًا ننسخ \textenglish{temp} إلى $y$:
+\begin{english}
+\begin{minted}{csharp}
+int temp = x; // Step 1: Save original value of x
+x = y;        // Step 2: Copy y into x
+y = temp;     // Step 3: Copy saved value into y
+\end{minted}
+\end{english}
+\end{ideaCard}
+
+\filbreak
+
+في الأمر \textenglish{count = count + 1;} نقرأ القيمة القديمة من اليمين ثمّ نكتب الجديدة في اليسار. فإذا كانت \textenglish{count} تساوي $6$، حَسَبْنا $6 + 1$ وخزّنّا $7$. من اختصارات التحديث عند كتابة الأمر في سطر مستقلّ ما يلي.
+\begin{itemize}[nosep]
+    \item \textenglish{\texttt{x++;}} تكافئ \textenglish{x = x + 1;} \quad و \quad \textenglish{\texttt{x--;}} تكافئ \textenglish{x = x - 1;}.
+    \item \textenglish{sum += 5;} تكافئ \textenglish{sum = sum + 5;} (وبالمثل \textenglish{-=} و \textenglish{*=} و \textenglish{/=}).
+\end{itemize}
+
+\filbreak
+\subsection{القيم الثابتة: الكلمة المحجوزة \textenglish{const}}
+\begin{gameHook}[لوح الصفّ مقابل اللافتة المنقوشة]
+المتغير يشبه \textbf{لوح الصفّ}: نكتب عليه قيمة، ثمّ نمسحها ونكتب غيرها متى شئنا. أمّا \textbf{القيمة الثابتة} فتشبه \textbf{رقمًا منقوشًا على لافتة حجرية} عند مدخل المصعد: «الحمولة القصوى $8$ أشخاص». الجميع يقرأ الرقم، ولا أحد يستطيع تغييره أثناء اليوم!
+\end{gameHook}
+\filbreak
+عندما تبقى قيمة معيّنة كما هي طوال البرنامج (نسبة ضريبة، سعر موحّد، سعة قاعة)، نعرّفها \textbf{قيمةً ثابتة} بالكلمة المحجوزة \textenglish{const}، ونكتب اسمها بأحرف كبيرة ليسهل تمييزها:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+const double VAT = 0.18;
+const int SEATS = 50;
+
+double price = 200;
+double total = price + price * VAT; // 200 + 36 = 236
+// VAT = 0.2;                       // COMPILATION ERROR: a constant cannot change
+\end{minted}
+\end{english}
+\end{boxCode}
+نستفيد من القيم الثابتة بثلاث طرق:
+\begin{itemize}[nosep]
+    \item \textbf{الوضوح:} قراءة \mbox{\textenglish{price * VAT}} أسهل من قراءة \mbox{\textenglish{price * 0.18}}، لأنّ الاسم يشرح معنى العدد.
+    \item \textbf{التعديل في مكان واحد:} إذا تغيّرت النسبة نغيّر سطر التعريف فقط، لا عشرات الأسطر.
+    \item \textbf{الحماية:} يمنع المترجم أيّ محاولة لتغيير القيمة بالخطأ.
+\end{itemize}
+
+\begin{boxWarning}[— قاعدتان عند تعريف قيمة ثابتة]
+\begin{itemize}[nosep]
+    \item يجب إعطاء القيمة \textbf{في سطر التعريف نفسه}؛ فكتابة \mbox{\textenglish{const int SEATS;}} وحدها خطأ في التجميع.
+    \item لا يجوز أن تظهر القيمة الثابتة في الطرف \textbf{الأيسر} لأمر إسناد بعد ذلك.
+\end{itemize}
+\end{boxWarning}
+\filbreak
+
+\clearpage
+% =============================================================================
+\section{استقبال المُدخلات، جدول المتابعة، وأنواع الأخطاء}
+% =============================================================================
+
+\subsection{استقبال القيم من المستخدم}
+تقرأ \textenglish{Console.ReadLine()} سطرًا من لوحة المفاتيح وتُعيد ما كتبه المستخدم \textbf{نصًّا} حتى لو كتب أرقامًا فقط. نستعمل \textenglish{Parse} لتحويل هذا النصّ إلى النمط المطلوب. نفترض في أمثلة الكتاب أنّ كلّ مُدخل يُكتب في سطر مستقلّ، وأنّ إعدادات الحاسوب تستعمل النقطة للفصل العشريّ. في مسائل البرمجة نأخذ المُدخلات كما وصفها السؤال. فإذا طُلب اسم وعمر، نقرأ اسمًا غير فارغ وعمرًا صحيحًا غير سالب. لا نضيف فحصًا لهما ما لم يطلبه السؤال.
+
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Console.WriteLine("Enter student name:");
+string studentName = Console.ReadLine();
+
+Console.WriteLine("Enter age (int):");
+int age = int.Parse(Console.ReadLine());
+
+Console.WriteLine("Enter height in meters (double):");
+double height = double.Parse(Console.ReadLine());
+
+Console.WriteLine("Enter section letter (char):");
+char section = char.Parse(Console.ReadLine());
+
+Console.WriteLine("Ready? (true/false)");
+bool ready = bool.Parse(Console.ReadLine());
+\end{minted}
+\end{english}
+\end{boxCode}
+
+\filbreak
+\subsection{جدول المتابعة}
+\textbf{جدول المتابعة} يسجّل حالة المتغيرات أثناء التنفيذ. خصّص لكلّ متغير عمودًا، وأضف عمودًا للمُخرجات. بعد كلّ أمر إسناد، حدّث خانة المتغير المقصود وانقل القيم التي لم تتغيّر. في هذا المثال سنخصّص سطرًا مستقلًّا للطباعة. الشرطة تعني أنّ المتغير لم يُعرَّف بعد.
+
+\begin{boxExample}[— تتبّع مقطع برنامج بواسطة جدول متابعة]
+بعد حساب $a + b$ سنطرح $3$ من $a$. توقّع قيمة $b$ الجديدة وحدّد من أيّ صفّ ستقرأ قيمة $a$ التي تحتاج إليها.
+\begin{english}
+\begin{minted}{csharp}
+int a = 4;
+int b = 10;
+a = a + b;
+b = a - 3;
+Console.WriteLine(a + " , " + b);
+\end{minted}
+\end{english}
+\end{boxExample}
+
+\filbreak
+
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.34}
+\begin{tabular}{|G{1.5cm}|G{1.5cm}I O{3.6cm}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{\textarabic{حالة المتغيرات في الذاكرة}}} & \outHead{\textarabic{المُخرَج على الشاشة}} \\
+\hline
+\inHead{\booktt a} & \inHead{\booktt b} & \outHead{\textarabic{المُخرجات}} \\
+\hline
+$4$ & — & \\ \hline
+$4$ & $10$ & \\ \hline
+$14$ & $10$ & \\ \hline
+$14$ & $11$ & \\ \hline
+$14$ & $11$ & \outCode{14 , 11} \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+
+\filbreak
+\subsection{أنواع الأخطاء البرمجية الثلاثة}
+\begin{enumerate}[nosep]
+    \item \textbf{خطأ في التجميع:} مخالفة لقواعد اللغة يكتشفها المترجم قبل تشغيل البرنامج، فيمنع بناءه (مثل: نسيان \textenglish{;}، أو استخدام متغير قبل تعريفه أو قبل إعطائه قيمة أوّلية، أو إسناد عدد عشري إلى متغير من نمط \textenglish{int} مثل \textenglish{int n = 4.5;}).
+    \item \textbf{خطأ في زمن التشغيل:} البرنامج سليم نحويًّا ويبدأ بالعمل، لكنّه يتوقّف فجأةً أثناء التنفيذ بسبب عملية مستحيلة (مثل: قسمة عدد صحيح على متغير صحيح قيمته $0$، أو إدخال النصّ \textenglish{"hello"} عندما ينتظر البرنامج \textenglish{int.Parse}).
+    \item \textbf{خطأ منطقي:} البرنامج يعمل حتّى النهاية دون توقّف، لكنّه يطبع نتيجة خاطئة بسبب خطأ في فكرة الحلّ أو معادلته (مثل: جمع الطول والعرض دون ضرب المجموع في $2$ عند حساب محيط المستطيل).
+\end{enumerate}
+
+\filbreak
+\subsection{مقارنات تثبّت المفاهيم الأولى}
+الرمز \mbox{$=$} مألوف من درس الرياضيات، لكنّ معناه في البرمجة مختلف. قارن:
+\tablekeep{14}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.26\textwidth}I o{0.31\textwidth}|o{0.32\textwidth}|}
+\hline
+\inHead{وجه المقارنة} & \outHead{\mbox{$=$} في الرياضيات} & \outHead{\mbox{$=$} في البرمجة} \\
+\hline
+\endhead
+المعنى & ادّعاء بأنّ الطرفين متساويان. & أمر: احسب الطرف الأيمن وخزّن النتيجة في الأيسر. \\
+\hline
+هل يجوز \textenglish{x = x + 1}؟ & لا، فلا يوجد عدد يساوي نفسه زائد $1$. & نعم، ومعناه: زد قيمة $x$ بمقدار $1$. \\
+\hline
+هل يجوز تبديل الطرفين؟ & نعم، \mbox{$x = 5$} و \mbox{$5 = x$} متطابقان. & لا، الأمر \textenglish{5 = x;} خطأ في التجميع. \\
+\hline
+كم يدوم؟ & تتحقّق المساواة لكلّ قيمة تحلّ المعادلة. & لحظة التنفيذ فقط؛ وقد تتغيّر القيمة بعدها. \\
+\hline
+\end{longtable}}
+\filbreak
+ولتذكّر أنواع الأخطاء الثلاثة، تخيّل طبّاخًا ينفّذ وصفة مكتوبة:
+\tablekeep{12}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.24\textwidth}I o{0.36\textwidth}|o{0.29\textwidth}|}
+\hline
+\inHead{نوع الخطأ} & \outHead{في المطبخ} & \outHead{متى نكتشفه؟} \\
+\hline
+\endhead
+خطأ في التجميع & الوصفة مكتوبة بجمل ناقصة لا يفهمها الطبّاخ، فلا يبدأ الطبخ أصلًا. & قبل التشغيل، والمترجم يدلّنا على السطر. \\
+\hline
+خطأ في زمن التشغيل & الوصفة مفهومة، لكنّها تطلب «اكسر ثلاث بيضات» والثلّاجة فارغة، فيتوقّف في المنتصف. & أثناء التشغيل، وأحيانًا مع مُدخلات معيّنة فقط. \\
+\hline
+خطأ منطقي & نفّذ الطبّاخ كلّ الخطوات، لكنّ الوصفة كتبت «ملح» بدل «سكّر». & بعد التشغيل، عند مقارنة النتيجة بما توقّعناه. \\
+\hline
+\end{longtable}}
+\filbreak
+\subsection{من نصّ السؤال إلى البرنامج: أربع خطوات}
+قبل كتابة أيّ سطر، حلّل السؤال بهذه الخطوات. لنطبّقها على المسألة التالية: «يأخذ محلّ تصوير رسم خدمة ثابتًا $7$ شواكل، وشيكلًا ونصفًا عن كلّ صورة. اكتب برنامجًا يستقبل عددًا صحيحًا موجبًا يمثّل عدد الصور ويطبع المبلغ للدفع».
+\tablekeep{12}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|g{0.27\textwidth}I o{0.62\textwidth}|}
+\hline
+\inHead{الخطوة} & \outHead{في مسألة محلّ التصوير} \\
+\hline
+\endhead
+$1$. ما \textbf{المُدخلات} وما نمطها؟ & عدد الصور \textenglish{photos} من نمط \textenglish{int}. \\
+\hline
+$2$. ما \textbf{المُخرجات}؟ & المبلغ \textenglish{total} من نمط \textenglish{double}. \\
+\hline
+$3$. ما \textbf{الثوابت والمعادلة}؟ & رسم الخدمة $7$ وسعر الصورة $1.5$، والمعادلة: $7 + 1.5 \cdot \text{photos}$. \\
+\hline
+$4$. ما \textbf{مثال الفحص} المحسوب يدويًّا؟ & لعشر صور: \mbox{$7 + 1.5 \cdot 10 = 22$}. \\
+\hline
+\end{longtable}}
+\filbreak
+\textbf{أكمل قبل قراءة الكود.} ما القيمة التي نضربها في عدد الصور؟ احسب المبلغ لصورتين، ثمّ افحص معادلتك. ينبغي أن تحصل على $10$ شواكل، لأنّ رسم الخدمة يُضاف مرّة واحدة للطلب كلّه.
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+const double SERVICE_FEE = 7;
+const double PHOTO_PRICE = 1.5;
+
+Console.WriteLine("Enter number of photos:");
+int photos = int.Parse(Console.ReadLine());
+double total = SERVICE_FEE + PHOTO_PRICE * photos;
+Console.WriteLine("Total = " + total); // Check: 10 photos -> 22
+\end{minted}
+\end{english}
+\end{boxCode}
+\filbreak
+\subsection{رموز خاصّة داخل النص}
+كيف نطبع علامة اقتباس مزدوجة إذا كانت هي نفسها التي تُنهي النصّ؟ نكتب قبلها \textbf{شرطة مائلة عكسية}، فتخبر الحاسوب أنّ الرمز التالي له معنى خاصّ:
+\tablekeep{10}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|G{0.14\textwidth}I o{0.38\textwidth}|o{0.37\textwidth}|}
+\hline
+\inHead{الرمز} & \outHead{ماذا يفعل؟} & \outHead{مثال داخل نصّ} \\
+\hline
+\endhead
+\inCode{\textbackslash{}n} & ينتقل إلى سطر جديد. & \outCode{"One\textbackslash{}nTwo"} \\
+\hline
+\inCode{\textbackslash{}t} & يقفز مسافة جدولة (مفيد لترتيب الأعمدة). & \outCode{"Name\textbackslash{}tGrade"} \\
+\hline
+\inCode{\textbackslash{}"} & يطبع علامة اقتباس مزدوجة. & \outCode{"He said \textbackslash{}"Hi\textbackslash{}""} \\
+\hline
+\inCode{\textbackslash{}\textbackslash{}} & يطبع شرطة مائلة عكسية واحدة. & \outCode{"C:\textbackslash{}\textbackslash{}Games"} \\
+\hline
+\end{longtable}}
+\filbreak
+
+\recallCheck{ناتج الجمع $11$، وبوضع البطاقتين متجاورتين نقرأ $47$. في الكود يجمع \textenglish{4 + 7} عددين، أمّا \textenglish{"4" + "7"} فيربط نصّين.}
+\begin{chapterSummary}
+\begin{itemize}[nosep]
+    \item \textbf{الفرق بين الاستقبال والطباعة:} كلمة \textbf{«يستقبل»} في السؤال تعني القراءة من لوحة المفاتيح عبر \textenglish{Console.ReadLine()}، وكلمة \textbf{«يطبع»} تعني العرض على الشاشة عبر \textenglish{Console.WriteLine(...)}.
+    \item \textbf{تهيئة المتغيرات المحلّية:} لا يمكن استخدام متغير محلّي في \textenglish{C\#} لقراءة قيمته أو طباعتها قبل تهيئته بقيمة أوّلية.
+    \item \textbf{اتّجاه أمر الإسناد:} في الأمر \textenglish{leftVar = expression;}، المتغير الوحيد الذي تتغيّر قيمته هو المتغير المكتوب على \textbf{يسار} العامل $=$.
+    \item \textbf{قالب التبديل:} احفظ القيمة التي ستُمحى في \textenglish{temp}، وانسخ القيمة الثانية إلى مكانها، ثمّ استرجع المحفوظة في المتغير الثاني.
+\end{itemize}
+\end{chapterSummary}
+
+\clearpage
+% =============================================================================
+\section{أسئلة تأسيسية — فهم، أخطاء، وجداول متابعة}\label{book:diagnose01}
+% =============================================================================
+
+\begin{chapterExs}
+
+\item أيّ من أسماء المتغيرات التالية \textbf{سليم} في لغة \textenglish{C\#} وأيّها \textbf{غير سليم}؟ اذكر سبب الخطأ لكل اسم غير سليم:
+\begin{enumerate}
+    \item \textenglish{totalScore}
+    \item \textenglish{2ndPlace}
+    \item \textenglish{user\_name}
+    \item \textenglish{unit price}
+    \item \textenglish{double}
+    \item \textenglish{grade1}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textbf{سليم.}
+    \item \textbf{غير سليم} — لأنّه يبدأ برقم ($2$).
+    \item \textbf{سليم} (يُسمح باستخدام الشرطة السفلية \textenglish{\_}).
+    \item \textbf{غير سليم} — لأنّه يحتوي على مسافة فارغة.
+    \item \textbf{غير سليم} — لأنّ \textenglish{double} كلمة محجوزة في اللغة.
+    \item \textbf{سليم} (يُسمح بالأرقام بعد الحرف الأوّل).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item حدّد النمط الأنسب (\textenglish{int}، \textenglish{double}، \textenglish{bool}، \textenglish{char}، \textenglish{string}) لتمثيل كلّ معلومة ممّا يلي، مع تعليل مختصر:
+\begin{enumerate}
+    \item عدد المقاعد الشاغرة في حافلة مدرسية.
+    \item وزن حقيبة سفر بالكيلوغرام (مثل $18.75$).
+    \item رقم هاتف محمول يبدأ بالصفر (مثل $0509876543$).
+    \item رمز الشعبة الدراسية للطالب (حرف واحد مثل \textenglish{'B'}).
+    \item هل اجتاز المتقدّم امتحان السياقة أم لا؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textenglish{int} — لأنّ عدد المقاعد عدد صحيح دائمًا.
+    \item \textenglish{double} — لأنّ الوزن قد يحتوي على أجزاء عشرية.
+    \item \textenglish{string} — لأنّه نصّ من رموز لا نُجري عليه عمليات حسابية، وللحفاظ على الصفر في يساره.
+    \item \textenglish{char} — لأنّه رمز مفرد واحد فقط.
+    \item \textenglish{bool} — لأنّ الإجابة منطقية تحتمل قيمتين فقط (\textenglish{true} أو \textenglish{false}).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item افحص كلّ سطر برمجي مرقّم ممّا يلي، وحدّد هل يمرّ بمرحلة التجميع بنجاح أم يسبّب \textbf{خطأ في التجميع}، مع تصويب السطر الخاطئ:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int age = 16.5;            // (1)
+double temp = 24;          // (2)
+char letter = "M";         // (3)
+string code = '7';         // (4)
+bool passed = "true";      // (5)
+int score;
+Console.WriteLine(score);  // (6)
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item \textbf{خطأ في التجميع:} لا يمكن إسناد عدد عشري ($16.5$) إلى متغير من نمط \textenglish{int}. التصويب: \textenglish{double age = 16.5;}.
+    \item \textbf{سليم:} يُحوَّل العدد الصحيح $24$ تلقائيًّا إلى $24.0$ من نمط \textenglish{double}.
+    \item \textbf{خطأ في التجميع:} علامتا الاقتباس المزدوجتان للنصوص \textenglish{string}. التصويب: \textenglish{char letter = 'M';}.
+    \item \textbf{خطأ في التجميع:} علامتا الاقتباس المفردتان لنمط \textenglish{char}. التصويب: \textenglish{string code = "7";}.
+    \item \textbf{خطأ في التجميع:} القيمة البوليانية تُكتب بدون علامات اقتباس. التصويب: \textenglish{bool passed = true;}.
+    \item \textbf{خطأ في التجميع:} لا يجوز طباعة المتغير \textenglish{score} قبل تهيئته بقيمة أوّلية (مثل \textenglish{int score = 0;}).
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب المُخرج الدقيق لكلّ مقطع برنامج في الجدول التالي (انتبه للأسطر الجديدة ولترتيب تنفيذ العامل $+$):
+
+{\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|G{1.0cm}|>{\columncolor{bookincellbg}}p{8.5cm}I U{3.9cm}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{المعطيات}} & \outHead{النتيجة المطلوبة} \\
+\hline
+\inHead{البند} & \inHead{مقطع البرنامج} & \outHead{المُخرج على الشاشة} \\
+\hline
+\endhead
+أ &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+Console.Write("Hi ");
+Console.WriteLine("Ali");
+Console.Write("10");
+\end{minted}
+\end{english}
+\end{pycell}
+& \\
+\hline
+ب &
+\begin{pycell}
+\begin{english}
+\begin{minted}{csharp}
+int a = 5, b = 3;
+Console.WriteLine("Res = " + a + b);
+Console.WriteLine("Res = " + (a + b));
+Console.WriteLine(a + b + " = Res");
+\end{minted}
+\end{english}
+\end{pycell}
+& \\
+\hline
+\end{longtable}}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item \textbf{البند أ:} يطبع في السطر الأوّل \textenglish{Hi Ali}، وفي السطر الثاني $10$.
+    \item \textbf{البند ب:}
+    \begin{itemize}[nosep]
+        \item السطر الأوّل يطبع: \textenglish{Res = 53} (ربط نصّي من اليسار لليمين).
+        \item السطر الثاني يطبع: \textenglish{Res = 8} (لوجود القوسين حول $a + b$).
+        \item السطر الثالث يطبع: \textenglish{8 = Res} (لأنّ $a + b$ في أقصى اليسار عددان صحيحان فيُجمعان حسابيًّا أوّلاً إلى $8$، ثمّ يُربط الناتج بالنصّ).
+    \end{itemize}
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع مقطع البرنامج التالي بواسطة جدول متابعة يبدأ بعد أسطر التعريف الثلاثة، واكتب ما يطبعه في النهاية:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int x = 8;
+int y = 3;
+int z = x;
+x = y + 4;
+y = z - 2;
+Console.WriteLine(x + " , " + y + " , " + z);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+جدول المتابعة:
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|G{1.4cm}|G{1.4cm}|G{1.4cm}I O{3.4cm}|}
+\hline
+\multicolumn{3}{|cI}{\inHead{\textarabic{حالة المتغيرات في الذاكرة}}} & \outHead{\textarabic{المُخرَج على الشاشة}} \\
+\hline
+\inHead{\booktt x} & \inHead{\booktt y} & \inHead{\booktt z} & \outHead{\textarabic{المُخرجات}} \\
+\hline
+$8$ & $3$ & $8$ & \\ \hline
+$7$ & $3$ & $8$ & \\ \hline
+$7$ & $6$ & $8$ & \\ \hline
+$7$ & $6$ & $8$ & \outCode{7 , 6 , 8} \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تتبّع مقطع البرنامج التالي بواسطة جدول متابعة يبدأ بعد سطرَي التعريف، واكتب المُخرج الدقيق:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int a = 5;
+int b = 2;
+a = a * b;
+b = a - b;
+a++;
+b += 3;
+Console.WriteLine("a = " + a + ", b = " + b);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|G{1.5cm}|G{1.5cm}I O{3.9cm}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{\textarabic{حالة المتغيرات في الذاكرة}}} & \outHead{\textarabic{المُخرَج على الشاشة}} \\
+\hline
+\inHead{\booktt a} & \inHead{\booktt b} & \outHead{\textarabic{المُخرجات}} \\
+\hline
+$5$ & $2$ & \\ \hline
+$10$ & $2$ & \\ \hline
+$10$ & $8$ & \\ \hline
+$11$ & $8$ & \\ \hline
+$11$ & $11$ & \\ \hline
+$11$ & $11$ & \outCode{a = 11, b = 11} \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أراد طالب كتابة مقطع برنامج يبدّل قيمتي المتغيرين \textenglish{first} و \textenglish{second}، فكتب الكود التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int first = 15;
+int second = 40;
+first = second;
+second = first;
+Console.WriteLine(first + " " + second);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item ماذا يطبع هذا الكود فعليًّا؟ وما نوع هذا الخطأ (تجميع، زمن تشغيل، أم منطقي)؟
+    \item صوّب الكود ليبدّل القيمتين بشكل سليم. لماذا قد يمرّ الخطأ دون أن تلاحظه إذا بدأت بقيمتين متساويتين؟
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item يطبع \textenglish{40 40}، لأنّ السطر \textenglish{first = second;} محا القيمة الأصلية ($15$) قبل حفظها. هذا \textbf{خطأ منطقي}.
+    \item التصويب باستخدام متغير مساعد \textenglish{temp}:
+\begin{english}
+\begin{minted}{csharp}
+int first = 15;
+int second = 40;
+int temp = first;
+first = second;
+second = temp;
+Console.WriteLine(first + " " + second);
+\end{minted}
+\end{english}
+إذا بدأ المتغيران بالقيمة نفسها فستكون النتيجة الظاهرة واحدة في البرنامجين. اختبر التبديل بقيمتين مختلفتين.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أكمل الأجزاء الناقصة في البرنامج التالي بحيث يستقبل عنوان كتاب غير فارغ (\textenglish{string})، وعدد صفحاته الموجب (\textenglish{int})، وسعره غير السالب (\textenglish{double})، ثمّ يطبعها في سطر واحد:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+string title = ___________________________;
+int pages = ____________(Console.ReadLine());
+double price = ____________(Console.ReadLine());
+Console.WriteLine(title + ": " + pages + " pages, " + price + " NIS");
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+string title = Console.ReadLine();
+int pages = int.Parse(Console.ReadLine());
+double price = double.Parse(Console.ReadLine());
+Console.WriteLine(title + ": " + pages + " pages, " + price + " NIS");
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item أمامك مقطع البرنامج التالي:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int k = n + 3;
+k = k * 2;
+int ans = k - n;
+Console.WriteLine(ans);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item تتبّع تنفيذ البرنامج إذا أدخل المستخدم العدد $10$، واكتب المُخرج.
+    \item ما العدد الذي يجب أن يُدخله المستخدم في $n$ حتّى يطبع البرنامج العدد $25$؟
+    \item عبّر بدلالة $n$ عن القيمة التي يطبعها البرنامج دائمًا، واشرح ذلك جبريًّا.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item عند $n = 10$: تصبح $k = 13$، ثمّ $k = 26$، ثمّ $\text{ans} = 26 - 10 = 16$. يطبع البرنامج $16$.
+    \item لكي يطبع $25$ يجب إدخال $n = 19$ (لأنّ $k = (19 + 3) \cdot 2 = 44$، و $44 - 19 = 25$).
+    \item التعبير الجبري هو $2(n + 3) - n = 2n + 6 - n = n + 6$؛ أي أنّ البرنامج يطبع دائمًا العدد المُدخل مضافًا إليه $6$.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اشرح بجملة واحدة مختصرة \textbf{ما الهدف العام} من مقطع البرنامج التالي (دون سرد الأوامر سطرًا بسطر):
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+double a = double.Parse(Console.ReadLine());
+double b = double.Parse(Console.ReadLine());
+double c = double.Parse(Console.ReadLine());
+double res = (a + b + c) / 3;
+Console.WriteLine(res);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+يستقبل المقطع ثلاثة أعداد حقيقية من المستخدم ويحسب ويطبع معدّلها الحسابي.
+\end{boxSolution}
+\fi
+\filbreak
+
+\item حدّد أيّ الأسطر المرقّمة في المقطع التالي يسبّب \textbf{خطأ في التجميع}، وعلّل:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+const int MAX_SEATS = 50;      // (1)
+int sold = 48;                 // (2)
+sold = sold + 2;               // (3)
+MAX_SEATS = MAX_SEATS + 5;     // (4)
+const double FEE;              // (5)
+int left = MAX_SEATS - sold;   // (6)
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item السطر $4$: \textbf{خطأ}، لأنّ \textenglish{MAX\_SEATS} قيمة ثابتة لا يجوز تغييرها بعد تعريفها.
+    \item السطر $5$: \textbf{خطأ}، لأنّ القيمة الثابتة يجب أن تأخذ قيمتها في سطر التعريف نفسه، مثل \mbox{\textenglish{const double FEE = 4.5;}}.
+    \item بقيّة الأسطر سليمة: \textenglish{sold} متغير عادي يجوز تحديثه، والسطر $6$ يقرأ القيمة الثابتة ولا يغيّرها.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يحاول المقطع التالي تبديل قيمتَي متغيرين \textbf{بدون متغير مساعد}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+a = a + b;
+b = a - b;
+a = a - b;
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item تتبّع المقطع بجدول متابعة عندما تكون القيم الابتدائية \mbox{$a = 9$} و \mbox{$b = 4$}.
+    \item اشرح جبريًّا لماذا ينجح التبديل لكلّ عددين صحيحين (بافتراض أنّ المجموع لا يتجاوز مجال \textenglish{int}).
+    \item هل تصلح هذه الطريقة لتبديل متغيرين من نمط \textenglish{string}؟ وأيّ الطريقتين تفضّل: هذه أم المتغير المساعد؟ علّل.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item نبدأ بالقيمتين الأصليّتين ثمّ نكتب صفًّا لكلّ أمر.
+    \begin{center}
+    \begin{english}
+    \begin{tabular}{|G{3cm}I O{1.8cm}|O{1.8cm}|}
+    \hline
+    \inHead{\textarabic{الأمر}} & \outHead{$a$} & \outHead{$b$} \\ \hline
+    \textarabic{البداية} & $9$ & $4$ \\ \hline
+    \inCode{a = a + b;} & $13$ & $4$ \\ \hline
+    \inCode{b = a - b;} & $13$ & $9$ \\ \hline
+    \inCode{a = a - b;} & $4$ & $9$ \\ \hline
+    \end{tabular}
+    \end{english}
+    \end{center}
+    \item نرمز للقيمتين الأصليتين $A$ و $B$. بعد السطر الأوّل \mbox{$a = A + B$}. في الثاني \mbox{$b = (A + B) - B = A$}. وفي الثالث \mbox{$a = (A + B) - A = B$}.
+    \item لا تصلح للنصوص، لأنّ العامل $-$ غير معرّف بين نصّين (خطأ في التجميع). المتغير المساعد أفضل: يعمل مع كلّ الأنماط، وقراءته أوضح.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item ماذا يطبع كلّ سطر طباعة في المقطع التالي؟ حدّد عند كلّ عامل \mbox{$+$} هل هو جمع حسابي أم ربط نصوص:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+string text = "12";
+int num = int.Parse(text) + 3;
+string joined = text + 3;
+Console.WriteLine(num);
+Console.WriteLine(joined);
+Console.WriteLine(num + joined);
+Console.WriteLine(num + 1 + joined);
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{itemize}[nosep]
+    \item $15$: حوّلنا النصّ إلى العدد $12$ أوّلًا، ثمّ جمعنا $3$ جمعًا حسابيًّا.
+    \item $123$: الطرف الأيسر نصّ، فرُبط به $3$ كنصّ.
+    \item $15123$: العدد $15$ رُبط بالنصّ \textenglish{"123"}.
+    \item $16123$: التنفيذ من اليسار، فيُجمع \mbox{$15 + 1 = 16$} حسابيًّا، ثمّ يُربط الناتج بالنصّ.
+\end{itemize}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item كتب المستخدم كلّ مُدخل من المُدخلات التالية في سطر مستقلّ. حدّد لكلّ مُدخل، عند تجربة كلّ تحويل على حدة، أيّ التحويلات الأربعة \textenglish{int.Parse} و \textenglish{double.Parse} و \textenglish{bool.Parse} و \textenglish{char.Parse} \textbf{ينجح}، وأيّها يوقف البرنامج بخطأ في زمن التشغيل:
+\begin{enumerate}
+    \item $7$
+    \item $7.5$
+    \item \textenglish{true}
+    \item $T$
+    \item \textenglish{Seven}
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item ينجح \textenglish{int.Parse} ($7$) و \textenglish{double.Parse} ($7.0$) و \textenglish{char.Parse} (الرمز \textenglish{'7'})، ويفشل \textenglish{bool.Parse}.
+    \item ينجح \textenglish{double.Parse} فقط.
+    \item ينجح \textenglish{bool.Parse} فقط.
+    \item ينجح \textenglish{char.Parse} فقط، لأنّ المُدخل رمز واحد.
+    \item تفشل التحويلات الأربعة كلّها؛ يمكن حفظ المُدخل كما هو في متغير من نمط \textenglish{string}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اختلطت أسطر برنامج يحسب ثمن تذاكر:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+Console.WriteLine(total);                       // (A)
+int total = tickets * PRICE;                    // (B)
+const int PRICE = 35;                           // (C)
+int tickets = int.Parse(Console.ReadLine());    // (D)
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item رتّب الأسطر الأربعة لتحصل على برنامج سليم.
+    \item يوجد ترتيبان سليمان. اكتبهما، واشرح لماذا لا يمكن أن يسبق السطر $B$ أيًّا من السطرين $C$ و $D$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+الترتيبان السليمان هما $C, D, B, A$ و $D, C, B, A$. يستعمل السطر $B$ المتغير \textenglish{tickets} والقيمة الثابتة \textenglish{PRICE}، ولا يجوز استعمال اسم قبل تعريفه وإعطائه قيمة. ويطبع السطر $A$ المتغير \textenglish{total}، لذلك يأتي بعد $B$. أمّا $C$ و $D$ فلا يعتمد أحدهما على الآخر.
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{الأفكار الأساسية — كتابة برامج متدرّجة}
+% =============================================================================
+
+\subsection{الفكرة الأولى: الطباعة، المتغيرات، واستقبال المُدخلات}
+
+\begin{chapterExs}[resume]
+
+\item \textbf{بطاقة بطل اللعبة:} في بداية لعبة مغامرات، يُدخل اللاعب اسم بطله غير الفارغ (\textenglish{string})، وعدد العملات الذهبية التي جمعها حتّى الآن، وهو عدد غير سالب (\textenglish{int})، ثمّ يمنحه النظام هدية ترحيبية مقدارها $50$ عملة ذهبية إضافية. اكتب برنامجًا يستقبل اسم البطل وعدد عملاته، ويطبع بطاقة ترحيب تعرض الاسم والرصيد الجديد من العملات.
+\ifdetailed
+\begin{boxExample}
+إذا أدخل اللاعب \textenglish{Rami} ثمّ $120$، يطبع البرنامج:
+\begin{english}
+\begin{minted}{text}
+Welcome Hero Rami! Coins = 170
+\end{minted}
+\end{english}
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+string heroName = Console.ReadLine();
+int coins = int.Parse(Console.ReadLine());
+int totalCoins = coins + 50;
+Console.WriteLine("Welcome Hero " + heroName + "! Coins = " + totalCoins);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل عددًا صحيحًا $n$، ويطبع العدد السابق له ($n - 1$) والعدد التالي له ($n + 1$).
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int n = int.Parse(Console.ReadLine());
+int prev = n - 1;
+int next = n + 1;
+Console.WriteLine("Previous = " + prev);
+Console.WriteLine("Next = " + next);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل طول مستطيل وعرضه (عددان موجبان من نمط \textenglish{double})، ويحسب ويطبع مساحة المستطيل ومحيطه.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+double length = double.Parse(Console.ReadLine());
+double width = double.Parse(Console.ReadLine());
+double area = length * width;
+double perimeter = 2 * (length + width);
+Console.WriteLine("Area = " + area);
+Console.WriteLine("Perimeter = " + perimeter);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل سنة ميلاد شخص والسنة الحالية (عددان صحيحان موجبان، وسنة الميلاد لا تتجاوز السنة الحالية)، ويطبع عمر الشخص التقريبي هذا العام، وعمره بعد $10$ سنوات.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int birthYear = int.Parse(Console.ReadLine());
+int currentYear = int.Parse(Console.ReadLine());
+int age = currentYear - birthYear;
+Console.WriteLine("Current age = " + age);
+Console.WriteLine("Age in 10 years = " + (age + 10));
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل اسم منتج غير فارغ (\textenglish{string})، وسعر الوحدة غير السالب (\textenglish{double})، والكمّية المشتراة الموجبة (\textenglish{int})، ثمّ يحسب ويطبع المبلغ الكلّي للدفع مع اسم المنتج.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+string productName = Console.ReadLine();
+double unitPrice = double.Parse(Console.ReadLine());
+int quantity = int.Parse(Console.ReadLine());
+double total = unitPrice * quantity;
+Console.WriteLine("Product: " + productName + ", Total = " + total);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب أمر طباعة \textbf{واحدًا فقط} (\textenglish{Console.WriteLine} مرّة واحدة) يعرض السطرين التاليين تمامًا، مع مسافة جدولة بين \textenglish{Name} و \textenglish{Grade}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+The coach said "Well done"
+Name    Grade
+\end{minted}
+\end{english}
+\end{boxCode}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+Console.WriteLine("The coach said \"Well done\"\nName\tGrade");
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\subsection{الفكرة الثانية: تحديث المتغيرات وتبديل القيم}
+
+\begin{chapterExs}[resume]
+
+\item اكتب برنامجًا يستقبل عددين صحيحين ويخزّنهما في المتغيرين $a$ و $b$. يطبع البرنامج قيمتيهما قبل التبديل، ثمّ يبدّل قيمتيهما فعليًّا في الذاكرة باستخدام متغير مساعد، ويعيد طباعتهما بعد التبديل.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int a = int.Parse(Console.ReadLine());
+int b = int.Parse(Console.ReadLine());
+Console.WriteLine("Before: a = " + a + ", b = " + b);
+
+int temp = a;
+a = b;
+b = temp;
+
+Console.WriteLine("After: a = " + a + ", b = " + b);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل ثلاثة أعداد صحيحة في المتغيرات $a$ و $b$ و $c$، ثمّ يجري عليها \textbf{تبديلاً دائريًّا} في الذاكرة بحيث تنتقل قيمة $b$ إلى $a$، وتنتقل قيمة $c$ إلى $b$، وتنتقل قيمة $a$ الأصلية إلى $c$، ثمّ يطبع القيم الجديدة للمتغيرات الثلاثة.
+\ifdetailed
+\begin{boxExample}
+إذا كانت القيم المُدخلة $a = 10$، $b = 20$، $c = 30$، تصبح بعد التبديل الدائري: $a = 20$، $b = 30$، $c = 10$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int a = int.Parse(Console.ReadLine());
+int b = int.Parse(Console.ReadLine());
+int c = int.Parse(Console.ReadLine());
+
+int temp = a;
+a = b;
+b = c;
+c = temp;
+
+Console.WriteLine("a = " + a + ", b = " + b + ", c = " + c);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\subsection{الفكرة الثالثة: الحسابات المباشرة والتعابير المركّبة}
+
+\begin{chapterExs}[resume]
+
+\item سعر تذكرة الدخول لبالغ في حديقة ألعاب هو $45$ شيكلاً، وسعر تذكرة الطفل هو $30$ شيكلاً. اكتب برنامجًا يستقبل عدد البالغين وعدد الأطفال في عائلة واحدة (عددان صحيحان غير سالبين)، ويطبع العدد الكلّي للتذاكر والمبلغ الإجمالي المطلوب دفعه.
+\ifdetailed
+\begin{boxExample}
+إذا أدخل المستخدم $2$ (بالغان) ثمّ $3$ (أطفال)، يطبع البرنامج:
+\begin{english}
+\begin{minted}{text}
+Total tickets = 5
+Total cost = 180
+\end{minted}
+\end{english}
+لأنّ $2 \cdot 45 + 3 \cdot 30 = 90 + 90 = 180$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int adults = int.Parse(Console.ReadLine());
+int children = int.Parse(Console.ReadLine());
+int totalTickets = adults + children;
+int totalCost = adults * 45 + children * 30;
+Console.WriteLine("Total tickets = " + totalTickets);
+Console.WriteLine("Total cost = " + totalCost);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يأخذ كهربائي رسم زيارة ثابتًا $90$ شيكلًا، ويضيف $120$ شيكلًا عن كلّ ساعة عمل (عدد الساعات غير سالب وقد يشمل جزءًا من ساعة).
+\begin{enumerate}
+    \item دوّن إجابات الخطوات الأربع: المُدخلات، والمُخرجات، والثوابت والمعادلة، ومثال فحص محسوب يدويًّا.
+    \item اكتب الأوامر داخل \textenglish{Main} لبرنامج يستقبل عدد ساعات العمل ويطبع المبلغ للدفع، مستخدمًا قيمتين ثابتتين.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item المُدخل: \textenglish{hours} من نمط \textenglish{double}. المُخرج: \textenglish{total} من نمط \textenglish{double}. المعادلة: $90 + 120 \cdot \text{hours}$. مثال فحص: ساعتان ونصف تعطيان \mbox{$90 + 300 = 390$}.
+    \item البرنامج:
+\end{enumerate}
+
+\begin{english}
+\begin{minted}{csharp}
+const double VISIT_FEE = 90;
+const double HOUR_PRICE = 120;
+
+Console.WriteLine("Enter work hours:");
+double hours = double.Parse(Console.ReadLine());
+double total = VISIT_FEE + HOUR_PRICE * hours;
+Console.WriteLine("Total = " + total);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\clearpage
+% =============================================================================
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply01}
+% =============================================================================
+
+\begin{chapterExs}[resume]
+
+\item اكتب برنامجًا يستقبل مدّة فيلم سينمائي كعددين صحيحين: عدد الساعات $h\ge 0$ وعدد الدقائق الإضافية $m$ حيث $0\le m<60$، ويحسب ويطبع طول الفيلم الكلّي بالدقائق، وطوله الكلّي بالثواني.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int h = int.Parse(Console.ReadLine());
+int m = int.Parse(Console.ReadLine());
+int totalMinutes = h * 60 + m;
+int totalSeconds = totalMinutes * 60;
+Console.WriteLine("Total minutes = " + totalMinutes);
+Console.WriteLine("Total seconds = " + totalSeconds);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب برنامجًا يستقبل سعر وجبة في مطعم، وهو عدد موجب (\textenglish{double})، والمبلغ النقدي الذي دفعه الزبون لصندوق المطعم (\textenglish{double}). افترض أنّ المبلغ المدفوع يكفي لتغطية الوجبة والخدمة. يضيف المطعم رسوم خدمة بنسبة $12\%$ من سعر الوجبة. على البرنامج حساب وطباعة المبلغ النهائي الشامل للخدمة، والباقي الذي يستحقّه الزبون.
+\ifdetailed
+\begin{boxExample}
+إذا كان سعر الوجبة $150$ شيكلاً ودفع الزبون $200$ شيكل، يطبع البرنامج:
+\begin{english}
+\begin{minted}{text}
+Final bill = 168
+Change = 32
+\end{minted}
+\end{english}
+لأنّ $150 + 0.12 \cdot 150 = 168$، والباقي $200 - 168 = 32$.
+\end{boxExample}
+\fi
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+double mealPrice = double.Parse(Console.ReadLine());
+double paidAmount = double.Parse(Console.ReadLine());
+double finalBill = mealPrice + 0.12 * mealPrice;
+double change = paidAmount - finalBill;
+Console.WriteLine("Final bill = " + finalBill);
+Console.WriteLine("Change = " + change);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item يتقاضى موظّف أجرًا بالساعة (\textenglish{double}) مقابل ساعات عمله العادية، ويتقاضى عن كلّ ساعة عمل إضافية أجرًا يعادل $1.5$ مرّة من أجر الساعة العادية. اكتب برنامجًا يستقبل أجر الساعة العادية، وعدد الساعات العادية (\textenglish{int})، وعدد الساعات الإضافية (\textenglish{int})، ويطبع: أجر الساعات العادية، وأجر الساعات الإضافية، والراتب الإجمالي. افترض أنّ أجر الساعة موجب وأنّ عدد الساعات في كلّ فئة غير سالب.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+double hourlyRate = double.Parse(Console.ReadLine());
+int regularHours = int.Parse(Console.ReadLine());
+int overtimeHours = int.Parse(Console.ReadLine());
+
+double regularPay = regularHours * hourlyRate;
+double overtimePay = overtimeHours * (hourlyRate * 1.5);
+double totalSalary = regularPay + overtimePay;
+
+Console.WriteLine("Regular pay = " + regularPay);
+Console.WriteLine("Overtime pay = " + overtimePay);
+Console.WriteLine("Total salary = " + totalSalary);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item تنطلق رحلة مدرسية على متن $b$ حافلات متماثلة، تتّسع كلّ حافلة لـ $50$ راكبًا. اكتب برنامجًا يستقبل عدد الحافلات $b$، وعدد الطلاب المشاركين، وعدد المعلّمين المرافقين (عدد الحافلات موجب، وعددا الطلاب والمعلّمين غير سالبين، والسعة تكفي الجميع). يطبع البرنامج العدد الكلّي للركّاب، وعدد المقاعد التي ستبقى شاغرة في الحافلات جميعها.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int b = int.Parse(Console.ReadLine());
+int students = int.Parse(Console.ReadLine());
+int teachers = int.Parse(Console.ReadLine());
+
+int totalPassengers = students + teachers;
+int totalSeats = b * 50;
+int emptySeats = totalSeats - totalPassengers;
+
+Console.WriteLine("Total passengers = " + totalPassengers);
+Console.WriteLine("Empty seats = " + emptySeats);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \bagrutTag{بمستوى البجروت} أمامك مقطع البرنامج التالي الذي يستقبل عددين صحيحين في $x$ و $y$، ومجموعهما ضمن مجال \textenglish{int}:
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+int x = int.Parse(Console.ReadLine());
+int y = int.Parse(Console.ReadLine());
+x = x + y;
+y = x - y;
+x = x - y;
+Console.WriteLine("x = " + x + ", y = " + y);
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item تتبّع تنفيذ المقطع بواسطة جدول متابعة إذا أدخل المستخدم $x = 9$ و $y = 4$.
+    \item تتبّع تنفيذ المقطع مرّة ثانية إذا أدخل المستخدم $x = -3$ و $y = 10$.
+    \item ما المهمّة العامّة التي ينجزها هذا المقطع على المتغيرين $x$ و $y$ دون استخدام متغير ثالث؟ برّر إجابتك جبريًّا بدلالة القيمتين الأصليتين $x_0$ و $y_0$.
+\end{enumerate}
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item يبدأ العمودان تحت «الحالة الأولى» بالقيمتين $9$ و$4$.
+    \item نكرّر المتابعة في العمودين تحت «الحالة الثانية». نقرأ كلّ صفّ من الصفّ السابق له.
+    \begin{center}
+    \begin{english}
+    \small
+    \begin{tabular}{|G{3.3cm}I O{1.4cm}|O{1.4cm}J O{1.4cm}|O{1.4cm}|}
+    \hline
+    \inHead{\textarabic{الأمر}} & \multicolumn{2}{cJ}{\outHead{\textarabic{الحالة الأولى}}} & \multicolumn{2}{c|}{\outHead{\textarabic{الحالة الثانية}}} \\ \hline
+    \inHead{\textarabic{المتغير}} & \outHead{$x$} & \outHead{$y$} & \outHead{$x$} & \outHead{$y$} \\ \hline
+    \textarabic{بعد الاستقبال} & $9$ & $4$ & $-3$ & $10$ \\ \hline
+    \inCode{x = x + y;} & $13$ & $4$ & $7$ & $10$ \\ \hline
+    \inCode{y = x - y;} & $13$ & $9$ & $7$ & $-3$ \\ \hline
+    \inCode{x = x - y;} & $4$ & $9$ & $10$ & $-3$ \\ \hline
+    \textarabic{المُخرجات} & \multicolumn{2}{cJ}{\outCode{x = 4, y = 9}} & \multicolumn{2}{c|}{\outCode{x = 10, y = -3}} \\ \hline
+    \end{tabular}
+    \end{english}
+    \end{center}
+    \item ينجز المقطع \textbf{تبديل قيمتي المتغيرين $x$ و $y$} حسابيًّا دون متغير مساعد؛ لأنّه يخزّن أولاً $x_0 + y_0$ في $x$، ثمّ يحسب $y = (x_0 + y_0) - y_0 = x_0$، وأخيرًا يحسب $x = (x_0 + y_0) - x_0 = y_0$.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\bookjoinnext
+
+\item \bagrutTag{بمستوى البجروت} جلس $k$ أصدقاء في مقهى وطلبوا $n$ كؤوس عصير بسعر $p$ شواكل للكأس الواحدة، وكعكة مشتركة بسعر $c$ شواكل (حيث $k$ و $n$ عددان صحيحان، و$k > 0$ و$n \geq 0$، و $p$ و $c$ عددان من نمط \textenglish{double}). إذا قرّر الأصدقاء تقاسم الفاتورة الكلّية بينهم بالتساوي، اكتب برنامجًا يستقبل $k$ و $n$ و $p$ و $c$ بالترتيب، ويطبع قيمة الفاتورة الكلّية، والمبلغ الذي سيدفعه كلّ صديق.
+\ifwithsols
+\filbreak
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+int k = int.Parse(Console.ReadLine());
+int n = int.Parse(Console.ReadLine());
+double p = double.Parse(Console.ReadLine());
+double c = double.Parse(Console.ReadLine());
+
+double totalBill = n * p + c;
+double sharePerFriend = totalBill / k;
+
+Console.WriteLine("Total bill = " + totalBill);
+Console.WriteLine("Each friend pays = " + sharePerFriend);
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\end{chapterExs}
+
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

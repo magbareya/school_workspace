@@ -2,7 +2,7 @@
 
 This document defines the authoring conventions, pedagogical style, LaTeX architecture, build system, and coding standards used across all course materials in this repository.
 
-**Any AI assistant or contributor generating or editing worksheets, booklets, homeworks, lesson notes, summaries, Bagrut solutions, or exams in this workspace MUST follow the rules in this document.** When a rule here conflicts with an older file in the repository, this document wins.
+**Any AI assistant or contributor generating or editing worksheets, booklets, homeworks, lesson notes, summaries, Bagrut solutions, exams, or textbooks in this workspace MUST follow the rules in this document.** When a rule here conflicts with an older file in the repository, this document wins.
 
 ---
 
@@ -12,14 +12,15 @@ Before finishing any task, verify that every item below holds. Each item links t
 
 1. **Compile with `make`, never with `xelatex` directly**, and confirm the PDF builds without errors ([Section 2.2](#22-build--mandatory-compilation-check)).
 2. **Terminology:** use the mandatory Arabic terms (`عملية` not `دالة`, `نمط` not `نوع`, `حد` not `عنصر`, `مؤشر`, `مسح`, `تعريف`, ...) and keep code identifiers in `\textenglish{...}` ([Section 3](#3-strict-pedagogical-terminology-arabic--cs-concepts)).
-3. **Math mode `$...$` for numbers, single-letter variables & operators; never `\textenglish` inside `$...$`:** wrap inline numbers (`$0$`, `$10$`, `$-5$`), single-letter variables/labels (`$x$`, `$a$`, `$A$`), and operators in `$...$`, **never** in `\textenglish{...}`. Inside math mode `$...$`, **never** use `\textenglish` — use `\text{...}` for multi-letter identifiers ([Section 3.1](#31-language-policy-technical-concepts-vs-code-identifiers)).
+3. **Math mode `$...$` for numbers, single-letter variables, operators & LTR arrows; never `\textenglish` inside `$...$`:** wrap inline numbers (`$0$`, `$10$`, `$-5$`), single-letter variables/labels (`$x$`, `$a$`, `$A$`), and operators in `$...$`, **never** in `\textenglish{...}`. Inside `$...$`, use `\text{...}` for multi-letter identifiers, and never mix `\textenglish{...}` next to `$\rightarrow ...$` (write `$\text{Math.Abs}(-9) \rightarrow 9$` instead) ([Section 3.1](#31-language-policy-technical-concepts-vs-code-identifiers)).
 4. **No Arabic in code (strictly forbidden without any exception)** — never write any Arabic text anywhere inside code (`minted` blocks, `.cs` files, `.py` files, etc.), neither in print/console commands (`Console.WriteLine`, `print`) nor in comments ([Sections 2.1](#21-engine-fonts--document-skeleton) and [7](#7-solution--code-standards)).
-5. **Boxes never split across pages** — keep every `tcolorbox` short; split long solutions into several boxes ([Section 4.1](#41-critical-rule-tcolorbox-environments-do-not-split-across-pages)).
-6. **Pagination:** `\filbreak` after every `\item` (outside any `\fi`), `\clearpage` before every `\section*` ([Section 8](#8-pagination--spacing-rules)).
-7. **Use `longtable` for tables with long text, code cells, or many rows**, and put class descriptions in the standard two-column `longtable`; adding a single method is plain text ([Section 5.7](#57-standard-latex-table-patterns)).
+5. **Pedagogical & code boxes never split across pages** — keep every callout box and `boxCode` concise so it fits intact on one page; split long solutions into logical boxes (in books, only `boxSolution` and rare >32-line `boxCodeLong` are breakable) ([Section 4.1](#41-critical-rule-tcolorbox-environments-do-not-split-across-pages)).
+6. **Pagination:** use `\filbreak` after every `\item` (outside any `\fi`) and liberally between pedagogical units; put `\clearpage` before `\section*` in worksheets (and major exercise sections in books) ([Sections 8](#8-pagination--spacing-rules) and [9.7](#97-unit-keeping-pagination-filbreak--mandatory-page-layout-inspection)).
+7. **Tables:** use `longtable` (with `\endhead` and `\tablekeep{n}` in books) for multi-row or code-cell tables, size columns proportionally to content length, put class descriptions in the standard two-column `longtable`, and visually distinguish Given/Input columns from Computed/Output columns in books ([Sections 5.7](#57-standard-latex-table-patterns) and [9.6](#96-book-tables-proportional-widths-given-vs-output-visual-system--tablekeep)).
 8. **Solutions** go in `\ifwithsols \begin{boxSolution} ... \end{boxSolution} \fi`, or — for OOP booklets — in standalone `.cs` files ([Sections 5.2](#52-progressive-multi-stage-oop-booklets--standalone-c-solutions) and [7](#7-solution--code-standards)).
 9. **Every C# `if`/`else`/`for`/`while` has braces**, and fields are accessed with `this.` ([Section 7](#7-solution--code-standards)).
-10. **Never put worksheet/exercise solutions as examples in lesson notes or summaries** — all examples in summaries/lesson notes must be different from the questions in the practice worksheets ([Section 5.4](#54-lesson-notes--student-summaries)).
+10. **Never put worksheet/exercise solutions as examples in lesson notes or summaries** — all examples in summaries/lesson notes must be different from the questions in the practice worksheets ([Section 5.4](#54-lesson-notes--student-summaries-lessonnotes)).
+11. **Textbooks (`src/<subject>/book/`):** follow the unified 5-station chapter structure, gamified `gameHook` openers, `[— ...]` callout titles, `ideaCard[...]` templates, `\label`/`\ref` cross-references (with `\isbookmaster` guards for cross-file refs), non-commercial copyright notices, and 3-appendix layout ([Section 9](#9-textbook-authoring--unified-book-style-srcsubjectbook--book_preambletex)).
 
 ---
 
@@ -48,7 +49,7 @@ Before finishing any task, verify that every item below holds. Each item links t
   ```
 
 ### 1.1. Repository Directory Structure
-- [`src/`](file:///c:/dev/workspace/school_workspace/src): Current active teaching materials (`basics/`, `oop/`, `python/pythonA/`). Inside each subject: `exs/` (worksheets, booklets, homework), `lessonNotes/` (lesson notes and summaries), `exams/`, and `topicPlans/` (teacher-facing guides).
+- [`src/`](file:///c:/dev/workspace/school_workspace/src): Current active teaching materials (`basics/`, `oop/`, `python/pythonA/`). Inside each subject: `book/` (full modular LaTeX textbooks, e.g. [`src/basics/book/`](file:///c:/dev/workspace/school_workspace/src/basics/book)), `exs/` (worksheets, booklets, homework), `lessonNotes/` (lesson notes and summaries), `exams/`, and `topicPlans/` (teacher-facing guides).
 - [`history_src/2025_26/`](file:///c:/dev/workspace/school_workspace/history_src/2025_26): Full archive of previous year materials (`basics/`, `computational_models/`). *Authoring conventions evolved over that year; when an archive file contradicts this document, follow this document.*
 - [`bagrut_questions/`](file:///c:/dev/workspace/school_workspace/bagrut_questions): Cropped Bagrut exam question images (`.png`/`.pdf`) and their modular `.tex` solution fragments.
 - [`scripts/`](file:///c:/dev/workspace/school_workspace/scripts): Shared LaTeX preambles ([`common_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/common_preamble.tex) for shared packages, fonts, `polyglossia`, `minted`, callout boxes, `boxCode`, `pycell`, `C` column type, `dotted` date style, and header/footer state macros; imported by [`tex_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/tex_preamble.tex) for worksheets, homework, exams and lesson notes, [`book_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/book_preamble.tex) for the two-sided right-bound book, and [`beamer_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/beamer_preamble.tex) for slides) and Python automation utilities (`scripts/bagrut_questions/`).
@@ -88,6 +89,8 @@ Before finishing any task, verify that every item below holds. Each item links t
   | `make out/<path>/<name>_sols.pdf` | Solutions | `detailed=true`, `withsols=true` |
   | `make out/<path>/<name>_wb.pdf` | Black-and-white landscape | `whiteblack=true` |
   | `make out/<path>/<name>_wb_sols.pdf` | Black-and-white landscape + solutions | `whiteblack=true`, `withsols=true` |
+
+  For the basics textbook use `make basics_book` (Section 9.2).
 
   Example: `make out/oop/exs/ex02-Company.pdf`, then `make sclean` to remove temporary files. Bulk targets: `make tex`, `make pdf`, `make printable`, `make sols`, `make wb`, `make wbsols`, `make all`.
 - **If a file contains `\ifwithsols` or `\ifdetailed` blocks, also build the `_sols` / `_printable` variant** to make sure both branches compile.
@@ -143,6 +146,9 @@ In high school CS and Bagrut exams, verb and noun choices convey exact technical
   - Every time a number appears inline with text (in questions, requirements, explanations, headings, grade allocations, constraints, ranges, loops, or indices), **wrap it in math mode with `$` (e.g. `$0$`, `$1$`, `$10$`, `$100$`, `$-5$`, `$3.14$`), and NEVER with `\textenglish{...}`**.
   - **Do NOT use `\textenglish{...}` when `$...$` can be used instead** — such as for single-letter variable names (`$a$`, `$b$`, `$c$`, `$i$`, `$k$`, `$n$`, `$x$`, `$y$`), single-letter option labels (`$A$`, `$B$`, `$C$`, `$D$`), arithmetic/comparison operators (`$+$`, `$-$`, `$/$`, `$//$`, `$\%$`, `$>$`, `$<$`), or simple mathematical assignments (`$a = 10$`, `$i = 0$`).
   - **NEVER use `\textenglish{...}` inside math mode `$...$`** (this is invalid in LaTeX). Whenever a multi-letter identifier must appear inside `$...$`, use `\text{...}` (e.g. `$\text{num1} = 9$`, `$\text{num1} \geq \text{num2}$`).
+  - **CRITICAL Bidirectional Arrows Rule (منع انقلاب الأسهم بين العربية والإنجليزية):** NEVER place `\textenglish{...}` immediately adjacent to `$\rightarrow ...$` inside an Arabic RTL paragraph — `bidi` reorders the two runs and flips the visual meaning (e.g., **FORBIDDEN:** `\textenglish{Math.Abs(-9)} $\rightarrow 9$`, which renders backwards as `→9 Math.Abs(-9)`!). Instead:
+    - For an **LTR code/math evaluation**, put the **entire** expression, arrow, and result inside a **single** `$...$` block using `\text{...}` (e.g. `$\text{Math.Abs}(-9) \rightarrow 9$`, `$\text{Step1}(3) \rightarrow 7$`) or inside `\begin{english}...\end{english}`.
+    - For an **Arabic RTL prose transition** ("leads to / therefore"), use the RTL leftward arrow `$\leftarrow$` between Arabic clauses (e.g. `بما أنّ الشرط متحقّق $\leftarrow$ ندخل الحلقة`).
 
 ### 3.2. Mandatory Word Choices (تفضيلات المصطلحات الإلزامية)
 1. **استخدام "تعريف" بدلاً من "ترويسة":** عند الإشارة إلى توقيع أو رأس الفئة أو العملية البرمجية (Header / Signature / Definition)، استخدم دائمًا مصطلح **"تعريف"** (مثل: `تعريف الفئة`، `تعريف العملية`) وتجنّب استخدام كلمة "ترويسة".
@@ -261,7 +267,9 @@ None of the boxes above can break across pages. A box taller than the remaining 
 - **Keep code boxes short and localized:** In summaries and lesson notes, avoid full-program listings in one `boxCode`. Write focused 8–15 line snippets showing the exact concept, plus 2–3 lines of `// Usage in Main:`.
 - **Split long solutions** into several consecutive `boxSolution`s (see Section 7).
 - **Keep tables inside boxes short** — a table row cannot break either.
-- **Book exception:** the rule above (and the "split long solutions" rule in Section 7) applies to documents built with `tex_preamble.tex`. In `book_preamble.tex` the callout boxes and `boxCode` are `breakable`, so a long box continues on the next page; only `pycell`, a box nested inside another box, and a single table row still cannot break.
+- **Book rules (`book_preamble.tex`):** In [`book_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/book_preamble.tex), **all pedagogical callout boxes** (`chapterGoals`, `gameHook`, `ideaCard`, `chapterSummary`, `boxDef`, `boxNote`, `boxAttention`, `boxWarning`, `boxHint`, `boxExample`) **and `boxCode` are ALSO strictly unbreakable** so short/medium code listings and concept cards never split awkwardly across two pages (keep every unbreakable box under $\approx 28\text{–}30$ lines). **Only two environments are `breakable` in `book_preamble.tex`:**
+  1. `boxSolution` (`lines before break=22`, `pad at break*=3pt`) — though very long multi-class OOP solutions should still be partitioned into logical labeled boxes (`\begin{boxSolution}[— الجزء الأوّل: ...]`, `\begin{boxSolution}[— الجزء الثاني: ...]`) separated by `\filbreak`.
+  2. `boxCodeLong` (`lines before break=24`) — reserved **strictly** for rare full-class listings ($>32$ lines) in explanation/appendices that physically cannot fit on a single page. Never use `boxCodeLong` for short or medium snippets!
 
 ---
 
@@ -555,4 +563,151 @@ These two rules are **mandatory** in every document. Any older pattern that cont
 - **Question list spacing (`itemsep`):** Use `\begin{enumerate}[itemsep=1em]` when questions are short (1–2 lines each), and `\begin{enumerate}[itemsep=2em]` when questions are longer (see Section 2.4).
 - **Subsections:** Use `\filbreak` (not `\clearpage`) before each `\subsection*`, so a topic heading and its code box stay together on the same page.
 - **Between partitioned solution boxes** inside one item: use `\filbreak` (Section 7).
-- **No other `\clearpage`:** Do not add `\clearpage` between questions or inside `\ifwithsols`; the `\filbreak` after each `\item` already handles it. The only other allowed forced breaks are the exam tear-off spacer page (`\clearpage \thispagestyle{empty} \mbox{} \clearpage`, Section 5.5) and `\ifwhiteblack \clearpage \fi` right after an item's `\filbreak` when an exercise must get its own page in landscape presentation mode.
+- **No other `\clearpage`:** Do not add `\clearpage` between questions or inside `\ifwithsols`; the `\filbreak` after each `\item` already handles it. The only other allowed forced breaks are the exam tear-off spacer page (`\clearpage \thispagestyle{empty} \mbox{} \clearpage`, Section 5.5), standalone open-book exam cheat-sheets (Section 9.8), and `\ifwhiteblack \clearpage \fi` right after an item's `\filbreak` when an exercise must get its own page in landscape presentation mode.
+
+---
+
+## 9. Textbook Authoring & Unified Book Style (`src/<subject>/book/` & `book_preamble.tex`)
+
+All textbooks in this repository (reference implementation: C# Basics textbook in [`src/basics/book/`](file:///c:/dev/workspace/school_workspace/src/basics/book) with [`scripts/book_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/book_preamble.tex)) MUST follow every convention below so that every chapter—even when drafted across multiple sessions or subagents—reads with **one cohesive authorial voice, identical visual grammar, and print-ready page layout**.
+
+### 9.1. Curriculum Scope, External Sources & Preserving Diagnostic Questions
+1. **Bagrut-Focused Scope (التركيز على ما يرد فعليًّا في البجروت):**
+   - Depth of explanation and question volume per chapter must reflect the **official Ministry teaching-hour allocation** and **what actually appears in Bagrut exams**.
+   - Topics mentioned in the Ministry syllabus that **never appear in Bagrut exams**: either omit them or mention them conceptually in a brief `boxNote` without chapter exercises. When full coverage of major non-Bagrut algorithmic topics is desired (e.g., Binary Search, Selection Sort, Insertion Sort), place them in a dedicated **Enrichment Appendix** (`ملحق الإثراء`, Section 9.8) and add a pointer from the relevant chapter (`راجع ملحق الإثراء — الملحق~\ref{...}`).
+   - **Exclude Non-Bagrut / Rubric-Penalized Constructs:** Do NOT teach or use constructs absent from the official Bagrut reference sheet or penalized by Bagrut graders — such as `break` / `continue` inside loops (always write proper compound boolean loop conditions instead!), `switch`, `do-while`, ternary `?:`, `ref` / `out`, jagged arrays `[][]`, legacy `{0}` string formatting, or unapproved `string` methods (`Replace`, `Insert`, `Remove`).
+2. **Originality Policy for External Sources:**
+   - Materials authored in this repository (`src/`, `history_src/`) may be reused or adapted freely.
+   - When drawing inspiration from external teachers' worksheets or exams, **never copy their questions verbatim** — extract the underlying algorithmic idea and author a completely fresh scenario, wording, numbers, and solution.
+3. **Smooth Gradation & Preserving Diagnostic Questions:**
+   - Bridge every conceptual leap with intermediate scaffolding questions so there are no abrupt jumps in difficulty.
+   - **Never delete diagnostic/pre-coding questions** ("find the bug", "a student wrote X — critique and fix it", dry-run tracing tables, reverse tracing, fill-in-the-blanks) even if their code boxes take vertical space. The master book serves as the comprehensive single source from which teacher slides and compact coding-only student editions are derived later.
+
+### 9.2. Dual-Compilation Architecture (`extbook` & `\isbookmaster`) & Build Rules
+- **Master Book (`src/<subject>/book/<subject>_book.tex`):**
+  - Uses `\documentclass[14pt,openany]{extbook}`, `\input{../../../scripts/book_preamble.tex}`, and defines `\newcommand{\isbookmaster}{1}` **before** `\begin{document}`.
+  - Order of front/main/back matter:
+    1. Custom `titlepage` (with `\ifwithsols` teacher-edition badge vs. student-edition badge, TikZ topic-flow graphic, author box, and bottom non-commercial notice).
+    2. Dedicated copyright & non-commercial license page (Section 9.3).
+    3. Unnumbered introduction `\chapter*{...}` (e.g. `كيف تدرس بهذا الكتاب؟`) + `\addcontentsline{toc}{chapter}{...}` explaining the 5-station chapter methodology, how to use the book in an open-book Bagrut exam, and a **Core Track vs. Extended Track (`المسار الأساسي والمسار الموسَّع`)** pacing table for teachers and students.
+    4. `\tableofcontents` (`tocdepth=2` so chapters, sections, and subsections are indexed for fast exam-day lookup).
+    5. `\input{src/<subject>/book/ch01-...tex}` through `chNN-...tex`.
+    6. `\appendix` followed by `\input{src/<subject>/book/appA-...tex}`, `appB-...tex`, `appC-...tex`.
+    7. A **single** `\bookclosing` at the very end of `<subject>_book.tex`. **Individual chapter and appendix files MUST NOT end with `\bookclosing` or "أرجو لكم وقتًا ممتعًا — الأستاذ محمود اغبارية"!**
+- **Standalone + Master Dual Wrapper on Every Chapter & Appendix:**
+  Every `chXX-*.tex` and `appX-*.tex` MUST compile cleanly **both** when `\input`-ed into `<subject>_book.tex` **and** when built standalone via `make`:
+  ```latex
+  \ifdefined\isbookmaster\else
+  \documentclass[14pt,openany]{extbook}
+  \input{../../../scripts/book_preamble.tex}
+  \begin{document}
+  % In chXX files (where XX > 1), optionally: \setcounter{chapter}{<XX-1>}
+  % In appX files: \appendix \setcounter{chapter}{<index-1>}  % 0 for A, 1 for B, 2 for C
+  \fi
+
+  \chapter{عنوان الفصل}
+  ...
+  \ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi
+  ```
+- **Dynamic Cross-References (`\label` / `\ref`) & Cross-File Guards:**
+  - **Within a chapter:** NEVER hardcode question numbers (forbidden: `من السؤال $15$`). Always place `\label{q:chXX_topic}` right after `\item` (`\item\label{q:ch11_point} ...`) and cite it via `السؤال~\ref{q:ch11_point}` (`chapterExs` automatically formats `ref=\arabic*`).
+  - **Across separate files** (e.g. a chapter pointing to an appendix, or Appendix A pointing to Appendix B): always guard `\ref{...}` with `\ifdefined\isbookmaster` so standalone chapter/appendix builds never print `??`:
+    ```latex
+    راجع ملحق الإثراء (الملحق~\ifdefined\isbookmaster\ref{app:search_sort}\else\textenglish{C}\fi).
+    ```
+- **Book Build Rule:**
+  - Build the basics book with **`make basics_book`**. It builds the master book (regular, `_printable`, `_sols`) and every standalone chapter/appendix, rebuilds only what is out of date (it tracks the `\input`-ed chapters and the preambles), repeats `xelatex` until the table of contents and references stop changing, and runs the builds in parallel (`BOOK_JOBS=n` sets how many, default $6$). To build one file, name it: `make out/basics/book/ch05-loops_basics_sols.pdf`.
+  - Parallel builds are safe there because every PDF has its own `minted` cache folder. The generic `out/%.pdf` rules share one `_minted/` folder and do not track `\input`-ed files, so **a new textbook needs its own `book_rule` lines in the [`Makefile`](file:///c:/dev/workspace/school_workspace/Makefile)** instead of the generic rules.
+- **Layout Helpers in `book_preamble.tex` (use them instead of manual `\vspace` / `\clearpage`):**
+  - `\item\besidebox` — for an `\item` that starts directly with a `boxCode`, so the number sits beside the box.
+  - `\bookjoinnext` — replaces the `\filbreak` between the last short questions of a section, so they do not end up alone on a nearly empty page (it still breaks normally in `_sols`).
+  - `\bookkeepsols{n}` — in `_sols` only, moves the next block to a new page if fewer than `n` lines remain.
+
+### 9.3. Copyright & Free Non-Commercial Educational License
+Every textbook in this workspace is released free for non-commercial educational use and strictly closed to commercial exploitation. Ensure all three layers are present:
+1. **Cover Notice (Title Page bottom):**
+   `متاح مجّانًا للاستعمال التعليمي غير التجاري — يُمنع استخدامه للتجارة أو التكسّب بأيّ طريقة`
+2. **Copyright Page (Page 2 of `<subject>_book.tex`):** Formal `tcolorbox` stating `© جميع حقوق التأليف محفوظة للمؤلّف — الأستاذ محمود اغبارية`, granting free personal/classroom reading and printing with attribution (`الإتاحة المجّانية للاستعمال غير التجاري`) and prohibiting any sale, paid course/platform bundle, or commercial redistribution (`حظر الاستخدام التجاري والتكسّب المادّي`) without prior written permission.
+3. **Chapter-Opener Footer (`book_preamble.tex`):** Automatically rendered on every `plain` chapter/appendix opening page via `\bookcopyrightshort` — do not override `\fancypagestyle{plain}`.
+
+### 9.4. Unified 5-Station Chapter Structure & Authorial Voice
+Every chapter (`ch01`..`chNN`) MUST follow the exact same five stations and section-naming conventions:
+
+1. **Station 1 — Chapter Opener & Learning Roadmap:**
+   - `\chapter{عنوان الفصل}` followed immediately by `\begin{chapterGoals} ... \end{chapterGoals}` with 3–5 concise bullets (`\begin{itemize}[nosep]`) summarizing what the student will master.
+2. **Station 2 — Gamified Hooks, Focused Explanations & Algorithmic Idea Cards:**
+   - Divided into 2–5 thematic `\section{...}` blocks (and `\subsection{...}` subtopics).
+   - **Gamification & Real-Life Analogy First (`gameHook`):** Introduce major concepts with `\begin{gameHook}[عنوان التشبيه من الواقع أو الألعاب]` *before* diving into code syntax (e.g., secret-number guessing game, numbered bus seats, padlock/safe digits, hospital director & department heads). Keep each `gameHook` vivid, concrete, and concise (4–9 lines).
+   - **Algorithmic Pattern Cards (`ideaCard`):** Encapsulate every reusable Bagrut coding template in `\begin{ideaCard}[عنوان القالب البرمجي]` (**always pass a descriptive unnumbered title in `[...]`, e.g. `[قالب التصفية على مرحلتين بمؤشر كتابة مستقلّ]`** — never leave `ideaCard` without `[...]` and never number cards inside `[...]`).
+   - **CRITICAL Section-Naming Boundary:** NEVER use `الفكرة الأولى:` / `الفكرة الثانية:` in **explanation** `\section` or `\subsection` titles! Those prefixes belong **exclusively** to the exercise subsections in Station 4.
+   - **End-of-Explanation Exam Cheat-Sheet (`chapterSummary`):** Right before the first exercise section, close the explanation with `\begin{chapterSummary}` containing 3–5 high-yield bullets, where **every bullet starts with a bold lead-in** (`\item \textbf{عنوان المفتاح:} ...`).
+3. **Station 3 — Foundational & Diagnostic Exercises (`\clearpage \section{أسئلة تأسيسية — ...}`):**
+   - Starts `\begin{chapterExs}` (continuous numbering `1.`, `2.`, ...).
+   - Contains non-from-scratch diagnostic tasks: expression evaluation, dry-run tracing tables (`جدول متابعة`), reverse tracing ("find the input that prints X"), bug hunting (compilation/runtime/logical), evaluating flawed student solutions (`طُلب من طالب... فكتب...`), fill-in-the-blanks, writing preconditions/postconditions (`ادّعاء الدخول وادّعاء الخروج`), and stating a mystery method's purpose (`هدف العملية`).
+4. **Station 4 — Graduated Core Ideas (`\clearpage \section{الأفكار الأساسية — ...}`):**
+   - Partitioned into `\subsection{الفكرة الأولى: ...}`, `\subsection{الفكرة الثانية: ...}`, `\subsection{الفكرة الثالثة: ...}` (up to 4–5 core ideas per chapter).
+   - Each subsection reopens `\begin{chapterExs}[resume]` and closes `\end{chapterExs}`.
+   - Graduated coding exercises progressing smoothly from direct single-step implementations to intermediate variations.
+5. **Station 5 — General Ideas & Bagrut-Level Synthesis (`\clearpage \section{أفكار عامّة وأسئلة بمستوى البجروت}`):**
+   - Reopens `\begin{chapterExs}[resume]`.
+   - Multi-part integrated questions (sub-parts numbered `1.`, `2.`, `3.` via `\begin{enumerate}` — where later parts explicitly invoke methods written in earlier parts, mirroring Bagrut rubric design). Prefix full Bagrut-caliber items with `\bagrutTag{بمستوى البجروت}` right after `\item`.
+   - **Strict 3-Section Exercise Rule:** NEVER append a 4th exercise section (e.g., `أسئلة إضافية لتعميق الفهم`) at the end of a chapter. Any new exercises added during future edits must be integrated into Stations 3, 4, or 5 according to their type and difficulty.
+
+### 9.5. Book Callout Boxes, Badges, Subtitles & PDF Bookmark Safety
+- **Box Subtitle Punctuation Rule (Crucial Distinction!):**
+  - Standard callout boxes from `common_preamble.tex` (`boxDef`, `boxNote`, `boxAttention`, `boxWarning`, `boxHint`, `boxExample`, and multi-part `boxSolution`) concatenate `#1` directly after the box name (`ملاحظة ~#1 :`). In books, **always start their optional `[...]` subtitle with an em-dash `—`**:
+    ```latex
+    \begin{boxWarning}[— فخّ القسمة الصحيحة قبل التحويل]
+    \begin{boxAttention}[— ثلاثة أسئلة تكشف الفهم]
+    \begin{boxSolution}[— الجزء الأوّل: تطبيق الفئة \textenglish{Point}]
+    ```
+  - Book-specific boxes defined in `book_preamble.tex` (`chapterGoals`, `gameHook`, `chapterSummary`, and `ideaCard`) **already insert their own separator** (`~— ` or `: `). Pass their optional `[...]` title **WITHOUT** a leading dash:
+    ```latex
+    \begin{gameHook}[حافلة الأرقام: لكلّ كرسي رقمه]
+    \begin{ideaCard}[دمج مصفوفتين مرتّبتين بثلاثة مؤشرات (\textenglish{MergeSorted})]
+    ```
+- **RTL-Safe Inline Badges:** Always use `\bagrutTag{بمستوى البجروت}` and `\skillTag{...}` (implemented with `\mbox{\tikz[baseline=...]{...}}` in `book_preamble.tex`). Never define inline badges with `\newtcbox`, which leaks LTR direction into Arabic paragraphs.
+- **PDF Bookmark Safety (`\texorpdfstring`):** Whenever math mode (`$N \times N$`, `$/$`, `$\%$`, `$=$`, `$1$`) appears inside `\chapter`, `\section`, `\subsection`, or `ideaCard[...]` titles, wrap the math expression in `\texorpdfstring{$N \times N$}{N x N}` so `hyperref` generates clean PDF bookmarks without `removing 'math shift'` warnings.
+
+### 9.6. Book Tables: Proportional Widths, Given-vs-Output Visual System & `\tablekeep`
+1. **Proportional Column Sizing:** Distribute column widths according to actual text length — keep narrow columns (`1.2cm`–`2.2cm` or `0.12\textwidth`–`0.20\textwidth`) for short tokens, types, indices, or boolean results, giving the generous width to explanation or code columns.
+2. **Mandatory Visual Distinction Between Given/Input and Computed/Output Columns:**
+   In every table that maps **Givens / Inputs / Prompts / Conditions** (on the right in RTL) to **Computed Values / Outputs / Meanings / Target Code** (on the left in RTL) — including truth tables, expression-evaluation tables, trace tables, prompt-to-template tables, and concept-comparison tables — use the two-tone colour + B&W-print-safe system in [`book_preamble.tex`](file:///c:/dev/workspace/school_workspace/scripts/book_preamble.tex):
+
+   | Macro / Column | Role | Visual Appearance (Color & B&W Safe) |
+   | :--- | :--- | :--- |
+   | `G{w}` / `g{w}` / `e{w}` | Given/Input column (centered / RTL right / LTR left) | Subtle cool tint (`bookincellbg`) |
+   | `I` | Primary vertical divider between Given and Output | Thick `2.0pt` dark Oxford-navy rule |
+   | `J` | Secondary divider (intermediate trace $\rightarrow$ final output) | Medium `1.2pt` warm bronze rule |
+   | `O{w}` / `o{w}` | Computed/Result/Output column (centered / RTL right) | Soft warm ivory tint (`bookoutcellbg`) |
+   | `U{w}` / `u{w}` | Blank student write-in Output cell (exercises) | Pure white background for handwriting |
+   | `p{w}` (under `\outHead`) | Cell containing a `pycell` `minted` code block | Clean code cell without background clash |
+   | `\inHead{...}` | Header cell for Given/Input columns | Cool blue header bar (`bookinheadbg`) |
+   | `\stepHead{...}` | Header cell for intermediate trace columns | Neutral light-slate bar (`bookstepheadbg`) |
+   | `\outHead{...}` | Header cell for Computed/Output columns | Warm amber-gold bar (`bookoutheadbg`) |
+   | `\inCode{...}` / `\inBool{...}` | Inline code/bool inside a Given cell | `Consolas` Regular in dark slate |
+   | `\outCode{...}` / `\resVal{...}` | Inline code/value inside an Output cell | `Consolas` **Bold** / bold warm bronze |
+   | `\resTrue` / `\resFalse` | Computed boolean result inside an Output cell | `Consolas` **Bold** emerald / crimson |
+
+   - For multi-column truth tables or trace tables, include a **two-tier group super-header** (`\multicolumn{2}{|cI}{\inHead{المعطيات}} & \multicolumn{3}{c|}{\outHead{النتائج المحسوبة}} \\ \hline`) above the column names.
+   - **When to keep neutral white columns:** Only when columns are symmetric peers with no Given$\rightarrow$Output direction (e.g., a trilingual Arabic–Hebrew–English glossary, side-by-side `المقطع (أ)` vs. `المقطع (ب)` code comparison, class specification tables in exercises, or 1D/2D array cell diagrams).
+3. **Preventing Orphan Table Headers (`\tablekeep{n}` & `\endhead`):**
+   - End the header block of every `longtable` with `\endhead` so multi-page tables repeat their header automatically.
+   - Place `\tablekeep{n}` (e.g. `\tablekeep{10}`) immediately before `{\renewcommand{\arraystretch}{...}\begin{longtable}...` so TeX moves the table to the next page if fewer than `n` lines remain, preventing an orphan header row at the bottom of a page.
+
+### 9.7. Unit-Keeping Pagination (`\filbreak`) & Mandatory Page-Layout Inspection
+- **Liberal `\filbreak` Between Cohesive Units:** Place `\filbreak` after every `\item` (outside `\fi`), between consecutive callout boxes, and before standalone tables or TikZ diagrams so related units stay together on one page.
+- **CRITICAL Rule — Put `\filbreak` Before Tall Boxes (`>18` lines) That Follow Subsection Prose:**
+  `book_preamble.tex` automatically injects `\filbreak\bookkeepwithnext{5.5\baselineskip}` before `\subsection`. If a `\subsection` starts with a 5–10 line paragraph or list followed immediately by a 25–35 line `ideaCard` or `boxCode` *without* `\filbreak` between the prose and the tall box, TeX glues all 35–45 lines into one indivisible block—pushing the entire `\subsection` to the next page and leaving the previous page 75%–85% empty!
+  - **Do:** put `\filbreak` right before the tall `ideaCard` / `boxCode` whenever there are already $\ge 4$ lines of introductory text/bullets after `\subsection{...}`.
+  - **Do NOT:** put `\filbreak` immediately after `\subsection{...}` with zero text in between (that would defeat orphan-heading protection!).
+- **Mandatory Post-Build PDF & Log Inspection:** Before finishing edits to any book chapter or appendix, check:
+  1. `.log` files have **zero** lines starting with `!` and **zero** `Reference ... undefined` warnings.
+  2. Compiled PDFs (both `<subject>_book*.pdf` and standalone `chXX*.pdf` / `appX*.pdf`) contain **zero** `??` strings.
+  3. No short/medium code block splits across two pages, no `longtable` header sits orphaned at a page bottom, and no mid-section page is left awkwardly $<40\%$ full due to glued tall boxes or redundant `\clearpage` commands after a short `chapterGoals` box.
+
+### 9.8. Three-Appendix Book Architecture
+Maintain clear separation of concerns across book appendices (no duplicated template code across appendices):
+1. **Appendix A (`appA-bagrut_reference.tex` — الدليل المرجعي الرسمي ليوم امتحان البجروت):** Official exam-day reference: the 4 prompt verbs (`تستقبل`, `تتلقى`, `تطبع`, `تعيد`) & method/class kinds, allowed standard library methods/properties table, official Trilingual Terminology Glossary (Arabic – Hebrew – English), and pre-submission checklist (points to Appendix B for code templates instead of duplicating them).
+2. **Appendix B (`appB-exam_sheets.tex` — أوراق القوالب السريعة للامتحان المفتوح):** Rapid open-book lookup packet: Sheet 1 starts right below `chapterGoals` on Appendix B's opening page and maps **exam question trigger-phrases** (`«كم مرّة»`, `«هل كلّ»`, `«مصفوفة جديدة تحوي فقط...»`) to the exact template & sheet number; Sheets 2..$N-1$ (each preceded by `\clearpage`) present concise `المطلوب في السؤال | القالب البرمجي` tables per topic; the final sheet covers **trace-table rules & rapid bug-hunting checks**. Compiles both inside the master book and standalone as a thin printable exam packet.
+3. **Appendix C (`appC-enrichment_*.tex` — ملحق الإثراء):** Houses substantial syllabus/CampusIL algorithmic enrichments outside standard Bagrut questions (e.g., Binary Search, Selection Sort, Insertion Sort), written with the exact same 5-station chapter voice (`chapterGoals`, `gameHook`, `ideaCard[...]`, Given/Output trace tables, `chapterSummary`, `أسئلة تأسيسية`, and coding exercises with `\ifwithsols` solutions).

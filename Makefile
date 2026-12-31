@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help all pdf printable sols ipynb md cs tex empty_sols index clean sclean dclean wb wbsols
+.PHONY: help all pdf printable sols ipynb md cs tex empty_sols index clean sclean dclean wb wbsols basics_book
 
 .DEFAULT_GOAL := help
 
@@ -62,6 +62,46 @@ endif
 
 export TEXMF_OUTPUT_DIRECTORY=.
 
+# Basics book: the master file basics_book.tex \input{}s the chapters and appendices, and each
+# chapter/appendix also compiles on its own. Everything is rebuilt only when it is out of date:
+# the whole book when any of its files or preambles change, a chapter when its own file changes.
+BOOK_PREAMBLES := scripts/book_preamble.tex scripts/common_preamble.tex
+BOOK_TEX := $(wildcard src/basics/book/*.tex)
+BOOK_PARTS := $(filter-out src/basics/book/basics_book.tex,$(BOOK_TEX))
+BOOK_PARTS_WITH_SOLS := $(shell grep -l ifwithsols $(BOOK_PARTS))
+BOOK_PDFS := out/basics/book/basics_book.pdf out/basics/book/basics_book_printable.pdf out/basics/book/basics_book_sols.pdf
+BOOK_PART_PDFS := $(patsubst src/%.tex,out/%.pdf,$(BOOK_PARTS)) $(patsubst src/%.tex,out/%_sols.pdf,$(BOOK_PARTS_WITH_SOLS))
+BOOK_JOBS ?= 6
+# Indirect on purpose: a literal $(MAKE) in the recipe makes "make -n" crash in GnuWin32 make 3.81.
+BOOK_MAKE = $(MAKE)
+
+# book_rule: $(1)=output pdf, $(2)=source tex, $(3)=detailed (true/false), $(4)=withsols (true/false),
+# $(5)=extra prerequisites. Unlike the generic rules below, it:
+#   - repeats xelatex until the .aux/.toc files stop changing (at most 5 passes), so the table of
+#     contents and cross-references are always final;
+#   - gives every PDF its own minted cache folder, so several PDFs can be built in parallel;
+#   - never waits for keyboard input: on a LaTeX error it prints the error lines and stops.
+define book_rule
+$(1): $(2) $(5) $(BOOK_PREAMBLES)
+	@mkdir -p $(dir $(1))
+	@base=$(basename $(1)); old=$$$$(cat $$$$base.aux $$$$base.toc 2>/dev/null | md5sum); \
+	for pass in 1 2 3 4 5; do \
+		echo "[$(notdir $(1))] xelatex pass $$$$pass"; \
+		TEXMF_OUTPUT_DIRECTORY=$(dir $(1)) xelatex -shell-escape -interaction=nonstopmode -halt-on-error -output-directory=$(dir $(1)) -jobname=$(basename $(notdir $(1))) "\PassOptionsToPackage{cachedir=_minted_$(basename $(notdir $(1)))}{minted} \def\setdetailed{\detailed$(3)} \def\setwithsols{\withsols$(4)} \input{$(2)}" < /dev/null > /dev/null \
+			|| { echo "[$(notdir $(1))] FAILED - see $$$$base.log:"; grep -A6 "^!" $$$$base.log; rm -f $(1); exit 1; }; \
+		new=$$$$(cat $$$$base.aux $$$$base.toc 2>/dev/null | md5sum); \
+		if [ "$$$$new" = "$$$$old" ]; then break; fi; \
+		old=$$$$new; \
+	done; \
+	echo "[$(notdir $(1))] done"
+endef
+
+$(eval $(call book_rule,out/basics/book/basics_book.pdf,src/basics/book/basics_book.tex,true,false,$(BOOK_PARTS)))
+$(eval $(call book_rule,out/basics/book/basics_book_printable.pdf,src/basics/book/basics_book.tex,false,false,$(BOOK_PARTS)))
+$(eval $(call book_rule,out/basics/book/basics_book_sols.pdf,src/basics/book/basics_book.tex,true,true,$(BOOK_PARTS)))
+$(foreach f,$(BOOK_PARTS),$(eval $(call book_rule,$(patsubst src/%.tex,out/%.pdf,$(f)),$(f),true,false,)))
+$(foreach f,$(BOOK_PARTS_WITH_SOLS),$(eval $(call book_rule,$(patsubst src/%.tex,out/%_sols.pdf,$(f)),$(f),true,true,)))
+
 # -----------------------
 # Targets
 # -----------------------
@@ -80,6 +120,9 @@ ipynb: $(IPYNB) ## Build PDFs from Jupyter notebooks
 md: $(MDS) ## Build PDFs from Markdown files
 tex: $(TEXS) ## Build PDFs from LaTeX files
 cs: $(CSFILES) ## Export C# files from Jupyter notebooks
+basics_book: ## Build the basics book and its chapters in parallel (only what is out of date; BOOK_JOBS=n sets the number of parallel builds)
+	@"$(BOOK_MAKE)" --no-print-directory -j$(BOOK_JOBS) $(BOOK_PART_PDFS) && \
+	"$(BOOK_MAKE)" --no-print-directory -j$(BOOK_JOBS) $(BOOK_PDFS)
 
 all: pdf printable sols sclean
 

@@ -1,0 +1,156 @@
+\ifdefined\isbookmaster\else
+\documentclass[14pt,openany]{extbook}
+\input{../../../scripts/book_preamble.tex}
+\begin{document}
+\appendix
+\fi
+
+\chapter{دليل المراجعة ليوم امتحان البجروت}\label{app:bagrut_ref}
+
+\begin{chapterGoals}[قراءة المطلوب واختيار العملية المناسبة]
+\textbf{افترض صحّة المعطيات المُدخلة.} حدّد ما يضمنه السؤال وما يطلب منك فحصه. راجع هنا تعريف العملية وعمليات المكتبة والمصطلحات، ثمّ انتقل إلى الملحق~\ifdefined\isbookmaster\ref{app:exam_sheets}\else\textenglish{B}\fi لاختيار القالب. هذا الدليل من إعداد المؤلّف. راجع تعليمات نموذجك بشأن الموادّ المساعدة وأيّ قيود على الحلّ.
+\end{chapterGoals}
+
+% =============================================================================
+\section{المصطلحات الأربعة وتعريف العمليات والفئات}
+% =============================================================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabular}{|G{1.7cm}|g{0.33\textwidth}I >{\columncolor{bookoutcellbg}\raggedright\arraybackslash}p{0.43\textwidth}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{الصياغة في نصّ سؤال البجروت (المعطى)}} & \outHead{\hfill الترجمة البرمجية المقابلة في \textenglish{C\#}\hfill\mbox{}} \\
+\hline
+\inHead{المصطلح} & \inHead{المعنى الدقيق في السؤال} & \outHead{\hfill ما نكتبه في الكود\hfill\mbox{}} \\
+\hline
+\textbf{تستقبل} & قراءة مُدخلات من لوحة المفاتيح داخل الكود. & \outCode{int.Parse(Console.ReadLine())} \\
+\hline
+\textbf{تتلقى} & استلام معطيات بين القوسين في تعريف العملية. & \outCode{public static int Foo(int x, int y)} \\
+\hline
+\textbf{تطبع} & إخراج نصّ أو قيمة مباشرةً إلى الشاشة. & \outCode{Console.WriteLine(result);} \\
+\hline
+\textbf{تعيد} & إرجاع قيمة إلى موقع تفعيل العملية وإنهاؤها. & \outCode{return result;} \\
+\hline
+\end{tabular}
+\end{center}
+
+\filbreak
+
+\begin{itemize}[nosep]
+    \item \textbf{عملية خارجية} في أسئلة الكتاب نكتبها عادةً داخل \textenglish{Program} بصيغة \textenglish{public static}. لا يوجد فيها كائن حالي، ونستعمل الواجهة العامّة للكائن الذي نتلقّاه.
+    \item \textbf{عملية داخلية} تعمل على الكائن الحالي، فنكتبها في فئته دون \textenglish{static}. نستعمل \textenglish{public} إذا كانت متاحة من خارج الفئة، و\textenglish{private} للمساعدة داخلها.
+    \item \textbf{عملية بنائية} تحمل اسم الفئة تمامًا، ولا نكتب لها نمط إرجاع حتّى لو كان \textenglish{void}. نكتبها في أمثلتنا بإذن وصول \textenglish{public} لإنشاء كائن من خارج الفئة.
+\end{itemize}
+
+\filbreak
+% =============================================================================
+\section{العمليات والصفات الجاهزة المستعملة في الكتاب}
+% =============================================================================
+
+\tablekeep{14}
+{\renewcommand{\arraystretch}{1.32}
+\small
+\begin{longtable}{|G{1.9cm}|>{\columncolor{bookincellbg}\raggedright\arraybackslash}p{0.31\textwidth}I o{0.42\textwidth}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{الفئة والعملية الجاهزة}} & \outHead{الوظيفة وملاحظات النمط} \\
+\hline
+\inHead{الفئة / النمط} & \inHead{\hfill العملية أو الصفة\hfill\mbox{}} & \outHead{ماذا تعيد وكيف نستعملها؟} \\
+\hline
+\endhead
+\textenglish{Math} & \textenglish{Math.Abs(x)} & القيمة المطلقة $|x|$ (تعيد نفس نمط $x$). \\
+\hline
+\textenglish{Math} & \textenglish{Math.Max(a, b)} / \textenglish{Math.Min(a, b)} & الأكبر / الأصغر بين عددين (عند اتّحاد النمط تعيد النمط نفسه). \\
+\hline
+\textenglish{Math} & \textenglish{Math.Pow(x, y)} & القوّة $x^y$ — تعيد دائمًا \textenglish{double} (استخدم \textenglish{(int)} عند الحاجة). \\
+\hline
+\textenglish{Math} & \textenglish{Math.Sqrt(x)} & الجذر التربيعي $\sqrt{x}$ — تعيد دائمًا \textenglish{double}. \\
+\hline
+\textenglish{Math} & \textenglish{Math.Round(x)} & للمعطى من نمط \textenglish{double} تعيد من النمط نفسه. عند المنتصف تمامًا تختار الزوجي الأقرب، مثل $2.5$ و$3.5$ اللذين يصبحان $2$ و$4$ على الترتيب. \\
+\hline
+\textenglish{Random} & \textenglish{Random rnd = new Random();} \newline \textenglish{rnd.Next(a, b)} & إذا كان $a<b$ فالنتيجة عدد صحيح من $a$ (مشمول) حتّى $b - 1$ ($b$ \textbf{غير مشمول}). \\
+\hline
+\textenglish{string} & \textenglish{s.Length} \quad و \quad \textenglish{s[i]} & طول النصّ، والرمز في المؤشر $i$ ($0 \le i < \text{s.Length}$، من نمط \textenglish{char}). \\
+\hline
+\textenglish{string} & \textenglish{s.Substring(start, len)} \newline \textenglish{s.Substring(start)} & ضمن حدود النصّ، تعيد مقطعًا يبدأ من \textenglish{start} بطول \textenglish{len}، وهو عدد الرموز (أو حتّى نهاية النصّ إذا حُذف \textenglish{len}). \\
+\hline
+\textenglish{string} & \textenglish{s.IndexOf(sub)} & أوّل مؤشر يظهر عنده الحرف/النصّ \textenglish{sub}، أو $-1$ إذا لم يوجد. \\
+\hline
+\textenglish{string} & \textenglish{s.Contains(sub)} & تعيد \textenglish{true} إذا ظهر النصّ \textenglish{sub} داخل $s$. \\
+\hline
+\textenglish{T[]} & \textenglish{arr.Length} & عدد حدود المصفوفة أحادية البعد (المؤشرات من $0$ حتّى $\text{Length} - 1$). \\
+\hline
+\textenglish{T[,]} & \textenglish{mat.GetLength(0)} \newline \textenglish{mat.GetLength(1)} & عدد الصفوف (البعد $0$) وعدد الأعمدة (البعد $1$) في المصفوفة الثنائية. \\
+\hline
+\end{longtable}}
+
+\filbreak
+% =============================================================================
+\section{قاموس المصطلحات ثلاثي اللغة (عربي – عبري – إنجليزي)}
+% =============================================================================
+
+عندما تقرأ «مؤشرًا»، حدّد من السياق هل المقصود رقم مكان أم إشارة إلى كائن. يساعدك العمودان الآخران على التمييز بين المعنيين.
+
+\tablekeep{16}
+{\renewcommand{\arraystretch}{1.28}
+\small
+\begin{longtable}{|>{\raggedleft\arraybackslash}p{0.31\textwidth}|C{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
+\hline
+\inHead{المصطلح بالعربية} & \inHead{المقابل بالعبرية} & \inHead{\hfill Term in English\hfill\mbox{}} \\
+\hline
+\endhead
+نمط & טיפוס & \textenglish{Type} \\
+\hline
+عامل / تعبير منطقي (بولياني) & אופרטור / ביטוי בוליאני & \textenglish{Operator / Boolean Expression} \\
+\hline
+حلقة / مسح & לולאה / סריקה & \textenglish{Loop / Scan} \\
+\hline
+عملية / عملية خارجية & פעולה / פעולה חיצונית & \textenglish{Method / Static Method} \\
+\hline
+عملية رئيسية / مقطع برنامج & פעולה ראשית / קטע קוד & \textenglish{Main Method / Code Snippet} \\
+\hline
+هدف العملية & מטרת הפעולה & \textenglish{Method Purpose} \\
+\hline
+ادّعاء الدخول / ادّعاء الخروج & טענת כניסה / טענת יציאה & \textenglish{Precondition / Postcondition} \\
+\hline
+جدول متابعة & טבלת מעקב & \textenglish{Trace Table} \\
+\hline
+مصفوفة / حدّ / ليست فارغة & מערך / איבר / לא ריקה & \textenglish{Array / Element / Not Empty} \\
+\hline
+مؤشر (مكان في مصفوفة) & אינדקס & \textenglish{Index} \\
+\hline
+مؤشر (عنوان كائن في الذاكرة) & הפניה & \textenglish{Reference} \\
+\hline
+فئة / كائن (ظهور) & מחלקה / עצם (מופע) & \textenglish{Class / Object (Instance)} \\
+\hline
+صفات / أذونات الوصول & תכונות / הרשאות גישה & \textenglish{Attributes / Access Modifiers} \\
+\hline
+عملية بنائية & פעולה בונה & \textenglish{Constructor} \\
+\hline
+عملية بنائية افتراضية / ناسخة & פעולה בונה ריקה / מעתיקה & \textenglish{Default / Copy Constructor} \\
+\hline
+احتواء (تركيب) & הכלה & \textenglish{Composition / Containment} \\
+\hline
+تطبيق (فئة أو عملية) & מימוש & \textenglish{Implementation} \\
+\hline
+مخطّط الكائنات & תרשים עצמים & \textenglish{Object / Memory Diagram} \\
+\hline
+\end{longtable}}
+
+\filbreak
+% =============================================================================
+\section{قائمة الفحص قبل تسليم دفتر البجروت}
+% =============================================================================
+
+\begin{boxAttention}[— ستّ نقاط راجعها قبل إغلاق دفتر الإجابة]
+\begin{enumerate}[nosep]
+    \item \textbf{استعمال عمليات البنود السابقة:} إذا كُتب في السؤال \textbf{«يجب استعمال العملية التي كتبتموها في البند أ»}، فاستدعِها حتمًا (إذا تعثّرت في تطبيقها، أكمل البند ب وفق تعريفها المعطى وبيّن كيف تستعمل نتيجتها).
+    \item \textbf{القسمة الصحيحة:} عند حساب معدّل أو نسبة عشرية من متغيرات \textenglish{int}، حوّل البسط صراحةً: \textenglish{(double)sum / count}. إذا كان عدد القيم مضمونًا وموجبًا فاقسم مباشرةً. أمّا إذا كنت تعدّ القيم المطابقة لشرط فقد لا تجد أيًّا منها.
+    \item \textbf{حدود المصفوفة عند مقارنة متجاورين:} عندما تقارن \textenglish{arr[i]} مع \textenglish{arr[i + 1]}، يجب أن يكون شرط الحلقة \textenglish{i < arr.Length - 1}؛ وعندما تقارن مع \textenglish{arr[i - 1]} ابدأ من \textenglish{i = 1}.
+    \item \textbf{عدم تغيير المصفوفة الأصلية إذا طُلب ذلك:} إذا نصّت الملاحظة على \textbf{«لا تغيّروا المصفوفة المتلقاة»}، فأنشئ مصفوفة جديدة أو نسخة ولا تعدّل حدود المصفوفة الأصلية.
+    \item \textbf{استعمال الكائنات:} استدعِ العمليات عبر الواجهة المعطاة مباشرةً. إذا نصّ السؤال على وجود أماكن شاغرة في المصفوفة، فتجاوزها عند المسح.
+    \item \textbf{جدول المتابعة:} ضع عمودًا لكلّ متغير طُلب في السؤال بالضبط، وسجّل سبب انتهاء التنفيذ، سواء كان وصولك إلى \textenglish{return} أم كون نتيجة فحص شرط الحلقة \textenglish{false}، واكتب الجواب النهائي بوضوح تحت الجدول.
+\end{enumerate}
+\end{boxAttention}
+
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi
