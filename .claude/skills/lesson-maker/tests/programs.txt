@@ -290,3 +290,9 @@ static int F(int n) { if (n == 0) { return 0; } return 1 + F(n - 1); } Console.W
 string s = "a"; Console.WriteLine(s.Length());
 ### cs=CS1955
 int[] a = { 1 }; Console.WriteLine(a.Length());
+### in=
+int[] a = { 1, 2 }; int[] b = { 1, 2 }; int[] c = a; Console.WriteLine(a.Equals(b)); Console.WriteLine(a.Equals(c)); Console.WriteLine(a.ToString()); System.Console.WriteLine(System.Math.Abs(-3)); Random r = new Random(); Console.WriteLine(r.Equals(r)); Console.WriteLine(r.ToString());
+### in=
+object o = new Random(); Console.WriteLine(o); Console.WriteLine(o is Random); Random r = (Random)o; Console.WriteLine(r.Next(5, 6)); Console.WriteLine(o.ToString() + o.Equals(r)); r = null; Console.WriteLine(r == null);
+### cs=CS0029
+string s = new Random();

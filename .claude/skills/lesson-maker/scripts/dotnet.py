@@ -48,7 +48,8 @@ CSPROJ = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</Out
 
 
 def available():
-    return shutil.which("dotnet") is not None
+    """Is there a .NET SDK? (The runtime alone cannot compile.)"""
+    return shutil.which("dotnet") is not None and bool(subprocess.run(["dotnet", "--list-sdks"], capture_output=True, text=True).stdout.strip())
 
 
 def _sdk():

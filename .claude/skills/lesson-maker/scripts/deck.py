@@ -204,7 +204,10 @@ def check_browser(path, expected, rep):
     shots = os.path.join(tempfile.gettempdir(), "lesson-review", os.path.basename(os.path.dirname(path)) + "-slides")
     os.makedirs(shots, exist_ok=True)
     for f in os.listdir(shots):
-        os.remove(os.path.join(shots, f))
+        try:
+            os.remove(os.path.join(shots, f))
+        except OSError:  # open in another program
+            pass
     with sync_playwright() as p:
         browser = None
         for channel in ("chrome", "msedge", None):

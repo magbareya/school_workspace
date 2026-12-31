@@ -142,7 +142,7 @@ def check_plan(d, rep):
     net, goals = plan["net"], plan["goals"]
     if not 2 <= len(goals) <= 4 * len(plan["sessions"]):
         rep.warn("plan", f"{len(goals)} goals: two to four per session are realistic")
-    practised, tested, shown = set(), set(), set()
+    practised, sure, tested, shown = set(), set(), set(), set()
     for s, ses in enumerate(plan["sessions"], 1):
         seg, total = ses["segments"], sum(x["min"] for x in ses["segments"])
         where = f"plan, session {s}"
@@ -159,6 +159,7 @@ def check_plan(d, rep):
                 raise SystemExit(f"{where}: '{x['title']}' has goal {wrong[0]}, but the plan has {len(goals)} goals")
             if x["kind"] in PRACTICE:
                 practised |= set(x["goals"])
+                sure |= set() if x.get("optional") else set(x["goals"])
             if x["kind"] in TEST:
                 tested |= set(x["goals"])
             if x["kind"] == "pair" and x["min"] < 8:
@@ -181,6 +182,8 @@ def check_plan(d, rep):
     for i in range(1, len(goals) + 1):
         if i not in practised:
             rep.error("plan", f"goal {i} is never practised by the students")
+        elif i not in sure:
+            rep.warn("plan", f"goal {i} is practised only in an optional part")
         if i not in tested:
             rep.error("plan", f"goal {i} is never checked")
     T, seen = read_log(os.path.join(os.path.dirname(d), "LOG.md")), {x["kind"] for ses in plan["sessions"] for x in ses["segments"]}
@@ -208,6 +211,12 @@ def read_log(path):
             if t:
                 out[kind] = (len(t), sum(a for a, _ in t), sum(b for _, b in t))
     return out
+
+
+def place(d):
+    """Where the pages of a lesson go: the same path under out/ as under src/. A lesson outside src/ is only a sample."""
+    rel = os.path.relpath(d, os.path.join(ROOT, "src")) if os.path.splitdrive(d)[0].lower() == os.path.splitdrive(ROOT)[0].lower() else ".."
+    return os.path.join("samples", os.path.basename(d)) if rel.split(os.sep)[0] in ("..", ".") else rel
 
 
 def frames(s):
@@ -291,7 +300,7 @@ def sync_guide(d, plan, rep):
 RUN_RE = re.compile(r"(?m)^[ \t]*%RUN\b(.*)$")
 
 
-def programs(d, plan, lab):
+def programs(d, plan, lab, rep):
     """Everything that must run: code/ files, %RUN blocks in the documents, and the programs of the lab."""
     P = []
     for c in plan.get("code", []):
@@ -304,6 +313,9 @@ def programs(d, plan, lab):
         for m in RUN_RE.finditer(t):
             at = f"{name}:{t[:m.start()].count(chr(10)) + 1}"
             b = CODE_RE.search(t, m.end())
+            if not b:
+                rep.error(at, "no code block after this %RUN line")
+                continue
             o = dict(re.findall(r'(\w+)="((?:[^"\\]|\\.)*)"', m.group(1)))
             py = b.group(2) == "python"
             un = lambda s: s.replace('\\"', '"')  # noqa: E731
@@ -341,11 +353,14 @@ def compare(p, r, rep):
         got = "compile" if r["compile"] else r["error"]
         if got != p["fails"]:
             rep.error(w, f"should fail with {p['fails']}, but: {got or 'it works'} {r['compile'][:160]}")
+            return
+        if got in ("compile", "Timeout"):
+            return
     elif r["compile"]:
-        rep.error(w, "does not compile: " + r["compile"][:300])
+        return rep.error(w, "does not compile: " + r["compile"][:300])
     elif r["error"]:
-        rep.error(w, f"stops with {r['error']}")
-    elif p["expect"] is not None and norm(r["out"].split(p.get("after", "\0"))[-1]) != norm(text_of(p["expect"])):
+        return rep.error(w, f"stops with {r['error']}")
+    if p["expect"] is not None and norm(r["out"].split(p.get("after", "\0"))[-1]) != norm(text_of(p["expect"])):
         rep.error(w, f"prints {norm(r['out'].split(p.get('after', chr(0)))[-1])!r}, but the lesson says {norm(text_of(p['expect']))!r}")
 
 
@@ -398,7 +413,9 @@ def make(targets):
 
 
 def build(d, plan, lab, rep):
-    rel = os.path.relpath(d, os.path.join(ROOT, "src")).replace("\\", "/")
+    rel = place(d).replace("\\", "/")
+    if rel.startswith("samples/"):
+        return rep.error("build", "only a lesson inside src/ can be built")
     out = os.path.join(ROOT, "out", rel)
     os.makedirs(out, exist_ok=True)
     if not shutil.which("make"):
@@ -429,9 +446,10 @@ def build(d, plan, lab, rep):
             for c in plan.get("code", []):
                 if c.get("student"):
                     z.write(os.path.join(d, c["file"]), c["file"])
+    # a file that is open in another program may stay
     review = os.path.join(tempfile.gettempdir(), "lesson-review", os.path.basename(d))
     shutil.rmtree(review, ignore_errors=True)
-    os.makedirs(review)
+    os.makedirs(review, exist_ok=True)
     try:
         import fitz
         from PIL import Image
@@ -497,7 +515,7 @@ def main():
             lint_tex(os.path.abspath(f), rep)
     else:
         d = os.path.abspath(a[1])
-        package = os.path.join(ROOT, "out", os.path.relpath(d, os.path.join(ROOT, "src")), "student.zip")
+        package = os.path.join(ROOT, "out", place(d), "student.zip")
         if a[0] == "build" and os.path.exists(package):
             os.remove(package)  # also when this build stops with errors, nobody may send the package of an earlier one
         plan = check_plan(d, rep)
@@ -516,10 +534,10 @@ def main():
         for c in plan.get("code", []):
             lint_code(c["file"], read(os.path.join(d, c["file"])), 1, rep, "csharp" if c["file"].endswith(".cs") else "python")
         lab = labtool.load(d, len(plan["goals"]), rep, lint_words, lint_code)
-        rel = os.path.relpath(d, os.path.join(ROOT, "src"))
+        rel = place(d)
         html = os.path.join(ROOT, "out", rel, "lab.html")
         with cf.ThreadPoolExecutor(3) as ex:
-            P = programs(d, plan, lab)
+            P = programs(d, plan, lab, rep)
             allow = set(plan.get("allow", []))
             originality.check_reuse(P, ROOT, allow, rep)
             originality.check_stage(P, plan.get("stage"), allow, rep)

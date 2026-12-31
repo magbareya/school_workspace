@@ -83,7 +83,7 @@ const MODS = ['public', 'private', 'protected', 'internal', 'static', 'abstract'
 const WORDS = new Set([...PRIM, ...BANNED, ...MODS, 'object', 'void', 'class', 'interface', 'if', 'else', 'while', 'for', 'return', 'true', 'false', 'null', 'this', 'base', 'is', 'as', 'using', 'namespace', 'case', 'default', 'in']);
 const ALIAS = dict({ String: 'string', Object: 'object' });
 function parse(src) {
-  const T = lex(src); let p = 0;
+  const T = lex(src).filter((t, i, all) => !(t.k === 'id' && t.v === 'System' && all[i + 1].v === '.' || t.v === '.' && i && all[i - 1].v === 'System' && all[i - 1].k === 'id')); let p = 0; // System.Console is Console
   const t = () => T[p], isAt = (q, v) => T[q] && T[q].v === v && (T[q].k === 'op' || T[q].k === 'id'), is = v => isAt(p, v);
   const prevEnd = () => T[p - 1].e, prevLine = () => T[Math.max(0, p - 1)].line;
   const eat = v => { if (!is(v)) { v === ';' ? cerr('needSemicolon', prevLine()) : cerr('expected', t().line, v, t().v === '' ? 'EOF' : String(t().v)); } return T[p++]; };
@@ -310,8 +310,9 @@ class World {
   ifaces(n) { const r = new Set(), add = i => { if (!r.has(i)) { r.add(i); this.K[i].ifaces.forEach(add); } }; const c = this.K[n]; if (c && c.kind === 'interface') add(n); else this.chain(n).forEach(q => q.ifaces.forEach(add)); return r; }
   // Is every value of type a also a b, without any change? (reference conversion upwards)
   sub(a, b) {
-    if (a === b) return true; if (isVal(b)) return false; if (a === 'null') return true; if (isVal(a) || a === 'void' || a === 'Random') return false;
+    if (a === b) return true; if (isVal(b)) return false; if (a === 'null') return true; if (isVal(a) || a === 'void') return false;
     if (b === 'object') return true;
+    if (a === 'Random') return false;
     if (a.endsWith(']') || b.endsWith(']')) return a.endsWith(']') && b.endsWith(']') && rankOf(a) === rankOf(b) && !isVal(elOf(a)) && this.sub(elOf(a), elOf(b));
     if (a === 'string') return b === 'IComparable'; if (!this.has(a) || !this.has(b)) return false;
     return this.chain(a).includes(this.K[b]) || this.ifaces(a).has(b);
@@ -547,8 +548,8 @@ function checker(prog) {
         const base = f.x.type === 'base', m = methodOf(g, f.name, args(), e.line, base ? null : g); if (!m) missing(Object.assign({}, f, { line: e.line }), g, true);
         if (m.static) cerr('staticViaObject', e.line, f.name, m.cls.name); if (base) { e.base = me.base; if (W.impl(me.base, m).abs) cerr('baseAbstract', e.line, f.name); } return user(m, e.args.map(a => a.ty), base ? me.base : g);
       }
-      if (g === 'string') list = STR[f.name]; else if (g.endsWith(']') && f.name === 'GetLength') list = [M1('int', 'int')];
-      else if (g === 'Random') list = dict({ Next: [M1('int', 'int', 'int'), M1('int', 'int'), M1('int')], NextDouble: [M1('double')] })[f.name];
+      if (g === 'string') list = STR[f.name]; else if (g.endsWith(']')) list = dict({ GetLength: [M1('int', 'int')], Equals: [M1('bool', 'object')], ToString: [M1('string')] })[f.name];
+      else if (g === 'Random') list = dict({ Next: [M1('int', 'int', 'int'), M1('int', 'int'), M1('int')], NextDouble: [M1('double')], Equals: [M1('bool', 'object')], ToString: [M1('string')] })[f.name];
       else if (isVal(g)) list = dict({ ToString: [M1('string')], CompareTo: [M1('int', g)], Equals: [M1('bool', g), M1('bool', 'object')] })[f.name];
       if (!list) cerr(f.name === 'Length' && (g === 'string' || g.endsWith(']')) ? 'notMethod' : 'noMember', e.line, f.name, g);
     }
@@ -848,6 +849,7 @@ function start(prog, inputs) {
       if (e.f.name === 'NextDouble') return Math.random(); if (!a.length && e.f.name === 'Next') return Math.floor(Math.random() * 2147483647);
       if (e.f.name === 'Next') { const lo = a.length > 1 ? a[0] : 0, hi = a[a.length - 1]; need(lo <= hi, 'randomRange', e.line, lo, hi); return lo === hi ? lo : lo + Math.floor(Math.random() * (hi - lo)); }
       if (e.f.name === 'CompareTo') return cmp(recv, number(a[0], e.args[0].ty, e.recv), e.recv);
+      if (e.f.name === 'Equals' && typeof recv === 'object') return recv === a[0];
       if (e.f.name === 'Equals') return e.pt[0] === 'object' ? !!a[0] && !!a[0].box && a[0].ty === e.recv && equal(a[0].v, recv) : equal(recv, number(a[0], e.args[0].ty, e.recv));
       return show(recv, e.recv);
     }

@@ -15,7 +15,7 @@ if __name__ == "__main__":
     labtool.write_html(lab, os.path.join(out, "lab.html"))
     deck.write_html(d, plan, os.path.join(out, "slides.html"))
     with cf.ThreadPoolExecutor(3) as ex:
-        for j in [ex.submit(lesson.check_programs, lesson.programs(d, plan, lab), rep), ex.submit(labtool.check_browser, lab, os.path.join(out, "lab.html"), rep),
+        for j in [ex.submit(lesson.check_programs, lesson.programs(d, plan, lab, rep), rep), ex.submit(labtool.check_browser, lab, os.path.join(out, "lab.html"), rep),
                   ex.submit(deck.check_browser, os.path.join(out, "slides.html"), deck.programs(os.path.join(d, "slides.html")), rep)]:
             j.result()
     print(f"{rep.errors} errors, {rep.warnings} warnings")

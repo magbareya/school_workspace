@@ -199,7 +199,8 @@ Console.WriteLine(res);
 <tr><th class="g">السطر الخطأ</th><th class="o">التصحيح والسبب</th></tr>
 <tr><td class="g">`i <= s.Length`</td><td class="o">`i < s.Length`. يظهر الخطأ عندما $i = 3$، ولا يُطبع شيء لأنّ الطباعة بعد العملية.</td></tr>
 <tr><td class="g">`res = "" + s[i];`</td><td class="o">`res = res + s[i];`. الإسناد القديم يمسح ما جُمع حتّى الآن. يظهر الخطأ أوّل مرّة عندما $i = 2$: يضيع الرقم `5`.</td></tr>
-</table></aside>
+</table>
+<p>يمكن حذف هذا الجزء إذا تأخّرنا، لأنّ التمرين $6$ في المختبر يتدرّب على الهدف نفسه.</p></aside>
 </section>
 
 <section>
@@ -209,7 +210,7 @@ Console.WriteLine(res);
 <li>تمرين $6$: أصلح سطرًا واحدًا.</li>
 </ul>
 <div class="card gold">**الوظيفة البيتية:** المختبر، التمرينان $7$ و $8$. ورقة العمل، الأسئلة $4$ حتّى $6$. تمرين $9$ اختياري.</div>
-<aside class="notes">يمكن حذف هذا الجزء إذا تأخّرنا. من أنهى ينتقل إلى التحدّي.</aside>
+<aside class="notes">من أنهى ينتقل إلى التحدّي.</aside>
 </section>
 
 <section>

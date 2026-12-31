@@ -108,6 +108,9 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("else without braces beside a brace", swap(WS, "    return found;", "    if (found)\n    {\n        return true;\n    } else return false;"), "without braces", "lint"),
     ("a stepped program without its number", lambda d: None if "data-step=\"2\"" in deck.pre(deck.PRE.search('<pre class="step" data-step="2">\nint x = 1;\n</pre>'), d) else 1 / 0, "", "plan"),
     ("a goal that does not exist", plan(lambda j, s: s[-1].update(goals=[9])), "has goal 9", "plan"),
+    ("a goal that is practised only in an optional part", plan(lambda j, s: [x.update(optional=True) for x in s if 3 in x["goals"]]), "goal 3 is practised only in an optional part", "plan"),
+    ("%RUN without a program", lambda d: open(os.path.join(d, "summary.tex"), "a", encoding="utf-8").write('\n%RUN out="3"\n'), "no code block after this %RUN", "run"),
+    ("a wrong output before an exception", swap(SL, '<pre run fails="IndexOutOfRangeException">', '<pre run fails="IndexOutOfRangeException" out="zzz">'), "but the lesson says 'zzz'", "run"),
     ("one line to put in order", ex("pin", lambda x: x.update(lines=["return res;"], distractors=[])), "at least 3 lines", "lab"),
     ("a vote with a letter that is not there", swap(SL, 'right="', 'right="F'), "a vote needs right", "lint"),
     ("the page is too wide", ex("last2", lambda x: x.update(title="W" * 90)), "too wide", "browser"),
@@ -133,11 +136,11 @@ def run(i):
                 if stage in ("guide", "all"):
                     lesson.sync_guide(d, p, rep)
                 if stage in ("reuse", "all"):
-                    P = lesson.programs(d, p, lab)
+                    P = lesson.programs(d, p, lab, rep)
                     originality.check_reuse(P, lesson.ROOT, set(p.get("allow", [])), rep)
                     originality.check_stage(P, p.get("stage"), set(p.get("allow", [])), rep)
                 if stage in ("run", "all"):
-                    lesson.check_programs(lesson.programs(d, p, lab), rep)
+                    lesson.check_programs(lesson.programs(d, p, lab, rep), rep)
                 if stage in ("browser", "all"):
                     labtool.write_html(lab, os.path.join(tmp, "x", "lab.html"))
                     html = lesson.read(os.path.join(tmp, "x", "lab.html"))

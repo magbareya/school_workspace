@@ -31,6 +31,9 @@ if __name__ == "__main__":
         bad.append("a silent program hides a compile error of the simulator")
         print(bad[-1])
     import notes, originality
+    if lesson.place(os.path.join(os.path.dirname(os.path.abspath(__file__)), "oop_lesson")) != os.path.join("samples", "oop_lesson") or lesson.place(os.path.join(lesson.ROOT, "src", "a", "lessons", "x")) != os.path.join("a", "lessons", "x"):
+        bad.append("the pages of a lesson would go to a wrong folder")
+        print(bad[-1])
     slide = '<h2>x</h2><ol right="B" class="vote"><li>1</li></ol><div class="card answer">one <div>two</div> three</div><table class="answer"><tr><td>four</td></tr></table>'
     if notes.answer(slide) != ("B", "one <div>two</div> three") or [q[2] for q in notes.of_class(slide, "answer")][1:] != ["<tr><td>four</td></tr>"]:
         bad.append("the answers of a slide are not found")

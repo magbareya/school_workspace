@@ -163,7 +163,7 @@ def write_html(lab, path):
             all_lines = x["lines"] + x.get("distractors", [])
             order = list(range(len(all_lines)))
             rnd = random.Random(x["id"])
-            while order == sorted(order) or order[0] == 0:
+            while len(order) > 1 and (order == sorted(order) or order[0] == 0):
                 rnd.shuffle(order)
             x["extra"] = len(x.get("distractors", []))
             x["lines"] = [all_lines[i].strip() for i in order]
