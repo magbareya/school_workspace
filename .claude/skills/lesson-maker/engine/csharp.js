@@ -192,6 +192,7 @@ function parse(src) {
     if (fixed && V.some(v => !v.init)) cerr('constValue', s.line);
     return V;
   }
+  function several() { const s = t(), b = [simple()]; while (opt(',')) b.push(simple()); return b.length > 1 ? node('several', s, { b }) : b[0]; } // i++, j--
   function stmt() {
     const s = t();
     if (is('{')) return block();
@@ -204,8 +205,8 @@ function parse(src) {
     if (is('else')) cerr('elseAlone', s.line);
     if (is('while')) { p++; const c = condition(), b = stmt(); return node('while', s, { c, b }); }
     if (is('for')) {
-      p++; eat('('); const init = is(';') ? null : simple(); eat(';'); const c = is(';') ? null : expr(); eat(';');
-      const inc = is(')') ? null : simple(); eat(')'); const b = stmt(); return node('for', s, { init, c, inc, b });
+      p++; eat('('); const init = is(';') ? null : several(); eat(';'); const c = is(';') ? null : expr(); eat(';');
+      const inc = is(')') ? null : several(); eat(')'); const b = stmt(); return node('for', s, { init, c, inc, b });
     }
     if (is('return')) { p++; const x = is(';') ? null : expr(); eat(';'); return node('return', s, { x }); }
     if (is('class') || is('interface') || s.k === 'id' && MODS.includes(s.v) && !is('new') && !is('const')) cerr('methodInside', s.line);
@@ -331,7 +332,9 @@ class World {
 function checker(prog) {
   const W = prog.world, K = W.K; let scopes, ret, me, inStatic, free = false; const fixed = new Set();
   const find = n => { for (let i = scopes.length - 1; i >= 0; i--) if (n in scopes[i]) return scopes[i][n]; return null; };
-  const declare = (n, ty, line) => { if (find(n)) cerr('duplicate', line, n); scopes[scopes.length - 1][n] = ty; };
+  // C# also refuses a name that a block inside this one has already used, although that block is closed (CS0136)
+  const USED = Symbol('used');
+  const declare = (n, ty, line) => { const q = scopes[scopes.length - 1][USED]; if (find(n) || q && q.has(n)) cerr('duplicate', line, n); scopes[scopes.length - 1][n] = ty; };
   const typeOk = (ty, line) => { const n = elOf(ty); if (!(PRIM.includes(n) || n === 'Random' || W.has(n))) cerr('unknownType', line, n); if (W.has(n) && K[n].static) cerr('staticType', line, n); };
   function convert(e, g, ty, line) { // checks that an expression of type g may stand where ty is needed
     if (!W.fits(g, ty)) {
@@ -504,15 +507,16 @@ function checker(prog) {
     e.pt = m.ps; e.args.forEach((a, i) => convert(a, tys[i], m.ps[i], a.line)); return m.ret;
   }
   const cond = c => { const g = ex(c); if (g !== 'bool') cerr('condBool', c.line, g); };
-  const inner = fn => { scopes.push({}); fn(); scopes.pop(); };
+  const inner = fn => { scopes.push({}); fn(); const q = scopes.pop(), up = scopes[scopes.length - 1]; up[USED] = new Set([...up[USED] || [], ...q[USED] || [], ...Object.keys(q)]); };
   function st(s) {
     switch (s.type) {
       case 'block': inner(() => s.b.forEach(st)); break;
+      case 'several': s.b.forEach(st); break;
       case 'decl': typeOk(s.ty, s.line); s.vars.forEach(v => { if (v.init) { if (find(v.name)) cerr('duplicate', v.line, v.name); want(v.init, s.ty, v.line); } declare(v.name, s.ty, v.line); if (s.fixed) fixed.add(v.name); else fixed.delete(v.name); }); break;
       case 'assign': {
         const g = ex(s.x); target(s.x);
         if (s.op === '=') { want(s.v, g, s.line); if (s.x.type === 'name' && s.v.type === 'name' && s.x.name === s.v.name) prog.warn.push({ code: 'selfAssign', line: s.line, args: [s.x.name, !!(me && me.name && s.x.local && W.chain(me.name).some(c => c.fields.some(q => q.name === s.x.name)))] }); }
-        else { const q = ex(s.v), r = binTy(s.op[0], g, q, s.line); if (!W.fits(r, g) && !(g !== 'string' && W.fits(q, g)) && !(g === 'char' && s.v.type === 'lit' && q === 'int')) cerr(r === 'double' ? 'doubleToInt' : 'cannotConvert', s.line, r, g); s.rt = r; }
+        else { const q = ex(s.v), r = binTy(s.op[0], g, q, s.line); if (!W.fits(r, g) && !(g !== 'string' && W.fits(q, g))) cerr(r === 'double' ? 'doubleToInt' : 'cannotConvert', s.line, r, g); s.rt = r; }
         break;
       }
       case 'expr': ex(s.x); break;
@@ -554,6 +558,7 @@ function checker(prog) {
       case 'expr': return fe(s.x, S);
       case 'if': { const [a, b] = fc(s.c, S); return join(fs(s.a, a), s.b ? fs(s.b, b) : b); }
       case 'while': { const [a, b] = fc(s.c, S); fs(s.b, a); return b; }
+      case 'several': return s.b.reduce((q, x) => fs(x, q), S);
       case 'for': { const q = s.init ? fs(s.init, S) : S, [a, b] = s.c ? fc(s.c, q) : [q, ALL], z = fs(s.b, a); if (s.inc) fs(s.inc, z); return b; }
       case 'return': fe(s.x, S); return ALL;
       default: return S;
@@ -820,6 +825,7 @@ function start(prog, inputs) {
       case 'expr': { const was = vm.out.length, v = yield* ev(s.x); yield step('expr', s, { printed: vm.out.slice(was), value: v }); return null; }
       case 'if': if (yield* cond(s.c, null)) return yield* scoped(() => st(s.a)); return s.b ? yield* scoped(() => st(s.b)) : null;
       case 'while': while (yield* cond(s.c, s)) { const r = yield* scoped(() => st(s.b)); if (r) return r; } return null;
+      case 'several': for (const q of s.b) yield* st(q); return null;
       case 'for': return yield* scoped(function* () {
         if (s.init) yield* st(s.init);
         while (s.c ? yield* cond(s.c, s) : true) { const r = yield* scoped(() => st(s.b)); if (r) return r; if (s.inc) yield* st(s.inc); }

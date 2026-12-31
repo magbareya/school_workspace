@@ -179,7 +179,7 @@ SOLVE = r"""([x, kind, value]) => {
   if (x.type === 'debug') a.set([value.line - 1, value.text]);
   if (x.type === 'choice' || x.type === 'predict') a.set(value);
   if (x.type === 'verdict') a.set(value === null ? a.answers : a.answers.map((q, i) => i === value ? (q[0] === 'ok' ? ['compile', ''] : ['ok', '']) : q));
-  if (x.type === 'trace') a.set(value === null ? a.answers.map(v => v === '' ? '-' : v) : a.answers.map((v, i) => i ? v : '999'));
+  if (x.type === 'trace') a.set(value === null ? a.answers.map(v => v === '' ? '-' : v) : a.answers.map((v, i) => i === value ? (/^'?[a-z]'?$/i.test(v) ? (v === v.toLowerCase() ? v.toUpperCase() : v.toLowerCase()) : '999') : v));
   if (x.type === 'parsons') {
     const left = a.get().map(q => q[0]), page = a.x.lines, r = [];
     value.forEach(t => { const i = left.findIndex(j => page[j] === t.trim()); r.push([left[i], false]); left.splice(i, 1); });
@@ -288,7 +288,7 @@ def check_width(lab, path, rep, name, width):
             elif x["type"] == "verdict":
                 good, bad = None, list(range(len(x["lines"])))
             elif x["type"] == "trace":
-                good, bad = None, [0]
+                good, bad = None, page.evaluate("id => { const v = LAB[id].answers, i = v.findIndex(q => /^'?[a-z]'?$/i.test(q)); return i < 0 ? [0] : [0, i]; }", x["id"])  # also 'A' for 'a'
             elif x["type"] == "parsons":
                 good, bad = x["lines"], [x["lines"][::-1]]
             else:

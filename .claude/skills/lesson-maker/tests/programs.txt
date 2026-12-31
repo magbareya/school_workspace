@@ -134,3 +134,19 @@ Console.WriteLine(x);
 string s = "abc"; Console.WriteLine(s.Substring("a"));
 ### cs=CS1061
 string s = "abc"; Console.WriteLine(s.Foo());
+### cs=CS0136
+for (int i = 0; i < 2; i++) { Console.WriteLine(i); } int i = 5; Console.WriteLine(i);
+### cs=CS0136
+if (3 > 2) { while (false) { int k = 1; } } double k = 5; Console.WriteLine(k);
+### in=
+for (int i = 0; i < 2; i++) { int q = i; Console.Write(q); } for (int i = 5; i > 3; i--) { int q = i; Console.Write(q); } Console.WriteLine();
+### cs=CS0266
+char c = 'a'; c += 1; Console.WriteLine(c);
+### in=
+char c = 'a'; c++; c = (char)(c + 1); Console.WriteLine(c); string s = "x"; s += 1; s += 'y'; Console.WriteLine(s);
+### in=
+string s = "abba"; bool same = true; for (int i = 0, j = s.Length - 1; i < j; i++, j--) { if (s[i] != s[j]) { same = false; } } Console.WriteLine(same);
+### in=
+int a, b; for (a = 0, b = 10; a < b; a += 2, b--) { Console.Write(a + ":" + b + " "); } Console.WriteLine();
+### in=
+Console.WriteLine("apple".CompareTo("Banana")); Console.WriteLine("a".CompareTo("c")); Console.WriteLine("a".CompareTo("A")); Console.WriteLine("A".CompareTo("a")); Console.WriteLine("b".CompareTo("a")); Console.WriteLine("ab".CompareTo("ab")); Console.WriteLine("ab".CompareTo("abc")); Console.WriteLine("Z".CompareTo("a")); Console.WriteLine("a1".CompareTo("aB")); Console.WriteLine("a b".CompareTo("ab"));

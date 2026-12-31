@@ -111,13 +111,16 @@ def concepts(code):
 
 def check_stage(programs, stage, allow, rep):
     order = STAGES["order"]
+    programs = [p for p in programs if p.get("lang") != "python"]
+    if not programs:
+        return
     if stage not in order:
         rep.error("plan", f"'stage' must say how far the class is: {', '.join(order)}")
         return
     late = {c["id"]: c for c in STAGES["concepts"] if order.index(c["from"]) > order.index(stage) and c["id"] not in allow}
     seen = {}
     for p in programs:
-        if p.get("lang") != "python" and p.get("fails") != "compile":
+        if p.get("fails") != "compile":
             for i in concepts(p.get("own", p["code"])) & set(late):
                 seen.setdefault(i, []).append(p["where"])
     for i, places in seen.items():

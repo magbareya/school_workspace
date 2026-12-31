@@ -50,7 +50,7 @@ function cellsHTML(vm, src) {
     if (ty.endsWith('[,]')) { const [R, C] = v.d, el0 = ty.slice(0, -3); if (R > 12 || C > 14) continue; h += `<div class="cells scroll"><table><caption class="mono">${k}</caption>` + Array.from({ length: R }, (_, r) => '<tr>' + Array.from({ length: C }, (_, c) => `<td>${esc(CS.lit(v.a[r * C + c], el0))}</td>`).join('') + '</tr>').join('') + '</table></div>'; continue; }
     const items = ty === 'string' ? [...v].map(c => `'${c}'`) : v.a.map(x => CS.lit(x, ty.slice(0, -2))); if (items.length > 24 || (!items.length && ty !== 'string')) continue;
     const at = {}; const re = new RegExp('\\b' + k + '\\s*\\[([^\\]]+)\\]', 'g'); let m; const seen = new Set();
-    while ((m = re.exec(src))) { const e = m[1].trim(); if (seen.has(e) || !/[a-z]/i.test(e)) continue; seen.add(e); const r = CS.watch(vm, e); if (r.ok && r.ty === 'int' && r.v >= 0 && r.v < items.length) (at[r.v] = at[r.v] || []).push(e); }
+    while ((m = re.exec(src))) { const e = m[1].trim(); if (seen.has(e) || !/[a-z]/i.test(e) || e.includes('(')) continue; /* a call could change the program */ seen.add(e); const r = CS.watch(vm, e); if (r.ok && r.ty === 'int' && r.v >= 0 && r.v < items.length) (at[r.v] = at[r.v] || []).push(e); }
     if (!items.length) { h += `<p class="mono">${k} = ""</p>`; continue; }
     h += `<div class="cells scroll"><table><tr class="idx"><td></td>${items.map((_, i) => `<td>${i}</td>`).join('')}</tr><tr><td><b>${k}</b></td>${items.map((x, i) => `<td class="${at[i] ? 'cur' : ''}">${esc(x)}</td>`).join('')}</tr><tr class="ptr"><td></td>${items.map((_, i) => `<td>${at[i] ? '↑' + esc(at[i].join(',')) : ''}</td>`).join('')}</tr></table></div>`;
   }

@@ -123,7 +123,12 @@ def guide(path, tex, rep):
 # ------------------------------------------------------------------ the second reader
 def student_tex(t):
     """The body of a .tex document without solutions, comments and %RUN lines."""
-    t = re.sub(r"(?m)(?<!\\)%.*\n?", "", t)
+    code = []
+
+    def hold(m):  # % is an operator in C#
+        code.append(m.group(0))
+        return f"\x02{len(code) - 1}\x02"
+    t = re.sub(r"(?m)(?<!\\)%.*\n?", "", re.sub(r"\\begin\{minted\}.*?\\end\{minted\}", hold, t, flags=re.S))
     out, stack = [], []  # stack of [name, is this branch visible]
     for part in re.split(r"(\\if[a-z]+\b|\\else\b|\\fi\b)", t):
         if re.fullmatch(r"\\if[a-z]+", part):
@@ -136,7 +141,8 @@ def student_tex(t):
             out.append(part)
     t = "".join(out)
     m = re.search(r"\\begin\{document\}(.*)\\end\{document\}", t, re.S)
-    return re.sub(r"\n{3,}", "\n\n", m.group(1) if m else t).strip()
+    t = re.sub(r"\n{3,}", "\n\n", m.group(1) if m else t).strip()
+    return re.sub("\x02(\\d+)\x02", lambda m: code[int(m.group(1))], t)
 
 
 def student_text(d, lab):

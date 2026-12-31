@@ -172,6 +172,8 @@ function startLive(pre) {
 document.querySelectorAll('.golive').forEach(b => { b.onclick = () => startLive(slides[cur].querySelector('pre[data-full]')); });
 
 // ---------- keyboard, mouse, touch
+// A button that was clicked with the mouse does not keep the focus, so Space goes on to the next step.
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && e.detail) b.blur(); }, true);
 function over(on) { document.body.classList.toggle('over', on); if (on) { stopLive(); stage.style.transform = ''; slides[cur].scrollIntoView({ block: 'center' }); } else fit(); }
 function key(e) {
   const x = e.key === '؟' ? '?' : e.key, low = /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : x; // the place of the key, so Arabic and Hebrew keyboards work too

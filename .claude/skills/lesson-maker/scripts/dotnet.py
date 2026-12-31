@@ -7,24 +7,34 @@ import json, os, re, shutil, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.path.join(HERE, "..", "engine", "csharp.js")
 RUNNER = r"""
-using System; using System.IO; using System.Threading; using System.Collections.Generic; using System.Text.Json;
+using System; using System.IO; using System.Threading; using System.Collections.Generic; using System.Text.Json; using System.Globalization;
+class Page : StringWriter { // a program that prints without end stops here and does not fill the memory
+  public override void Write(char c) { Check(); base.Write(c); }
+  public override void Write(string s) { Check(); base.Write(s); }
+  public override void Write(char[] b, int i, int n) { Check(); base.Write(b, i, n); }
+  void Check() { if (GetStringBuilder().Length > 2000000) throw new TimeoutException(); }
+}
 static class Runner {
   static void Main(string[] args) {
     var inputs = JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(args[0]));
-    var results = new Dictionary<string, string[]>();
+    var results = JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(args[1]));
     var real = Console.Out;
+    CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = new CultureInfo("en-US");
     foreach (var t in typeof(Runner).Assembly.GetTypes()) {
       if (!t.Name.StartsWith("Entry_")) continue;
       string id = t.Name.Substring(6), err = "";
-      var sw = new StringWriter(); sw.NewLine = "\n";
+      if (results.ContainsKey(id)) continue;
+      var sw = new Page(); sw.NewLine = "\n";
       Console.SetOut(sw); Console.SetIn(new StringReader(string.Join("\n", inputs[id]) + (inputs[id].Length > 0 ? "\n" : "")));
       var th = new Thread(() => {
         try { t.GetMethod("Go").Invoke(null, null); }
         catch (Exception e) { err = (e.InnerException ?? e).GetType().Name; }
       }, 16 * 1024 * 1024);
       th.IsBackground = true; th.Start();
-      if (!th.Join(4000)) err = "Timeout";
+      bool stuck = !th.Join(4000);
+      if (stuck || err == "TimeoutException") err = "Timeout";
       results[id] = new[] { err == "Timeout" ? "" : sw.ToString(), err };
+      if (stuck) break; // its thread cannot be stopped, so the other programs run in a new process
     }
     Console.SetOut(real);
     File.WriteAllText(args[1], JsonSerializer.Serialize(results));
@@ -33,7 +43,7 @@ static class Runner {
 }
 """
 CSPROJ = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{v}.0</TargetFramework>
-<AssemblyName>lab</AssemblyName><InvariantGlobalization>true</InvariantGlobalization><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings>
+<AssemblyName>lab</AssemblyName><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings>
 <StartupObject>Runner</StartupObject><SatelliteResourceLanguages>en</SatelliteResourceLanguages><TreatWarningsAsErrors>false</TreatWarningsAsErrors>
 </PropertyGroup></Project>"""
 
@@ -125,10 +135,15 @@ def run_programs(progs):
             for i in hit:
                 os.remove(os.path.join(d, f"P{i}.cs"))
         out = os.path.join(d, "out.json")
-        subprocess.run(["dotnet", os.path.join(d, "bin", "lab.dll"), os.path.join(d, "in.json"), out], cwd=d, capture_output=True, timeout=300)
-        with open(out, encoding="utf-8") as f:
-            for k, (text, err) in json.load(f).items():
-                res[int(k)].update(out=re.sub(rf"N{k}\.(?=\w)", "", text.replace("Infinity", "\u221e")), error=err)  # as printed on Windows, and without the namespace
+        put("out.json", "{}")
+        left, done = sum(not r["compile"] for r in res), {}
+        while len(done) < left:  # one round, and one more after each program that does not stop
+            r = subprocess.run(["dotnet", os.path.join(d, "bin", "lab.dll"), os.path.join(d, "in.json"), out], cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+            before, done = len(done), json.loads(open(out, encoding="utf-8").read())
+            if len(done) == before:
+                raise RuntimeError("the programs could not be run:\n" + r.stderr[-2000:])
+        for k, (text, err) in done.items():
+            res[int(k)].update(out=re.sub(rf"N{k}\.(?=\w)", "", text), error=err)  # without the namespace
     return res
 
 

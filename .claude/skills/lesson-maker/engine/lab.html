@@ -199,7 +199,7 @@ function grade(code, x) {
 }
 
 // ---------- exercise types. Each returns {check, get, set}: get/set save the student's work
-const norm = s => String(s).trim().replace(/^(['"])(.*)\1$/, '$2').toLowerCase();
+const norm = s => String(s).trim().replace(/^(['"])(.*)\1$/, '$2').replace(/^(true|false)$/i, q => q.toLowerCase()); // 'A' and 'a' are different symbols
 const whole = x => (x.classes ? x.classes + '\n\n' : '') + (x.code || ''); // with the classes of the lesson, which are shown once, above
 const TYPES = {
   predict(x, b) {

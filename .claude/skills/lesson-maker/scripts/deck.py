@@ -222,6 +222,8 @@ def check_browser(path, expected, rep):
                 src = page.evaluate("document.querySelector('.slide.on pre[data-full]').dataset.full")
                 want = next(e for e in expected if e["code"] == src)
                 page.click(".slide.on .golive")
+                if page.evaluate("document.activeElement.tagName") == "BUTTON":
+                    rep.error(f"slide {i + 1}", "the button keeps the focus, so Space presses it again")
                 n, tight = 0, False
                 while not page.evaluate("live.done") and n < 700:
                     page.keyboard.press("PageDown") if n < 4 else page.evaluate("live.step()")
