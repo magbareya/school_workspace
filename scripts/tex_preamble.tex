@@ -18,6 +18,9 @@
   \setwhiteblack
 \fi
 
+% Pass [table] to xcolor before common_preamble.tex loads it, so shaded table columns work with bidi.
+\PassOptionsToPackage{table}{xcolor}
+
 % Document-class specific packages (loaded before common_preamble.tex / polyglossia)
 \usepackage{fancyhdr}
 \usepackage{enumitem}
@@ -52,9 +55,29 @@
 \clubpenalty=10000
 
 % Compact section headings and default list spacing so pages do not waste vertical space
-\titlespacing*{\section}{0pt}{1.4ex plus 0.4ex minus 0.2ex}{0.7ex plus 0.2ex}
+\titlespacing*{\section}{0pt}{1.4ex plus 0.4ex minus 0.2ex}{0.3ex plus 0.2ex}
 \titlespacing*{\subsection}{0pt}{1.1ex plus 0.3ex minus 0.2ex}{0.5ex plus 0.1ex}
 \titlespacing*{\subsubsection}{0pt}{0.9ex plus 0.2ex minus 0.1ex}{0.4ex plus 0.1ex}
+% Worksheets use tighter boxes than the book, so that the question and its box fit on the same page
+\renewcommand{\booksectionkeep}{5.5}
+\renewcommand{\booksubkeep}{4}
+% Text between two subsections may break across pages here (write \filbreak where it should not).
+\renewcommand{\bookunitbreak}{}
+\renewcommand{\booktablerows}{4}
+\tcbset{
+  boxspacing/.style={
+    boxsep=1pt, left=5pt, right=9pt, top=2.5pt, bottom=3pt,
+    toptitle=2pt, bottomtitle=0.5pt,
+    before skip=6pt, after skip=6pt,
+    fontupper=\setstretch{1.1}\setlength{\parskip}{2pt}
+  },
+  codespacing/.style={left=5pt, right=4pt, top=3.2pt, bottom=3.2pt}
+}
+% Compound numbers read left to right: subsection 2 of section 1 is "1.2".
+\AfterEndPreamble{%
+  \renewcommand{\thesubsection}{\booknum{\arabic{section}.\arabic{subsection}}}%
+  \renewcommand{\thesubsubsection}{\booknum{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}}%
+}
 \setlist{topsep=4pt, partopsep=0pt, parsep=2pt, itemsep=4pt}
 
 \gappto\captionsarabic{\renewcommand{\contentsname}{جدول المحتويات}}
@@ -94,6 +117,12 @@
     boxcolor/.style 2 args={colback=white, colframe=black},
     simplecode/.append style={colback=white, colframe=black, boxrule=1pt}
   }
+  % The shared style in black and white: headings, rules, badges and tables
+  \colorlet{bookaccent}{black}\colorlet{booksecondary}{black}\colorlet{bookslate}{black}
+  \colorlet{bookgold}{black}\colorlet{bookteal}{black}\colorlet{bookgame}{black}
+  \colorlet{bookouttext}{black}\colorlet{booktrue}{black}\colorlet{bookfalse}{black}
+  \colorlet{booklight}{white}\colorlet{bookincellbg}{white}\colorlet{bookoutcellbg}{white}
+  \colorlet{bookinheadbg}{black!12}\colorlet{bookoutheadbg}{black!12}\colorlet{bookstepheadbg}{black!5}
 \fi
 
 % Default to empty author to avoid "LaTeX Warning: No \author given" when omitted
@@ -103,12 +132,16 @@
 \makeatletter
 \renewcommand{\@maketitle}{%
   \begin{center}%
-    {\ifwhiteblack\Huge\else\LARGE\fi \bfseries \@title \par}%
+    {\ifwhiteblack\Huge\else\LARGE\fi \bfseries\color{bookaccent!90!black}\@title \par}%
     \ifdefempty{\@author}{}{%
       \vskip 0.15em%
       {\large \@author \par}%
     }%
     {\small \hfill \textenglish{\DTMtoday} \par}%
+    % The rule is drawn just below the date and takes no height, so a one-page sheet stays on one page.
+    \ifwhiteblack\else
+      \nointerlineskip\vbox to 0pt{\vskip 3pt\hbox to \textwidth{{\color{bookgold}\vrule width 0.22\textwidth height 1.6pt}{\color{booksecondary}\leaders\vrule height 0.85pt depth -0.25pt\hfill}}\vss}%
+    \fi
   \end{center}%
   \vspace{-0.3cm}%
 }
@@ -123,6 +156,9 @@
   \fancyhead[R]{\textarabic{\headerright}}%
   \fancyfoot[C]{\textarabic{\footercenter}}%
 }
+
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\headrule}{{\color{bookaccent!45}\hrule width\headwidth height\headrulewidth}}
 
 \fancypagestyle{plain}{\applyfancyheaders}
 \applyfancyheaders
