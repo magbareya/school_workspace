@@ -38,6 +38,21 @@ if __name__ == "__main__":
     if "array" not in originality.concepts('Console.WriteLine("http://x"); int[] a = new int[2];') or "cast" not in originality.concepts("Dog d = (Dog)a;") or "cast" in originality.concepts("Dog d = new Dog(a); // (Dog)a"):
         bad.append("what a program uses is not found")
         print(bad[-1])
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        for code in ('Console.WriteLine("a // b"); break;', "int m = a > b ? s.Length : 0;", "double m = a > b ? 1.5 : 0;", "int m = a > b\n    ? 1\n    : 0;"):
+            lesson.lint_code("x", code, 1, rep)
+        lesson.lint_code("fine", 'Console.WriteLine("really? yes: break;"); // a ? b : c', 1, rep)
+    if said.getvalue().count("ERROR") != 4 or "fine" in said.getvalue():
+        bad.append("forbidden C#: " + said.getvalue())
+        print(bad[-1])
+    if lesson.tex("**a `x` b** c **d `y_1` 50%** $x_1$") != "\\textbf{a $x$ b} c \\textbf{d \\textenglish{y\\_1} 50\\%} $x_1$":
+        bad.append("bold text with code: " + lesson.tex("**a `x` b** c **d `y_1` 50%** $x_1$"))
+        print(bad[-1])
+    loops = {"for (;;) { if (i > 0) { if (j > 0) { for (;;) { x++; } } } }": True, "for (;;) for (;;) { }": True, "for (;;) { x++; } while (y) { }": False, "for (;;) { if (F(x)) { x++; } } for (;;) { }": False}
+    if any(originality.nested(c) != yes for c, yes in loops.items()):
+        bad.append("nested loops")
+        print(bad[-1])
     if lesson.run_python([{"code": "raise SystemExit(1)", "input": []}])[0]["error"] != "exit code 1":
         bad.append("a Python program that fails without a message")
         print(bad[-1])

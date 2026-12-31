@@ -264,3 +264,21 @@ Console.WriteLine(Math.Round(7));
 Console.WriteLine(Math.Floor('a'));
 ### in=
 int a = 7; int b = 2; Console.WriteLine(Math.Ceiling((double)a / b)); Console.WriteLine(Math.Sqrt(a)); Console.WriteLine(Math.Pow(a, b)); Console.WriteLine(Math.Round(a / 2.0, 1)); Console.WriteLine(Math.Floor(a * 1.0));
+### in=
+double d = 3e9; Console.WriteLine((int)d); Console.WriteLine((int)(-d)); double z = 0; Console.WriteLine((int)(d / z)); Console.WriteLine((int)(z / z)); Console.WriteLine((int)(char)d); Console.WriteLine((int)(char)(-5.5 + z)); Console.WriteLine((int)(-0.5 + z)); Console.WriteLine((int)(2147483647.9 + z));
+### in=
+string s = "hello all"; Console.WriteLine(s.IndexOf('l', 3)); Console.WriteLine(s.IndexOf("l", 5)); Console.WriteLine(s.IndexOf('l', 9)); Console.WriteLine(s.LastIndexOf('l', 6)); Console.WriteLine(s.StartsWith('h')); Console.WriteLine(s.EndsWith('x')); string[] w = s.Split(); Console.WriteLine(w.Length + w[1]); Console.WriteLine("a  b".Split().Length);
+### in= err=ArgumentOutOfRangeException
+string s = "abc"; int k = 4; Console.WriteLine(s.IndexOf('a', k));
+### in= err=ArgumentOutOfRangeException
+string s = "abc"; Console.WriteLine(s.LastIndexOf('a', s.Length));
+### cs=CS1501
+string s = "abc"; Console.WriteLine(s.Substring(1, 2, 3));
+### in=3,5|1,234.5|5,|1,,2
+for (int i = 0; i < 4; i++) { Console.WriteLine(double.Parse(Console.ReadLine())); }
+### in=,5 err=FormatException
+Console.WriteLine(double.Parse(Console.ReadLine()));
+### in=1,234 err=FormatException
+Console.WriteLine(int.Parse(Console.ReadLine()));
+### in=
+Random r = new Random(); int n = r.Next(); double d = r.NextDouble(); Console.WriteLine(n >= 0 && d >= 0 && d < 1);

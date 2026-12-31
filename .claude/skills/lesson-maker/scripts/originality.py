@@ -102,11 +102,31 @@ with open(os.path.join(HERE, "..", "engine", "concepts.json"), encoding="utf-8")
     STAGES = json.load(f)
 
 
+def nested(code):
+    """Is there a loop inside a loop, at any depth?"""
+    def end(i, a, b):
+        depth = 0
+        for k in range(i, len(code)):
+            depth += {a: 1, b: -1}.get(code[k], 0)
+            if depth == 0:
+                return k + 1
+        return len(code)
+    for m in re.finditer(r"\b(?:for|while)\s*(?=\()", code):
+        start = i = end(m.end(), "(", ")")
+        while h := re.compile(r"\s*(?:if|for|while)\s*(?=\()").match(code, i):  # without braces
+            i = end(h.end(), "(", ")")
+        rest = code[i:].lstrip()
+        stop = end(len(code) - len(rest), "{", "}") if rest.startswith("{") else i
+        if re.search(r"\b(?:for|while)\s*\(", code[start:stop]):
+            return True
+    return False
+
+
 def concepts(code):
     """The ids of everything in concepts.json that the code uses."""
     code = re.sub(r'\$"(?:\\.|[^"\\\n])*"', '$""', bare(code))
     code = re.sub(r'(?<!\$)"(?:\\.|[^"\\\n])*"', '""', re.sub(r"'(?:\\.|[^'\\\n])+'", "'c'", code))
-    return {c["id"] for c in STAGES["concepts"] if re.search(c["find"], code, re.S)}
+    return {c["id"] for c in STAGES["concepts"] if (nested(code) if c["id"] == "nested" else re.search(c["find"], code, re.S))}
 
 
 def check_stage(programs, stage, allow, rep):

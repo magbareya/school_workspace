@@ -22,7 +22,7 @@ import notes  # noqa: E402
 import originality  # noqa: E402
 
 TERMS = json.load(open(os.path.join(SKILL, "engine", "terms.json"), encoding="utf-8"))
-AR = "\u0600-\u06ff"
+AR, COMMA = "\u0600-\u06ff", "\u060c "
 MARKS = re.compile("[\u064b-\u0652\u0640]")
 KINDS = {"open", "recall", "explain", "demo", "check", "solo", "pair", "lab", "exit"}
 PRACTICE, TEST = {"solo", "pair", "lab"}, {"check", "exit", "recall"}
@@ -75,20 +75,19 @@ def lint_words(where, text, rep):
 
 
 def lint_code(where, code, first, rep, lang="csharp"):
-    lines = code.split("\n")
+    lines, real = code.split("\n"), dotnet._blank(code).split("\n")  # real: without comments and texts
     for i, line in enumerate(lines):
         at = f"{where}:{first + i}"
         if re.search(f"[{AR}]", line):
             rep.error(at, "Arabic text inside code")
         if lang != "csharp":
             continue
-        bare = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', re.sub(r"//.*", "", line))
-        for m in BANNED.finditer(bare):
+        for m in BANNED.finditer(real[i]):
             rep.error(at, f"'{m.group(1)}' is not used in this course")
-        if re.search(r"\?[^?.:]*:", bare):
-            rep.error(at, "the ?: operator is not used in this course")
     if lang == "csharp":
         seen = dotnet._blank(code)
+        for m in re.finditer(r"(?<!\?)\?(?![.?\[])[^?:;{}]*:", seen):
+            rep.error(f"{where}:{first + seen[:m.start()].count(chr(10))}", "the ?: operator is not used in this course")
         for m in re.finditer(r"\b(if|for|while)\s*\(|\belse\b(?!\s+if\b)", seen):
             end = m.end()
             if m.group(1):
@@ -128,7 +127,7 @@ def lint_tex(path, rep):
                 rep.error(at, "\\textenglish inside $...$: use \\text{...}")
         if re.search(r"\\textenglish\{[^}]*\}\s*\$\\(right|Right|left)arrow", line):
             rep.error(at, "arrow next to \\textenglish is reversed: write all of it inside one $...$")
-        for m in re.finditer(f"[{AR}]\\s+(\\d+)(?=\\s+[{AR}]|[.،:؛]?\\s*$)", re.sub(r"\$[^$]*\$|\\\w+(\[[^\]]*\])?\{[^{}]*\}", " \\\\ ", line)):
+        for m in re.finditer(f"[{AR}]\\s+(\\d+)(?=\\s+[{AR}]|[.\u060c:\u061b]?\\s*$)", re.sub(r"\$[^$]*\$|\\\w+(\[[^\]]*\])?\{[^{}]*\}", " \\\\ ", line)):
             rep.warn(at, f"bare number {m.group(1)}: write ${m.group(1)}$")
     if "\\begin{document}" in text and "beamer_preamble" not in text:
         for m in list(re.finditer(r"\\section\*?\{", text))[1:]:
@@ -217,18 +216,21 @@ def frames(s):
 
 def tex(s):
     """Lesson text to LaTeX: `code` becomes \\textenglish, **bold** becomes \\textbf, & % # _ are escaped; $...$ stays as it is."""
-    out = []
-    for i, part in enumerate(re.split(r"`([^`]*)`", s or "")):
-        if i % 2:
-            one = re.fullmatch(r"-?\d+|[a-zA-Z]", part)
+    keep = []
+
+    def hold(m):  # code and maths are put back at the end, so bold text may contain them
+        part = m.group(1)
+        if part is None:
+            keep.append(m.group(0))
+        else:
             esc = part.replace("\\", "\\textbackslash ")
             for c in "{}#%&_$":
                 esc = esc.replace(c, "\\" + c)
-            out.append(f"${part}$" if one else f"\\textenglish{{{esc}}}")
-        else:
-            part = re.sub(r"(\$[^$\n]+\$)|(?<!\\)([&%#_])", lambda m: m.group(1) or "\\" + m.group(2), part)
-            out.append(re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", part))
-    return "".join(out)
+            keep.append(f"${part}$" if re.fullmatch(r"-?\d+|[a-zA-Z]", part) else f"\\textenglish{{{esc}}}")
+        return f"\x03{len(keep) - 1}\x03"
+    s = re.sub(r"`([^`]*)`|\$[^$\n]+\$", hold, s or "")
+    s = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", re.sub(r"(?<!\\)([&%#_])", r"\\\1", s))
+    return re.sub("\x03(\\d+)\x03", lambda m: keep[int(m.group(1))], s)
 
 
 def sync_guide(d, plan, rep):
@@ -248,7 +250,7 @@ def sync_guide(d, plan, rep):
           "\\begin{longtable}{|g{0.42\\textwidth}|g{0.25\\textwidth}I o{0.22\\textwidth}|}", "\\hline",
           f"\\inHead{{{T['goals_head'][0]}}} & \\inHead{{{T['goals_head'][1]}}} & \\outHead{{{T['goals_head'][2]}}} \\\\ \\hline\\endhead"]
     for i, g in enumerate(plan["goals"], 1):
-        L.append(f"${i}$. {tex(g['text'])} & {tex('، '.join(where[i]))} & {tex(g['check'])} \\\\ \\hline")
+        L.append(f"${i}$. {tex(g['text'])} & {tex(COMMA.join(where[i]))} & {tex(g['check'])} \\\\ \\hline")
     L.append("\\end{longtable}}")
     if plan.get("moved"):
         L += ["\\filbreak", f"\\begin{{boxNote}}[— {T['moved'].rstrip(':')}]", "\\begin{itemize}[nosep]"] + [f"\\item {tex(m)}" for m in plan["moved"]] + ["\\end{itemize}", "\\end{boxNote}"]
@@ -263,9 +265,9 @@ def sync_guide(d, plan, rep):
               f"\\inHead{{{h[0]}}} & \\inHead{{{h[1]}}} & \\outHead{{{h[2]}}} & \\stepHead{{{h[3]}}} & \\stepHead{{{h[4]}}} \\\\ \\hline\\endhead"]
         for x in ses["segments"]:
             sl = str(x.get("slides", ""))
-            sl = "، ".join(f"${a}$" + (f" -- ${b}$" if b else "") for a, b in re.findall(r"(\d+)(?:-(\d+))?", sl)) or "—"
+            sl = COMMA.join(f"${a}$" + (f" -- ${b}$" if b else "") for a, b in re.findall(r"(\d+)(?:-(\d+))?", sl)) or "—"
             opt = " " + T["optional"] if x.get("optional") else ""
-            L.append(f"${x['min']}$ & {tex(x['title'])}{opt} & {tex(x['students'])} & {sl} & {'، '.join(f'${g}$' for g in x['goals']) or '—'} \\\\ \\hline")
+            L.append(f"${x['min']}$ & {tex(x['title'])}{opt} & {tex(x['students'])} & {sl} & {COMMA.join(f'${g}$' for g in x['goals']) or '—'} \\\\ \\hline")
         L += [f"\\resVal{{${total}$}} & \\textbf{{{T['total']}}} & & & \\\\ \\hline", "\\end{longtable}}",
               f"\\noindent\\textbf{{{T['stop']}}} {tex(ses['stop'])}\\par", f"\\noindent\\textbf{{{T['extra']}}} {tex(ses['extra'])}\\par"]
     t = read(path)
@@ -356,6 +358,9 @@ def check_programs(P, rep, simulator=True):
     if not dotnet.available():
         rep.error("programs", "dotnet is not installed, so no program was checked with real C#")
         return
+    if simulator and not shutil.which("node"):
+        rep.error("programs", "node is not installed, so the lab simulator was not compared with real C#")
+        simulator = False
     with cf.ThreadPoolExecutor(2) as ex:
         a, b = ex.submit(dotnet.run_programs, P), ex.submit(dotnet.run_engine, P if simulator else [])
         real, mine = a.result(), b.result() if simulator else [None] * len(P)
@@ -393,6 +398,8 @@ def build(d, plan, lab, rep):
     rel = os.path.relpath(d, os.path.join(ROOT, "src")).replace("\\", "/")
     out = os.path.join(ROOT, "out", rel)
     os.makedirs(out, exist_ok=True)
+    if not shutil.which("make"):
+        return rep.error("build", "make is not installed, so no PDF and no student.zip was made")
     targets = []
     for name in ("guide", "summary", "worksheet"):
         f = os.path.join(d, name + ".tex")
@@ -412,8 +419,6 @@ def build(d, plan, lab, rep):
     if os.path.exists(os.path.join(d, "slides.html")):
         targets.append(f"out/{rel}/slides.pdf")  # printed by deck.check_browser, only the review images are missing
     package = os.path.join(out, "student.zip")
-    if os.path.exists(package):
-        os.remove(package)  # never the package of an earlier build
     if not rep.errors:
         with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as z:
             for x in student:
@@ -489,6 +494,9 @@ def main():
             lint_tex(os.path.abspath(f), rep)
     else:
         d = os.path.abspath(a[1])
+        package = os.path.join(ROOT, "out", os.path.relpath(d, os.path.join(ROOT, "src")), "student.zip")
+        if a[0] == "build" and os.path.exists(package):
+            os.remove(package)  # also when this build stops with errors, nobody may send the package of an earlier one
         plan = check_plan(d, rep)
         sync_guide(d, plan, rep)
         for f in sorted(os.listdir(d)):

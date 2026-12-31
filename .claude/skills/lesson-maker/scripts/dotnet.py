@@ -168,6 +168,8 @@ def run_programs(progs):
 
 def run_engine(progs):
     """The same programs in the lab engine -> [{'kind': None/'compile'/'runtime', 'code', 'line', 'out'}]"""
+    if not progs:
+        return []
     js = ("const {CS}=require(process.argv[1]);const P=JSON.parse(require('fs').readFileSync(0,'utf8'));"
           "console.log(JSON.stringify(P.map(p=>{const r=CS.run(p.code,p.input||[]);"
           "return {out:r.out,kind:r.error&&r.error.kind,code:r.error&&r.error.code,line:r.error&&r.error.line,args:r.error&&r.error.args}})))")

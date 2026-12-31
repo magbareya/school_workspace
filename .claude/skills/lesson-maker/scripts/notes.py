@@ -37,7 +37,8 @@ def of_slides(path):
     for n, s in enumerate(deck.SECTION.findall(deck.read(path)), 2):
         note, title = deck.NOTES.search(s), re.search(r"<h2\b[^>]*>(.*?)</h2>", s, re.S)
         letter, card = answer(s)
-        first = (f"<p>**الإجابة: ${letter}$.** {card}</p>" if letter else f"<p>**الإجابة:** {card}</p>") if letter or card else ""
+        word = deck.WORDS["answer"]
+        first = (f"<p>**{word} ${letter}$.** {card}</p>" if letter else f"<p>**{word}** {card}</p>") if letter or card else ""
         text = note.group(1).strip() if note else ""
         if first or text:
             out.append((n, title.group(1).strip() if title else "", first + ("\n" if first and text else "") + text))
@@ -125,7 +126,7 @@ class Tex(HTMLParser):
 
 def guide(path, tex, rep):
     """The LaTeX between %<notes> and %</notes> of guide.tex."""
-    L = ["\\begin{enumerate}[label=\\textbf{الشريحة \\arabic*:}, wide=0pt, itemsep=0.6em]"]
+    L = ["\\begin{enumerate}[label=\\textbf{%s \\arabic*:}, wide=0pt, itemsep=0.6em]" % deck.WORDS["slide"]]
     for n, title, note in of_slides(path):
         T = Tex(tex)
         body, head = T.convert(note), Tex(tex).convert(title)

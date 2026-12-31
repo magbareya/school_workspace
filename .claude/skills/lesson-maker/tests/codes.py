@@ -19,7 +19,7 @@ def right_reason(engine_code, compiler_text):
 
 EXCEPTIONS = {"argument": "ArgumentException", "argumentNull": "ArgumentNullException", "arrayRange": "IndexOutOfRangeException", "stringRange": "IndexOutOfRangeException", "arrayStore": "ArrayTypeMismatchException",
     "divZero": "DivideByZeroException", "format": "FormatException", "invalidCast": "InvalidCastException", "negativeSize": "OverflowException", "overflow": "OverflowException", "nullRef": "NullReferenceException",
-    "randomRange": "ArgumentOutOfRangeException", "roundDigits": "ArgumentOutOfRangeException", "substringRange": "ArgumentOutOfRangeException", "stackOverflow": "StackOverflowException", "tooLong": "Timeout"}
+    "randomRange": "ArgumentOutOfRangeException", "startRange": "ArgumentOutOfRangeException", "roundDigits": "ArgumentOutOfRangeException", "substringRange": "ArgumentOutOfRangeException", "stackOverflow": "StackOverflowException", "tooLong": "Timeout"}
 
 
 def agree(real, mine):

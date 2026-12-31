@@ -273,9 +273,9 @@ const isVal = ty => VALUE.includes(ty), isNum = ty => ty === 'int' || ty === 'do
 const elOf = ty => ty.replace(/\[.*/, ''), rankOf = ty => ty.slice(elOf(ty).length);
 const M1 = (ret, ...ps) => ({ ret, ps });
 const STR = dict({
-  Substring: [M1('string', 'int'), M1('string', 'int', 'int')], IndexOf: [M1('int', 'char'), M1('int', 'string')], LastIndexOf: [M1('int', 'char'), M1('int', 'string')],
+  Substring: [M1('string', 'int'), M1('string', 'int', 'int')], IndexOf: [M1('int', 'char'), M1('int', 'string'), M1('int', 'char', 'int'), M1('int', 'string', 'int')], LastIndexOf: [M1('int', 'char'), M1('int', 'string'), M1('int', 'char', 'int')],
   Contains: [M1('bool', 'string'), M1('bool', 'char')], ToUpper: [M1('string')], ToLower: [M1('string')], Equals: [M1('bool', 'string'), M1('bool', 'object')],
-  CompareTo: [M1('int', 'string')], ToString: [M1('string')], Trim: [M1('string')], StartsWith: [M1('bool', 'string')], EndsWith: [M1('bool', 'string')], Split: [M1('string[]', 'char')],
+  CompareTo: [M1('int', 'string')], ToString: [M1('string')], Trim: [M1('string')], StartsWith: [M1('bool', 'string'), M1('bool', 'char')], EndsWith: [M1('bool', 'string'), M1('bool', 'char')], Split: [M1('string[]', 'char'), M1('string[]')],
 });
 const LIB = dict({
   'int.Parse': [M1('int', 'string')], 'double.Parse': [M1('double', 'string')], 'char.Parse': [M1('char', 'string')], 'bool.Parse': [M1('bool', 'string')],
@@ -284,7 +284,15 @@ const LIB = dict({
   'Math.Floor': [M1('double', 'double')], 'Math.Ceiling': [M1('double', 'double')], 'Console.ReadLine': [M1('string')],
 });
 const CONST = dict({ 'int.MaxValue': ['int', 2147483647], 'int.MinValue': ['int', -2147483648], 'double.MaxValue': ['double', Number.MAX_VALUE], 'double.MinValue': ['double', -Number.MAX_VALUE], 'Math.PI': ['double', Math.PI] });
-const LIBS = ['Math', 'Console', 'Convert'];
+const LIBS = ['Math', 'Console', 'Convert', 'Array'];
+// Real C# that the simulator does not know: the student must read this and not that there is no such method. A number: the other forms of a known method, with so many arguments or more.
+const REAL = dict({
+  string: 'Replace Insert Remove PadLeft PadRight TrimStart TrimEnd ToCharArray IsNullOrEmpty IsNullOrWhiteSpace Join Format Concat Compare IndexOfAny Empty IndexOf:3 LastIndexOf:2 Split:1 Trim:1 ToUpper:1 ToLower:1 StartsWith:2 EndsWith:2 Contains:2 Equals:2',
+  Math: 'Truncate Sign Sin Cos Tan Asin Acos Atan Atan2 Log Log10 Log2 Exp Cbrt Clamp DivRem E Round:2', Console: 'Clear ReadKey Read Beep SetCursorPosition ForegroundColor BackgroundColor ResetColor',
+  int: 'TryParse Parse:2 ToString:1', double: 'TryParse NaN PositiveInfinity NegativeInfinity Epsilon IsNaN Parse:2 ToString:1', bool: 'TryParse', Random: 'NextInt64 NextBytes',
+  char: 'IsDigit IsLetter IsUpper IsLower IsLetterOrDigit IsWhiteSpace IsPunctuation ToUpper ToLower GetNumericValue', any: 'GetType GetHashCode MemberwiseClone ReferenceEquals', array: 'Clone CopyTo Rank',
+});
+const isReal = (ty, name, n) => [REAL[ty] || '', REAL.any, ty.endsWith(']') ? REAL.array : ''].join(' ').split(' ').some(q => { const [a, k] = q.split(':'); return a === name && (k === undefined ? n === undefined : n >= +k); }); // without n: a name that is not known at all
 
 // What C# knows without any class of the student: object with two virtual methods, and IComparable.
 function builtin() {
@@ -469,7 +477,7 @@ function checker(prog) {
       case 'member': {
         const r = typeName(e.x);
         if (r) {
-          const c = CONST[r + '.' + e.name]; if (c) { e.constant = c[1]; return c[0]; } if (!W.has(r)) cerr('noMember', e.line, e.name, r);
+          const c = CONST[r + '.' + e.name]; if (c) { e.constant = c[1]; return c[0]; } if (!W.has(r)) cerr(isReal(r, e.name) ? 'unsupported' : 'noMember', e.line, isReal(r, e.name) ? r + '.' + e.name : e.name, r);
           const f = field(r, e.name, e.line, null); if (!f) { if (W.chain(r).some(q => q.methods.some(m => m.name === e.name))) cerr('needParens', e.line, e.name); missing(e, r, false); }
           if (!f.static) cerr('viaClass', e.line, e.name, r); e.field = f; return f.ty;
         }
@@ -529,23 +537,23 @@ function checker(prog) {
         e.lib = name; if (e.args.length > 1) cerr('unsupported', e.line, name + '(..., ...)'); if (!e.args.length && f.name === 'Write') cerr('argCount', e.line, name);
         if (args()[0] === 'null') cerr('ambiguous', e.line, name, 'null'); e.pt = e.args.map(a => a.ty); return 'void';
       }
-      if (r === 'Convert') cerr('unsupported', e.line, name);
+      if ((r === 'Convert' || r === 'Array') && !W.has(r) || isReal(r, f.name) && !W.has(r)) cerr('unsupported', e.line, name);
       if (LIB[name]) { list = LIB[name]; e.lib = name; }
       else if (W.has(r)) { const m = methodOf(r, f.name, args(), e.line, null); if (!m) missing(Object.assign({}, f, { line: e.line }), r, true); if (!m.static) cerr('viaClass', e.line, f.name, r); return user(m, e.args.map(a => a.ty)); }
       else cerr('noMember', e.line, f.name, r);
     } else {
-      const g = ex(f.x); e.recv = g;
+      const g = ex(f.x); e.recv = g; if (isReal(g, f.name) && !(W.has(g) && W.chain(g).some(c => c.methods.some(m => m.name === f.name)))) cerr('unsupported', e.line, f.name + '(...)');
       if (W.has(g)) {
         const base = f.x.type === 'base', m = methodOf(g, f.name, args(), e.line, base ? null : g); if (!m) missing(Object.assign({}, f, { line: e.line }), g, true);
         if (m.static) cerr('staticViaObject', e.line, f.name, m.cls.name); if (base) { e.base = me.base; if (W.impl(me.base, m).abs) cerr('baseAbstract', e.line, f.name); } return user(m, e.args.map(a => a.ty), base ? me.base : g);
       }
       if (g === 'string') list = STR[f.name]; else if (g.endsWith(']') && f.name === 'GetLength') list = [M1('int', 'int')];
-      else if (g === 'Random' && f.name === 'Next') list = [M1('int', 'int', 'int'), M1('int', 'int')];
+      else if (g === 'Random') list = dict({ Next: [M1('int', 'int', 'int'), M1('int', 'int'), M1('int')], NextDouble: [M1('double')] })[f.name];
       else if (isVal(g)) list = dict({ ToString: [M1('string')], CompareTo: [M1('int', g)], Equals: [M1('bool', g), M1('bool', 'object')] })[f.name];
       if (!list) cerr('noMember', e.line, f.name, g);
     }
     const tys = args(), { m } = W.pick(list, tys);
-    if (!m) { if (!list.some(q => q.ps.length === tys.length)) cerr('argCount', e.line, name, list.map(q => q.ps.length).join('/'), tys.length); cerr('argType', e.line, name, tys.join(', '), list.map(q => '(' + q.ps.join(', ') + ')').join(' / ')); }
+    if (!m) { if (isReal(r || e.recv, f.name, tys.length)) cerr('unsupported', e.line, name + '(' + tys.join(', ') + ')'); if (!list.some(q => q.ps.length === tys.length)) cerr('argCount', e.line, name, list.map(q => q.ps.length).join('/'), tys.length); cerr('argType', e.line, name, tys.join(', '), list.map(q => '(' + q.ps.join(', ') + ')').join(' / ')); }
     if (/^Math\.(Floor|Ceiling|Round)$/.test(name) && tys[0] !== 'double') cerr('ambiguousMath', e.line, name, tys[0]); // C# also has them for decimal
     e.pt = m.ps; e.args.forEach((a, i) => convert(a, tys[i], m.ps[i], a.line)); return m.ret;
   }
@@ -714,7 +722,7 @@ function start(prog, inputs) {
     if (op === '/' || op === '%') { need(b !== 0, 'divZero', line); need(b !== -1 || a !== -2147483648, 'overflow', line, '2147483648'); return op === '/' ? Math.trunc(a / b) | 0 : (a % b) | 0; }
     return op === '+' ? (a + b) | 0 : (a - b) | 0;
   }
-  function number(v, from, to) { if (to === from || to === 'double') return v; if (from === 'double') { v = Math.trunc(v); v = Number.isFinite(v) && Math.abs(v) <= 2147483648 ? v | 0 : -2147483648; } return to === 'char' ? v & 65535 : v | 0; }
+  function number(v, from, to) { if (to === from || to === 'double') return v; if (from === 'double') v = Number.isNaN(v) ? 0 : Math.trunc(Math.min(2147483647, Math.max(-2147483648, v))); return to === 'char' ? v & 65535 : v | 0; }
   const isA = (v, ty) => { if (v === null) return false; const q = typeOf(v); return q === ty || (v.box ? ty === 'object' || ty === 'IComparable' : W.sub(q, ty)); };
   const nothing = (v, x, line) => { if (v === null) rerr('nullRef', line, x ? text(x) : ''); };
   // The place that an assignment changes. As in C#, null and wrong indexes are found when the value is stored.
@@ -827,15 +835,16 @@ function start(prog, inputs) {
       const L = recv.length, nul = i => { if (a[i] === null) rerr('argumentNull', e.line, e.f.name); };
       if (e.recv === 'string') switch (e.f.name) {
         case 'Substring': { const n = a.length > 1 ? a[1] : L - a[0]; need(a[0] >= 0 && a[0] <= L && n >= 0 && a[0] + n <= L, 'substringRange', e.line, a.join(', '), L); return recv.substr(a[0], n); }
-        case 'IndexOf': nul(0); return recv.indexOf(e.pt[0] === 'char' ? String.fromCharCode(a[0]) : a[0]);
-        case 'LastIndexOf': nul(0); return recv.lastIndexOf(e.pt[0] === 'char' ? String.fromCharCode(a[0]) : a[0]);
+        case 'IndexOf': nul(0); need(a.length === 1 || a[1] >= 0 && a[1] <= L, 'startRange', e.line, a[1], L); return recv.indexOf(e.pt[0] === 'char' ? String.fromCharCode(a[0]) : a[0], a[1]);
+        case 'LastIndexOf': nul(0); if (a.length > 1 && L) need(a[1] >= 0 && a[1] < L, 'startRange', e.line, a[1], L - 1); return recv.lastIndexOf(e.pt[0] === 'char' ? String.fromCharCode(a[0]) : a[0], a[1]);
         case 'Contains': nul(0); return recv.includes(e.pt[0] === 'char' ? String.fromCharCode(a[0]) : a[0]);
         case 'ToUpper': return recv.toUpperCase(); case 'ToLower': return recv.toLowerCase(); case 'Trim': return recv.trim(); case 'ToString': return recv;
-        case 'StartsWith': nul(0); return recv.startsWith(a[0]); case 'EndsWith': nul(0); return recv.endsWith(a[0]);
+        case 'StartsWith': nul(0); return recv.startsWith(e.pt[0] === 'char' ? String.fromCharCode(a[0]) : a[0]); case 'EndsWith': nul(0); return recv.endsWith(e.pt[0] === 'char' ? String.fromCharCode(a[0]) : a[0]);
         case 'Equals': return recv === a[0]; case 'CompareTo': return strCmp(recv, a[0]);
-        case 'Split': { const q = recv.split(String.fromCharCode(a[0])); return arr('string[]', [q.length], q); }
+        case 'Split': { const q = recv.split(a.length ? String.fromCharCode(a[0]) : /\s/); return arr('string[]', [q.length], q); }
       }
       if (e.f.name === 'GetLength') { need(a[0] >= 0 && a[0] < recv.d.length, 'arrayRange', e.line, a[0], recv.d.length - 1); return recv.d[a[0]]; }
+      if (e.f.name === 'NextDouble') return Math.random(); if (!a.length && e.f.name === 'Next') return Math.floor(Math.random() * 2147483647);
       if (e.f.name === 'Next') { const lo = a.length > 1 ? a[0] : 0, hi = a[a.length - 1]; need(lo <= hi, 'randomRange', e.line, lo, hi); return lo === hi ? lo : lo + Math.floor(Math.random() * (hi - lo)); }
       if (e.f.name === 'CompareTo') return cmp(recv, number(a[0], e.args[0].ty, e.recv), e.recv);
       if (e.f.name === 'Equals') return e.pt[0] === 'object' ? !!a[0] && !!a[0].box && a[0].ty === e.recv && equal(a[0].v, recv) : equal(recv, number(a[0], e.args[0].ty, e.recv));
@@ -847,7 +856,7 @@ function start(prog, inputs) {
       case 'Console.Write': { const s = yield printed(a[0], e.args[0]); vm.out += s; return; }
       case 'Console.ReadLine': if (vm.used >= vm.inputs.length) rerr('noInput', e.line); return vm.inputs[vm.used++];
       case 'int.Parse': { const s = a[0].trim(); if (!/^[+-]?\d+$/.test(s)) bad('int'); const n = Number(s); need(n >= -2147483648 && n <= 2147483647, 'overflow', e.line, s); return n; }
-      case 'double.Parse': { const s = a[0].trim(); if (!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s)) bad('double'); return Number(s); }
+      case 'double.Parse': { const s = a[0].trim(); if (!/^[+-]?(\d[\d,]*(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s)) bad('double'); return Number(s.replace(/,/g, '')); } // 1,234.5: C# reads the comma as a separator of thousands
       case 'char.Parse': if (a[0].length !== 1) bad('char'); return a[0].charCodeAt(0);
       case 'bool.Parse': { const s = a[0].trim().toLowerCase(); if (s !== 'true' && s !== 'false') bad('bool'); return s === 'true'; }
       case 'Math.Abs': need(e.pt[0] !== 'int' || a[0] !== -2147483648, 'overflow', e.line, '2147483648'); return Math.abs(a[0]); case 'Math.Max': return Math.max(a[0], a[1]); case 'Math.Min': return Math.min(a[0], a[1]);

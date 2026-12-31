@@ -132,6 +132,7 @@ const M = {
   arrayRange: a => `المؤشر ${c(a[0])} خارج المصفوفة (${c('IndexOutOfRangeException')}). المؤشرات المسموحة: من ${c(0)} حتّى ${c(a[1])}.`,
   substringRange: a => `${c('Substring(' + a[0] + ')')} يتجاوز حدود النصّ الذي طوله ${c(a[1])}. المُعطى الثاني هو الطول وليس مؤشر النهاية.`,
   nullRef: a => `${a[0] ? `قيمة ${c(a[0])} هي ${c('null')}: ` : ''}لا يوجد كائن نصل إلى صفاته أو نستدعي عملياته (${c('NullReferenceException')}).`,
+  startRange: a => `البحث يبدأ من المؤشر ${c(a[0])}، ولكنّ المؤشرات المسموحة هنا: من ${c(0)} حتّى ${c(a[1])} (${c('ArgumentOutOfRangeException')}).`,
   roundDigits: a => `عدد المنازل في ${c('Math.Round')} يجب أن يكون بين ${c(0)} و ${c(15)}، ولكنّه ${c(a[0])} (${c('ArgumentOutOfRangeException')}).`,
   negativeSize: () => 'طول المصفوفة لا يكون سالبًا.',
   randomRange: a => `في ${c('Next(a, b)')} يجب ألّا يكون ${c(a[0])} أكبر من ${c(a[1])}.`,

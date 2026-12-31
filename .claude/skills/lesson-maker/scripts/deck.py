@@ -8,6 +8,8 @@ PRE = re.compile(rf"<pre\b({ATTR})\s*>\n?(.*?)</pre>", re.S)
 SECTION = re.compile(r"<section\b[^>]*>(.*?)</section>", re.S)
 NOTES = re.compile(r"<aside\b[^>]*>(.*?)</aside>", re.S)
 MATH = {r"\rightarrow": "→", r"\leftarrow": "←", r"\leq": "≤", r"\geq": "≥", r"\neq": "≠", r"\cdot": "·", r"\times": "×", r"\%": "%"}
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "engine", "terms.json"), encoding="utf-8") as f:
+    WORDS = json.load(f)["slides"]
 TIMED = {"recall", "check", "solo", "pair", "lab", "exit"}
 
 
@@ -104,7 +106,7 @@ def pre(m, d):
         o += f' data-focus="{a["focus"]}"'
     if a.get("live"):
         o += f' data-full="{q(full(a, code, d))}" data-in="{q(json.dumps(a["in"].split("|") if a.get("in") else []))}"' + (f' data-watch="{q(a["watch"])}"' if a.get("watch") else "") + (f' data-memory="{a["memory"]}"' if a.get("memory") else "")
-    return f"<pre{o}></pre>" + ('<button class="golive">▶ تشغيل خطوة بخطوة</button>' if a.get("live") else "")
+    return f"<pre{o}></pre>" + (f'<button class="golive">{WORDS["live"]}</button>' if a.get("live") else "")
 
 
 def cells(m):
@@ -146,7 +148,7 @@ def write_html(d, plan, path):
             at += x["min"]
             parts.append({"title": plain(x["title"]), "kind": kinds[x["kind"]], "min": x["min"], "session": len(sessions) - 1})
     title, src = rich("".join(q if i % 2 else html.escape(q) for i, q in enumerate(re.split(r"(`[^`]+`|\$[^$\n]+\$)", plan["title"])))), read(os.path.join(d, "slides.html"))
-    out = [f'<div class="body"><p class="huge">{title}</p><div class="rule"></div><p class="big" style="color:inherit">الأستاذ محمود اغبارية</p><p>مدرسة التسامح الشاملة</p></div>']
+    out = [f'<div class="body"><p class="huge">{title}</p><div class="rule"></div><p class="big" style="color:inherit">{WORDS["teacher"]}</p><p>{WORDS["school"]}</p></div>']
     said = {n: t for n, _, t in notes.of_slides(os.path.join(d, "slides.html"))}
     for number, s in enumerate(SECTION.findall(src), 2):
         s = NOTES.sub("", s)
@@ -165,9 +167,9 @@ def write_html(d, plan, path):
         out.append(s + (f'<aside class="notes" hidden>{rich(said[number])}</aside>' if number in said else ""))
     N, slides = len(out), []
     for i, s in enumerate(out, 1):
-        t = f'<button class="timer" data-t="{html.escape(timer[i][0])}" data-min="{timer[i][1]}" aria-label="مؤقّت"></button>' if i in timer else ""
+        t = f'<button class="timer" data-t="{html.escape(timer[i][0])}" data-min="{timer[i][1]}" aria-label="{WORDS["timer"]}"></button>' if i in timer else ""
         foot = f'<div class="foot"><span class="m">{i} / {N}</span>{t}<span>{title if i > 1 else ""}</span></div>'
-        slides.append(f'<section class="slide{" first" if i == 1 else ""}" aria-label="الشريحة {i}">{s}{foot}</section>')
+        slides.append(f'<section class="slide{" first" if i == 1 else ""}" aria-label="{WORDS["slide"]} {i}">{s}{foot}</section>')
     data = json.dumps({"plan": times, "parts": parts, "sessions": sessions, "title": plain(plan["title"]), "id": os.path.basename(os.path.normpath(d))}, ensure_ascii=False).replace("<", "\\u003c")
     page = make_page("deck.html", {"/*TITLE*/": html.escape(plain(plan["title"])), "/*DATA*/": data, "/*SLIDES*/": "\n".join(slides)})
     os.makedirs(os.path.dirname(path), exist_ok=True)
