@@ -17,27 +17,26 @@ class Page : StringWriter { // a program that prints without end stops here and 
 static class Runner {
   static void Main(string[] args) {
     var inputs = JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(args[0]));
-    var results = JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(args[1]));
-    var real = Console.Out;
+    var done = new HashSet<string>(args[2].Split(','));
+    using var log = new StreamWriter(args[1], true) { AutoFlush = true }; // one line when a program starts and one when it ends
     CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = new CultureInfo("en-US");
     foreach (var t in typeof(Runner).Assembly.GetTypes()) {
       if (!t.Name.StartsWith("Entry_")) continue;
       string id = t.Name.Substring(6), err = "";
-      if (results.ContainsKey(id)) continue;
+      if (done.Contains(id)) continue;
+      log.WriteLine(JsonSerializer.Serialize(new[] { id }));
       var sw = new Page(); sw.NewLine = "\n";
       Console.SetOut(sw); Console.SetIn(new StringReader(string.Join("\n", inputs[id]) + (inputs[id].Length > 0 ? "\n" : "")));
       var th = new Thread(() => {
         try { t.GetMethod("Go").Invoke(null, null); }
         catch (Exception e) { err = (e.InnerException ?? e).GetType().Name; }
-      }, 16 * 1024 * 1024);
+      }, 1024 * 1024); // the stack of a normal program
       th.IsBackground = true; th.Start();
       bool stuck = !th.Join(4000);
       if (stuck || err == "TimeoutException") err = "Timeout";
-      results[id] = new[] { err == "Timeout" ? "" : sw.ToString(), err };
+      log.WriteLine(JsonSerializer.Serialize(new[] { id, err == "Timeout" ? "" : sw.ToString(), err }));
       if (stuck) break; // its thread cannot be stopped, so the other programs run in a new process
     }
-    Console.SetOut(real);
-    File.WriteAllText(args[1], JsonSerializer.Serialize(results));
     Environment.Exit(0);
   }
 }
@@ -134,12 +133,14 @@ def run_programs(progs):
                 raise RuntimeError("dotnet build failed:\n" + b.stdout[-3000:] + b.stderr[-1000:])
             for i in hit:
                 os.remove(os.path.join(d, f"P{i}.cs"))
-        out = os.path.join(d, "out.json")
-        put("out.json", "{}")
+        out = os.path.join(d, "out.txt")
         left, done = sum(not r["compile"] for r in res), {}
-        while len(done) < left:  # one round, and one more after each program that does not stop
-            r = subprocess.run(["dotnet", os.path.join(d, "bin", "lab.dll"), os.path.join(d, "in.json"), out], cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
-            before, done = len(done), json.loads(open(out, encoding="utf-8").read())
+        while len(done) < left:  # one round, and one more after each program that ends the whole process
+            r = subprocess.run(["dotnet", os.path.join(d, "bin", "lab.dll"), os.path.join(d, "in.json"), out, ",".join(done)], cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+            before = len(done)
+            with open(out, encoding="utf-8") as f:
+                for k, *end in map(json.loads, f):  # a program that started and did not end: no exception can be caught there
+                    done[k] = end or done.get(k) or ["", "StackOverflowException"]
             if len(done) == before:
                 raise RuntimeError("the programs could not be run:\n" + r.stderr[-2000:])
         for k, (text, err) in done.items():

@@ -139,7 +139,7 @@ def write_html(d, plan, path):
                         timer.setdefault(s, (f"{ses['title']}-{i}", x["min"]))
             at += x["min"]
             parts.append({"title": plain(x["title"]), "kind": kinds[x["kind"]], "min": x["min"], "session": len(sessions) - 1})
-    title, src = rich(html.escape(plan["title"])), read(os.path.join(d, "slides.html"))
+    title, src = rich("".join(q if i % 2 else html.escape(q) for i, q in enumerate(re.split(r"(`[^`]+`|\$[^$\n]+\$)", plan["title"])))), read(os.path.join(d, "slides.html"))
     out = [f'<div class="body"><p class="huge">{title}</p><div class="rule"></div><p class="big" style="color:inherit">الأستاذ محمود اغبارية</p><p>مدرسة التسامح الشاملة</p></div>']
     said = {n: t for n, _, t in notes.of_slides(os.path.join(d, "slides.html"))}
     for number, s in enumerate(SECTION.findall(src), 2):
@@ -163,7 +163,7 @@ def write_html(d, plan, path):
         foot = f'<div class="foot"><span class="m">{i} / {N}</span>{t}<span>{title if i > 1 else ""}</span></div>'
         slides.append(f'<section class="slide{" first" if i == 1 else ""}" aria-label="الشريحة {i}">{s}{foot}</section>')
     data = json.dumps({"plan": times, "parts": parts, "sessions": sessions, "title": plain(plan["title"]), "id": os.path.basename(os.path.normpath(d))}, ensure_ascii=False).replace("</", "<\\/")
-    page = make_page("deck.html", {"/*TITLE*/": plain(plan["title"]), "/*DATA*/": data, "/*SLIDES*/": "\n".join(slides)})
+    page = make_page("deck.html", {"/*TITLE*/": html.escape(plain(plan["title"])), "/*DATA*/": data, "/*SLIDES*/": "\n".join(slides)})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(page)
@@ -234,7 +234,9 @@ def check_browser(path, expected, rep):
                 r = page.evaluate("({out: live.out.trimEnd(), fail: live.fail, wide: live.box.querySelector('.src').scrollWidth - live.box.querySelector('.src').clientWidth, tall: Math.max(live.box.querySelector('.left').scrollHeight - 588, live.box.querySelector('.trace') ? live.box.querySelector('.trace').offsetHeight - live.box.querySelector('.tr').clientHeight : 0)})")
                 if n < 24:
                     page.screenshot(path=os.path.join(shots, f"live-{i + 1}.png"))
-                if r["fail"] != bool(want["fails"]) or (want["expect"] is not None and r["out"].split("\n") != list(want["expect"])):
+                if want["fails"] == "Timeout" and not r["fail"]:
+                    pass  # a loop without end is still running after 700 steps
+                elif r["fail"] != bool(want["fails"]) or (want["expect"] is not None and r["out"].split("\n") != list(want["expect"])):
                     rep.error(f"slide {i + 1}", f"the live run printed {r['out']!r}")
                 if r["wide"] > 2 or r["tall"] > 2 or tight:
                     rep.error(f"slide {i + 1}", "the live run does not fit on the slide")

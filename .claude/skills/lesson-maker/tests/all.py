@@ -2,7 +2,7 @@
 import os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
-JOBS = [("checks.py",), ("oop.py",), ("differential.py",), ("repo_programs.py",), ("fuzz_oop.py", "500", str(int(time.time()) % 100000)), ("concepts.py",), ("messages.js",)]
+JOBS = [("checks.py",), ("oop.py",), ("differential.py",), ("repo_programs.py",), ("fuzz_oop.py", "500", str(int(time.time()) % 100000)), ("concepts.py",), ("messages.js",), ("watch.js",)]
 
 
 def run(job):

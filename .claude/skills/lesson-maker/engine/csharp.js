@@ -330,10 +330,11 @@ class World {
 
 // ---------------------------------------------------------------- type checker (annotates every expression with .ty)
 function checker(prog) {
-  const W = prog.world, K = W.K; let scopes, ret, me, inStatic, free = false; const fixed = new Set();
+  const W = prog.world, K = W.K; let scopes, ret, me, inStatic, free = false;
   const find = n => { for (let i = scopes.length - 1; i >= 0; i--) if (n in scopes[i]) return scopes[i][n]; return null; };
   // C# also refuses a name that a block inside this one has already used, although that block is closed (CS0136)
-  const USED = Symbol('used');
+  const USED = Symbol('used'), FIXED = Symbol('const');
+  const isConst = n => { for (let i = scopes.length - 1; i >= 0; i--) if (n in scopes[i]) return !!(scopes[i][FIXED] && scopes[i][FIXED].has(n)); return false; };
   const declare = (n, ty, line) => { const q = scopes[scopes.length - 1][USED]; if (find(n) || q && q.has(n)) cerr('duplicate', line, n); scopes[scopes.length - 1][n] = ty; };
   const typeOk = (ty, line) => { const n = elOf(ty); if (!(PRIM.includes(n) || n === 'Random' || W.has(n))) cerr('unknownType', line, n); if (W.has(n) && K[n].static) cerr('staticType', line, n); };
   function convert(e, g, ty, line) { // checks that an expression of type g may stand where ty is needed
@@ -470,7 +471,7 @@ function checker(prog) {
     if (x.type === 'member' && !x.field) cerr(x.name === 'Length' ? 'lengthReadOnly' : 'badTarget', x.line);
     if (x.type === 'this') cerr('thisReadOnly', x.line);
     if (!['name', 'index', 'member'].includes(x.type)) cerr('badTarget', x.line);
-    if (x.field ? x.field.fixed : x.type === 'name' && fixed.has(x.name)) cerr('constAssign', x.line, x.name);
+    if (x.field ? x.field.fixed : x.type === 'name' && isConst(x.name)) cerr('constAssign', x.line, x.name);
   }
   function call(e) {
     const f = e.f, args = () => { const tys = e.args.map(ex); if (tys.includes('void')) cerr('voidValue', e.line); return tys; };
@@ -512,7 +513,7 @@ function checker(prog) {
     switch (s.type) {
       case 'block': inner(() => s.b.forEach(st)); break;
       case 'several': s.b.forEach(st); break;
-      case 'decl': typeOk(s.ty, s.line); s.vars.forEach(v => { if (v.init) { if (find(v.name)) cerr('duplicate', v.line, v.name); want(v.init, s.ty, v.line); } declare(v.name, s.ty, v.line); if (s.fixed) fixed.add(v.name); else fixed.delete(v.name); }); break;
+      case 'decl': typeOk(s.ty, s.line); s.vars.forEach(v => { if (v.init) { if (find(v.name)) cerr('duplicate', v.line, v.name); want(v.init, s.ty, v.line); } declare(v.name, s.ty, v.line); if (s.fixed) { const q = scopes[scopes.length - 1]; (q[FIXED] = q[FIXED] || new Set()).add(v.name); } }); break;
       case 'assign': {
         const g = ex(s.x); target(s.x);
         if (s.op === '=') { want(s.v, g, s.line); if (s.x.type === 'name' && s.v.type === 'name' && s.x.name === s.v.name) prog.warn.push({ code: 'selfAssign', line: s.line, args: [s.x.name, !!(me && me.name && s.x.local && W.chain(me.name).some(c => c.fields.some(q => q.name === s.x.name)))] }); }
@@ -655,6 +656,7 @@ const zero = ty => ty === 'bool' ? false : isVal(ty) ? 0 : null;
 function even(x) { const f = Math.floor(x), d = x - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : f % 2 === 0 ? f : f + 1; }
 
 // ---------------------------------------------------------------- machine: a generator that yields after every step
+const DEEP = 8000; // calls inside calls; real C# stops with a StackOverflowException at about this depth
 function start(prog, inputs) {
   const W = prog.world, vm = { prog, out: '', inputs: (inputs || []).map(String), used: 0, frames: [], statics: {}, ids: 0 };
   const top = () => vm.frames[vm.frames.length - 1];
@@ -677,62 +679,62 @@ function start(prog, inputs) {
     if (x.type === 'name' && !x.field) { const c = look(x.name); return { get: () => c.v, set: v => { c.v = v; } }; }
     if (x.field) {
       const f = x.field; if (f.static) return { get: () => vm.statics[f.key].v, set: v => { vm.statics[f.key].v = v; } };
-      const o = x.type === 'name' ? top().self : yield* ev(x.x), at = x.type === 'member' ? x.x : null;
+      const o = x.type === 'name' ? top().self : yield ev(x.x), at = x.type === 'member' ? x.x : null;
       return { get: () => { nothing(o, at, x.line); return o.f[f.key]; }, set: v => { nothing(o, at, x.line); o.f[f.key] = v; } };
     }
-    const A = yield* ev(x.x), idx = []; for (const i of x.idx) idx.push(yield* ev(i));
+    const A = yield ev(x.x), idx = []; for (const i of x.idx) idx.push(yield ev(i));
     return { get: () => A.a[slot(A, idx, x)], set: v => { const k = slot(A, idx, x); if (v !== null && !isVal(elOf(A.ty)) && !isA(v, elOf(A.ty))) rerr('arrayStore', x.line, typeOf(v), elOf(A.ty)); A.a[k] = v; } };
   }
   function slot(A, idx, x) {
     nothing(A, x.x, x.line); idx.forEach((i, d) => need(i >= 0 && i < A.d[d], 'arrayRange', x.line, i, A.d[d] - 1));
     return idx.length === 2 ? idx[0] * A.d[1] + idx[1] : idx[0];
   }
-  function* ev(e) { const v = yield* ev0(e); return e.box ? { box: true, ty: e.box, v } : v; }
+  function* ev(e) { const v = yield ev0(e); return e.box ? { box: true, ty: e.box, v } : v; }
   function* ev0(e) {
     switch (e.type) {
       case 'lit': return e.v;
       case 'null': return null;
       case 'this': case 'base': return top().self;
-      case 'paren': return yield* ev(e.x);
-      case 'interp': { let s = ''; for (let i = 0; i < e.parts.length; i++) s += i % 2 ? yield* str(yield* ev(e.parts[i]), e.parts[i]) : e.parts[i]; return s; }
+      case 'paren': return yield ev(e.x);
+      case 'interp': { let s = ''; for (let i = 0; i < e.parts.length; i++) s += i % 2 ? yield str(yield ev(e.parts[i]), e.parts[i]) : e.parts[i]; return s; }
       case 'name': { if (e.field) return e.field.static ? vm.statics[e.field.key].v : top().self.f[e.field.key]; const c = look(e.name); if (c.v === undefined) throw new CsError('compile', 'unassigned', e.line, [e.name]); return c.v; }
       case 'newrnd': return {};
-      case 'new': { const a = []; for (const x of e.args) a.push(yield* ev(x)); return yield* create(W.K[e.cls], e.ctor, a, e); }
-      case 'newarr': { const d = []; for (const x of e.dims) d.push(yield* ev(x)); need(d.every(n => n >= 0), 'negativeSize', e.line); return arr(e.ty, d, new Array(d.reduce((a, b) => a * b, 1)).fill(zero(e.el))); }
-      case 'arrlit': { const two = Array.isArray(e.items[0]), all = two ? e.items.flat() : e.items, a = []; for (const x of all) a.push(yield* ev(x)); return arr(e.ty, two ? [e.items.length, e.items[0].length] : [a.length], a); }
+      case 'new': { const a = []; for (const x of e.args) a.push(yield ev(x)); return yield create(W.K[e.cls], e.ctor, a, e); }
+      case 'newarr': { const d = []; for (const x of e.dims) d.push(yield ev(x)); need(d.every(n => n >= 0), 'negativeSize', e.line); return arr(e.ty, d, new Array(d.reduce((a, b) => a * b, 1)).fill(zero(e.el))); }
+      case 'arrlit': { const two = Array.isArray(e.items[0]), all = two ? e.items.flat() : e.items, a = []; for (const x of all) a.push(yield ev(x)); return arr(e.ty, two ? [e.items.length, e.items[0].length] : [a.length], a); }
       case 'cast': {
-        const v = yield* ev(e.x); if (e.mode === 'number') return number(v, e.x.ty, e.to); if (e.mode === 'box') return { box: true, ty: e.x.ty, v }; if (e.mode === 'same') return v;
+        const v = yield ev(e.x); if (e.mode === 'number') return number(v, e.x.ty, e.to); if (e.mode === 'box') return { box: true, ty: e.x.ty, v }; if (e.mode === 'same') return v;
         if (e.mode === 'unbox') { nothing(v, e.x, e.line); if (typeOf(v) !== e.to) rerr('invalidCast', e.line, typeOf(v), e.to, true); return v.v; }
         if (v !== null && !isA(v, e.to)) rerr('invalidCast', e.line, typeOf(v), e.to); return v;
       }
-      case 'is': { const v = yield* ev(e.x); return isVal(e.x.ty) ? isA({ box: true, ty: e.x.ty, v }, e.to) : isA(v, e.to); }
-      case 'as': { let v = yield* ev(e.x); if (e.boxed) v = { box: true, ty: e.boxed, v }; return isA(v, e.to) ? v : null; }
-      case 'unary': { if (e.x.type === 'lit' && e.x.v === 2147483648) return -2147483648; const v = yield* ev(e.x); return e.op === '!' ? !v : e.op === '-' ? (e.ty === 'int' ? (-v) | 0 : -v) : v; }
-      case 'incdec': { const q = yield* place(e.x), v = q.get(); if (v === undefined) throw new CsError('compile', 'unassigned', e.line, [e.x.name]); const n = e.op === '++' ? v + 1 : v - 1, w = e.ty === 'double' ? n : e.ty === 'char' ? n & 65535 : n | 0; q.set(w); return e.post ? v : w; }
+      case 'is': { const v = yield ev(e.x); return isVal(e.x.ty) ? isA({ box: true, ty: e.x.ty, v }, e.to) : isA(v, e.to); }
+      case 'as': { let v = yield ev(e.x); if (e.boxed) v = { box: true, ty: e.boxed, v }; return isA(v, e.to) ? v : null; }
+      case 'unary': { if (e.x.type === 'lit' && e.x.v === 2147483648) return -2147483648; const v = yield ev(e.x); return e.op === '!' ? !v : e.op === '-' ? (e.ty === 'int' ? (-v) | 0 : -v) : v; }
+      case 'incdec': { const q = yield place(e.x), v = q.get(); if (v === undefined) throw new CsError('compile', 'unassigned', e.line, [e.x.name]); const n = e.op === '++' ? v + 1 : v - 1, w = e.ty === 'double' ? n : e.ty === 'char' ? n & 65535 : n | 0; q.set(w); return e.post ? v : w; }
       case 'bin': {
-        const a = yield* ev(e.a);
-        if (e.op === '&&') return a && (yield* ev(e.b)); if (e.op === '||') return a || (yield* ev(e.b));
-        const b = yield* ev(e.b);
+        const a = yield ev(e.a);
+        if (e.op === '&&') return a && (yield ev(e.b)); if (e.op === '||') return a || (yield ev(e.b));
+        const b = yield ev(e.b);
         if ((e.op === '==' || e.op === '!=') && typeof a === 'string' && a === b && !(e.a.ty === 'string' && e.b.ty === 'string')) rerr('stringPointers', e.line); // C# compares pointers here, and two equal texts may or may not be one object
         switch (e.op) { case '==': return a === b; case '!=': return a !== b; case '<': return a < b; case '>': return a > b; case '<=': return a <= b; case '>=': return a >= b; }
-        if (e.ty !== 'string') return arith(e.op, a, b, e.ty, e.line); const l = yield* str(a, e.a); return l + (yield* str(b, e.b));
+        if (e.ty !== 'string') return arith(e.op, a, b, e.ty, e.line); const l = yield str(a, e.a); return l + (yield str(b, e.b));
       }
       case 'index': {
-        const x = yield* ev(e.x), idx = []; for (const i of e.idx) idx.push(yield* ev(i));
+        const x = yield ev(e.x), idx = []; for (const i of e.idx) idx.push(yield ev(i));
         if (e.x.ty === 'string') { nothing(x, e.x, e.line); need(idx[0] >= 0 && idx[0] < x.length, 'stringRange', e.line, idx[0], x.length - 1); return x.charCodeAt(idx[0]); }
         return x === null ? nothing(x, e.x, e.line) : x.a[slot(x, idx, e)];
       }
       case 'member': {
         if (e.constant !== undefined) return e.constant; if (e.field && e.field.static) return vm.statics[e.field.key].v;
-        const x = yield* ev(e.x); nothing(x, e.x, e.line); return e.field ? x.f[e.field.key] : typeof x === 'string' ? x.length : x.a.length;
+        const x = yield ev(e.x); nothing(x, e.x, e.line); return e.field ? x.f[e.field.key] : typeof x === 'string' ? x.length : x.a.length;
       }
-      case 'call': return yield* callM(e);
+      case 'call': return yield callM(e);
     }
   }
   // Text of a value, as in "" + x or WriteLine(x): for an object this calls its ToString
   function* str(v, x) {
     if (v === null || typeof v !== 'object' || v.box || v.a) return show(v, x.ty);
-    const s = yield* send(v, W.K.object.methods[0], [], x, { implicit: true }); return s === null ? '' : s;
+    const s = yield send(v, W.K.object.methods[0], [], x, { implicit: true }); return s === null ? '' : s;
   }
   // Step 2 of a call (run time): a virtual method goes down to the last override of the actual type.
   function* send(o, m, args, e, how) {
@@ -741,7 +743,7 @@ function start(prog, inputs) {
     else if (how.base) run = W.impl(how.base, m); else if ((m.virt || m.abs) && cls) run = W.impl(cls, m);
     if (run.native) { if (run.name === 'ToString') return show(o, dyn); const q = args[0]; return o === q || (typeof o === 'string' ? false : !!o.box && !!q && !!q.box && q.ty === o.ty && q.v === o.v); }
     const versions = cls ? [...new Set(W.chain(cls).map(c => m.cls.kind === 'interface' || how.base ? run : W.impl(c.name, m)))].filter(q => !q.abs && !q.native) : [run];
-    return yield* enter(run, o, args, Object.assign({ chosen: m, dyn, versions, node: e }, how));
+    return yield enter(run, o, args, Object.assign({ chosen: m, dyn, versions, node: e }, how));
   }
   const v0 = o => typeof o === 'string' || o.box || o.a;
   function compare(a, b, e) { // CompareTo of a string or a number behind IComparable
@@ -749,32 +751,32 @@ function start(prog, inputs) {
   }
   const strCmp = (a, b) => b === null ? 1 : Math.sign(a.localeCompare(b, 'en')), cmp = (a, b, ty) => ty === 'char' ? a - b : a === b ? 0 : a < b ? -1 : 1;
   function* enter(m, self, args, how) {
-    need(vm.frames.length < 400, 'stackOverflow', how.node.line, m.name);
+    need(vm.frames.length < DEEP, 'stackOverflow', how.node.line, m.name);
     const sc = {}; m.ps.forEach((q, i) => { sc[q.name] = { ty: q.ty, v: args[i] }; });
     vm.frames.push({ name: (m.cls.name ? m.cls.name + '.' : '') + m.name, scopes: [sc], self, cls: m.cls, static: m.static, at: [m.s, m.body.e] });
     yield Object.assign({ kind: 'call', line: m.line, s: m.s, e: m.he, name: m.name, m, self, args: m.ps.map((q, i) => q.name + ' = ' + lit(args[i], q.ty)) }, how);
-    const r = yield* seq(m.body.b); vm.frames.pop(); return r ? r.v : undefined;
+    const r = yield seq(m.body.b); vm.frames.pop(); return r ? r.v : undefined;
   }
   // new: all fields get 0 / false / null, then from the base class down: field values, constructor body
   function* create(cls, ctor, args, e) {
     const o = { id: ++vm.ids, cls, f: {} }; W.chain(cls.name).reverse().forEach(c => c.fields.forEach(q => { if (!q.static) o.f[q.key] = zero(q.ty); }));
-    yield* construct(o, cls, ctor, args, e, 'new'); return o;
+    yield construct(o, cls, ctor, args, e, 'new'); return o;
   }
   function* construct(o, cls, ctor, args, e, via) {
-    if (cls.builtin) return; need(vm.frames.length < 400, 'stackOverflow', e.line, cls.name); const base = W.K[cls.base], sc = {};
+    if (cls.builtin) return; need(vm.frames.length < DEEP, 'stackOverflow', e.line, cls.name); const base = W.K[cls.base], sc = {};
     if (ctor) ctor.ps.forEach((q, i) => { sc[q.name] = { ty: q.ty, v: args[i] }; });
     vm.frames.push({ name: cls.name, scopes: [sc], self: o, cls, ctor: true, at: ctor ? [ctor.s, ctor.body.e] : [cls.s, cls.e] });
     if (ctor) yield { kind: 'call', ctor: true, via, line: ctor.line, s: ctor.s, e: ctor.he, name: cls.name, m: ctor, self: o, node: e, args: ctor.ps.map((q, i) => q.name + ' = ' + lit(args[i], q.ty)) };
-    const init = ctor && ctor.init, vals = function* () { const a = []; if (init) for (const x of init.args) a.push(yield* ev(x)); return a; };
-    if (init && init.to === 'this') yield* construct(o, cls, init.ctor, yield* vals(), init, 'this');
-    else { for (const f of cls.fields) if (f.init && !f.static) o.f[f.key] = yield* ev(f.init); yield* construct(o, base, init ? init.ctor : ctor ? ctor.up : cls.up, yield* vals(), init || e, init ? 'base' : 'implicit'); }
-    if (ctor) yield* seq(ctor.body.b); vm.frames.pop();
+    const init = ctor && ctor.init, vals = function* () { const a = []; if (init) for (const x of init.args) a.push(yield ev(x)); return a; };
+    if (init && init.to === 'this') yield construct(o, cls, init.ctor, yield vals(), init, 'this');
+    else { for (const f of cls.fields) if (f.init && !f.static) o.f[f.key] = yield ev(f.init); yield construct(o, base, init ? init.ctor : ctor ? ctor.up : cls.up, yield vals(), init || e, init ? 'base' : 'implicit'); }
+    if (ctor) yield seq(ctor.body.b); vm.frames.pop();
   }
   function* callM(e) {
-    let recv = null; if (e.recv) recv = yield* ev(e.f.x); else if (e.self) recv = top().self;
-    const a = []; for (const x of e.args) a.push(yield* ev(x));
+    let recv = null; if (e.recv) recv = yield ev(e.f.x); else if (e.self) recv = top().self;
+    const a = []; for (const x of e.args) a.push(yield ev(x));
     if (e.recv) nothing(recv, e.f.x, e.line);
-    if (e.m) return e.m.static ? yield* enter(e.m, null, a, { chosen: e.m, versions: [e.m], node: e }) : yield* send(recv, e.m, a, e, { base: e.base, recvTy: e.recv });
+    if (e.m) return e.m.static ? yield enter(e.m, null, a, { chosen: e.m, versions: [e.m], node: e }) : yield send(recv, e.m, a, e, { base: e.base, recvTy: e.recv });
     if (e.recv) {
       const L = recv.length, nul = i => { if (a[i] === null) rerr('argumentNull', e.line, e.f.name); };
       if (e.recv === 'string') switch (e.f.name) {
@@ -795,8 +797,8 @@ function start(prog, inputs) {
     }
     const bad = ty => rerr('format', e.line, a[0], ty); if (/Parse$/.test(e.lib) && a[0] === null) rerr('argumentNull', e.line, e.lib);
     switch (e.lib) {
-      case 'Console.WriteLine': vm.out += (a.length ? yield* str(a[0], e.args[0]) : '') + '\n'; return;
-      case 'Console.Write': vm.out += yield* str(a[0], e.args[0]); return;
+      case 'Console.WriteLine': vm.out += (a.length ? yield str(a[0], e.args[0]) : '') + '\n'; return;
+      case 'Console.Write': vm.out += yield str(a[0], e.args[0]); return;
       case 'Console.ReadLine': if (vm.used >= vm.inputs.length) rerr('noInput', e.line); return vm.inputs[vm.used++];
       case 'int.Parse': { const s = a[0].trim(); if (!/^[+-]?\d+$/.test(s)) bad('int'); const n = Number(s); need(n >= -2147483648 && n <= 2147483647, 'overflow', e.line, s); return n; }
       case 'double.Parse': { const s = a[0].trim(); if (!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s)) bad('double'); return Number(s); }
@@ -808,41 +810,51 @@ function start(prog, inputs) {
     }
   }
   const step = (kind, n, f) => Object.assign({ kind, line: n.line, s: n.s, e: n.e, node: n }, f);
-  function* scoped(fn) { const f = top(); f.scopes.push({}); const r = yield* fn(); f.scopes.pop(); return r; }
-  function* seq(b) { for (const s of b) { const r = yield* st(s); if (r) return r; } return null; }
-  function* cond(c, loop) { const v = yield* ev(c); yield step('cond', c, { value: v, loop }); return v; }
+  function* scoped(fn) { const f = top(); f.scopes.push({}); const r = yield fn(); f.scopes.pop(); return r; }
+  function* seq(b) { for (const s of b) { const r = yield st(s); if (r) return r; } return null; }
+  function* cond(c, loop) { const v = yield ev(c); yield step('cond', c, { value: v, loop }); return v; }
   function* st(s) {
     switch (s.type) {
       case 'empty': return null;
-      case 'block': return yield* scoped(() => seq(s.b));
-      case 'decl': for (const v of s.vars) { const w = v.init ? yield* ev(v.init) : undefined; top().scopes[top().scopes.length - 1][v.name] = { ty: s.ty, v: w }; } yield step('decl', s, { names: s.vars.map(v => v.name) }); return null;
+      case 'block': return yield scoped(() => seq(s.b));
+      case 'decl': for (const v of s.vars) { const w = v.init ? yield ev(v.init) : undefined; top().scopes[top().scopes.length - 1][v.name] = { ty: s.ty, v: w }; } yield step('decl', s, { names: s.vars.map(v => v.name) }); return null;
       case 'assign': {
-        const q = yield* place(s.x); let was;
-        if (s.op === '=') { const v = yield* ev(s.v); try { was = q.get(); } catch (e) { /* the same error comes from set */ } q.set(v); }
-        else { const old = q.get(); if (old === undefined) throw new CsError('compile', 'unassigned', s.line, [s.x.name]); const v = yield* ev(s.v); if (s.rt === 'string') { const l = yield* str(old, s.x); q.set(l + (yield* str(v, s.v))); } else q.set(number(arith(s.op[0], old, v, s.rt, s.line), s.rt, s.x.ty)); }
+        const q = yield place(s.x); let was;
+        if (s.op === '=') { const v = yield ev(s.v); try { was = q.get(); } catch (e) { /* the same error comes from set */ } q.set(v); }
+        else { const old = q.get(); if (old === undefined) throw new CsError('compile', 'unassigned', s.line, [s.x.name]); const v = yield ev(s.v); if (s.rt === 'string') { const l = yield str(old, s.x); q.set(l + (yield str(v, s.v))); } else q.set(number(arith(s.op[0], old, v, s.rt, s.line), s.rt, s.x.ty)); }
         let now; try { now = q.get(); } catch (e) { now = undefined; } yield step('assign', s, { target: s.x, was, now, ty: s.x.ty }); return null;
       }
-      case 'expr': { const was = vm.out.length, v = yield* ev(s.x); yield step('expr', s, { printed: vm.out.slice(was), value: v }); return null; }
-      case 'if': if (yield* cond(s.c, null)) return yield* scoped(() => st(s.a)); return s.b ? yield* scoped(() => st(s.b)) : null;
-      case 'while': while (yield* cond(s.c, s)) { const r = yield* scoped(() => st(s.b)); if (r) return r; } return null;
-      case 'several': for (const q of s.b) yield* st(q); return null;
-      case 'for': return yield* scoped(function* () {
-        if (s.init) yield* st(s.init);
-        while (s.c ? yield* cond(s.c, s) : true) { const r = yield* scoped(() => st(s.b)); if (r) return r; if (s.inc) yield* st(s.inc); }
+      case 'expr': { const was = vm.out.length, v = yield ev(s.x); yield step('expr', s, { printed: vm.out.slice(was), value: v }); return null; }
+      case 'if': if (yield cond(s.c, null)) return yield scoped(() => st(s.a)); return s.b ? yield scoped(() => st(s.b)) : null;
+      case 'while': while (yield cond(s.c, s)) { const r = yield scoped(() => st(s.b)); if (r) return r; } return null;
+      case 'several': for (const q of s.b) yield st(q); return null;
+      case 'for': return yield scoped(function* () {
+        if (s.init) yield st(s.init);
+        while (s.c ? yield cond(s.c, s) : true) { const r = yield scoped(() => st(s.b)); if (r) return r; if (s.inc) yield st(s.inc); }
         return null;
       });
-      case 'return': { const v = s.x ? yield* ev(s.x) : undefined; yield step('return', s, { value: v, ty: s.x ? s.x.ty : 'void' }); return { v }; }
+      case 'return': { const v = s.x ? yield ev(s.x) : undefined; yield step('return', s, { value: v, ty: s.x ? s.x.ty : 'void' }); return { v }; }
     }
   }
   function* main() {
     const all = W.list.flatMap(c => c.fields).filter(f => f.static); all.forEach(f => { vm.statics[f.key] = { ty: f.ty, v: zero(f.ty), field: f }; });
-    for (const f of all) if (f.init) { vm.frames.push({ name: f.cls.name, scopes: [{}], self: null, cls: f.cls, static: true }); const g = ev(f.init); let r = g.next(); while (!r.done) r = g.next(); vm.statics[f.key].v = r.value; vm.frames.pop(); }
+    for (const f of all) if (f.init) { vm.frames.push({ name: f.cls.name, scopes: [{}], self: null, cls: f.cls, static: true }); const g = drive(ev(f.init)); let r = g.next(); while (!r.done) r = g.next(); vm.statics[f.key].v = r.value; vm.frames.pop(); }
     const m = prog.entry; vm.frames.push({ name: 'Main', scopes: [{}], self: null, cls: m ? m.cls : prog.loose, static: true, at: m ? [m.s, m.body.e] : prog.main.length ? [prog.main[0].s, prog.main[prog.main.length - 1].e] : [0, 0] });
-    if (m) { m.ps.forEach(q => { vm.frames[0].scopes[0][q.name] = { ty: q.ty, v: arr('string[]', [0], []), hide: true }; }); yield* seq(m.body.b); }
-    else if (prog.main.length) yield* seq(prog.main);
+    if (m) { m.ps.forEach(q => { vm.frames[0].scopes[0][q.name] = { ty: q.ty, v: arr('string[]', [0], []), hide: true }; }); yield seq(m.body.b); }
+    else if (prog.main.length) yield seq(prog.main);
     else throw new CsError('compile', 'noMain', 1);
   }
-  vm.evalExpr = ev; vm.steps = main(); return vm;
+  vm.evalExpr = e => drive(ev(e)); vm.steps = drive(main()); return vm;
+}
+// Runs a generator that yields other generators ("wait for this one") and steps (for the outside). The waiting ones are kept
+// in a list and not on the stack of JavaScript, so a recursive program may go as deep as in real C#.
+function* drive(first) {
+  const wait = [first]; let v;
+  while (wait.length) {
+    const r = wait[wait.length - 1].next(v); v = undefined;
+    if (r.done) { wait.pop(); v = r.value; } else if (r.value && typeof r.value.next === 'function') wait.push(r.value); else yield r.value;
+  }
+  return v;
 }
 
 function compile(src) { const prog = parse(src); prog.warn = []; prog.world = new World(prog); return checker(prog).program(); }
@@ -855,13 +867,14 @@ function run(src, inputs, limit) {
   } catch (e) { if (!(e instanceof CsError)) { if (e instanceof RangeError) e = new CsError('runtime', 'stackOverflow', 1, ['']); else throw e; } return { out: vm ? vm.out : '', error: e, steps: n }; }
 }
 // Evaluates an expression in the current method; used by the tracing table and the drawing of the memory.
-const WATCHED = new Map();
+const WATCHED = new Map(); // parsed only; the checker writes the meaning of the names into a copy, because it changes from method to method
+const copy = x => Array.isArray(x) ? x.map(copy) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, copy(v)])) : x;
 function watch(vm, src) {
   if (/\+\+|--/.test(src)) return { ok: false, text: '' }; // looking must not change anything
   try {
     let q = WATCHED.get(src); if (!q) { try { q = parse('Console.Write(' + src + ');'); } catch (e) { q = { bad: true }; } if (WATCHED.size > 500) WATCHED.clear(); WATCHED.set(src, q); } if (q.bad) return { ok: false, text: '' };
     const f = vm.frames[vm.frames.length - 1], vars = {}, vals = {}; f.scopes.forEach(s => Object.keys(s).forEach(k => { vars[k] = s[k].ty; vals[k] = { ty: s[k].ty, v: s[k].v }; }));
-    const e = q.main[0].x.args[0]; delete e.box; const ty = checker(vm.prog).look(e, vars, f.cls, !f.self);
+    const e = copy(q.main[0].x.args[0]); const ty = checker(vm.prog).look(e, vars, f.cls, !f.self);
     const w = start(vm.prog, []); w.frames.push({ name: 'w', scopes: [vals], self: f.self, cls: f.cls, static: !f.self }); w.statics = vm.statics; w.ids = 1e6;
     const it = w.evalExpr(e); let r = it.next(), n = 0; while (!r.done) { if (++n > 2000) return { ok: false, text: '' }; r = it.next(); }
     return { ok: true, v: r.value, ty, text: lit(r.value, ty) };

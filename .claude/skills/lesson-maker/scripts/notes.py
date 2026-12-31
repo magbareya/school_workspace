@@ -47,7 +47,6 @@ class Tex(HTMLParser):
         return re.sub(r"^(\\par\s+)+|(\\par\s*)+$", "", t).strip()
 
     def words(self, s):
-        s = re.sub(r"(?<!\\)([&%#_])", r"\\\1", s)
         s = re.sub("\x02(\\d+)\x02", lambda m: self.keep[int(m.group(1))], s)
         return self.tex(s)
 
@@ -145,7 +144,7 @@ def student_tex(t):
     return re.sub("\x02(\\d+)\x02", lambda m: code[int(m.group(1))], t)
 
 
-def student_text(d, lab):
+def student_text(d, plan, lab):
     """Everything a student gets, without answers, outputs, hints or notes."""
     L = ["# Slides"]
     for n, s in enumerate(deck.SECTION.findall(deck.read(os.path.join(d, "slides.html"))), 2) if os.path.exists(os.path.join(d, "slides.html")) else []:
@@ -166,7 +165,8 @@ def student_text(d, lab):
         if os.path.exists(os.path.join(d, f)):
             L.append(f"\n# {name}\n" + student_tex(open(os.path.join(d, f), encoding="utf-8-sig").read()))
     code = os.path.join(d, "code")
-    for f in sorted(os.listdir(code)) if os.path.isdir(code) else []:
+    given = {q["file"] for q in plan.get("code", []) if q.get("student")} | {f for x in (lab or {}).get("exercises", []) + (lab or {}).get("demos", []) for f in (x.get("use") or "").split("|")}
+    for f in sorted(q for q in os.listdir(code) if f"code/{q}" in given) if os.path.isdir(code) else []:  # the others may be solutions
         L.append(f"\n# File code/{f}\n```\n{open(os.path.join(code, f), encoding='utf-8-sig').read().strip()}\n```")
     for i, x in enumerate((lab or {}).get("exercises", []), 1):
         y = {k: v for k, v in x.items() if k in ("text", "code", "starter", "input", "lines", "options", "watch")}

@@ -150,3 +150,11 @@ string s = "abba"; bool same = true; for (int i = 0, j = s.Length - 1; i < j; i+
 int a, b; for (a = 0, b = 10; a < b; a += 2, b--) { Console.Write(a + ":" + b + " "); } Console.WriteLine();
 ### in=
 Console.WriteLine("apple".CompareTo("Banana")); Console.WriteLine("a".CompareTo("c")); Console.WriteLine("a".CompareTo("A")); Console.WriteLine("A".CompareTo("a")); Console.WriteLine("b".CompareTo("a")); Console.WriteLine("ab".CompareTo("ab")); Console.WriteLine("ab".CompareTo("abc")); Console.WriteLine("Z".CompareTo("a")); Console.WriteLine("a1".CompareTo("aB")); Console.WriteLine("a b".CompareTo("ab"));
+### in=
+static void A() { const int n = 5; Console.WriteLine(Fact(n)); } static int Fact(int n) { int p = 1; while (n > 0) { p = p * n; n--; } return p; } static void Main() { A(); }
+### cs=CS0131
+static void Main() { const int n = 5; if (n > 2) { n = 3; } }
+### in=
+static int S(int n) { if (n == 0) { return 0; } return n + S(n - 1); } static void Main() { Console.WriteLine(S(3000)); }
+### in= err=StackOverflowException
+static int F(int n) { return F(n + 1) + 1; } static void Main() { Console.WriteLine("start"); Console.WriteLine(F(0)); }

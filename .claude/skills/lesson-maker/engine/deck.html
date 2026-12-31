@@ -108,7 +108,7 @@ document.querySelectorAll('.timer').forEach(b => { b.onclick = () => toggle(b); 
 // stays in this browser (also after a reload), and is forgotten three hours after the last slide.
 const RKEY = 'deck:' + D.id, HOURS = 3 * 3600e3; let R = null;
 function keepReal() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) { /* private mode: until the page closes */ } }
-try { R = JSON.parse(localStorage.getItem(RKEY)); } catch (e) { R = null; } if (!R || !R.used || Date.now() - R.last > HOURS) R = null;
+try { R = JSON.parse(localStorage.getItem(RKEY)); } catch (e) { R = null; } if (!R || !R.used || R.end || Date.now() - R.last > HOURS || !(parseInt(location.hash.slice(1)) > 1)) R = null; // opened at slide 1: a new class
 function real(now) { // called on every slide and twice a second
   now = now || Date.now(); const p = D.plan[cur + 1]; if (!R) { if (!p) return; R = { start: now, last: now, used: {}, end: 0 }; } if (R.end) return;
   const d = now - R.last; R.last = now; if (R.part !== undefined && R.part !== null) R.used[R.part] = (R.used[R.part] || 0) + Math.max(0, d); R.part = p ? p.part : R.part; if (now - (R.saved || 0) > 5000) { R.saved = now; keepReal(); }

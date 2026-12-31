@@ -1,5 +1,6 @@
 """The interactive lab: reads lab.json, lists its programs, writes one offline HTML file and tests it in Chrome."""
 import json, os, random, re, tempfile
+from html import escape
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -165,7 +166,7 @@ def write_html(lab, path):
         for q in x["lines"] if x["type"] == "verdict" else []:
             q.pop("answer"), q.pop("output", None)  # the page finds the answers by running the lines
     data = json.dumps(lesson, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
-    html = page("lab.html", {"/*TITLE*/": re.sub(r"[`*]", "", lab["title"]), "/*DATA*/": data})
+    html = page("lab.html", {"/*TITLE*/": escape(re.sub(r"[`*$]", "", lab["title"])), "/*DATA*/": data})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)

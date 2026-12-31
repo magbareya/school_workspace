@@ -40,6 +40,7 @@ All: `id`, `type`, `title`, `goal`, `where` (`class`/`home`), `level` (`guided`/
 Write the classes once in `code/Animals.cs` and give `"use": "code/Animals.cs"` to every demo and exercise that needs them. In an exercise they are shown above the code (closed after the first time) and are added to every test. When the student writes a class, the test creates and prints objects in `after`. A demo with `"memory": "objects"` draws the memory also for a program without classes.
 
 ## What the simulator knows
+- Recursion works to the depth of real C#. A program stops after 100,000 steps (5,000 in the step-by-step view).
 - **Basics:** `int double bool char string`, 1D and 2D arrays, `if while for`, static methods with recursion, `const`, `$""`, `Console`, `Math`, `Random`, `Parse`, the string methods of the course.
 - **Classes:** fields, `static`, constructors with `this(...)` and `base(...)`, `private protected public`, overloading, inheritance, `virtual override abstract new base`, `is as` and casts, `object`, `ToString`, `Equals`, interfaces and `IComparable`, arrays of objects, `null`.
 - **What students see:** variables, objects and arrows; before a call with several versions the guessing mode asks which one runs; the explanation goes in two steps, compile time (static type) and run time (actual type). It warns about a missing `override` and about `name = name;`.

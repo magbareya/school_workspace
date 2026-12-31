@@ -102,6 +102,8 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("a verdict without an answer", ex("valid", lambda x: x["lines"][0].pop("answer")), "every line needs", "lab", OOP),
     ("a class file that does not exist", ex("flute", lambda x: x.update(use="code/Nothing.cs")), "Nothing.cs does not exist", "lab", OOP),
     ("abstract classes before they are taught", swap("code/Instruments.cs", "public class Instrument", "public abstract class Instrument"), "uses abstract classes", "reuse", OOP),
+    ("a loop without end, on purpose", swap(SL, "<h2>كن أنت الحاسوب</h2>", '<h2>كن أنت الحاسوب</h2>\n<pre run fails="Timeout">\nint x = 1;\nwhile (x > 0)\n{\n    Console.WriteLine(x);\n}\n</pre>'), "", "run"),
+    ("signs of LaTeX in the plan", plan(lambda j, s: s[2].update(students="80% من الطلاب & C# a_b")), "", "plan"),
     ("the page is too wide", ex("last2", lambda x: x.update(title="W" * 90)), "too wide", "browser"),
 ]
 

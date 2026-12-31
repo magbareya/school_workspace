@@ -26,7 +26,7 @@ if __name__ == "__main__":
         if r["compile"]:
             ok = m["kind"] == "compile" and (not p["cs"] or p["cs"] in r["compile"]) and right_reason(m["code"], r["compile"])
         else:
-            ok = not p["cs"] and m["kind"] != "compile" and r["out"] == m["out"] and bool(r["error"]) == (m["kind"] == "runtime") and (r["error"] or None) == p["err"]
+            ok = not p["cs"] and m["kind"] != "compile" and (r["out"] == m["out"] or r["error"] == "StackOverflowException") and bool(r["error"]) == (m["kind"] == "runtime") and (r["error"] or None) == p["err"]
         if not ok:
             bad += 1
             print(f"--- program {i}\n{p['code'].strip()}\n  .NET  : {json.dumps(r)}\n  engine: {json.dumps(m)}")

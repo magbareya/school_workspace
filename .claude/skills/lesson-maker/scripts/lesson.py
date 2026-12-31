@@ -208,7 +208,7 @@ def frames(s):
 
 
 def tex(s):
-    """Plan text to LaTeX: `code` becomes \\textenglish, **bold** becomes \\textbf; $...$ stays as it is."""
+    """Lesson text to LaTeX: `code` becomes \\textenglish, **bold** becomes \\textbf, & % # _ are escaped; $...$ stays as it is."""
     out = []
     for i, part in enumerate(re.split(r"`([^`]*)`", s or "")):
         if i % 2:
@@ -218,6 +218,7 @@ def tex(s):
                 esc = esc.replace(c, "\\" + c)
             out.append(f"${part}$" if one else f"\\textenglish{{{esc}}}")
         else:
+            part = re.sub(r"(\$[^$\n]+\$)|(?<!\\)([&%#_])", lambda m: m.group(1) or "\\" + m.group(2), part)
             out.append(re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", part))
     return "".join(out)
 
@@ -354,6 +355,10 @@ def check_programs(P, rep, simulator=True):
         compare(p, r, rep)
         if m and p.get("engine", True):
             same = m["kind"] == "compile" if r["compile"] else (m["out"] == r["out"] and (m["kind"] == "runtime") == bool(r["error"]))
+            if "Timeout" in (r["error"], p.get("fails")):  # how much was printed until then does not matter
+                same = r["error"] == "Timeout" and m["code"] == "tooLong"
+            if r["error"] == "StackOverflowException":
+                same = m["code"] == "stackOverflow"
             if not same:
                 rep.error(p["where"], f"the lab simulator disagrees with C#: simulator {m['kind']} {m['code']} {m['args']} {m['out']!r}, C# {r}")
     print(f"      {len(P)} programs ran in real C#" + (" and in the lab simulator" if simulator else ""))
@@ -394,7 +399,7 @@ def build(d, plan, lab, rep):
             rep.warn(target, f"content is {max(over):.0f}pt too large somewhere: look at the pages")
         if undef:
             rep.error(target, "undefined reference")
-    student = [x for x in ("summary.pdf", "worksheet.pdf", "lab.html") if os.path.exists(os.path.join(out, x))]
+    student = [x for x, source in (("summary.pdf", "summary.tex"), ("worksheet.pdf", "worksheet.tex"), ("lab.html", "lab.json")) if os.path.exists(os.path.join(d, source))]  # not what an earlier build left there
     if os.path.exists(os.path.join(d, "slides.html")):
         targets.append(f"out/{rel}/slides.pdf")  # printed by deck.check_browser, only the review images are missing
     with zipfile.ZipFile(os.path.join(out, "student.zip"), "w", zipfile.ZIP_DEFLATED) as z:
@@ -459,7 +464,7 @@ def main():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         lab = labtool.load(d, 1, Quiet(), lambda *q: None, lambda *q, **k: None) if os.path.exists(os.path.join(d, "lab.json")) else None
         with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(notes.student_text(d, lab))
+            f.write(notes.student_text(d, json.loads(read(os.path.join(d, "lesson.json"))), lab))
         return print(f"written: {path}\nGive it to one new agent with the text of references/reviewer.md")
     if a[0] == "lint":
         for f in a[1:]:
