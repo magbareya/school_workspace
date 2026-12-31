@@ -48,7 +48,7 @@ function cellsHTML(vm, src) {
   for (const k in V) {
     const { ty, v, hide } = V[k]; if (hide || v === undefined || v === null || !(ty === 'string' || ty.endsWith(']'))) continue;
     if (ty.endsWith('[,]')) { const [R, C] = v.d, el0 = ty.slice(0, -3); if (R > 12 || C > 14) continue; h += `<div class="cells scroll"><table><caption class="mono">${k}</caption>` + Array.from({ length: R }, (_, r) => '<tr>' + Array.from({ length: C }, (_, c) => `<td>${esc(CS.lit(v.a[r * C + c], el0))}</td>`).join('') + '</tr>').join('') + '</table></div>'; continue; }
-    const items = ty === 'string' ? [...v].map(c => `'${c}'`) : v.a.map(x => CS.lit(x, ty.slice(0, -2))); if (items.length > 24 || (!items.length && ty !== 'string')) continue;
+    const items = ty === 'string' ? v.split('').map(c => `'${c}'`) : v.a.map(x => CS.lit(x, ty.slice(0, -2))); if (items.length > 24 || (!items.length && ty !== 'string')) continue;
     const at = {}; const re = new RegExp('\\b' + k + '\\s*\\[([^\\]]+)\\]', 'g'); let m; const seen = new Set();
     while ((m = re.exec(src))) { const e = m[1].trim(); if (seen.has(e) || !/[a-z]/i.test(e) || e.includes('(')) continue; /* a call could change the program */ seen.add(e); const r = CS.watch(vm, e); if (r.ok && r.ty === 'int' && r.v >= 0 && r.v < items.length) (at[r.v] = at[r.v] || []).push(e); }
     if (!items.length) { h += `<p class="mono">${k} = ""</p>`; continue; }
@@ -124,7 +124,7 @@ function level(vm, ty, path) {
 function memHTML(vm, src, old) {
   const now = snapMem(vm), was = old && old.mem, heap = now.heap, fresh = k => was && was.t[k] !== now.t[k] ? ' new' : '', top = vm.frames.length - 1;
   const val = (v, ty, k) => v === undefined ? '<i class="v un">?</i>' : isRef(v) ? `<i class="p ${mark(v.id)}${fresh(k)}" data-to="${v.id}">#${v.id}</i>` : `<i class="v${v === null ? ' nul' : ''}${fresh(k)}">${esc(CS.lit(v, ty))}</i>`;
-  const row = (ty, name, v, k, c) => `<div class="r${c || ''}"><span>${ty ? `<small>${esc(ty)}</small> ` : ''}${esc(name)}</span>${val(v, ty, k)}</div>`;
+  const row = (ty, name, v, k, c, real) => `<div class="r${c || ''}"><span>${ty ? `<small>${esc(ty)}</small> ` : ''}${esc(name)}</span>${val(v, ty || real, k)}</div>`;
   const frame = (f, i) => `<div class="fr${i === top ? ' on' : ''}"><b>${esc(f.name)}</b>${f.self ? row('', 'this', f.self, i + '.this', ' me') : ''}${f.scopes.map(s => Object.keys(s).filter(k => !s[k].hide && s[k].ty !== 'Random').map(k => row(s[k].ty, k, s[k].v, i + '.' + k)).join('')).join('')}</div>`;
   const F = vm.frames.map(frame); if (F.length > 6) F.splice(2, F.length - 5, `<div class="fr more">⋮ ${F.length - 5}</div>`);
   const st = Object.values(vm.statics), S = st.length ? `<div class="fr stat"><b>static</b>${st.map(c => row(c.ty, (c.field.cls.name ? c.field.cls.name + '.' : '') + c.field.name, c.v, 's.' + c.field.key)).join('')}</div>` : '';
@@ -137,7 +137,7 @@ function memHTML(vm, src, old) {
       else if (o.d.length === 1) b = `<table><tr class="idx">${o.a.slice(0, max).map((_, i) => `<td>${i}</td>`).join('')}</tr><tr>${o.a.slice(0, max).map((v, i) => `<td class="${q[i] ? 'cur' : ''}${fresh('#' + o.id + '.' + i)}">${esc(CS.lit(v, el0))}</td>`).join('')}${o.a.length > max ? '<td>…</td>' : ''}</tr>${Object.keys(q).length ? `<tr class="ptr">${o.a.slice(0, max).map((_, i) => `<td>${q[i] ? '↑' + esc([...q[i]].join(',')) : ''}</td>`).join('')}</tr>` : ''}</table>`;
       else b = `<table>${Array.from({ length: Math.min(o.d[0], 8) }, (_, y) => `<tr>${Array.from({ length: Math.min(W, 10) }, (_, x) => `<td>${refs ? val(o.a[y * W + x], el0, '#' + o.id + '.' + (y * W + x)) : esc(CS.lit(o.a[y * W + x], el0))}</td>`).join('')}</tr>`).join('')}</table>`;
       if (!o.a.length) b = '<div class="r"><span>Length = 0</span></div>';
-    } else { const G = fieldsOf(vm, o); b = G.map(([k, fs]) => (G.length > 1 || k !== o.cls ? `<div class="g">${esc(k.name)}</div>` : '') + fs.map(x => row('', x.name, o.f[x.key], '#' + o.id + '.' + x.key)).join('')).join(''); }
+    } else { const G = fieldsOf(vm, o); b = G.map(([k, fs]) => (G.length > 1 || k !== o.cls ? `<div class="g">${esc(k.name)}</div>` : '') + fs.map(x => row('', x.name, o.f[x.key], '#' + o.id + '.' + x.key, '', x.ty)).join('')).join(''); }
     return `<div class="ob ${mark(o.id)}${lost ? ' lost' : ''}${was && !was.heap.has(o.id) && !lost ? ' born' : ''}${f && f.self === o ? ' self' : ''}" data-id="${o.id}">${h}${b}${lost ? '<div class="g ar">لا يشير إليه أحد</div>' : ''}</div>`;
   }
   const all = [...heap.values()].map(o => [o, false]); if (was) was.heap.forEach((o, id) => { if (!heap.has(id) && !(o.a && !o.a.length)) all.push([o, true]); }); all.sort((a, b) => a[0].id - b[0].id);

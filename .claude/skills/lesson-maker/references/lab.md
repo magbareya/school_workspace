@@ -17,7 +17,7 @@ All: `id`, `type`, `title`, `goal`, `where` (`class`/`home`), `level` (`guided`/
 
 | type | fields |
 | :-- | :-- |
-| `predict` | `code`, `input`, `output`, `wrong[]` (`answer`, `say`): feedback for typical wrong outputs |
+| `predict` | `code`, `input`, `output`, `wrong[]` (`answer`, `say`): feedback for typical wrong outputs. If nothing is printed, the student writes `-` |
 | `trace` | `code`, `input`, `output`, `watch`, `given` (rows already filled in) |
 | `fill` | `code` with `__1__`, `sizes`, `tests`, `solution` {"1": ...}, `bad[]` |
 | `parsons` | `lines` in the right order, `distractors[]`, `tests` |

@@ -180,3 +180,87 @@ int zero = 0; int x = 5; Console.WriteLine(x / zero);
 double d = 5; Console.WriteLine(d / 0); Console.WriteLine(5.0 / 0); Console.WriteLine(7 % 3 * 2 - 10 / 4); const int N = 4; int[] a = new int[N - 1]; Console.WriteLine(a.Length); Console.WriteLine(-2147483647 - 1); int zero = 0; if (zero != 0 && 5 / zero > 1) { Console.WriteLine("no"); }
 ### in= err=OverflowException
 int n = -1; int[] a = new int[n]; Console.WriteLine(a.Length);
+### in=
+static void F() { const int x = 1; Console.WriteLine(x); }
+static void G(int x) { x = 2; Console.WriteLine(x); }
+F(); G(0);
+### in=
+int constructor = 3; int toString = 4; int hasOwnProperty = 5; constructor++; Console.WriteLine(constructor + toString + hasOwnProperty);
+### cs=CS0117
+Console.WriteLine(Math.constructor(1));
+### cs=CS1061
+string s = "a"; Console.WriteLine(s.toString());
+### in=
+Random r = new Random(); Console.WriteLine(new Random()); Random[] a = new Random[2]; a[0] = r; a[1] = new Random(); Console.WriteLine(a[1].Next(3, 4)); Console.WriteLine(r);
+### in=
+double x = 1e3; Console.WriteLine(x); Console.WriteLine(2.5e-3 + 1E2); Console.WriteLine(1e20);
+### in=
+double n = Math.Sqrt(-1); Console.WriteLine(n.CompareTo(n)); Console.WriteLine(n.CompareTo(1)); Console.WriteLine((1.5).CompareTo(n)); Console.WriteLine(n.Equals(n)); Console.WriteLine(n == n); object a = n; object b = n; Console.WriteLine(a.Equals(b)); Console.WriteLine((2.0).Equals(2));
+### in=
+Console.WriteLine("a".CompareTo("B")); Console.WriteLine("B".CompareTo("a")); Console.WriteLine("a".CompareTo("A")); Console.WriteLine("Zoo".CompareTo("apple"));
+### in= err=ArgumentOutOfRangeException
+Console.WriteLine(Math.Round(1.2, 0)); Console.WriteLine(Math.Round(1.2, -1));
+### in= err=ArgumentOutOfRangeException
+int d = 16; Console.WriteLine(Math.Round(1.2, d));
+### cs=CS1035
+Console.WriteLine(1); /* open
+### in=
+int[,] a = new int[,] { { 1, 2 }, { 3, 4 } }; Console.WriteLine(a[1, 1]); Console.WriteLine(a.GetLength(0)); int[,] b = new[,] { { 1, 2, 3 } }; Console.WriteLine(b.GetLength(1)); int[] c = new int[] { }; Console.WriteLine(c.Length);
+### cs=CS0623
+int[] a = new int[] { { 1, 2 }, { 3, 4 } };
+### cs=CS0846
+int[,] a = new int[,] { 1, 2 };
+### cs=CS0133
+static int F() { return 2; }
+const int x = F(); Console.WriteLine(x);
+### cs=CS0133
+int y = 3; const int x = y + 1; Console.WriteLine(x);
+### cs=CS0133
+class A { static int n = 2; const int X = n; } Console.WriteLine(1);
+### in=
+const string A = "ab"; const string B = A + "c"; const char C = 'x'; const bool D = !false && 3 > 2; const double E = 1 / 2 + 0.5; const int F = (int)2.9 + 'a'; const string G = null; const int H = int.MaxValue; const double P = Math.PI;
+Console.WriteLine(B + C + D + E + F + G + H); Console.WriteLine(P);
+### cs=CS0221
+char c = (char)70000;
+### cs=CS0221
+Console.WriteLine((int)3000000000.0);
+### in= err=OverflowException
+int n = int.MinValue; Console.WriteLine(n / 1); Console.WriteLine(n / -1);
+### in= err=OverflowException
+int n = int.MinValue; int m = -1; Console.WriteLine(n % m);
+### in= err=OverflowException
+int n = int.MinValue; Console.WriteLine(Math.Abs((double)n)); Console.WriteLine(Math.Abs(n));
+### in=
+const bool b = true; int x; if (b) { x = 3; } Console.WriteLine(x);
+### in=
+const int N = 3; int x; if (N > 2) { x = 3; } else { Console.WriteLine("no"); } Console.WriteLine(x);
+### cs=CS0165
+bool b = true; int x; if (b) { x = 3; } Console.WriteLine(x);
+### in=
+static int F() { if (true) { return 1; } }
+static int G() { for (int i = 0; ; i++) { if (i > 3) { return i; } } }
+static int H(int n) { while (1 < 2) { n++; if (n > 9) { return n; } } }
+static int K() { if (false) { } else { return 7; } }
+Console.WriteLine(F() + G() + H(1) + K());
+### cs=CS0161
+static int F(int n) { if (n > 0) { return 1; } }
+Console.WriteLine(F(1));
+### cs=CS0161
+static int F(int n) { for (int i = 0; i < n; i++) { return i; } }
+Console.WriteLine(F(1));
+### in=
+char[] c = { 'a', 'b' }; Console.WriteLine(c); Console.Write(c); Console.WriteLine("" + c); object o = c; Console.WriteLine(o); char[] e = new char[0]; Console.WriteLine(e); int[] n = { 1 }; Console.WriteLine(n);
+### in=
+int[] a = new int[3] { 1, 2, 3 }; const int N = 2; string[] w = new string[N] { "x", "y" }; int[,] m = new int[2, 3] { { 1, 2, 3 }, { 4, 5, 6 } }; Console.WriteLine(a[2] + w[1] + m[1, 2] + m.Length);
+### cs=CS0847
+int[] a = new int[3] { 1, 2 };
+### cs=CS0150
+int n = 2; int[] a = new int[n] { 1, 2 };
+### cs=CS0121
+int a = 7; int b = 2; Console.WriteLine(Math.Ceiling(a / b));
+### cs=CS0121
+Console.WriteLine(Math.Round(7));
+### cs=CS0121
+Console.WriteLine(Math.Floor('a'));
+### in=
+int a = 7; int b = 2; Console.WriteLine(Math.Ceiling((double)a / b)); Console.WriteLine(Math.Sqrt(a)); Console.WriteLine(Math.Pow(a, b)); Console.WriteLine(Math.Round(a / 2.0, 1)); Console.WriteLine(Math.Floor(a * 1.0));

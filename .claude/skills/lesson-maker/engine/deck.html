@@ -149,7 +149,7 @@ function startLive(pre) {
   stopLive(); if (!pre) return null; const src = pre.dataset.full, box = el('div', { id: 'live', role: 'region', 'aria-label': 'تشغيل خطوة بخطوة' }); slides[cur].append(box); const lines = src.trimEnd().split('\n').length;
   box.innerHTML = '<div class="say" role="status"></div><div class="state"><div class="vars"></div><div class="mem0"></div><div class="outrow"><span>المُخرجات</span><pre class="out one"></pre></div><div class="tr"></div></div><div class="left"><pre class="src"></pre><div class="btns"><button data-a="step">الخطوة التالية</button><button data-a="cond">حتّى الشرط التالي</button><button data-a="end">حتّى النهاية</button><button data-a="again">من البداية</button><button data-a="close">إغلاق</button></div></div>';
   const q = s => box.querySelector(s), code = q('.src'), say = (h, c) => { q('.say').innerHTML = h; q('.say').className = 'say ' + (c || ''); }; code.style.fontSize = Math.min(27, Math.floor(436 / lines / 1.36)) + 'px';
-  const V = { box, done: false, fail: false, out: '' }; let vm, it, tr, pend, n;
+  const V = { box, src, done: false, fail: false, out: '' }; let vm, it, tr, pend, n;
   function paint(st, old) { code.innerHTML = codeHTML(src, st); follow(code); paintMemory(vm, src, old, q('.vars'), q('.mem0')); shrink(); q('.out').textContent = V.out = vm.out; q('.tr').innerHTML = tr.rows.length ? tr.html() : ''; const t = q('.trace'); if (t) while (t.rows.length > 2 && t.offsetHeight > q('.tr').clientHeight) t.deleteRow(1); }
   function shrink() { // a large drawing gets a smaller font, down to 15px; check_browser reports what still does not fit
     const m = q('.mem'), st = q('.state'); if (!m) return; const tr0 = q('.tr'); tr0.style.display = tr.rows.length ? '' : 'none'; let f = 22; const over = () => m.offsetHeight > st.clientHeight - q('.outrow').offsetHeight - 10 - (tr.rows.length ? 90 : 0) || m.scrollWidth > st.clientWidth + 1; m.style.fontSize = f + 'px'; while (f > 15 && over()) m.style.fontSize = --f + 'px'; V.tight = over(); arrows(m);
@@ -169,7 +169,7 @@ function startLive(pre) {
   box.onclick = e => { e.stopPropagation(); const a = e.target.dataset.a; if (a === 'step') next(); if (a === 'cond') { const d = vm.frames.length; V.many(vm.prog.oop ? s => s.kind !== 'call' && vm.frames.length <= d : s => s.kind === 'cond'); } if (a === 'end') V.many(() => false); if (a === 'again') V.again(); if (a === 'close') stopLive(); };
   live = V; V.again(); return V;
 }
-document.querySelectorAll('.golive').forEach(b => { b.onclick = () => startLive(slides[cur].querySelector('pre[data-full]')); });
+document.querySelectorAll('.golive').forEach(b => { b.onclick = () => startLive(b.previousElementSibling); });
 
 // ---------- keyboard, mouse, touch
 // A button that was clicked with the mouse does not keep the focus, so Space goes on to the next step.

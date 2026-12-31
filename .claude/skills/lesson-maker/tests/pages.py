@@ -1,0 +1,109 @@
+"""The lab and the slides in the browser, in situations that the example lesson does not have."""
+import copy, os, shutil, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
+import deck  # noqa: E402
+import lab as labtool  # noqa: E402
+import lesson  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+EXAMPLE = os.path.join(lesson.ROOT, "src", "basics", "lessons", "07-strings_scan")
+BAD = []
+
+
+def check(name, good):
+    print("ok  " if good else "FAIL", name)
+    if not good:
+        BAD.append(name)
+
+
+def one(kind, **change):
+    x = copy.deepcopy(next(x for x in LAB["exercises"] if x["type"] == kind))
+    x.update(change)
+    return x
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    rep = lesson.Report()
+    PLAN = lesson.check_plan(EXAMPLE, rep)
+    LAB = labtool.load(EXAMPLE, len(PLAN["goals"]), rep, lesson.lint_words, lesson.lint_code)
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome")
+        page = browser.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        path = os.path.join(tmp, "lab.html")
+
+        def show(lab):
+            labtool.write_html(lab, path)
+            page.goto("file:///" + path.replace("\\", "/"))
+
+        # The buttons run the code that is written in the editor now
+        show(dict(LAB, routes=None))
+        page.click("#edit")
+        page.fill("#src", 'Console.WriteLine("new code");')
+        page.click("#run")
+        check("run uses the edited code", page.inner_text("#out").strip() == "new code" and page.is_hidden("#editor"))
+        page.click("#edit")
+        page.fill("#src", "int x = ;")
+        page.click("#step")
+        check("a mistake in the edited code is shown", "خطأ في التجميع" in page.inner_text("#say"))
+        page.click("#edit")
+        page.fill("#src", "int x = 5; Random rnd = new Random(); x++;")
+        page.click("#step")
+        page.click("#step")
+        check("stepping works again after a mistake, also with Random", "[object" not in page.inner_text("#sim") and "x = 5" in page.inner_text("#vars"))
+
+        # Without demos: the simulator appears when an exercise sends code to it; a program that prints nothing; work that was not checked
+        quiet = one("predict", id="quiet", code='if (1 > 2) { Console.WriteLine("A"); }', input=[], output="", wrong=[])
+        show(dict(LAB, id="t1", demos=[], routes=None, exercises=[quiet, one("write"), one("parsons")]))
+        write, pars = page.evaluate("[L.exercises[1].id, L.exercises[2].id]")
+        check("no simulator without demos", page.is_hidden("#sim"))
+        check("an empty answer is not graded", page.evaluate("LAB.quiet.click()") == "fb")
+        page.fill("#pquiet", "A")
+        check("a wrong output is wrong", "no" in page.evaluate("LAB.quiet.click()"))
+        page.fill("#pquiet", "-")
+        check("- means that nothing is printed", "ok" in page.evaluate("LAB.quiet.click()"))
+        page.fill(f"#w{write}", "// my draft")
+        page.click("#copy")
+        check("the summary has work that was not checked", "// my draft" in page.input_value("#report"))
+        page.click(f"#x-{write} button:has-text('المحاكي')")
+        check("the simulator appears", page.is_visible("#sim"))
+
+        # The teacher corrects an exercise with the same id: the old places are dropped, written code stays
+        page.click(f"#x-{pars} .pars li:nth-child(2) button")
+        moved = page.evaluate(f"JSON.stringify(P['{pars}'].v)")
+        page.reload()
+        check("work is kept", page.evaluate(f"JSON.stringify(LAB['{pars}'].get())") == moved and page.input_value(f"#w{write}") == "// my draft")
+        longer = one("parsons")
+        longer["lines"].append("// end")
+        show(dict(LAB, id="t1", demos=[], routes=None, exercises=[quiet, one("write"), longer]))
+        n = page.evaluate("L.exercises[2].lines.length")
+        check("a corrected exercise shows all its lines", page.locator(f"#x-{pars} .pars li").count() == n and page.input_value(f"#w{write}") == "// my draft")
+
+        # String cells are chars, as in C#; a char field is drawn as a char
+        page.evaluate("""() => { toSim('string s = "\\u{1F600}X"; int i = 1; i = 2; Console.WriteLine(s[i]);', []); }""")
+        for _ in range(3):
+            page.click("#step")
+        check("cells of a string", page.locator("#cells .idx td").count() == 4)
+        page.evaluate("toSim('class A { public char c; public A() { this.c = (char)81; } } class Program { static void Main() { A a = new A(); a.c = a.c; } }', [])")
+        page.click("#run")
+        check("a char field is drawn as a char", "'Q'" in page.inner_text("#cells"))
+        check(f"no script errors {errors[:2]}", not errors)
+
+        browser.close()
+    with tempfile.TemporaryDirectory() as tmp:  # two live programs on one slide, and lines that end with a space
+        body = lesson.read(os.path.join(EXAMPLE, "slides.html"))
+        two = '<section>\n<h2>برنامجان</h2>\n<pre run live out="1 2 |3 ">\nConsole.WriteLine("1 2 ");\nConsole.WriteLine("3 ");\n</pre>\n<pre run live out="second">\nConsole.WriteLine("second");\n</pre>\n</section>\n'
+        at = body.rindex("<section")
+        with open(os.path.join(tmp, "slides.html"), "w", encoding="utf-8") as f:
+            f.write(body[:at] + two + body[at:])
+        shutil.copytree(os.path.join(EXAMPLE, "code"), os.path.join(tmp, "code"))
+        out = os.path.join(tmp, "out", "slides.html")
+        deck.write_html(tmp, PLAN, out)
+        found = lesson.Report()
+        deck.check_browser(out, deck.programs(os.path.join(tmp, "slides.html")), found)
+        check("two live programs on one slide, each with its own button", not found.errors)
+    print(f"{len(BAD)} wrong")
+    sys.exit(bool(BAD))

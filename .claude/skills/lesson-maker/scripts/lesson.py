@@ -362,7 +362,7 @@ def check_programs(P, rep, simulator=True):
     for p, r, m in zip(P, real, mine):
         compare(p, r, rep)
         if m and p.get("engine", True):
-            same = m["kind"] == "compile" if r["compile"] else (m["out"] == r["out"] and (m["kind"] == "runtime") == bool(r["error"]))
+            same = m["kind"] == "compile" if r["compile"] else (m["kind"] != "compile" and m["out"] == r["out"] and (m["kind"] == "runtime") == bool(r["error"]))
             if "Timeout" in (r["error"], p.get("fails")):  # how much was printed until then does not matter
                 same = r["error"] == "Timeout" and m["code"] == "tooLong"
             if r["error"] == "StackOverflowException":

@@ -224,10 +224,12 @@ def check_browser(path, expected, rep):
             page.evaluate("i => go(i, 'end')", i)
             for c in page.evaluate(CONTRAST):
                 rep.error(f"slide {i + 1}", f"contrast below 4.5: {c}")
-            if page.locator(".slide.on pre[data-full]").count():
-                src = page.evaluate("document.querySelector('.slide.on pre[data-full]').dataset.full")
+            for j in range(page.locator(".slide.on .golive").count()):
+                src = page.evaluate("j => document.querySelectorAll('.slide.on .golive')[j].previousElementSibling.dataset.full", j)
                 want = next(e for e in expected if e["code"] == src)
-                page.click(".slide.on .golive")
+                page.locator(".slide.on .golive").nth(j).click()
+                if page.evaluate("live.src") != src:
+                    rep.error(f"slide {i + 1}", "the button runs another program of the slide")
                 if page.evaluate("document.activeElement.tagName") == "BUTTON":
                     rep.error(f"slide {i + 1}", "the button keeps the focus, so Space presses it again")
                 n, tight = 0, False
@@ -236,13 +238,13 @@ def check_browser(path, expected, rep):
                     n += 1
                     tight = tight or page.evaluate("!!live.tight")
                     if n == 24:
-                        page.screenshot(path=os.path.join(shots, f"live-{i + 1}.png"))
+                        page.screenshot(path=os.path.join(shots, f"live-{i + 1}{'abc'[j] if j else ''}.png"))
                 r = page.evaluate("({out: live.out.trimEnd(), fail: live.fail, wide: live.box.querySelector('.src').scrollWidth - live.box.querySelector('.src').clientWidth, tall: Math.max(live.box.querySelector('.left').scrollHeight - 588, live.box.querySelector('.trace') ? live.box.querySelector('.trace').offsetHeight - live.box.querySelector('.tr').clientHeight : 0)})")
                 if n < 24:
-                    page.screenshot(path=os.path.join(shots, f"live-{i + 1}.png"))
+                    page.screenshot(path=os.path.join(shots, f"live-{i + 1}{'abc'[j] if j else ''}.png"))
                 if want["fails"] == "Timeout" and not r["fail"]:
                     pass  # a loop without end is still running after 700 steps
-                elif r["fail"] != bool(want["fails"]) or (want["expect"] is not None and r["out"].split("\n") != list(want["expect"])):
+                elif r["fail"] != bool(want["fails"]) or (want["expect"] is not None and [q.rstrip() for q in r["out"].split("\n")] != [q.rstrip() for q in want["expect"]]):
                     rep.error(f"slide {i + 1}", f"the live run printed {r['out']!r}")
                 if r["wide"] > 2 or r["tall"] > 2 or tight:
                     rep.error(f"slide {i + 1}", "the live run does not fit on the slide")

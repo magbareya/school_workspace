@@ -296,3 +296,27 @@ public class U { public static int F() { return 1; } } Console.WriteLine(F());
 public class A { } A a = new A(); A a = null;
 ### cs=CS0021
 public class A { } A a = new A(); Console.WriteLine(a[0]);
+### in=
+class A { public virtual A Copy() { return new A(); } public override string ToString() { return "A"; } }
+class B : A { public override B Copy() { return new B(); } public B Twice() { return Copy().Copy(); } public A Up() { return base.Copy(); } public override string ToString() { return "B"; } }
+class Program { static void Main() { B b = new B(); B c = b.Copy(); A a = b; Console.WriteLine(c); Console.WriteLine(a.Copy()); Console.WriteLine(b.Twice()); Console.WriteLine(b.Up()); } }
+### cs=CS0266
+class A { public virtual A Copy() { return new A(); } }
+class B : A { public override B Copy() { return new B(); } }
+class Program { static void Main() { A a = new B(); B c = a.Copy(); } }
+### cs=CS0768
+class A { public A() : this(1) { } public A(int n) : this() { } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### in=
+class A { public static int X = B.Y; public static int Z = B.Sum(4); }
+class B { public static int Y = 3; public static int Sum(int n) { return n + Y; } }
+class Program { static int k = A.X * 10; static void Main() { Console.WriteLine(A.X); Console.WriteLine(A.Z); Console.WriteLine(k); } }
+### in=
+class A { public const int X = Y * 2; public const int Y = B.W + 2; public const string S = "n" + T; private const string T = "t"; }
+class B { public const int W = 5; public static int[] V = new int[A.X]; }
+class Program { static void Main() { Console.WriteLine(A.X); Console.WriteLine(A.S); Console.WriteLine(B.V.Length); } }
+### cs=CS0110
+class A { public const int X = Y; public const int Y = X; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS1031
+class A : 

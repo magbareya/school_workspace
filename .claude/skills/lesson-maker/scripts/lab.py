@@ -288,7 +288,7 @@ def check_width(lab, path, rep, name, width):
                 good = next(i for i, o in enumerate(x["options"]) if o.get("correct"))
                 bad = [i for i in range(len(x["options"])) if i != good]
             elif x["type"] == "predict":
-                good = page.evaluate("([c, i]) => CS.run(c, i).out", [(x["classes"] + "\n\n" if x.get("classes") else "") + x["code"], x.get("input", [])])
+                good = page.evaluate("([c, i]) => CS.run(c, i).out", [(x["classes"] + "\n\n" if x.get("classes") else "") + x["code"], x.get("input", [])]).strip() or "-"
                 bad = [text(b["answer"]) for b in x.get("wrong", [])] + ["zzz"]
             elif x["type"] == "verdict":
                 good, bad = None, list(range(len(x["lines"])))

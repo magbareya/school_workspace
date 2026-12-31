@@ -18,5 +18,15 @@ if __name__ == "__main__":
     bad = [(c, r) for (c, out, err), r in zip(FILES, run_programs([{"code": c} for c, _, _ in FILES])) if r["compile"] or r["out"].strip() != out or r["error"] != err]
     for c, r in bad:
         print(c, "\n  ->", r)
+    # A program that prints nothing: a compile error of the simulator alone must still be reported
+    import contextlib, io, dotnet, lesson
+    dotnet.run_programs = lambda P: [{"compile": "", "out": "", "error": ""} for _ in P]
+    dotnet.run_engine = lambda P: [{"kind": "compile", "code": "badOp2", "args": [], "out": ""} for _ in P]
+    rep = lesson.Report()
+    with contextlib.redirect_stdout(io.StringIO()):
+        lesson.check_programs([{"where": "x", "code": "int x = 1;", "expect": None, "fails": None}], rep)
+    if not rep.errors:
+        bad.append("a silent program hides a compile error of the simulator")
+        print(bad[-1])
     print(f"{len(FILES)} files, {len(bad)} wrong")
     sys.exit(bool(bad))

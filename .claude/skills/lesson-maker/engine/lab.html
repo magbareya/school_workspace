@@ -131,8 +131,9 @@ function load(d, keep) {
   S.demo = d; document.querySelectorAll('#demos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === d.id)));
   $('#demoText').innerHTML = rich(d.text || ''); if (!keep) { $('#src').value = d.code; $('#inp').value = (d.input || []).join('\n'); } editing(false); restart();
 }
-function editing(on) { $('#editor').hidden = !on; $('#view').hidden = on; $('#edit').setAttribute('aria-pressed', String(on)); $('#edit').textContent = on ? 'انتهيت من التعديل' : 'تعديل الكود'; if (on) $('#src').focus(); }
-function btns(done) { ['#step', '#round', '#run'].forEach(b => { $(b).disabled = done; }); }
+function editing(on) { $('#editor').hidden = !on; $('#view').hidden = on; $('#edit').setAttribute('aria-pressed', String(on)); $('#edit').textContent = on ? 'انتهيت من التعديل' : 'تعديل الكود'; if (on) { S.pend = null; $('#ask').hidden = true; btns(false); $('#src').focus(); } }
+function btns(done) { ['#step', '#round', '#run'].forEach(b => { $(b).disabled = done && $('#editor').hidden; }); }
+function ready() { if ($('#editor').hidden) return !!S.vm; editing(false); restart(); return !S.done; } // the buttons always run the code that is written now
 function restart() {
   S.src = $('#src').value; S.vm = null; S.done = false; S.pend = null; S.n = 0; $('#ask').hidden = true; $('#vars').innerHTML = ''; $('#cells').innerHTML = ''; $('#out').textContent = ''; $('#trace').innerHTML = '';
   let w = S.demo && S.src === S.demo.code ? S.demo.watch : null;
@@ -169,14 +170,14 @@ function step() {
 }
 function answer(hit) { const { st, old } = S.pend; S.pend = null; S.all++; if (hit) S.good++; $('#ask').hidden = true; btns(false); paint(st, old); say((hit ? '✓ توقّع صحيح. ' : '✗ ليس هذه المرّة. ') + rich(explain(st, S.vm, S.src)), hit ? 'ok' : 'no'); $('#score').textContent = `توقّعات صحيحة: ${S.good} من ${S.all}`; $('#step').focus(); }
 function many(stop) { let st, last = null, n = 0; const old = S.vm ? snap() : null; do { st = advance(); if (st === undefined) return; if (st) last = st; n++; } while (st && !stop(st)); if (last && S.vm) paint(last, old); if (!st) say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); else say(rich(explain(st, S.vm, S.src))); }
-$('#step').onclick = step; $('#round').onclick = () => { if (!S.vm) return; const d = S.vm.frames.length; many(S.vm.prog.oop ? s => s.kind !== 'call' && S.vm.frames.length <= d : s => s.kind === 'cond'); }; $('#run').onclick = () => many(() => false); $('#reset').onclick = restart;
+$('#step').onclick = () => { if (ready()) step(); }; $('#round').onclick = () => { if (!ready()) return; const d = S.vm.frames.length; many(S.vm.prog.oop ? s => s.kind !== 'call' && S.vm.frames.length <= d : s => s.kind === 'cond'); }; $('#run').onclick = () => { if (ready()) many(() => false); }; $('#reset').onclick = () => { editing(false); restart(); };
 $('#edit').onclick = () => { const on = $('#editor').hidden; editing(on); if (!on) restart(); }; $('#inp').onchange = restart;
 function tabs(t) { t.addEventListener('keydown', e => { // Tab indents; Escape then Tab leaves the editor
   if (e.key === 'Escape') { t.dataset.free = '1'; return; } if (e.key === 'Tab' && !e.shiftKey && !t.dataset.free) { e.preventDefault(); t.setRangeText('    ', t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
   else if (e.key === 'Enter') { const b = t.value.slice(0, t.selectionStart), l = b.slice(b.lastIndexOf('\n') + 1), ind = /^\s*/.exec(l)[0] + (/\{\s*$/.test(l) ? '    ' : ''); if (ind) { e.preventDefault(); t.setRangeText('\n' + ind, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); } } if (e.key !== 'Tab') delete t.dataset.free; }); t.addEventListener('blur', () => { delete t.dataset.free; }); }
 tabs($('#src'));
 if (L.demos && L.demos.length) { L.demos.forEach((d, i) => { d.id = 'd' + i; const b = el('button', { 'data-d': d.id }, rich(d.title)); b.onclick = () => load(d); $('#demos').append(b); }); load(L.demos[0]); } else $('#sim').hidden = true;
-function toSim(code, input) { load({ id: 'mine', text: 'هذا الكود الذي كتبته في التمرين. تابعه خطوة بخطوة.', code, input: input || [] }); $('#sim').scrollIntoView(); $('#step').focus({ preventScroll: true }); }
+function toSim(code, input) { $('#sim').hidden = false; load({ id: 'mine', text: 'هذا الكود الذي كتبته في التمرين. تابعه خطوة بخطوة.', code, input: input || [] }); $('#sim').scrollIntoView(); $('#step').focus({ preventScroll: true }); }
 
 // ---------- running a student's code on the tests of an exercise
 const full = (code, t) => (t.before ? t.before + '\n' : '') + code + (t.call ? '\nConsole.WriteLine(' + t.call + ');' : '') + (t.after ? '\n' + t.after : '');
@@ -203,11 +204,11 @@ const norm = s => String(s).trim().replace(/^(['"])(.*)\1$/, '$2').replace(/^(tr
 const whole = x => (x.classes ? x.classes + '\n\n' : '') + (x.code || ''); // with the classes of the lesson, which are shown once, above
 const TYPES = {
   predict(x, b) {
-    b.innerHTML = `<pre>${codeHTML(x.code)}</pre>` + ((x.input || []).length ? `<p>المُدخلات: ${x.input.map(i => `<code>${esc(i)}</code>`).join('، ')}</p>` : '') + `<label for="p${x.id}">ماذا يُطبع؟ اكتب كلّ سطر في سطر:</label><textarea class="code" id="p${x.id}" rows="${x.rows || 4}" spellcheck="false" autocapitalize="off"></textarea>`;
+    b.innerHTML = `<pre>${codeHTML(x.code)}</pre>` + ((x.input || []).length ? `<p>المُدخلات: ${x.input.map(i => `<code>${esc(i)}</code>`).join('، ')}</p>` : '') + `<label for="p${x.id}">ماذا يُطبع؟ اكتب كلّ سطر في سطر. إن لم يُطبع شيء اكتب -</label><textarea class="code" id="p${x.id}" rows="${x.rows || 4}" spellcheck="false" autocapitalize="off"></textarea>`;
     const t = b.querySelector('textarea');
     return { get: () => t.value, set: v => { t.value = v; }, check() {
       const a = out1(t.value).split('\n').map(q => q.trim()); if (a.join('') === '') return { ok: null, msg: 'لم تكتب شيئًا بعد.' };
-      const r = CS.run(whole(x), x.input || []), w = out1(r.out).split('\n').map(q => q.trim()); if (a.join('\n') === w.join('\n')) return { ok: true };
+      const r = CS.run(whole(x), x.input || []), w = out1(r.out).split('\n').map(q => q.trim()); if (a.join('\n') === (w.join('\n') || '-')) return { ok: true }; if (/^[-—–]$/.test(a.join('\n'))) return { ok: false, msg: 'البرنامج يطبع شيئًا. تابع الكود خطوة بخطوة.' };
       const k = (x.wrong || []).find(q => out1([].concat(q.answer).join('\n')) === a.join('\n')); if (k) return { ok: false, msg: rich(k.say) };
       const i = a.findIndex((q, j) => q !== w[j]); if (i < 0) return { ok: false, msg: 'ما كتبته صحيح حتّى الآن، ولكنّ البرنامج يطبع أسطرًا أخرى.' };
       return { ok: false, msg: i >= w.length ? `كتبت أسطرًا أكثر ممّا يطبعه البرنامج.` : `السطر ${i + 1} غير صحيح${i ? '، وما قبله صحيح' : ''}. تابع الكود خطوة بخطوة.` };
@@ -277,12 +278,13 @@ const TYPES = {
   },
 };
 const LEVEL = { guided: 'موجَّه', regular: 'عادي', challenge: 'تحدٍّ' }, WHERE = { class: 'في الصفّ', home: 'في البيت' };
-const API = window.LAB = {};
+const API = window.LAB = {}, shape = v => [...JSON.stringify(v)].reduce((h, q) => (Math.imul(h, 31) + q.codePointAt(0)) | 0, 7);
 L.exercises.forEach((x, n) => {
   const box = el('article', { class: 'box', id: 'x-' + x.id, 'aria-labelledby': 'h-' + x.id }, `<h3 id="h-${x.id}">تمرين ${n + 1}: ${rich(x.title)}</h3><p><span class="tag w">${WHERE[x.where] || ''}</span><span class="tag">${LEVEL[x.level] || ''}</span><span class="tag">الهدف ${x.goal}</span></p><div>${rich(x.text)}</div>`);
   if (x.classes) box.append(el('details', L.exercises.slice(0, n).some(q => q.classes === x.classes) ? {} : { open: '' }, `<summary>الفئات المعطاة</summary><pre>${codeHTML(x.classes)}</pre>`));
   const b = el('div'), fb = el('p', { class: 'fb', role: 'status' }), hs = el('div', { 'aria-live': 'polite' }), row = el('div', { class: 'row' }), chk = el('button', { class: 'main' }, 'افحص'), hb = el('button');
   box.append(b, row, fb, hs); $('#ex').append(box); const w = TYPES[x.type](x, b), st = P[x.id] = Object.assign({ ok: false, hints: 0, tries: 0 }, P[x.id]);
+  const now = x.type === 'write' || x.type === 'predict' ? '' : shape([x.code, x.lines, x.options, x.watch, x.given]); if (st.shape !== undefined && st.shape !== now) { delete st.v; st.ok = false; } st.shape = now; // the teacher changed the exercise, so the saved places mean something else
   row.append(chk, hb); if (w.code) { const s = el('button', {}, 'شاهده في المحاكي'); s.onclick = () => { const t = (x.tests || [{}])[0]; toSim(full(w.code(), t), t.input); }; row.append(s); }
   const mark = () => { box.classList.toggle('solved', !!st.ok); progress(); }, hints = () => { hs.innerHTML = x.hints.slice(0, st.hints).map((h, i) => `<p class="hint"><b>تلميح ${i + 1}:</b> ${rich(h)}</p>`).join(''); hb.textContent = st.hints < x.hints.length ? `تلميح ${st.hints + 1} من ${x.hints.length}` : 'لا مزيد من التلميحات'; hb.disabled = st.hints >= x.hints.length; };
   const keep = () => { st.v = w.get(); save(); }; if (w.onedit) w.onedit(keep); b.addEventListener('input', keep); if (st.v !== undefined) try { w.set(st.v); } catch (e) { delete st.v; }
@@ -292,7 +294,7 @@ L.exercises.forEach((x, n) => {
 document.querySelectorAll('#routes button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.onclick = () => { document.querySelectorAll('#routes button').forEach(q => q.setAttribute('aria-pressed', String(q === b))); const r = L.routes[b.dataset.r]; $('#routeText').innerHTML = rich(r.text) + ' ' + r.exercises.map(i => { const k = L.exercises.findIndex(x => x.id === i); return `<a href="#x-${i}">تمرين ${k + 1}</a>`; }).join('، ') + '. يمكنك تغيير المسار في كلّ لحظة.'; if (b.dataset.r === 'guided') r.exercises.forEach(i => { const q = API[i].box.querySelectorAll('.hint').length; if (!q) [...API[i].box.querySelectorAll('button')].find(z => /^تلميح 1/.test(z.textContent)).click(); }); }; });
 if (!L.routes) $('#routes').hidden = true;
 $('#trb').innerHTML = (L.trouble || []).map(t => `<tr><td data-l="ماذا أرى؟">${rich(t.see)}</td><td data-l="لماذا؟">${rich(t.why)}</td><td data-l="ماذا أفعل؟">${rich(t.do)}</td></tr>`).join(''); if (!(L.trouble || []).length) $('#ts').hidden = true;
-$('#copy').onclick = async () => { const T = [L.title.replace(/`/g, '')]; L.exercises.forEach((x, i) => { const s = P[x.id]; T.push(`${i + 1}. ${x.title.replace(/`/g, '')}: ${s.ok ? 'حُلّ' : s.tries ? 'محاولات بلا حلّ بعد' : 'لم يبدأ'} (محاولات: ${s.tries}، تلميحات: ${s.hints})`); if (['write', 'fill', 'debug', 'parsons'].includes(x.type) && s.tries) T.push(API[x.id].code()); }); const t = $('#report'); t.hidden = false; t.value = T.join('\n'); t.select(); try { await navigator.clipboard.writeText(t.value); $('#copied').textContent = 'نُسخ.'; } catch (e) { $('#copied').textContent = 'انسخ النصّ من المربّع.'; } };
+$('#copy').onclick = async () => { const T = [L.title.replace(/`/g, '')]; L.exercises.forEach((x, i) => { const s = P[x.id]; T.push(`${i + 1}. ${x.title.replace(/`/g, '')}: ${s.ok ? 'حُلّ' : s.tries ? 'محاولات بلا حلّ بعد' : s.v !== undefined ? 'بدأ ولم يفحص بعد' : 'لم يبدأ'} (محاولات: ${s.tries}، تلميحات: ${s.hints})`); if (['write', 'fill', 'debug', 'parsons'].includes(x.type) && (s.tries || s.v !== undefined)) T.push(API[x.id].code()); }); const t = $('#report'); t.hidden = false; t.value = T.join('\n'); t.select(); try { await navigator.clipboard.writeText(t.value); $('#copied').textContent = 'نُسخ.'; } catch (e) { $('#copied').textContent = 'انسخ النصّ من المربّع.'; } };
 let sure = false; $('#wipe').onclick = () => { if (!sure) { sure = true; $('#wipe').textContent = 'اضغط مرّة أخرى لمسح كلّ ما كتبته'; return; } try { localStorage.removeItem(KEY); } catch (e) { /* nothing saved */ } location.reload(); };
 </script>
 </body>
