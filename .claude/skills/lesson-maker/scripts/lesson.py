@@ -371,13 +371,14 @@ def make(targets):
     try:
         r = subprocess.run(["make", "--no-print-directory", "-k", f"-j{jobs}", *targets], cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=400)
         said = r.stdout + r.stderr
+        failed = set(re.findall(r"\*\*\* \[[^\]]*?(out/[^\s\]]+\.pdf)\]", said)) & set(targets) or (set(targets) if r.returncode else set())
     except subprocess.TimeoutExpired:
-        said = "timeout after 400 seconds"
+        said, failed = "timeout after 400 seconds", set(targets)
     for t in targets:
         log = os.path.join(ROOT, t[:-4] + ".log")
         full = open(log, encoding="utf-8", errors="replace").read() if os.path.exists(log) else ""
         over = [float(x) for x in re.findall(r"Overfull \\[hv]box \(([\d.]+)pt", full)]
-        yield t, os.path.exists(os.path.join(ROOT, t)), re.findall(r"(?m)^! .*", full), over, bool(re.search(r"Reference .* undefined", full)), said
+        yield t, t not in failed and os.path.exists(os.path.join(ROOT, t)), re.findall(r"(?m)^! .*", full), over, bool(re.search(r"Reference .* undefined", full)), said
 
 
 def build(d, plan, lab, rep):
@@ -402,12 +403,16 @@ def build(d, plan, lab, rep):
     student = [x for x, source in (("summary.pdf", "summary.tex"), ("worksheet.pdf", "worksheet.tex"), ("lab.html", "lab.json")) if os.path.exists(os.path.join(d, source))]  # not what an earlier build left there
     if os.path.exists(os.path.join(d, "slides.html")):
         targets.append(f"out/{rel}/slides.pdf")  # printed by deck.check_browser, only the review images are missing
-    with zipfile.ZipFile(os.path.join(out, "student.zip"), "w", zipfile.ZIP_DEFLATED) as z:
-        for x in student:
-            z.write(os.path.join(out, x), x)
-        for c in plan.get("code", []):
-            if c.get("student"):
-                z.write(os.path.join(d, c["file"]), c["file"])
+    package = os.path.join(out, "student.zip")
+    if os.path.exists(package):
+        os.remove(package)  # never the package of an earlier build
+    if not rep.errors:
+        with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as z:
+            for x in student:
+                z.write(os.path.join(out, x), x)
+            for c in plan.get("code", []):
+                if c.get("student"):
+                    z.write(os.path.join(d, c["file"]), c["file"])
     review = os.path.join(tempfile.gettempdir(), "lesson-review", os.path.basename(d))
     shutil.rmtree(review, ignore_errors=True)
     os.makedirs(review)
@@ -429,7 +434,7 @@ def build(d, plan, lab, rep):
             print(f"      {t}: {len(pages)} pages")
     except ImportError:
         rep.warn("review", "PyMuPDF / Pillow are missing, so no page images were made")
-    print(f"      student package: out/{rel}/student.zip ({', '.join(student)})")
+    print("      no student package, because the build has errors" if rep.errors else f"      student package: out/{rel}/student.zip ({', '.join(student)})")
     print(f"      look at every image in {review}, and in the folders {os.path.basename(d)}-slides and {os.path.basename(d)}-lab beside it")
     return out, review
 

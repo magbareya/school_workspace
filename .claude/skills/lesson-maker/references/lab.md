@@ -10,7 +10,7 @@ Texts allow `` `code` ``, `$5$` (numbers and simple maths, no LaTeX commands) an
 `id` (unique, keeps the progress), `title`, `subtitle`, `footer`, `goals[]` (to the student: "تقرأ..."), `demos[]`, `exercises[]`, `routes` (`guided`, `regular`, `challenge`: `text`, `exercises[]` in order), `trouble[]` (`see`, `why`, `do`).
 
 ## demos
-`title`, `text`, `code`, `input[]`, `watch[]` (columns of the tracing table: variables or simple expressions such as `s[i]`; a program with classes has a table only when `watch` is given), `loop` (line of the loop that makes the rows; default: the first loop), `fails` (exception, for a demo that must stop), `use`, `memory` (see Classes). Two to four demos, one with a typical mistake.
+`title`, `text`, `code`, `input[]`, `watch[]` (columns of the tracing table: variables or simple expressions such as `s[i]`, without calls of the program's own methods; a program with classes has a table only when `watch` is given), `loop` (line of the loop that makes the rows; default: the first loop), `fails` (exception, for a demo that must stop), `use`, `memory` (see Classes). Two to four demos, one with a typical mistake.
 
 ## exercises
 All: `id`, `type`, `title`, `goal`, `where` (`class`/`home`), `level` (`guided`/`regular`/`challenge`), `text`, exactly three `hints`. Optional: `use`.

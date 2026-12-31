@@ -751,7 +751,7 @@ function start(prog, inputs) {
   }
   const strCmp = (a, b) => b === null ? 1 : Math.sign(a.localeCompare(b, 'en')), cmp = (a, b, ty) => ty === 'char' ? a - b : a === b ? 0 : a < b ? -1 : 1;
   function* enter(m, self, args, how) {
-    need(vm.frames.length < DEEP, 'stackOverflow', how.node.line, m.name);
+    need(!vm.looking && vm.frames.length < DEEP, 'stackOverflow', how.node.line, m.name);
     const sc = {}; m.ps.forEach((q, i) => { sc[q.name] = { ty: q.ty, v: args[i] }; });
     vm.frames.push({ name: (m.cls.name ? m.cls.name + '.' : '') + m.name, scopes: [sc], self, cls: m.cls, static: m.static, at: [m.s, m.body.e] });
     yield Object.assign({ kind: 'call', line: m.line, s: m.s, e: m.he, name: m.name, m, self, args: m.ps.map((q, i) => q.name + ' = ' + lit(args[i], q.ty)) }, how);
@@ -763,7 +763,7 @@ function start(prog, inputs) {
     yield construct(o, cls, ctor, args, e, 'new'); return o;
   }
   function* construct(o, cls, ctor, args, e, via) {
-    if (cls.builtin) return; need(vm.frames.length < DEEP, 'stackOverflow', e.line, cls.name); const base = W.K[cls.base], sc = {};
+    if (cls.builtin) return; need(!vm.looking && vm.frames.length < DEEP, 'stackOverflow', e.line, cls.name); const base = W.K[cls.base], sc = {};
     if (ctor) ctor.ps.forEach((q, i) => { sc[q.name] = { ty: q.ty, v: args[i] }; });
     vm.frames.push({ name: cls.name, scopes: [sc], self: o, cls, ctor: true, at: ctor ? [ctor.s, ctor.body.e] : [cls.s, cls.e] });
     if (ctor) yield { kind: 'call', ctor: true, via, line: ctor.line, s: ctor.s, e: ctor.he, name: cls.name, m: ctor, self: o, node: e, args: ctor.ps.map((q, i) => q.name + ' = ' + lit(args[i], q.ty)) };
@@ -875,7 +875,8 @@ function watch(vm, src) {
     let q = WATCHED.get(src); if (!q) { try { q = parse('Console.Write(' + src + ');'); } catch (e) { q = { bad: true }; } if (WATCHED.size > 500) WATCHED.clear(); WATCHED.set(src, q); } if (q.bad) return { ok: false, text: '' };
     const f = vm.frames[vm.frames.length - 1], vars = {}, vals = {}; f.scopes.forEach(s => Object.keys(s).forEach(k => { vars[k] = s[k].ty; vals[k] = { ty: s[k].ty, v: s[k].v }; }));
     const e = copy(q.main[0].x.args[0]); const ty = checker(vm.prog).look(e, vars, f.cls, !f.self);
-    const w = start(vm.prog, []); w.frames.push({ name: 'w', scopes: [vals], self: f.self, cls: f.cls, static: !f.self }); w.statics = vm.statics; w.ids = 1e6;
+    const w = start(vm.prog, []); w.frames.push({ name: 'w', scopes: [vals], self: f.self, cls: f.cls, static: !f.self }); w.statics = vm.statics; w.ids = 1e6; w.looking = true; // methods of the program are not called, because they may change it
+   
     const it = w.evalExpr(e); let r = it.next(), n = 0; while (!r.done) { if (++n > 2000) return { ok: false, text: '' }; r = it.next(); }
     return { ok: true, v: r.value, ty, text: lit(r.value, ty) };
   } catch (err) { if (!(err instanceof CsError) && !(err instanceof RangeError)) throw err; return { ok: false, text: '' }; }

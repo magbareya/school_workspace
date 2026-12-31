@@ -54,6 +54,10 @@ def load(d, goals, rep, lint_words, lint_code):
         lint_code(f"lab demo '{q['title']}'", q["code"], 1, rep)
         if q.get("use"):
             q["code"] = used(d, q["use"]) + "\n\n" + q["code"]
+    for q in lab.get("demos", []) + lab["exercises"]:
+        for c in re.findall(r"(\w+)\s*\(", " ".join(q.get("watch") or [])):
+            if c not in ("GetLength", "Substring", "IndexOf", "Contains", "Abs", "Max", "Min", "Pow", "Sqrt", "Round"):
+                rep.error("lab.json", f"'watch' cannot call {c}: it might change the program")
     for x in lab["exercises"]:
         w = f"lab {x.get('id')}"
         for k in ("id", "type", "title", "goal", "where", "level", "text", "hints"):
