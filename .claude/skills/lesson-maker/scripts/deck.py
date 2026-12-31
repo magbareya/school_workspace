@@ -168,7 +168,7 @@ def write_html(d, plan, path):
         t = f'<button class="timer" data-t="{html.escape(timer[i][0])}" data-min="{timer[i][1]}" aria-label="مؤقّت"></button>' if i in timer else ""
         foot = f'<div class="foot"><span class="m">{i} / {N}</span>{t}<span>{title if i > 1 else ""}</span></div>'
         slides.append(f'<section class="slide{" first" if i == 1 else ""}" aria-label="الشريحة {i}">{s}{foot}</section>')
-    data = json.dumps({"plan": times, "parts": parts, "sessions": sessions, "title": plain(plan["title"]), "id": os.path.basename(os.path.normpath(d))}, ensure_ascii=False).replace("</", "<\\/")
+    data = json.dumps({"plan": times, "parts": parts, "sessions": sessions, "title": plain(plan["title"]), "id": os.path.basename(os.path.normpath(d))}, ensure_ascii=False).replace("<", "\\u003c")
     page = make_page("deck.html", {"/*TITLE*/": html.escape(plain(plan["title"])), "/*DATA*/": data, "/*SLIDES*/": "\n".join(slides)})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:

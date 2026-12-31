@@ -142,8 +142,8 @@ def run(i):
                         rep.error("lab", "the solutions are in the student's file")
                     labtool.check_browser(lab, os.path.join(tmp, "x", "lab.html"), rep)
                 if stage in ("slides", "all"):
-                    deck.write_html(d, p, os.path.join(tmp, "y", "slides.html"))
-                    deck.check_browser(os.path.join(tmp, "y", "slides.html"), deck.programs(os.path.join(d, SL)), rep)
+                    deck.write_html(d, p, os.path.join(tmp, f"deck{i}", "slides.html"))
+                    deck.check_browser(os.path.join(tmp, f"deck{i}", "slides.html"), deck.programs(os.path.join(d, SL)), rep)
         except SystemExit as e:  # the script refuses to go on
             stop = str(e)
         errors = [f"ERROR {stop}"] if stop else [q for q in out.getvalue().split("\n") if q.startswith("ERROR") or stage in ("reuse", "all", "plan") and q.startswith("WARN")]

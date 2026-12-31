@@ -5,7 +5,7 @@ import os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 from dotnet import run_programs, run_engine
-from codes import right_reason
+from codes import agree
 
 NAMES, METHODS = ["A", "B", "C", "D"], ["F", "G", "H"]
 
@@ -141,7 +141,7 @@ if __name__ == "__main__":
     bad, kinds = 0, {"ok": 0, "compile": 0, "runtime": 0}
     for i, (p, a, b) in enumerate(zip(P, real, mine)):
         kinds["compile" if a["compile"] else "runtime" if a["error"] else "ok"] += 1
-        same = b["kind"] == "compile" and right_reason(b["code"], a["compile"]) if a["compile"] else a["out"] == b["out"] and bool(a["error"]) == (b["kind"] == "runtime")
+        same = agree(a, b)
         if not same:
             bad += 1
             if bad <= 6:

@@ -17,7 +17,7 @@
     {"id": "objects", "name": "an array of objects", "from": "ch12", "find": "\\bnew\\s+(?!int|double|bool|char|string)[A-Z]\\w*\\s*\\["},
     {"id": "inherit", "name": "inheritance", "from": "oop1", "find": "\\bclass\\s+\\w+\\s*:|\\bprotected\\b|:\\s*base\\s*\\("},
     {"id": "virtual", "name": "virtual and override", "from": "oop2", "find": "\\bvirtual\\b|\\boverride\\b(?!\\s+string\\s+ToString)"},
-    {"id": "cast", "name": "is, as and downcasting", "from": "oop3", "find": "\\b(is|as)\\s+[A-Z]\\w*|\\(\\([A-Z]\\w*\\)\\s*\\w+"},
+    {"id": "cast", "name": "is, as and downcasting", "from": "oop3", "find": "\\b(is|as)\\s+[A-Z]\\w*|\\([A-Z]\\w*\\)\\s*(?!is\\b|as\\b)[a-zA-Z_]"},
     {"id": "abstract", "name": "abstract classes and interfaces", "from": "oop5", "find": "\\babstract\\b|\\binterface\\b|\\bIComparable\\b"}
   ]
 }

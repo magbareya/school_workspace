@@ -43,9 +43,11 @@
       "id": "flute", "type": "write", "title": "فئة جديدة", "goal": 2, "where": "home", "level": "challenge",
       "text": "اكتب الفئة `Flute` التي ترث من `Instrument`. ثمنها $80$، و `Sound` تعيد `\"Fweee\"`.", "use": "code/Instruments.cs",
       "starter": ["public class Flute : Instrument", "{", "", "}"],
-      "tests": [{"after": "Instrument f = new Flute(\"Nay\");\nConsole.WriteLine(f.Card());", "output": "Nay: Fweee"}],
+      "tests": [{"after": "Instrument f = new Flute(\"Nay\");\nConsole.WriteLine(f.Card());", "output": "Nay: Fweee"},
+        {"after": "class Shop : Flute\n{\n    public Shop() : base(\"Nay\")\n    {\n    }\n\n    public int Price()\n    {\n        return this.price;\n    }\n}\nShop s = new Shop();\nConsole.WriteLine(s.Price());", "output": "80"}],
       "solution": ["public class Flute : Instrument", "{", "    public Flute(string name) : base(name, 80)", "    {", "    }", "", "    public override string Sound()", "    {", "        return \"Fweee\";", "    }", "}"],
       "bad": [
+        ["public class Flute : Instrument", "{", "    public Flute(string name) : base(name, 0)", "    {", "    }", "", "    public override string Sound()", "    {", "        return \"Fweee\";", "    }", "}"],
         ["public class Flute : Instrument", "{", "    public Flute(string name) : base(name, 80)", "    {", "    }", "", "    public string Sound()", "    {", "        return \"Fweee\";", "    }", "}"],
         ["public class Flute : Instrument", "{", "    public Flute(string name)", "    {", "        this.name = name;", "    }", "", "    public override string Sound()", "    {", "        return \"Fweee\";", "    }", "}"]
       ],

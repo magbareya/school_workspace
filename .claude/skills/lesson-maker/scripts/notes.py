@@ -8,11 +8,27 @@ import deck
 INLINE, BLOCK = {"b", "strong"}, {"p", "ul", "ol", "li", "table", "tr", "th", "td"}
 
 
+def of_class(section, name):
+    """[(start, end, the inside)] of the elements with this class, each with everything inside it."""
+    out = []
+    for m in re.finditer(rf"<(\w+)\b({deck.ATTR})\s*>", section):
+        if name not in str(deck.attrs(m.group(2)).get("class", "")).split() or out and m.start() < out[-1][1]:
+            continue
+        depth, end = 1, (len(section), len(section))
+        for q in re.finditer(rf"<(/?){m.group(1)}\b[^>]*>", section[m.end():]):
+            depth += -1 if q.group(1) else 1
+            if not depth:
+                end = (m.end() + q.start(), m.end() + q.end())
+                break
+        out.append((m.start(), end[1], section[m.end():end[0]]))
+    return out
+
+
 def answer(section):
     """(right letter of the vote or "", the text of the .answer card or "") of one slide."""
-    v = re.search(r'<ol\b[^>]*\bclass="vote[^>]*\bright="(\w)"', section)
-    a = re.search(r'<(div|p)\b[^>]*\bclass="[^"]*\banswer\b[^"]*"[^>]*>(.*?)</\1>', section, re.S)
-    return v.group(1) if v else "", a.group(2).strip() if a else ""
+    votes = [deck.attrs(a) for a in re.findall(rf"<ol\b({deck.ATTR})\s*>", section)]
+    card = of_class(section, "answer")
+    return next((v["right"] for v in votes if "vote" in str(v.get("class", "")).split() and v.get("right")), ""), card[0][2].strip() if card else ""
 
 
 def of_slides(path):
@@ -148,16 +164,18 @@ def student_text(d, plan, lab):
     """Everything a student gets, without answers, outputs, hints or notes."""
     L = ["# Slides"]
     for n, s in enumerate(deck.SECTION.findall(deck.read(os.path.join(d, "slides.html"))), 2) if os.path.exists(os.path.join(d, "slides.html")) else []:
-        s = re.sub(r'<(div|p)\b[^>]*\bclass="[^"]*\banswer\b[^"]*"[^>]*>.*?</\1>', "", deck.NOTES.sub("", s), flags=re.S)
+        s = deck.NOTES.sub("", s)
+        for a, b, _ in reversed(of_class(s, "answer")):
+            s = s[:a] + s[b:]
         blocks = []
 
         def pre(m):
             a = deck.attrs(m.group(1))
             use = f"(uses {a['use']})\n" if a.get("use") else ""
-            blocks.append("\n```\n" + use + (a["before"] + "\n" if a.get("before") else "") + m.group(2).strip("\n") + "".join(f"\nConsole.WriteLine({c});" for c in (a.get("call") or "").split("|") if c) + "\n```\n")
+            blocks.append("\n```\n" + use + (a["before"] + "\n" if a.get("before") else "") + m.group(2).strip("\n") + "".join(f"\nprint({c})" if a.get("lang") == "python" else f"\nConsole.WriteLine({c});" for c in (a.get("call") or "").split("|") if c) + "\n```\n")
             return f"\x01{len(blocks) - 1}\x01"
         letters = iter("ABCDEFGH")
-        s = re.sub(r"<ol\b[^>]*class=\"vote.*?</ol>", lambda m: re.sub(r"<li>", lambda _: f"\n{next(letters)}. ", m.group(0)), deck.PRE.sub(pre, s), flags=re.S)
+        s = re.sub(r"<ol\b[^>]*class=\"vote.*?</ol>", lambda m: re.sub(r"<li\b[^>]*>", lambda _: f"\n{next(letters)}. ", m.group(0)), deck.PRE.sub(pre, s), flags=re.S)
         s = html.unescape(re.sub(r"</?[a-z][a-z0-9]*\b[^<>]*>", " ", re.sub(r"</?(?:p|li|tr|h2|div|br)\b[^<>]*>", "\n", s)))
         s = re.sub(r"\n\s*\n+", "\n", re.sub("\x01(\\d+)\x01", lambda m: blocks[int(m.group(1))], s)).strip()
         L.append(f"\n## Slide {n}\n{s}")

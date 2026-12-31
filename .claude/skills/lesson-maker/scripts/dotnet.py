@@ -99,8 +99,12 @@ def _open_namespaces(code):
 
 def _wrap(i, code):
     """Puts one program in its own namespace. Statements and methods outside a class go into a class of their own."""
-    using = "".join(f"{u}\n" for u in sorted(set(re.findall(r"^\s*(using [\w.]+;)", code, re.M)) | {"using System;"}))
-    code = _open_namespaces(re.sub(r"^\s*using [\w.]+;[ \t]*$", "", code, flags=re.M))
+    lines = {"using System;"}
+    for m in reversed(list(re.finditer(r"\busing\s+(?:static\s+)?[\w.]+\s*;", _blank(code)))):  # also beside a comment, or two in one line
+        lines.add(" ".join(m.group(0).split()))
+        code = code[:m.start()] + code[m.end():]
+    using = "".join(f"{u}\n" for u in sorted(lines))
+    code = _open_namespaces(code)
     classes, rest = _take(code, TYPE_DEF)
     methods, rest = _take(rest, METHOD_DEF)
     seen = _blank(classes)
@@ -116,7 +120,7 @@ def _wrap(i, code):
     body = classes + loose
     args = "new string[0]" if re.search(r"\bMain\s*\(\s*string\s*\[\s*\]", _blank(body)) else ""
     body = re.sub(r"(?:\b(?:public|private|internal)\s+)?\bstatic\s+void\s+Main\s*\(", "public static void Main(", body)
-    return f"{using}namespace N{i} {{\n{body}\npublic static class Entry_{i} {{ public static void Go() {{ {call}.Main({args}); }} }}\n}}\n"
+    return f"{using}namespace Lab__{i} {{\n{body}\npublic static class Entry_{i} {{ public static void Go() {{ {call}.Main({args}); }} }}\n}}\n"
 
 
 def run_programs(progs):
@@ -158,7 +162,7 @@ def run_programs(progs):
             if len(done) == before:
                 raise RuntimeError("the programs could not be run:\n" + r.stderr[-2000:])
         for k, (text, err) in done.items():
-            res[int(k)].update(out=re.sub(rf"N{k}\.(?=\w)", "", text), error=err)  # without the namespace
+            res[int(k)].update(out=re.sub(rf"Lab__{k}\.(?=\w)", "", text), error=err)  # without the namespace
     return res
 
 

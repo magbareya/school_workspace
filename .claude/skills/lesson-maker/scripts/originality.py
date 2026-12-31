@@ -12,7 +12,7 @@ COMMON = {"Main", "ToString", "Equals", "CompareTo", "Print", "Add", "Sum", "Max
 
 def bare(code):
     """The code without comments."""
-    return re.sub(r"/\*.*?\*/", " ", re.sub(r"//[^\n]*", "", code), flags=re.S)
+    return re.sub(r'("(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\')|//[^\n]*|/\*.*?\*/', lambda m: m.group(1) or " ", code, flags=re.S)
 
 
 def body(code, start):

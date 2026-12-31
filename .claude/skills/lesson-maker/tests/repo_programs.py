@@ -3,6 +3,7 @@ import glob, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 from dotnet import run_programs, run_engine
+from codes import agree
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 
 
@@ -22,7 +23,7 @@ if __name__ == "__main__":
     names, progs = zip(*[(n, {"code": c, "input": []}) for n, c in folders()])
     bad = 0
     for n, p, r, m in zip(names, progs, run_programs(list(progs)), run_engine(list(progs))):
-        same = m["kind"] == "compile" if r["compile"] else m["out"] == r["out"] and bool(r["error"]) == (m["kind"] == "runtime")
+        same = agree(r, m)
         if m["code"] == "unsupported" or m["args"] == ["Join", "string"]:
             print("skipped, not C# of the course:", n, m["args"])
         elif not same:

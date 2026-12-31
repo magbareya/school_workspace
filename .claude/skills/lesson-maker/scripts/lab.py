@@ -169,7 +169,7 @@ def write_html(lab, path):
             x.pop(k, None)
         for q in x["lines"] if x["type"] == "verdict" else []:
             q.pop("answer"), q.pop("output", None)  # the page finds the answers by running the lines
-    data = json.dumps(lesson, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
+    data = json.dumps(lesson, ensure_ascii=False).replace("<", "\\u003c")  # no </script> and no <!-- inside the page
     html = page("lab.html", {"/*TITLE*/": escape(re.sub(r"[`*$]", "", lab["title"])), "/*DATA*/": data})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:

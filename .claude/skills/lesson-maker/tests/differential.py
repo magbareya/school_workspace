@@ -6,7 +6,7 @@ import json, os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
 from dotnet import run_programs, run_engine
-from codes import right_reason
+from codes import agree
 
 
 def load(path):
@@ -23,10 +23,7 @@ if __name__ == "__main__":
     real, mine = run_programs(progs), run_engine(progs)
     bad = 0
     for i, (p, r, m) in enumerate(zip(progs, real, mine), 1):
-        if r["compile"]:
-            ok = m["kind"] == "compile" and (not p["cs"] or p["cs"] in r["compile"]) and right_reason(m["code"], r["compile"])
-        else:
-            ok = not p["cs"] and m["kind"] != "compile" and (r["out"] == m["out"] or r["error"] == "StackOverflowException") and bool(r["error"]) == (m["kind"] == "runtime") and (r["error"] or None) == p["err"]
+        ok = agree(r, m) and (p["cs"] or "") in r["compile"] and bool(p["cs"]) == bool(r["compile"]) and (r["error"] or None) == p["err"]
         if not ok:
             bad += 1
             print(f"--- program {i}\n{p['code'].strip()}\n  .NET  : {json.dumps(r)}\n  engine: {json.dumps(m)}")

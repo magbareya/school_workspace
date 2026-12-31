@@ -56,7 +56,7 @@ if __name__ == "__main__":
         check("stepping works again after a mistake, also with Random", "[object" not in page.inner_text("#sim") and "x = 5" in page.inner_text("#vars"))
 
         # Without demos: the simulator appears when an exercise sends code to it; a program that prints nothing; work that was not checked
-        quiet = one("predict", id="quiet", code='if (1 > 2) { Console.WriteLine("A"); }', input=[], output="", wrong=[])
+        quiet = one("predict", id="quiet", title="</script><!-- a < b", code='if (1 > 2) { Console.WriteLine("A"); }', input=[], output="", wrong=[])
         show(dict(LAB, id="t1", demos=[], routes=None, exercises=[quiet, one("write"), one("parsons")]))
         write, pars = page.evaluate("[L.exercises[1].id, L.exercises[2].id]")
         check("no simulator without demos", page.is_hidden("#sim"))

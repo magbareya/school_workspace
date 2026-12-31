@@ -323,7 +323,7 @@ def run_python(P):
             except subprocess.TimeoutExpired:
                 return {"compile": "", "error": "Timeout", "out": ""}
         last = (r.stderr.strip().split("\n") or [""])[-1]
-        kind = re.match(r"\w+", last).group(0) if r.returncode and last else ""
+        kind = (re.match(r"\w*", last).group(0) or f"exit code {r.returncode}") if r.returncode else ""
         return {"compile": last if kind in ("SyntaxError", "IndentationError", "TabError") else "", "error": kind, "out": r.stdout}
     with cf.ThreadPoolExecutor(6) as ex:
         return list(ex.map(one, P))

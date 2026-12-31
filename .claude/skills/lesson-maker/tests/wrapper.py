@@ -11,6 +11,8 @@ FILES = [  # code, output, exception
     ("int n = 1; while (n > 0) { Console.WriteLine(n); }", "", "Timeout"),
     ("int n = 1; while (n > 0) { n = 2; }", "", "Timeout"),
     ("static int F(int n) { return F(n + 1) + 1; } static void Main() { Console.WriteLine(F(0)); }", "", "StackOverflowException"),
+    ("using System; // Console\nusing System.IO; using System.Text;\nConsole.WriteLine(\"N0.Widget Infinity\");", "N0.Widget Infinity", ""),
+    ("class Dog { } Console.WriteLine(new Dog()); Console.WriteLine(new Dog[1]);", "Dog\nDog[]", ""),
     ("Console.WriteLine(1.0 / 0); Console.WriteLine(2.5);", "\u221e\n2.5", ""),
 ]
 if __name__ == "__main__":
@@ -27,6 +29,17 @@ if __name__ == "__main__":
         lesson.check_programs([{"where": "x", "code": "int x = 1;", "expect": None, "fails": None}], rep)
     if not rep.errors:
         bad.append("a silent program hides a compile error of the simulator")
+        print(bad[-1])
+    import notes, originality
+    slide = '<h2>x</h2><ol right="B" class="vote"><li>1</li></ol><div class="card answer">one <div>two</div> three</div><table class="answer"><tr><td>four</td></tr></table>'
+    if notes.answer(slide) != ("B", "one <div>two</div> three") or [q[2] for q in notes.of_class(slide, "answer")][1:] != ["<tr><td>four</td></tr>"]:
+        bad.append("the answers of a slide are not found")
+        print(bad[-1], notes.answer(slide))
+    if "array" not in originality.concepts('Console.WriteLine("http://x"); int[] a = new int[2];') or "cast" not in originality.concepts("Dog d = (Dog)a;") or "cast" in originality.concepts("Dog d = new Dog(a); // (Dog)a"):
+        bad.append("what a program uses is not found")
+        print(bad[-1])
+    if lesson.run_python([{"code": "raise SystemExit(1)", "input": []}])[0]["error"] != "exit code 1":
+        bad.append("a Python program that fails without a message")
         print(bad[-1])
     print(f"{len(FILES)} files, {len(bad)} wrong")
     sys.exit(bool(bad))
