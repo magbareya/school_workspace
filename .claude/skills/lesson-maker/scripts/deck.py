@@ -130,9 +130,10 @@ def vote(m):
     a, n = attrs(m.group(1)), iter("ABCDEF")
 
     def li(q):
-        x = next(n)
-        return f'<li{" class=" + chr(34) + "right" + chr(34) if x == a.get("right") else ""}><b>{x}</b><span>'
-    body = re.sub(r"<li>", li, m.group(2)).replace("</li>", "</span></li>")
+        x, b = next(n), attrs(q.group(1))
+        right = ["right"] if x == a.get("right") else []
+        return f'<li{step(b, *right) if right or b else ""}><b>{x}</b><span>'
+    body = re.sub(rf"<li\b({ATTR})\s*>", li, m.group(2)).replace("</li>", "</span></li>")
     return f'<ol{step(a)}>{body}</ol>'
 
 
@@ -252,8 +253,8 @@ def check_browser(path, expected, rep):
                 r = page.evaluate("({out: live.out.trimEnd(), fail: live.fail, wide: live.box.querySelector('.src').scrollWidth - live.box.querySelector('.src').clientWidth, tall: Math.max(live.box.querySelector('.left').scrollHeight - 588, live.box.querySelector('.trace') ? live.box.querySelector('.trace').offsetHeight - live.box.querySelector('.tr').clientHeight : 0)})")
                 if n < 24:
                     page.screenshot(path=os.path.join(shots, f"live-{i + 1}{f'-{j + 1}' if j else ''}.png"))
-                if want["fails"] == "Timeout" and not r["fail"]:
-                    pass  # a loop without end is still running after 700 steps
+                if want["fails"] in ("Timeout", "StackOverflowException") and not r["fail"]:
+                    pass  # a loop or a recursion without end is still running after 700 steps
                 elif r["fail"] != bool(want["fails"]) or (want["expect"] is not None and [q.rstrip() for q in r["out"].split("\n")] != [q.rstrip() for q in want["expect"]]):
                     rep.error(f"slide {i + 1}", f"the live run printed {r['out']!r}")
                 if r["wide"] > 2 or r["tall"] > 2 or tight:

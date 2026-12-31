@@ -310,3 +310,15 @@ for (;;) { }
 for (;;) ;
 ### in=
 Console.WriteLine(+2147483648e0); Console.WriteLine(-2147483648e0);
+### in=
+int[] a = {1, 2, 3,}; int[] b = new int[] { 4, }; Console.WriteLine(a.Length + b.Length);
+### in=
+double d = 1; for (int i = 0; i < 60; i++) { d = d * 2; if (i > 45) { Console.WriteLine(d); } } Console.WriteLine(1e15); Console.WriteLine(1e16); Console.WriteLine(123456789012345678.0); Console.WriteLine(-1234567890123456.7);
+### in=
+double d = 3000000000; Console.WriteLine(d); d *= 5000000000; Console.WriteLine(d); Console.WriteLine(d > 3000000000); d = -4000000000; Console.WriteLine(d + 2147483648);
+### cs=CS0266
+int x = 3000000000;
+### cs=CS0266
+int x = 2147483648;
+### cs=CS1525
+int[] a = {,};

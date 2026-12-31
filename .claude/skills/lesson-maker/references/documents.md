@@ -4,7 +4,7 @@ All paths in the templates fit `src/<subject>/lessons/<name>/`. Boxes, columns a
 
 ## lesson.json - the plan
 - `net`: 40 or 80. `stage`: how far the class is, `ch01`-`ch12` (basics book) or `oop1`-`oop5` (the topics of `src/oop`), including what this lesson teaches; Python lessons have none. The script warns when a program uses something that comes later. `goals[]`: `text`, `check` (where it is checked).
-- `sessions[].segments[]`: `min`, `kind` (`open recall explain demo check solo pair lab exit`), `title`, `students` (what **students** do), `slides` (`"4"`, `"4-6"`), `goals` (numbers), `optional`.
+- `sessions[].segments[]`: `min`, `kind` (`open recall explain demo check solo pair lab exit`), `title`, `students` (what **students** do), `slides` (`"4"`, `"4-6"`; every part needs a slide of its own, because the slides measure its time), `goals` (numbers), `optional`.
 - `stop`, `extra` for each session, `moved` (what was left out and when it comes).
 - `code[]`: `file`, `input`, `output`, or `fails` (`compile` or the exception, for bug hunts), `student` (goes into `student.zip`), `engine: false` for C# that the simulator does not know. `.cs` and `.py` files are both run.
 - `allow[]`: names of methods or concepts for which you checked a warning about reused or untaught material, and decided that it is fine.

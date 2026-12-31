@@ -58,6 +58,13 @@ def log(d):
     open(os.path.join(os.path.dirname(d), "LOG.md"), "w", encoding="utf-8").write(lesson.read(os.path.join(lesson.SKILL, "engine", "LOG.md")) + row * 3)
 
 
+def solution_in_summary(d):
+    t = lesson.read(os.path.join(d, "worksheet.tex"))
+    block = t[t.index("\\begin{minted}", t.index("%RUN call=\"EvenPlaces")):]
+    with open(os.path.join(d, "summary.tex"), "a", encoding="utf-8") as f:
+        f.write("\n%RUN\n" + block[:block.index("\\end{minted}")] + "\\end{minted}\n")
+
+
 CASES = [  # what is broken, how, a part of the expected message ("" = no error at all), stage
     ("nothing", lambda d: None, "", "all"),
     ("too long", plan(lambda j, s: s[7].update(min=30)), "do not fit", "plan"),
@@ -115,6 +122,11 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("random numbers are different in every run", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + "</h2>\n<pre run>\nRandom r = new Random();\nConsole.WriteLine(r.Next(1, 1000000));\n</pre>"), "", "run"),
     ("an exercise without hints", ex("pin", lambda x: x.pop("hints")), "'hints' is missing", "lab"),
     ("live without run does not stop the browser check", swap(SL, '<pre run out="3" live>', "<pre live>"), "", "slides"),
+    ("two parts with one slide", plan(lambda j, s: s[3].update(slides="4")), "has no slide of its own", "plan"),
+    ("an option of a vote that appears later", swap(SL, "<li>`res = res + s[i];`</li>", '<li class="step">`res = res + s[i];`</li>'), "", "slides"),
+    ("words with the ending of the accusative", swap(G, AR["text"], AR["word4"]), AR["method"], "lint"),
+    ("a solution of the worksheet in the summary", solution_in_summary, "is the same code as in worksheet.tex", "reuse"),
+    ("a %RUN block with a method and no call", solution_in_summary, "", "run"),
     ("%RUN without a program", lambda d: open(os.path.join(d, "summary.tex"), "a", encoding="utf-8").write('\n%RUN out="3"\n'), "no code block after this %RUN", "run"),
     ("a wrong output before an exception", swap(SL, '<pre run fails="IndexOutOfRangeException">', '<pre run fails="IndexOutOfRangeException" out="zzz">'), "but the lesson says 'zzz'", "run"),
     ("one line to put in order", ex("pin", lambda x: x.update(lines=["return res;"], distractors=[])), "at least 3 lines", "lab"),

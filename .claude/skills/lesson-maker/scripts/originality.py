@@ -75,6 +75,14 @@ def check_reuse(programs, root, allow, rep):
             shapes[tuple(shape(b))].append(at)
         if not found:
             shapes[tuple(shape(code))].append(at)
+    for p in programs:  # the questions of this lesson
+        if p["where"].startswith("worksheet.tex") and p.get("lang") != "python":
+            found = list(methods(p["code"]))
+            for n, b in found:
+                names[n].append(p["where"])
+                shapes[tuple(shape(b))].append(p["where"])
+            if not found:
+                shapes[tuple(shape(p["code"]))].append(p["where"])
     said = set()
 
     def warn(where, key, text):
@@ -85,16 +93,18 @@ def check_reuse(programs, root, allow, rep):
         if p.get("lang") == "python":
             continue
         code = p.get("own", p["code"])
+        mine = p["where"].startswith("worksheet.tex")  # a question is not compared with itself
+        at = lambda places: next((q for q in places if not (mine and q.startswith("worksheet.tex"))), None)  # noqa: E731,B023
         found = list(methods(code))
         for n, b in found:
             s = tuple(shape(b))
-            if len(s) >= 30 and s in shapes:
-                warn(p["where"], n, f"'{n}' is the same code as in {shapes[s][0]}. Change the example, or add \"{n}\" to 'allow' in lesson.json")
-            elif not simple(n) and n in names:
-                warn(p["where"], n, f"the name '{n}' is used in {names[n][0]}: is it the same question? If not, add \"{n}\" to 'allow' in lesson.json")
+            if len(s) >= 30 and s in shapes and at(shapes[s]):
+                warn(p["where"], n, f"'{n}' is the same code as in {at(shapes[s])}. Change the example, or add \"{n}\" to 'allow' in lesson.json")
+            elif not simple(n) and n in names and at(names[n]):
+                warn(p["where"], n, f"the name '{n}' is used in {at(names[n])}: is it the same question? If not, add \"{n}\" to 'allow' in lesson.json")
         s = tuple(shape(code))
-        if not found and len(s) >= 30 and s in shapes:
-            warn(p["where"], p["where"], f"the same code is in {shapes[s][0]}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
+        if not found and len(s) >= 30 and s in shapes and at(shapes[s]):
+            warn(p["where"], p["where"], f"the same code is in {at(shapes[s])}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
 
 
 # ------------------------------------------------------------------ what the class has learned

@@ -164,7 +164,10 @@ def check_plan(d, rep):
                 tested |= set(x["goals"])
             if x["kind"] == "pair" and x["min"] < 8:
                 rep.error(where, f"'{x['title']}': pair work needs at least 8 minutes")
-            shown |= frames(x.get("slides"))
+            own = frames(x.get("slides"))
+            if own and own <= shown:  # the slides measure the time of every part
+                rep.error(where, f"'{x['title']}' has no slide of its own: join it with the part before it, or give it a slide")
+            shown |= own
         if not any(x["kind"] == "pair" for x in seg):
             rep.error(where, "no pair work")
         if seg[-1]["kind"] != "exit":
@@ -392,6 +395,8 @@ def check_programs(P, rep, simulator=True):
                 same = m["code"] == "stackOverflow"
             if re.search(r"\bRandom\b", dotnet._blank(p["code"])) and not r["compile"]:  # other numbers in every run
                 same = m["kind"] != "compile"
+            if m["code"] == "noMain" and not r["compile"]:  # only methods, and nothing that runs
+                same = True
             if not same:
                 rep.error(p["where"], f"the lab simulator disagrees with C#: simulator {m['kind']} {m['code']} {m['args']} {m['out']!r}, C# {r}")
     print(f"      {len(P)} programs ran in real C#" + (" and in the lab simulator" if simulator else ""))

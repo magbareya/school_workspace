@@ -40,7 +40,7 @@ function lex(src) {
       const m = /^\d+(\.\d+)?([eE][+-]?\d+)?/.exec(src.slice(i)), real = m[1] || m[2]; i += m[0].length;
       if (/[A-Za-z_]/.test(src[i] || '')) cerr('badNumber', line, m[0] + src[i]);
       push(real ? 'double' : 'int', Number(m[0]), s);
-      if (!real && Number(m[0]) > 2147483648) cerr('intRange', line, m[0]);
+      if (!real && Number(m[0]) > 18446744073709551615) cerr('intRange', line, m[0]);
       continue;
     }
     if (/[A-Za-z_]/.test(c)) { const m = /^\w+/.exec(src.slice(i)); i += m[0].length; push('id', m[0], s); continue; }
@@ -138,7 +138,7 @@ function parse(src) {
     const e = expr(); if (t().k !== 'eof') cerr('unexpected', line, String(t().v));
     T.length = 0; T.push(...saveT); p = saveP; return e;
   }
-  const braces = () => { eat('{'); const r = []; if (!is('}')) do { r.push(is('{') ? braces() : expr()); } while (opt(',')); eat('}'); return r; };
+  const braces = () => { eat('{'); const r = []; if (!is('}')) do { if (is('}')) break; r.push(is('{') ? braces() : expr()); } while (opt(',')); eat('}'); return r; };
   function postfix() {
     const s = t(); let e = primary();
     for (;;) {
@@ -396,7 +396,10 @@ function checker(prog) {
     }
     if (isVal(g) && !isVal(ty)) e.box = g; return ty;
   }
-  const want = (e, ty, line) => convert(e, ex(e), ty, line || e.line);
+  // A whole number that is too big for int may still stand where a double is needed: double d = 3000000000;
+  const big = e => { while (e.type === 'paren' || e.type === 'unary' && e.op !== '!') e = e.x; return e.type === 'lit' && e.ty === 'int' && e.v > 2147483647 ? e : null; };
+  const wide = (e, ty) => { const q = ty === 'double' && big(e); if (q) q.ty = 'double'; };
+  const want = (e, ty, line) => { wide(e, ty); return convert(e, ex(e), ty, line || e.line); };
   // private: only inside the class. protected: also in derived classes, but only through an object of that derived class
   function sees(m, through) {
     if (free || m.acc === 'public' || m.cls === me) return true; if (m.acc === 'private' || !me || !me.name) return false;
@@ -470,7 +473,8 @@ function checker(prog) {
       }
       case 'incdec': { const g = ex(e.x); target(e.x); if (!numLike(g)) cerr('badOp1', e.line, e.op, g); return g; }
       case 'bin': {
-        return binTy(e.op, ex(e.a), ex(e.b), e.line);
+        const swap = big(e.a) && !big(e.b), [x, y] = swap ? [e.b, e.a] : [e.a, e.b], g = ex(x); wide(y, g); const q = ex(y);
+        return swap ? binTy(e.op, q, g, e.line) : binTy(e.op, g, q, e.line);
       }
       case 'index': {
         const g = ex(e.x); e.idx.forEach(i => { const q = ex(i); if (!W.fits(q, 'int')) cerr(q === 'double' ? 'doubleToInt' : 'cannotConvert', i.line, q, 'int'); });
@@ -570,7 +574,7 @@ function checker(prog) {
       case 'assign': {
         const g = ex(s.x); target(s.x);
         if (s.op === '=') { want(s.v, g, s.line); if (s.x.type === 'name' && s.v.type === 'name' && s.x.name === s.v.name) prog.warn.push({ code: 'selfAssign', line: s.line, args: [s.x.name, !!(me && me.name && s.x.local && W.chain(me.name).some(c => c.fields.some(q => q.name === s.x.name)))] }); }
-        else { const q = ex(s.v), r = binTy(s.op[0], g, q, s.line); if (!W.fits(r, g) && !(g !== 'string' && W.fits(q, g))) cerr(r === 'double' ? 'doubleToInt' : 'cannotConvert', s.line, r, g); s.rt = r; }
+        else { wide(s.v, g); const q = ex(s.v), r = binTy(s.op[0], g, q, s.line); if (!W.fits(r, g) && !(g !== 'string' && W.fits(q, g))) cerr(r === 'double' ? 'doubleToInt' : 'cannotConvert', s.line, r, g); s.rt = r; }
         break;
       }
       case 'expr': ex(s.x); break;
@@ -699,7 +703,7 @@ function dbl(v) {
   if (Number.isNaN(v)) return 'NaN'; if (!Number.isFinite(v)) return v > 0 ? '\u221E' : '-\u221E';
   if (Object.is(v, -0)) return '-0';
   const a = Math.abs(v); if (a !== 0 && (a >= 1e17 || a < 1e-4)) { const [m, x] = v.toExponential().split('e'); const n = Math.abs(+x); return m + 'E' + (+x < 0 ? '-' : '+') + (n < 10 ? '0' + n : n); }
-  return a >= 1e15 ? BigInt(v).toString() : String(v);
+  return String(v);
 }
 // Values: numbers and characters are JS numbers, a string is a JS string, null is null.
 // An array is {id, a, d, ty}, an object {id, cls, f}, and a value inside an object variable is a box {box, ty, v}.

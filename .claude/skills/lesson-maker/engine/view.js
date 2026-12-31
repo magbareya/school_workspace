@@ -93,7 +93,7 @@ function explain(st, vm, code) {
     case 'return': return st.ty === 'void' ? 'نخرج من العملية.' : `العملية تعيد ${isRef(st.value) ? `المؤشر \`#${st.value.id}\`` : `\`${CS.lit(st.value, st.ty)}\``} إلى مكان استدعائها.`;
     default: {
       const x = st.node.x; if (x.type === 'call' && x.m) return `انتهى تنفيذ \`${src.replace(/;$/, '')}\`` + (vm.frames.length ? `، ونحن الآن في \`${vm.frames[vm.frames.length - 1].name}\`.` : '.');
-      if (x.lib) return st.printed.trim() ? `طباعة: \`${st.printed.replace(/\n$/, '')}\`.` : 'طباعة سطر فارغ.'; if (x.type === 'incdec') { const n = code.slice(x.x.s, x.x.e); return `\`${n}\` أصبح \`${now(n)}\`.`; } return `تنفيذ \`${src}\`.`;
+      if (/^Console\.Write/.test(x.lib)) return st.printed.trim() ? `طباعة: \`${st.printed.replace(/\n$/, '')}\`.` : st.printed === '\n' ? 'طباعة سطر فارغ.' : st.printed ? 'طباعة فراغ.' : 'لا يُطبع شيء.'; if (x.lib === 'Console.ReadLine') return 'قراءة سطر من المُدخلات.'; if (x.lib) return `تنفيذ \`${src}\`.`; if (x.type === 'incdec') { const n = code.slice(x.x.s, x.x.e); return `\`${n}\` أصبح \`${now(n)}\`.`; } return `تنفيذ \`${src}\`.`;
     }
   }
 }

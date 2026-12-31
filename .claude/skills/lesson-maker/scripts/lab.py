@@ -259,7 +259,8 @@ def check_width(lab, path, rep, name, width):
                 page.click("#step") if steps < 3 else page.evaluate("document.querySelector('#step').click()")
                 steps += 1
             say = page.inner_text("#say")
-            if ("\u2717" in say) != bool(q.get("fails")):
+            endless = q.get("fails") in ("Timeout", "StackOverflowException") and page.is_enabled("#step")  # the page stops it much later
+            if ("\u2717" in say) != bool(q.get("fails")) and not endless:
                 rep.error(f"lab demo '{q['title']}'", f"ended with: {say}")
             page.click("#reset")  # and a picture from the middle of the run
             for _ in range(steps * 2 // 3):
