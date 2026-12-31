@@ -4,8 +4,8 @@ const src = `class Counter { private int count; public Counter(int count) { this
 Counter a = new Counter(1); a.Up(); int count = 7; Counter b = new Counter(9); Console.WriteLine(count + b.Get());`;
 const vm = CS.start(CS.compile(src), []), seen = [];
 for (const s of vm.steps) { const r = CS.watch(vm, 'count'), t = vm.frames[vm.frames.length - 1].name + ':' + (r.ok ? r.text : '?'); if (seen[seen.length - 1] !== t) seen.push(t); }
-const want = ['Counter:1', 'Counter.Up:3', 'Main:7', 'Counter:9', 'Counter.Get:18', 'Main:7'], got = seen.filter(q => !q.endsWith('?') && q !== 'Counter.Up:2');
-let same = want.every(w => got.includes(w)) && !got.includes('Main:3') && !got.includes('Counter:0') && vm.out.trim() === '25';
+const want = 'Counter:1 Counter.Up:2 Counter.Up:3 Main:7 Counter:9 Main:7 Counter.Get:18 Main:7', got = seen.filter(q => !q.endsWith('?')).join(' ');
+let same = got === want && vm.out.trim() === '25';
 // Looking never runs a method of the program.
 const vm2 = CS.start(CS.compile('class P { static int n = 0; static int Next() { n++; return 0; } static void Main() { int[] a = new int[1]; Console.WriteLine(a[Next()]); Console.WriteLine(n); } }'), []);
 for (const s of vm2.steps) if (vm2.frames.length && CS.watch(vm2, 'a[Next()]').ok) same = false;

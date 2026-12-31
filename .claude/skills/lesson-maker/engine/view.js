@@ -47,7 +47,7 @@ class Trace {
 
 // ---------- memory view: strings and arrays as numbered cells, with the index variables that point at them
 function cellsHTML(vm, src) {
-  const f = vm.frames[vm.frames.length - 1]; if (!f) return ''; const V = {}; f.scopes.forEach(s => Object.keys(s).forEach(k => { V[k] = s[k]; })); let h = '';
+  const f = vm.frames[vm.frames.length - 1]; if (!f) return ''; const V = Object.create(null); f.scopes.forEach(s => Object.keys(s).forEach(k => { V[k] = s[k]; })); let h = '';
   for (const k in V) {
     const { ty, v, hide } = V[k]; if (hide || v === undefined || v === null || !(ty === 'string' || ty.endsWith(']'))) continue;
     if (ty.endsWith('[,]')) { const [R, C] = v.d, el0 = ty.slice(0, -3); if (R > 12 || C > 14) continue; h += `<div class="cells scroll"><table><caption class="mono">${k}</caption>` + Array.from({ length: R }, (_, r) => '<tr>' + Array.from({ length: C }, (_, c) => `<td>${esc(CS.lit(v.a[r * C + c], el0))}</td>`).join('') + '</tr>').join('') + '</table></div>'; continue; }

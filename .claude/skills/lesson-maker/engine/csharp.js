@@ -361,7 +361,7 @@ function checker(prog) {
       case 'name': if (e.field) return e.field.fixed ? constOf(e.field) : undefined; for (let i = scopes.length - 1; i >= 0; i--) if (e.name in scopes[i]) return scopes[i][FIXED] ? scopes[i][FIXED].get(e.name) : undefined; return undefined;
       case 'member': return e.constant !== undefined ? e.constant : e.field && e.field.fixed ? constOf(e.field) : undefined;
       case 'unary': {
-        if (e.x.type === 'lit' && e.x.v === 2147483648) return -2147483648; const v = e.x.k; if (v === undefined) return undefined;
+        if (e.op === '-' && e.x.type === 'lit' && e.x.v === 2147483648) return -2147483648; const v = e.x.k; if (v === undefined) return undefined;
         if (e.op === '!') return !v; if (e.op !== '-') return v; if (e.ty === 'int' && v === -2147483648) cerr('overflowConst', e.line); return e.ty === 'int' ? 0 - v : -v;
       }
       case 'cast': {
@@ -765,7 +765,7 @@ function start(prog, inputs) {
       }
       case 'is': { const v = yield ev(e.x); return isVal(e.x.ty) ? isA({ box: true, ty: e.x.ty, v }, e.to) : isA(v, e.to); }
       case 'as': { let v = yield ev(e.x); if (e.boxed) v = { box: true, ty: e.boxed, v }; return isA(v, e.to) ? v : null; }
-      case 'unary': { if (e.x.type === 'lit' && e.x.v === 2147483648) return -2147483648; const v = yield ev(e.x); return e.op === '!' ? !v : e.op === '-' ? (e.ty === 'int' ? (-v) | 0 : -v) : v; }
+      case 'unary': { if (e.op === '-' && e.x.type === 'lit' && e.x.v === 2147483648) return -2147483648; const v = yield ev(e.x); return e.op === '!' ? !v : e.op === '-' ? (e.ty === 'int' ? (-v) | 0 : -v) : v; }
       case 'incdec': { const q = yield place(e.x), v = q.get(); if (v === undefined) throw new CsError('compile', 'unassigned', e.line, [e.x.name]); const n = e.op === '++' ? v + 1 : v - 1, w = e.ty === 'double' ? n : e.ty === 'char' ? n & 65535 : n | 0; q.set(w); return e.post ? v : w; }
       case 'bin': {
         const a = yield ev(e.a);
@@ -793,7 +793,7 @@ function start(prog, inputs) {
     const s = yield send(v, W.K.object.methods[0], [], x, { implicit: true }); return s === null ? '' : s;
   }
   // Only Write and WriteLine print the symbols of a char[]
-  const printed = (v, x) => x.ty === 'char[]' && v ? (function* () { return String.fromCharCode(...v.a); })() : str(v, x);
+  const printed = (v, x) => x.ty === 'char[]' && v ? (function* () { return v.a.map(c => String.fromCharCode(c)).join(''); })() : str(v, x);
   // Step 2 of a call (run time): a virtual method goes down to the last override of the actual type.
   function* send(o, m, args, e, how) {
     let run = m; const dyn = typeOf(o), cls = W.has(dyn) && !v0(o) ? dyn : null;
@@ -890,7 +890,7 @@ function start(prog, inputs) {
       case 'several': for (const q of s.b) yield st(q); return null;
       case 'for': return yield scoped(function* () {
         if (s.init) yield st(s.init);
-        while (s.c ? yield cond(s.c, s) : true) { const r = yield scoped(() => st(s.b)); if (r) return r; if (s.inc) yield st(s.inc); }
+        for (let n = 0; s.c ? yield cond(s.c, s) : true;) { if (!s.c && ++n > 100000) throw endless(vm, s.line); const r = yield scoped(() => st(s.b)); if (r) return r; if (s.inc) yield st(s.inc); }
         return null;
       });
       case 'return': { const v = s.x ? yield ev(s.x) : undefined; yield step('return', s, { value: v, ty: s.x ? s.x.ty : 'void' }); return { v }; }

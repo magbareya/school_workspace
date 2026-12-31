@@ -304,3 +304,9 @@ double d = Math.Sqrt;
 Random r = new Random(); int x = r.Next;
 ### cs=CS0428
 int x = 5; string s = x.ToString;
+### err=Timeout
+for (;;) { }
+### err=Timeout
+for (;;) ;
+### in=
+Console.WriteLine(+2147483648e0); Console.WriteLine(-2147483648e0);

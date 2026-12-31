@@ -1,7 +1,7 @@
 """The slides: reads slides.html (one <section> for each slide), writes one offline HTML deck, tests it in Chrome and prints it as PDF."""
 import html, json, os, re, tempfile
 
-from lab import CONTRAST, page as make_page, used
+from lab import launch, CONTRAST, page as make_page, used
 
 ATTR = r'(?:\s+[\w-]+(?:="(?:[^"\\]|\\.)*")?)*'
 PRE = re.compile(rf"<pre\b({ATTR})\s*>\n?(.*?)</pre>", re.S)
@@ -168,7 +168,7 @@ def write_html(d, plan, path):
             return f"\x01{len(blocks) - 1}\x01"
         s = PRE.sub(lambda m: keep(pre(m, d)), s)
         s = re.sub(rf"<cells\b({ATTR})\s*>(.*?)</cells>", lambda m: keep(cells(m)), s, flags=re.S)
-        s = re.sub(rf'<ol\b((?={ATTR}\s*>)[^>]*\bclass="vote[^>]*)>(.*?)</ol>', vote, s, flags=re.S)
+        s = re.sub(rf'<ol\b((?={ATTR}\s*>)[^>]*\bclass="[^">]*\bvote\b[^>]*)>(.*?)</ol>', vote, s, flags=re.S)
         h2 = re.search(r"<h2\b[^>]*>.*?</h2>", s, re.S)
         h2 = h2.group(0) if h2 else "<h2></h2>"
         s = rich(h2) + '<div class="body">' + rich(s.replace(h2, "", 1).strip()) + "</div>"
@@ -214,13 +214,7 @@ def check_browser(path, expected, rep):
         except OSError:  # open in another program
             pass
     with sync_playwright() as p:
-        browser = None
-        for channel in ("chrome", "msedge", None):
-            try:
-                browser = p.chromium.launch(channel=channel) if channel else p.chromium.launch()
-                break
-            except Exception:  # this browser is not installed
-                continue
+        browser = launch(p)
         if not browser:
             rep.error("slides", "no Chrome or Edge was found, so the slides were not tested and there is no PDF")
             return
@@ -239,8 +233,8 @@ def check_browser(path, expected, rep):
             for c in page.evaluate(CONTRAST):
                 rep.error(f"slide {i + 1}", f"contrast below 4.5: {c}")
             for j in range(page.locator(".slide.on .golive").count()):
-                src = page.evaluate("j => document.querySelectorAll('.slide.on .golive')[j].previousElementSibling.dataset.full", j)
-                want = next((e for e in expected if e["code"] == src), None)
+                src, given = page.evaluate("j => { const v = document.querySelectorAll('.slide.on .golive')[j].previousElementSibling.dataset; return [v.full, JSON.parse(v.in)]; }", j)
+                want = next((e for e in expected if e["code"] == src and e["input"] == given), None)
                 if not want:  # lint has already said that "run" is missing
                     continue
                 page.locator(".slide.on .golive").nth(j).click()
@@ -254,10 +248,10 @@ def check_browser(path, expected, rep):
                     n += 1
                     tight = tight or page.evaluate("!!live.tight")
                     if n == 24:
-                        page.screenshot(path=os.path.join(shots, f"live-{i + 1}{'abc'[j] if j else ''}.png"))
+                        page.screenshot(path=os.path.join(shots, f"live-{i + 1}{f'-{j + 1}' if j else ''}.png"))
                 r = page.evaluate("({out: live.out.trimEnd(), fail: live.fail, wide: live.box.querySelector('.src').scrollWidth - live.box.querySelector('.src').clientWidth, tall: Math.max(live.box.querySelector('.left').scrollHeight - 588, live.box.querySelector('.trace') ? live.box.querySelector('.trace').offsetHeight - live.box.querySelector('.tr').clientHeight : 0)})")
                 if n < 24:
-                    page.screenshot(path=os.path.join(shots, f"live-{i + 1}{'abc'[j] if j else ''}.png"))
+                    page.screenshot(path=os.path.join(shots, f"live-{i + 1}{f'-{j + 1}' if j else ''}.png"))
                 if want["fails"] == "Timeout" and not r["fail"]:
                     pass  # a loop without end is still running after 700 steps
                 elif r["fail"] != bool(want["fails"]) or (want["expect"] is not None and [q.rstrip() for q in r["out"].split("\n")] != [q.rstrip() for q in want["expect"]]):
@@ -266,7 +260,7 @@ def check_browser(path, expected, rep):
                     rep.error(f"slide {i + 1}", "the live run does not fit on the slide")
                 page.evaluate("stopLive()")
         for i in range(len(sizes)):  # nothing may lie on top of the buttons of a slide
-            page.evaluate("i => go(i)", i)
+            page.evaluate("i => go(i, 'end')", i)
             if page.evaluate("[...slides[cur].querySelectorAll('button')].some(b => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) !== b; })"):
                 rep.error(f"slide {i + 1}", "a button is covered and cannot be clicked")
         page.evaluate("go(0)")  # the whole deck with the keyboard, as in class

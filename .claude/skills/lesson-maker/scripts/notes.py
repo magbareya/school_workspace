@@ -176,7 +176,7 @@ def student_text(d, plan, lab):
             blocks.append("\n```\n" + use + (a["before"] + "\n" if a.get("before") else "") + m.group(2).strip("\n") + "".join(f"\nprint({c})" if a.get("lang") == "python" else f"\nConsole.WriteLine({c});" for c in deck.bars(a.get("call") or "") if c) + "\n```\n")
             return f"\x01{len(blocks) - 1}\x01"
         letters = iter("ABCDEFGH")
-        s = re.sub(r"<ol\b[^>]*class=\"vote.*?</ol>", lambda m: re.sub(r"<li\b[^>]*>", lambda _: f"\n{next(letters)}. ", m.group(0)), deck.PRE.sub(pre, s), flags=re.S)
+        s = re.sub(r"<ol\b[^>]*class=\"[^\">]*\bvote\b.*?</ol>", lambda m: re.sub(r"<li\b[^>]*>", lambda _: f"\n{next(letters)}. ", m.group(0)), deck.PRE.sub(pre, s), flags=re.S)
         s = html.unescape(re.sub(r"</?[a-z][a-z0-9]*\b[^<>]*>", " ", re.sub(r"</?(?:p|li|tr|h2|div|br)\b[^<>]*>", "\n", s)))
         s = re.sub(r"\n\s*\n+", "\n", re.sub("\x01(\\d+)\x01", lambda m: blocks[int(m.group(1))], s)).strip()
         L.append(f"\n## Slide {n}\n{s}")

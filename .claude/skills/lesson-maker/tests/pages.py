@@ -31,7 +31,7 @@ if __name__ == "__main__":
     PLAN = lesson.check_plan(EXAMPLE, rep)
     LAB = labtool.load(EXAMPLE, len(PLAN["goals"]), rep, lesson.lint_words, lesson.lint_code)
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome")
+        browser = labtool.launch(p)
         page = browser.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -111,6 +111,8 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:  # two live programs on one slide, and lines that end with a space
         body = lesson.read(os.path.join(EXAMPLE, "slides.html"))
         two = '<section>\n<h2>' + AR["two programs"] + '</h2>\n<pre run live out="1 2 |3 ">\nConsole.WriteLine("1 2 ");\nConsole.WriteLine("3 ");\n</pre>\n<pre run live out="second">\nConsole.WriteLine("second");\n</pre>\n</section>\n'
+        same = "".join(f'<pre run live{s} in="{v}" out="{v}">\nConsole.WriteLine(Console.ReadLine());\n</pre>\n' for v, s in (("A", ""), ("B", ""), ("C", ""), ("D", " step")))
+        two += '<section>\n<h2>' + AR["two programs"] + "</h2>\n" + same + "</section>\n"
         at = body.rindex("<section")
         with open(os.path.join(tmp, "slides.html"), "w", encoding="utf-8") as f:
             f.write(body[:at] + two + body[at:])

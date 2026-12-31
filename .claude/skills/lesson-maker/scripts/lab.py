@@ -213,6 +213,15 @@ def check_browser(lab, path, rep):
             job.result()
 
 
+def launch(p):
+    """Chrome, Edge, or the browser of Playwright; None if there is none."""
+    for channel in ("chrome", "msedge", None):
+        try:
+            return p.chromium.launch(channel=channel) if channel else p.chromium.launch()
+        except Exception:  # this browser is not installed
+            continue
+
+
 def check_width(lab, path, rep, name, width):
     try:
         from playwright.sync_api import sync_playwright
@@ -223,13 +232,7 @@ def check_width(lab, path, rep, name, width):
     os.makedirs(shots, exist_ok=True)
     done = 0
     with sync_playwright() as p:
-        browser = None
-        for channel in ("chrome", "msedge", None):
-            try:
-                browser = p.chromium.launch(channel=channel) if channel else p.chromium.launch()
-                break
-            except Exception:  # this browser is not installed
-                continue
+        browser = launch(p)
         if not browser:
             rep.error("lab", "no Chrome or Edge was found, so the lab was not tested in a browser")
             return
@@ -290,7 +293,8 @@ def check_width(lab, path, rep, name, width):
                 good = next(i for i, o in enumerate(x["options"]) if o.get("correct"))
                 bad = [i for i in range(len(x["options"])) if i != good]
             elif x["type"] == "predict":
-                good = page.evaluate("([c, i]) => CS.run(c, i).out", [(x["classes"] + "\n\n" if x.get("classes") else "") + x["code"], x.get("input", [])]).strip() or "-"
+                good = page.evaluate("([c, i]) => CS.run(c, i).out", [(x["classes"] + "\n\n" if x.get("classes") else "") + x["code"], x.get("input", [])])
+                good = good if good.strip() else "-"
                 bad = [text(b["answer"]) for b in x.get("wrong", [])] + ["zzz"]
             elif x["type"] == "verdict":
                 good, bad = None, list(range(len(x["lines"])))
