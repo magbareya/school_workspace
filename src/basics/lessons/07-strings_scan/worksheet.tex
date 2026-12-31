@@ -1,0 +1,232 @@
+\documentclass[14pt]{extarticle}
+\input{../../../../scripts/tex_preamble.tex}
+
+\ifwithsols
+\title{حل ورقة عمل للصف العاشر $10$ - المؤشرات ومسح النصّ}
+\else
+\title{ورقة عمل للصف العاشر $10$ - المؤشرات ومسح النصّ}
+\fi
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\section*{القسم الأوّل: في الصفّ}
+\begin{enumerate}[itemsep=1.5em]
+
+\item معطى \textenglish{string plate = "AB-4071";}. اكتب قيمة كلّ تعبير. إذا كان التعبير يوقف البرنامج، فاكتب «يتوقّف».
+\par
+{\renewcommand{\arraystretch}{1.45}\tablekeep{8}
+\begin{longtable}{|e{0.42\textwidth}I U{0.28\textwidth}|}
+\hline
+\inHead{التعبير} & \outHead{القيمة} \\ \hline\endhead
+\inCode{plate.Length} & \ifwithsols\resVal{$7$}\fi \\ \hline
+\inCode{plate[2]} & \ifwithsols\outCode{'-'}\fi \\ \hline
+\inCode{plate[plate.Length - 1]} & \ifwithsols\outCode{'1'}\fi \\ \hline
+\inCode{plate[plate.Length / 2]} & \ifwithsols\outCode{'4'}\fi \\ \hline
+\inCode{plate[0] == 'B'} & \ifwithsols\resFalse\fi \\ \hline
+\inCode{plate[7]} & \ifwithsols يتوقّف\fi \\ \hline
+\end{longtable}}
+\filbreak
+
+\tablekeep{27}
+\item أمامك العملية \textenglish{Mystery}:
+%RUN call="Mystery(\"noon!\")|Mystery(\"aXaYa\")" out="2|0"
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static int Mystery(string s)
+{
+    int x = 0;
+    for (int i = 0; i < s.Length; i += 2)
+    {
+        if (s[i] != s[0])
+        {
+            x++;
+        }
+    }
+    return x;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item أكمل جدول المتابعة للاستدعاء \textenglish{Mystery("noon!")}. ضع خطًّا في خانة لا تُحسب. ماذا تعيد العملية؟
+    \par
+    {\begin{english}\renewcommand{\arraystretch}{1.4}
+    \begin{longtable}{|G{1.4cm}|G{3.5cm}I U{1.8cm}|U{2.8cm}|U{1.8cm}|}
+    \hline
+    \inHead{$i$} & \inHead{i < s.Length} & \outHead{s[i]} & \outHead{s[i] != s[0]} & \outHead{$x$} \\ \hline\endhead
+    $0$ & \inBool{true} & \ifwithsols\outCode{'n'}\fi & \ifwithsols\resFalse\fi & \ifwithsols\resVal{$0$}\fi \\ \hline
+    \ifwithsols $2$\fi & \ifwithsols\inBool{true}\fi & \ifwithsols\outCode{'o'}\fi & \ifwithsols\resTrue\fi & \ifwithsols\resVal{$1$}\fi \\ \hline
+    \ifwithsols $4$\fi & \ifwithsols\inBool{true}\fi & \ifwithsols\outCode{'!'}\fi & \ifwithsols\resTrue\fi & \ifwithsols\resVal{$2$}\fi \\ \hline
+    \ifwithsols $6$\fi & \ifwithsols\inBool{false}\fi & \ifwithsols —\fi & \ifwithsols —\fi & \ifwithsols\resVal{$2$}\fi \\ \hline
+    \end{longtable}
+    \end{english}}
+    \filbreak
+    \item اكتب نصًّا طوله $5$ تعيد له العملية القيمة $0$، ولا تكون كلّ رموزه متساوية.
+    \filbreak
+    \item ما هدف العملية؟
+    \filbreak
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item تعيد $2$.
+    \item مثلًا \textenglish{"aXaYa"}: كلّ الرموز في المؤشرات $0$ و $2$ و $4$ متساوية.
+    \item تعيد عدد الرموز الموجودة في مؤشرات زوجية والمختلفة عن الرمز الأوّل.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item اكتب عملية خارجية \textenglish{CountInRange} تتلقى نصًّا $s$ ورمزين \textenglish{from} و \textenglish{to}، وتعيد عدد الرموز في النصّ الواقعة بينهما حسب ترتيب الرموز، بما يشمل \textenglish{from} و \textenglish{to}. (الحروف الصغيرة متتالية من \textenglish{'a'} حتّى \textenglish{'z'}، ويمكن مقارنة الرموز بواسطة $\geq$ و $\leq$.) (افترض أنّ \textenglish{from} ليس بعد \textenglish{to}.)
+\ifdetailed
+\par مثلًا \textenglish{CountInRange("backpack", 'a', 'c')} تعيد $5$.
+\fi
+\ifwithsols
+%RUN call="CountInRange(\"backpack\", 'a', 'c')|CountInRange(\"\", 'a', 'z')" out="5|0"
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static int CountInRange(string s, char from, char to)
+{
+    int count = 0;
+    for (int i = 0; i < s.Length; i++)
+    {
+        if (s[i] >= from && s[i] <= to)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+
+\clearpage
+\section*{القسم الثاني: في البيت}
+\begin{enumerate}[resume, itemsep=1.5em]
+
+\item اكتب عملية خارجية \textenglish{EvenPlaces} تتلقى نصًّا وتعيد نصًّا جديدًا فيه الرموز الموجودة في مؤشرات زوجية فقط، بنفس الترتيب.
+\ifdetailed
+\par مثلًا \textenglish{EvenPlaces("PLANET")} تعيد \textenglish{"PAE"}.
+\fi
+\ifwithsols
+%RUN call="EvenPlaces(\"PLANET\")|EvenPlaces(\"x\")" out="PAE|x"
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static string EvenPlaces(string s)
+{
+    string res = "";
+    for (int i = 0; i < s.Length; i += 2)
+    {
+        res = res + s[i];
+    }
+    return res;
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item طُلب من طالب أن يكتب عملية تعيد \textenglish{true} إذا ظهر الرمز $c$ في النصّ، وتعيد \textenglish{false} إذا لم يظهر. فكتب:
+%RUN call="Has(\"xyz\", 'z')|Has(\"zoo\", 'z')" out="False|True"
+\begin{boxCode}
+\begin{english}
+\begin{minted}{csharp}
+public static bool Has(string s, char c)
+{
+    bool found = false;
+    for (int i = 0; i < s.Length - 1; i++)
+    {
+        if (s[i] == c)
+        {
+            found = true;
+        }
+    }
+    return found;
+}
+\end{minted}
+\end{english}
+\end{boxCode}
+\begin{enumerate}
+    \item اكتب نصًّا ورمزًا \textbf{تنجح} معهما العملية، ونصًّا ورمزًا \textbf{تفشل} معهما.
+    \filbreak
+    \item أصلح العملية بتغيير سطر واحد.
+    \filbreak
+\end{enumerate}
+\ifwithsols
+\begin{boxSolution}
+\begin{enumerate}[nosep]
+    \item تنجح: \textenglish{Has("zoo", 'z')}. تفشل: \textenglish{Has("xyz", 'z')} تعيد \textenglish{false}، لأنّ الحلقة لا تفحص الرمز الأخير.
+    \item شرط الحلقة يصبح \textenglish{i < s.Length}.
+\end{enumerate}
+\end{boxSolution}
+\fi
+\filbreak
+
+\item \begin{enumerate}
+    \item اكتب عملية خارجية \textenglish{SameEnds} تتلقى نصًّا غير فارغ، وتعيد \textenglish{true} إذا كان الرمز الأوّل مساويًا للرمز الأخير، وتعيد \textenglish{false} خلاف ذلك.
+    \filbreak
+    \item اكتب برنامجًا يستقبل أسماء مستخدمين حتّى يُدخَل الاسم \textenglish{stop}، ويطبع عدد الأسماء التي تبدأ وتنتهي بنفس الرمز. استعمل العملية \textenglish{SameEnds}. (الاسم \textenglish{stop} لا يُحسب.)
+    \filbreak
+\end{enumerate}
+\ifdetailed
+\begin{boxExample}
+\begin{english}
+\begin{minted}{text}
+anna
+omar
+level
+stop
+2
+\end{minted}
+\end{english}
+\end{boxExample}
+\fi
+\ifwithsols
+%RUN in="anna|omar|level|stop" out="2"
+\begin{boxSolution}
+\begin{english}
+\begin{minted}{csharp}
+public static bool SameEnds(string s)
+{
+    return s[0] == s[s.Length - 1];
+}
+
+public static void Main()
+{
+    int count = 0;
+    string name = Console.ReadLine();
+    while (name != "stop")
+    {
+        if (SameEnds(name))
+        {
+            count++;
+        }
+        name = Console.ReadLine();
+    }
+    Console.WriteLine(count);
+}
+\end{minted}
+\end{english}
+\end{boxSolution}
+\fi
+\filbreak
+\end{enumerate}
+
+\vspace{1cm}
+\begin{flushleft}
+أرجو لكم وقتًا ممتعًا.
+
+الأستاذ محمود اغبارية.
+\end{flushleft}
+
+\end{document}

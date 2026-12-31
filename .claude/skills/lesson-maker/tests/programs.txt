@@ -1,0 +1,136 @@
+### in=
+Console.WriteLine(7 / 2); Console.WriteLine(-7 / 2); Console.WriteLine(-7 % 3); Console.WriteLine(7 / 2.0); Console.WriteLine(7 % 2.5);
+Console.WriteLine(1.0); Console.WriteLine(0.1 + 0.2);
+### in=
+Console.WriteLine(1.0 / 3); Console.WriteLine(100000.0 * 1000000.0); Console.WriteLine(1000000.0 * 1000000000.0); Console.WriteLine(123456789.0 * 1000000000.0);
+Console.WriteLine(1.0 / 1000); Console.WriteLine(1.0 / 10000); Console.WriteLine(1.0 / 100000); Console.WriteLine(1.5 / 1000000); Console.WriteLine(-0.0); Console.WriteLine(1.0 / 0); Console.WriteLine(0.0 / 0);
+### in=
+Console.WriteLine('a' + 1); Console.WriteLine((char)('a' + 1)); Console.WriteLine('1' + '2'); Console.WriteLine("" + '1' + '2'); Console.WriteLine('2' - '0'); Console.WriteLine("a" + 1 + 2); Console.WriteLine(1 + 2 + "a"); Console.WriteLine((int)'A'); Console.WriteLine((int)3.99); Console.WriteLine((int)-3.99); Console.WriteLine("x" + true + 2.50 + 'c');
+### in=
+Console.WriteLine(Math.Round(2.5)); Console.WriteLine(Math.Round(3.5)); Console.WriteLine(Math.Round(-2.5)); Console.WriteLine(Math.Round(2.345, 2)); Console.WriteLine(Math.Round(3.14159, 3)); Console.WriteLine(Math.Pow(2, 10)); Console.WriteLine(Math.Sqrt(2)); Console.WriteLine(Math.Abs(-5)); Console.WriteLine(Math.Abs(-5.5)); Console.WriteLine(Math.Max(3, 4.5)); Console.WriteLine(Math.Min(3, 4)); Console.WriteLine(Math.Floor(-2.1)); Console.WriteLine(Math.Ceiling(2.1)); Console.WriteLine(Math.PI);
+### in=
+Console.WriteLine(int.MaxValue + int.Parse("1")); Console.WriteLine(int.MinValue); Console.WriteLine(int.MaxValue); int big = 100000; Console.WriteLine(big * big); Console.WriteLine(-2147483648);
+### in=banana|a
+string s = Console.ReadLine(); char c = char.Parse(Console.ReadLine()); int k = 0;
+for (int i = 0; i < s.Length; i++) { if (s[i] == c) { k++; } }
+Console.WriteLine($"{c} appears {k} times in {s} {{ok}}");
+### in=482
+public static int DigitsSum(int n) { int sum = 0; while (n > 0) { sum += n % 10; n /= 10; } return sum; }
+public static void Main() { int n = int.Parse(Console.ReadLine()); Console.WriteLine(DigitsSum(n)); }
+### in=
+string s = "Program"; Console.WriteLine(s.Length); Console.WriteLine(s.Substring(3)); Console.WriteLine(s.Substring(1, 3)); Console.WriteLine(s.IndexOf('r')); Console.WriteLine(s.IndexOf("am")); Console.WriteLine(s.IndexOf('z')); Console.WriteLine(s.Contains("gr")); Console.WriteLine(s.ToUpper()); Console.WriteLine(s.ToLower()); Console.WriteLine(s.Substring(7) == ""); Console.WriteLine(s[s.Length - 1]); Console.WriteLine(s.LastIndexOf('r')); Console.WriteLine('G' + s.Substring(1));
+### in=
+int[] a = { 5, 2, 9 }; int[] b = a; b[0] = 7; Console.WriteLine(a[0]); int[] d = new int[3]; Console.WriteLine(d[2]); string[] w = new string[2]; Console.WriteLine(w[0] + "|"); bool[] f = new bool[1]; Console.WriteLine(f[0]); double[] g = new double[] { 1, 2.5 }; Console.WriteLine(g[0] + g[1]); a[1]++; a[2] *= 2; Console.WriteLine(a[1] + a[2]); Console.WriteLine(a.Length); Console.WriteLine(a);
+### in=
+int[,] m = { { 1, 2, 3 }, { 4, 5, 6 } }; int t = 0; for (int r = 0; r < m.GetLength(0); r++) { for (int c = 0; c < m.GetLength(1); c++) { t += m[r, c] * (r + 1); } } Console.WriteLine(t); Console.WriteLine(m.Length); char[,] q = new char[2, 2]; q[0, 1] = 'x'; Console.WriteLine(q[0, 1]);
+### in=
+int i = 5; int j = i++ + ++i; Console.WriteLine(i + " " + j); int x = 3; x += x++ * 2; Console.WriteLine(x); char ch = 'y'; ch++; Console.WriteLine(ch); double v = 5; v /= 2; Console.WriteLine(v); int z = 7; z /= 2; Console.WriteLine(z); string s = "a"; s += 5; s += 'b'; s += 1.50; Console.WriteLine(s);
+### in=
+static bool T(string n) { Console.WriteLine(n); return true; }
+static void Main() { bool a = T("1") || T("2"); bool b = !T("3") && T("4"); Console.WriteLine(a == b); if (1 < 2 && 'a' < 'b') { Console.Write("x"); Console.Write(1); Console.WriteLine(); } }
+### in=
+static int Fib(int n) { if (n < 2) { return n; } return Fib(n - 1) + Fib(n - 2); }
+static double Half(double x) { return x / 2; }
+static string Rep(char c, int n) { string s = ""; for (int i = 0; i < n; i++) { s = s + c; } return s; }
+static int Area(int a) { return a * a; }
+static int Area(int a, int b) { return a * b; }
+static void Main() { Console.WriteLine(Fib(12)); Console.WriteLine(Half(5)); Console.WriteLine(Rep('#', 4)); Console.WriteLine(Area(3) + Area(3, 4)); }
+### in=
+static void Change(int[] a, int x) { a[0] = 99; x = 99; }
+static int[] Make(int n) { int[] r = new int[n]; for (int i = 0; i < n; i++) { r[i] = i * i; } return r; }
+static void Main() { int[] a = { 1 }; int x = 1; Change(a, x); Console.WriteLine(a[0] + " " + x); Console.WriteLine(Make(5)[4]); }
+### in=3.75|true|x|-12
+double d = double.Parse(Console.ReadLine()); bool b = bool.Parse(Console.ReadLine()); char c = char.Parse(Console.ReadLine()); int n = int.Parse(Console.ReadLine()); Console.WriteLine(d * 2); Console.WriteLine(!b); Console.WriteLine(c); Console.WriteLine(Math.Abs(n) % 5); Console.WriteLine((double)n / 5); Console.WriteLine((double)(n / 5));
+### in=
+string text = "we love code"; int space = text.IndexOf(' '); while (space != -1) { Console.WriteLine(text.Substring(0, space)); text = text.Substring(space + 1); space = text.IndexOf(' '); } Console.WriteLine(text); Console.WriteLine("ab" == "a" + "b"); Console.WriteLine("Ab" != "ab"); Console.WriteLine("abc".CompareTo("abd")); Console.WriteLine("a,b,c".Split(',').Length); Console.WriteLine(" x ".Trim() + "|"); Console.WriteLine("tab\there \"q\" \\");
+### in=
+Console.WriteLine((int)'9' - '0'); Console.WriteLine((char)('A' + (24 + 3) % 26)); Console.WriteLine(5 + 3 * 2 - 8 / 3 % 2); Console.WriteLine((5 + 3) * 2 - -1); Console.WriteLine(10 - 3 - 2); Console.WriteLine(2 + 3 + "=" + 2 + 3); Console.WriteLine(1 < 2 == true); Console.WriteLine('a' == 97); Console.WriteLine(3 == 3.0); Console.WriteLine($"{1 + 1}{'c'}{2.0}{true}");
+### in= err=IndexOutOfRangeException
+string s = "ab"; Console.WriteLine("before"); Console.WriteLine(s[2]);
+### in= err=IndexOutOfRangeException
+int[] a = new int[3]; for (int i = 0; i <= a.Length; i++) { a[i] = i; Console.WriteLine(i); }
+### in= err=DivideByZeroException
+int z = 0; Console.WriteLine(5.0 / z); Console.WriteLine(5 / z);
+### in=abc err=FormatException
+int n = int.Parse(Console.ReadLine()); Console.WriteLine(n);
+### in= err=ArgumentOutOfRangeException
+string s = "abcd"; Console.WriteLine(s.Substring(2, 2)); Console.WriteLine(s.Substring(2, 3));
+### in= err=NullReferenceException
+string[] w = new string[2]; Console.WriteLine(w.Length); Console.WriteLine(w[1].Length);
+### in=99999999999 err=OverflowException
+int n = int.Parse(Console.ReadLine()); Console.WriteLine(n);
+### cs=CS0266
+int x = 3.5;
+### cs=CS0266
+double d = 5; int x = d / 2;
+### cs=CS0029
+int x = "5";
+### cs=CS0029
+string s = 'a';
+### cs=CS0266
+int n = 66; char c = n;
+### cs=CS0103
+Console.WriteLine(total);
+### cs=CS0165
+int x; Console.WriteLine(x);
+### cs=CS0128
+int x = 1; int x = 2;
+### cs=CS0136
+int i = 1; for (int j = 0; j < 2; j++) { int i = 5; Console.WriteLine(i); }
+### cs=CS0161
+static int F(int a) { if (a > 0) { return 1; } }
+static void Main() { Console.WriteLine(F(1)); }
+### cs=CS0200
+string s = "ab"; s[0] = 'c';
+### cs=CS0029
+int x = 5; if (x) { Console.WriteLine(x); }
+### cs=CS0019
+bool b = "a" == 'a';
+### cs=CS0019
+string s = "a"; if (s > "b") { Console.WriteLine(s); }
+### cs=CS1501
+static int F(int a) { return a; }
+static void Main() { Console.WriteLine(F(1, 2)); }
+### cs=CS1503
+static int F(int a) { return a; }
+static void Main() { Console.WriteLine(F(2.5)); }
+### cs=CS0127
+static void F() { return 5; }
+static void Main() { F(); }
+### cs=CS0201
+int x = 5; x + 1;
+### cs=CS0023
+int x = 5; bool b = !x;
+### cs=CS1061
+string s = "ab"; Console.WriteLine(s.length);
+### cs=CS0029
+int c = 0; string s = "aa"; c = s[0] == 'a';
+### cs=CS0266
+int a = 5; a = a * 1.5;
+### cs=CS0103
+for (int i = 0; i < 3; i++) { } Console.WriteLine(i);
+### cs=CS0266
+char c = 'a'; c = c + 1;
+### cs=CS1503
+int n = int.Parse(5); Console.WriteLine(n);
+### in=
+const int SEATS = 50; const double VAT = 0.18; Console.WriteLine(SEATS * (1 + VAT));
+### cs=CS0131
+const int SEATS = 50; SEATS = 60;
+### in=
+Console.WriteLine(1234567890123456.0); Console.WriteLine(9999999999999998.0); Console.WriteLine(10000000000000000.0); Console.WriteLine(12345678901234567.0); Console.WriteLine(0.00012345); Console.WriteLine(-1.0 / 0); Console.WriteLine(1.10); Console.WriteLine(4.35 * 100); Console.WriteLine((int)(4.35 * 100)); Console.WriteLine(1.1 + 2.2);
+### in=
+char[] a = { 'b', 'a' }; Console.WriteLine(a[0] > a[1]); Console.WriteLine(a[0] + a[1]); Console.WriteLine("" + a[0] + a[1]); Console.WriteLine(a[0]); a[0]--; Console.WriteLine(a[0] == a[1]); double avg = (double)7 / 2; Console.WriteLine("avg=" + avg); double w = 7 / 2; Console.WriteLine(w);
+### in=5
+int n = int.Parse(Console.ReadLine()); for (int r = 1; r <= n; r++) { for (int c = 1; c <= r; c++) { Console.Write(c); } Console.WriteLine(); }
+### in=
+for (int i = 10; i > 0; i -= 3) { if (i % 2 == 0) { Console.Write(i + " "); } else if (i > 5) { Console.Write("odd "); } else { Console.Write("- "); } } Console.WriteLine();
+### in=5|3
+int a = int.Parse(Console.ReadLine()), b = int.Parse(Console.ReadLine()), t; t = a; a = b; b = t; Console.WriteLine($"{a},{b}");
+### cs=CS1002
+int x = 5
+Console.WriteLine(x);
+### cs=CS1503
+string s = "abc"; Console.WriteLine(s.Substring("a"));
+### cs=CS1061
+string s = "abc"; Console.WriteLine(s.Foo());

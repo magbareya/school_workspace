@@ -1,0 +1,174 @@
+"""The teacher's notes are written once, in <aside class="notes"> of slides.html. Here they become the part of guide.tex
+that goes slide by slide, and the text of the lesson as a student sees it (for the second reader)."""
+import html, json, os, re
+from html.parser import HTMLParser
+
+import deck
+
+INLINE, BLOCK = {"b", "strong"}, {"p", "ul", "ol", "li", "table", "tr", "th", "td"}
+
+
+def answer(section):
+    """(right letter of the vote or "", the text of the .answer card or "") of one slide."""
+    v = re.search(r'<ol\b[^>]*\bclass="vote[^>]*\bright="(\w)"', section)
+    a = re.search(r'<(div|p)\b[^>]*\bclass="[^"]*\banswer\b[^"]*"[^>]*>(.*?)</\1>', section, re.S)
+    return v.group(1) if v else "", a.group(2).strip() if a else ""
+
+
+def of_slides(path):
+    """[(number, title, note)] in the small markup of the slides. The answer of a vote comes first, by itself."""
+    out = []
+    for n, s in enumerate(deck.SECTION.findall(deck.read(path)), 2):
+        note, title = deck.NOTES.search(s), re.search(r"<h2\b[^>]*>(.*?)</h2>", s, re.S)
+        letter, card = answer(s)
+        first = (f"<p>**الإجابة: ${letter}$.** {card}</p>" if letter else f"<p>**الإجابة:** {card}</p>") if letter or card else ""
+        text = note.group(1).strip() if note else ""
+        if first or text:
+            out.append((n, title.group(1).strip() if title else "", first + ("\n" if first and text else "") + text))
+    return out
+
+
+class Tex(HTMLParser):
+    """The few tags that are allowed in a note -> LaTeX. `code` and maths are kept aside before, so `i < n` is safe."""
+
+    def __init__(self, tex):
+        super().__init__(convert_charrefs=True)
+        self.tex, self.out, self.bad, self.keep = tex, [], [], []
+        self.row, self.cell, self.rows = None, None, []
+
+    def convert(self, note):
+        def hold(m):
+            self.keep.append(m.group(0))
+            return f"\x02{len(self.keep) - 1}\x02"
+        self.feed(re.sub(r"`[^`]+`|\$[^$\n]+\$", hold, note))
+        self.close()
+        t = re.sub(r"\s*\n\s*", "\n", "".join(self.out)).strip()
+        t = re.sub(r"(\\par\s+){2,}", lambda m: "\\par\n", t)
+        return re.sub(r"^(\\par\s+)+|(\\par\s*)+$", "", t).strip()
+
+    def words(self, s):
+        s = re.sub(r"(?<!\\)([&%#_])", r"\\\1", s)
+        s = re.sub("\x02(\\d+)\x02", lambda m: self.keep[int(m.group(1))], s)
+        return self.tex(s)
+
+    def put(self, s):
+        (self.out if self.cell is None else self.cell).append(s)
+
+    def handle_data(self, s):
+        if self.row is None or self.cell is not None:
+            self.put(self.words(s))
+
+    def handle_starttag(self, t, a):
+        a = dict(a)
+        if t in INLINE:
+            self.put("\\textbf{")
+        elif t == "br":
+            self.put("\\newline " if self.cell is not None else "\\par\n")
+        elif t in ("ul", "ol"):
+            self.put("\n\\begin{%s}[nosep]\n" % ("itemize" if t == "ul" else "enumerate"))
+        elif t == "li":
+            self.put("\\item ")
+        elif t == "table":
+            self.rows = []
+        elif t == "tr":
+            self.row = []
+        elif t in ("td", "th"):
+            self.cell, self.kind = [], (t, "o" if "o" in (a.get("class") or "").split() else "g")
+        elif t != "p":
+            self.bad.append(t)
+
+    def handle_endtag(self, t):
+        if t in INLINE:
+            self.put("}")
+        elif t in ("ul", "ol"):
+            self.put("\\end{%s}\n" % ("itemize" if t == "ul" else "enumerate"))
+        elif t in ("p", "li"):
+            self.put("\\par\n" if t == "p" else "\n")
+        elif t in ("td", "th"):
+            self.row.append((*self.kind, "".join(self.cell).strip()))
+            self.cell = None
+        elif t == "tr":
+            self.rows.append(self.row)
+            self.row = None
+        elif t == "table":
+            self.out.append(self.table())
+
+    def table(self):
+        n = max(map(len, self.rows))
+        size = [max(6, min(60, max(len(re.sub(r"\\\w+|[{}$]", "", r[i][2])) for r in self.rows if len(r) > i))) for i in range(n)]
+        w = [round((0.92 - 0.035 * n) * s / sum(size), 3) for s in size]
+        kinds = [next((r[i][1] for r in self.rows if len(r) > i), "g") for i in range(n)]
+        spec = "|"
+        for i in range(n):
+            spec += f"{kinds[i]}{{{w[i]}\\textwidth}}" + ("I " if i + 1 < n and kinds[i] == "g" and kinds[i + 1] == "o" else "|")
+        L = ["\\par", f"{{\\renewcommand{{\\arraystretch}}{{1.25}}\\small\\tablekeep{{{min(8, len(self.rows) + 2)}}}", f"\\begin{{longtable}}{{{spec}}}", "\\hline"]
+        for r in self.rows:
+            head = all(c[0] == "th" for c in r)
+            L.append(" & ".join(("\\outHead{%s}" if c[1] == "o" else "\\inHead{%s}") % c[2] if head else c[2] for c in r) + " \\\\ \\hline" + ("\\endhead" if head else ""))
+        return "\n" + "\n".join(L + ["\\end{longtable}}", ""])
+
+
+def guide(path, tex, rep):
+    """The LaTeX between %<notes> and %</notes> of guide.tex."""
+    L = ["\\begin{enumerate}[label=\\textbf{الشريحة \\arabic*:}, wide=0pt, itemsep=0.6em]"]
+    for n, title, note in of_slides(path):
+        T = Tex(tex)
+        body, head = T.convert(note), Tex(tex).convert(title)
+        if T.bad:
+            rep.error(f"slide {n}", f"the notes may use p, br, b, ul, ol, li and table, not <{T.bad[0]}>")
+        L += [f"\\setcounter{{enumi}}{{{n - 1}}}", f"\\item \\textbf{{{head}}}\\par", body, "\\filbreak"]
+    return "\n".join(L + ["\\end{enumerate}"])
+
+
+# ------------------------------------------------------------------ the second reader
+def student_tex(t):
+    """The body of a .tex document without solutions, comments and %RUN lines."""
+    t = re.sub(r"(?m)(?<!\\)%.*\n?", "", t)
+    out, stack = [], []  # stack of [name, is this branch visible]
+    for part in re.split(r"(\\if[a-z]+\b|\\else\b|\\fi\b)", t):
+        if re.fullmatch(r"\\if[a-z]+", part):
+            stack.append([part, part not in ("\\ifwithsols", "\\ifwhiteblack")])
+        elif part == "\\else" and stack:
+            stack[-1][1] = not stack[-1][1]
+        elif part == "\\fi" and stack:
+            stack.pop()
+        elif all(v for _, v in stack):
+            out.append(part)
+    t = "".join(out)
+    m = re.search(r"\\begin\{document\}(.*)\\end\{document\}", t, re.S)
+    return re.sub(r"\n{3,}", "\n\n", m.group(1) if m else t).strip()
+
+
+def student_text(d, lab):
+    """Everything a student gets, without answers, outputs, hints or notes."""
+    L = ["# Slides"]
+    for n, s in enumerate(deck.SECTION.findall(deck.read(os.path.join(d, "slides.html"))), 2) if os.path.exists(os.path.join(d, "slides.html")) else []:
+        s = re.sub(r'<(div|p)\b[^>]*\bclass="[^"]*\banswer\b[^"]*"[^>]*>.*?</\1>', "", deck.NOTES.sub("", s), flags=re.S)
+        blocks = []
+
+        def pre(m):
+            a = deck.attrs(m.group(1))
+            use = f"(uses {a['use']})\n" if a.get("use") else ""
+            blocks.append("\n```\n" + use + (a["before"] + "\n" if a.get("before") else "") + m.group(2).strip("\n") + "".join(f"\nConsole.WriteLine({c});" for c in (a.get("call") or "").split("|") if c) + "\n```\n")
+            return f"\x01{len(blocks) - 1}\x01"
+        letters = iter("ABCDEFGH")
+        s = re.sub(r"<ol\b[^>]*class=\"vote.*?</ol>", lambda m: re.sub(r"<li>", lambda _: f"\n{next(letters)}. ", m.group(0)), deck.PRE.sub(pre, s), flags=re.S)
+        s = html.unescape(re.sub(r"</?[a-z][a-z0-9]*\b[^<>]*>", " ", re.sub(r"</?(?:p|li|tr|h2|div|br)\b[^<>]*>", "\n", s)))
+        s = re.sub(r"\n\s*\n+", "\n", re.sub("\x01(\\d+)\x01", lambda m: blocks[int(m.group(1))], s)).strip()
+        L.append(f"\n## Slide {n}\n{s}")
+    for f, name in (("worksheet.tex", "Worksheet"),):
+        if os.path.exists(os.path.join(d, f)):
+            L.append(f"\n# {name}\n" + student_tex(open(os.path.join(d, f), encoding="utf-8-sig").read()))
+    code = os.path.join(d, "code")
+    for f in sorted(os.listdir(code)) if os.path.isdir(code) else []:
+        L.append(f"\n# File code/{f}\n```\n{open(os.path.join(code, f), encoding='utf-8-sig').read().strip()}\n```")
+    for i, x in enumerate((lab or {}).get("exercises", []), 1):
+        y = {k: v for k, v in x.items() if k in ("text", "code", "starter", "input", "lines", "options", "watch")}
+        if x["type"] == "parsons":
+            y["lines"] = sorted(q.strip() for q in x["lines"] + x.get("distractors", []))
+        if x["type"] == "verdict":
+            y["lines"] = [q["text"] for q in x["lines"]]
+        if x["type"] == "choice":
+            y["options"] = [q["text"] for q in x["options"]]
+        L.append(f"\n# Lab exercise {i}: {x['title']} ({x['type']})\n" + "\n".join(f"{k}: " + (v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)) for k, v in y.items()))
+    return "\n".join(L) + "\n"

@@ -1,0 +1,23 @@
+{
+  "comment": "When each part of C# is first taught: chapters of the basics book (ch01-ch12), then the topics of src/oop (oop1-oop5). 'find' is searched in code without comments and texts. tests/concepts.py compares this table with the book.",
+  "order": ["ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "oop1", "oop2", "oop3", "oop4", "oop5"],
+  "concepts": [
+    {"id": "math", "name": "Math", "from": "ch02", "find": "\\bMath\\."},
+    {"id": "modulo", "name": "the operator %", "from": "ch02", "find": "%"},
+    {"id": "random", "name": "Random", "from": "ch02", "find": "\\bRandom\\b"},
+    {"id": "if", "name": "if", "from": "ch03", "find": "\\bif\\s*\\("},
+    {"id": "logic", "name": "&& and ||", "from": "ch03", "find": "&&|\\|\\|"},
+    {"id": "method", "name": "a method of our own", "from": "ch04", "find": "\\bstatic\\s+[\\w\\[\\],]+\\s+(?!Main\\b)\\w+\\s*\\("},
+    {"id": "loop", "name": "a loop", "from": "ch05", "find": "\\b(for|while)\\s*\\("},
+    {"id": "nested", "name": "a loop inside a loop", "from": "ch06", "find": "\\b(for|while)\\s*\\([^{}]*\\)\\s*\\{(?:[^{}]|\\{[^{}]*\\})*?\\b(for|while)\\s*\\("},
+    {"id": "string", "name": "the symbols and methods of a string", "from": "ch07", "find": "\\.(Length|Substring|IndexOf|Contains|ToUpper|ToLower)\\b"},
+    {"id": "array", "name": "an array", "from": "ch08", "find": "\\b(int|double|bool|char|string)\\s*\\[\\s*\\w*\\s*\\](?!\\s*args\\b)"},
+    {"id": "array2d", "name": "a two-dimensional array", "from": "ch10", "find": "\\[\\s*,\\s*\\]|\\.GetLength\\("},
+    {"id": "class", "name": "a class with objects", "from": "ch11", "find": "\\bthis\\.|\\b(private|public)\\s+(?!static|class|abstract|override|virtual|interface)[\\w\\[\\]]+\\s+\\w+\\s*[;(]"},
+    {"id": "objects", "name": "an array of objects", "from": "ch12", "find": "\\bnew\\s+(?!int|double|bool|char|string)[A-Z]\\w*\\s*\\["},
+    {"id": "inherit", "name": "inheritance", "from": "oop1", "find": "\\bclass\\s+\\w+\\s*:|\\bprotected\\b|:\\s*base\\s*\\("},
+    {"id": "virtual", "name": "virtual and override", "from": "oop2", "find": "\\bvirtual\\b|\\boverride\\b(?!\\s+string\\s+ToString)"},
+    {"id": "cast", "name": "is, as and downcasting", "from": "oop3", "find": "\\b(is|as)\\s+[A-Z]\\w*|\\(\\([A-Z]\\w*\\)\\s*\\w+"},
+    {"id": "abstract", "name": "abstract classes and interfaces", "from": "oop5", "find": "\\babstract\\b|\\binterface\\b|\\bIComparable\\b"}
+  ]
+}

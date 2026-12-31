@@ -1,0 +1,124 @@
+"""Two checks on the programs of a lesson: is an example already a question or a solution somewhere in the repository,
+and does it use something that the class has not learned yet (engine/concepts.json)."""
+import collections, glob, json, os, re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CODE = re.compile(r"\\begin\{minted\}(?:\[[^\]]*\])?\{csharp\}\n?(.*?)\\end\{minted\}", re.S)
+METHOD = re.compile(r"\b(?:public|private|protected|static)\b[\w\s\[\],]*?\b(\w+)\s*\([^(){};]*\)\s*(?::\s*(?:base|this)\s*\([^{}]*\)\s*)?\{")
+TOKEN = re.compile(r'\$?"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'|\d+(?:\.\d+)?|[A-Za-z_]\w*|\+\+|--|[-+*/%<>=!]=|&&|\|\||\S')
+KEEP = set("int double bool char string void static public private protected class interface if else while for return new true false null this base const virtual override abstract is as object Console WriteLine Write ReadLine Math Length Parse Substring IndexOf ToString Equals CompareTo GetLength Abs Max Min Pow Sqrt Random Next".split())
+COMMON = {"Main", "ToString", "Equals", "CompareTo", "Print", "Add", "Sum", "Max", "Min", "Count", "Average", "Swap", "Run", "Show", "Foo", "Test"}
+
+
+def bare(code):
+    """The code without comments."""
+    return re.sub(r"/\*.*?\*/", " ", re.sub(r"//[^\n]*", "", code), flags=re.S)
+
+
+def body(code, start):
+    depth = 0
+    for i in range(start, len(code)):
+        depth += {"{": 1, "}": -1}.get(code[i], 0)
+        if depth == 0:
+            return code[start:i + 1]
+    return code[start:]
+
+
+def shape(code):
+    """The tokens with every invented name replaced by its number of appearance: renaming variables changes nothing."""
+    names, out = {}, []
+    for t in TOKEN.findall(bare(code)):
+        out.append(names.setdefault(t, f"v{len(names)}") if re.match(r"[A-Za-z_]", t) and t not in KEEP else t)
+    return out
+
+
+def methods(code):
+    code = bare(code)
+    for m in METHOD.finditer(code):
+        yield m.group(1), body(code, m.end() - 1)
+
+
+def simple(name):
+    """Names that say nothing about the task."""
+    return name in COMMON or re.match(r"(Get|Set|Is|Has)[A-Z]", name) or not re.match(r"[A-Z][a-z0-9]+[A-Z]", name)
+
+
+def questions(root):
+    """(place, code) of every program that is a question or a solution. The explanations of the book do not count."""
+    for p in glob.glob(os.path.join(root, "src", "**", "*.*"), recursive=True) + glob.glob(os.path.join(root, "bagrut_questions", "**", "*.tex"), recursive=True):
+        q = os.path.relpath(p, root).replace("\\", "/")
+        if not p.endswith((".tex", ".cs")) or "/lessons/" in q or "/lessonNotes/" in q or "/topicPlans/" in q:
+            continue
+        with open(p, encoding="utf-8-sig", errors="replace") as f:
+            t = f.read()
+        if p.endswith(".cs"):
+            yield q, t
+            continue
+        t = re.sub(r"(?m)^[ \t]*%.*$", "", t)
+        spans = [(0, len(t))] if "/book/" not in q else [m.span() for m in re.finditer(r"\\begin\{chapterExs\}.*?\\end\{chapterExs\}", t, re.S)]
+        for a, b in spans:
+            for m in CODE.finditer(t, a, b):
+                yield f"{q}:{t[:m.start(1)].count(chr(10)) + 1}", m.group(1)
+            for m in re.finditer(r"\\textenglish\{(\w+)(?:\([^{}]*\))?\}", t[a:b]):  # names in the text of a question
+                yield f"{q}:{t[:a + m.start()].count(chr(10)) + 1}", ("name", m.group(1))
+
+
+def check_reuse(programs, root, allow, rep):
+    names, shapes = collections.defaultdict(list), collections.defaultdict(list)
+    for at, code in questions(root):
+        if isinstance(code, tuple):
+            names[code[1]].append(at)
+            continue
+        found = list(methods(code))
+        for n, b in found:
+            names[n].append(at)
+            shapes[tuple(shape(b))].append(at)
+        if not found:
+            shapes[tuple(shape(code))].append(at)
+    said = set()
+
+    def warn(where, key, text):
+        if key not in said and key not in allow:
+            said.add(key)
+            rep.warn(where, text)
+    for p in programs:
+        if p.get("lang") == "python":
+            continue
+        code = p.get("own", p["code"])
+        found = list(methods(code))
+        for n, b in found:
+            s = tuple(shape(b))
+            if len(s) >= 30 and s in shapes:
+                warn(p["where"], n, f"'{n}' is the same code as in {shapes[s][0]}. Change the example, or add \"{n}\" to 'allow' in lesson.json")
+            elif not simple(n) and n in names:
+                warn(p["where"], n, f"the name '{n}' is used in {names[n][0]}: is it the same question? If not, add \"{n}\" to 'allow' in lesson.json")
+        s = tuple(shape(code))
+        if not found and len(s) >= 30 and s in shapes:
+            warn(p["where"], p["where"], f"the same code is in {shapes[s][0]}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
+
+
+# ------------------------------------------------------------------ what the class has learned
+with open(os.path.join(HERE, "..", "engine", "concepts.json"), encoding="utf-8") as f:
+    STAGES = json.load(f)
+
+
+def concepts(code):
+    """The ids of everything in concepts.json that the code uses."""
+    code = re.sub(r'\$"(?:\\.|[^"\\\n])*"', '$""', bare(code))
+    code = re.sub(r'(?<!\$)"(?:\\.|[^"\\\n])*"', '""', re.sub(r"'(?:\\.|[^'\\\n])+'", "'c'", code))
+    return {c["id"] for c in STAGES["concepts"] if re.search(c["find"], code, re.S)}
+
+
+def check_stage(programs, stage, allow, rep):
+    order = STAGES["order"]
+    if stage not in order:
+        rep.error("plan", f"'stage' must say how far the class is: {', '.join(order)}")
+        return
+    late = {c["id"]: c for c in STAGES["concepts"] if order.index(c["from"]) > order.index(stage) and c["id"] not in allow}
+    seen = {}
+    for p in programs:
+        if p.get("lang") != "python" and p.get("fails") != "compile":
+            for i in concepts(p.get("own", p["code"])) & set(late):
+                seen.setdefault(i, []).append(p["where"])
+    for i, places in seen.items():
+        rep.warn(places[0], f"uses {late[i]['name']}, taught in {late[i]['from']}, but the lesson is at {stage}" + (f" (and {len(places) - 1} more places)" if len(places) > 1 else "") + f". Change it, or add \"{i}\" to 'allow' in lesson.json")

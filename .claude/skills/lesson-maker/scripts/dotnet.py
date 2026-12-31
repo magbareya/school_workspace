@@ -1,0 +1,143 @@
+"""Runs C# programs with the real .NET compiler, and the same programs with the lab engine.
+
+All programs are compiled in one project, so a whole lesson takes one build. Programs that do not
+compile are found from the compiler messages and removed, and the rest is built again."""
+import json, os, re, shutil, subprocess, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ENGINE = os.path.join(HERE, "..", "engine", "csharp.js")
+RUNNER = r"""
+using System; using System.IO; using System.Threading; using System.Collections.Generic; using System.Text.Json;
+static class Runner {
+  static void Main(string[] args) {
+    var inputs = JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(args[0]));
+    var results = new Dictionary<string, string[]>();
+    var real = Console.Out;
+    foreach (var t in typeof(Runner).Assembly.GetTypes()) {
+      if (!t.Name.StartsWith("Entry_")) continue;
+      string id = t.Name.Substring(6), err = "";
+      var sw = new StringWriter(); sw.NewLine = "\n";
+      Console.SetOut(sw); Console.SetIn(new StringReader(string.Join("\n", inputs[id]) + (inputs[id].Length > 0 ? "\n" : "")));
+      var th = new Thread(() => {
+        try { t.GetMethod("Go").Invoke(null, null); }
+        catch (Exception e) { err = (e.InnerException ?? e).GetType().Name; }
+      }, 16 * 1024 * 1024);
+      th.IsBackground = true; th.Start();
+      if (!th.Join(4000)) err = "Timeout";
+      results[id] = new[] { err == "Timeout" ? "" : sw.ToString(), err };
+    }
+    Console.SetOut(real);
+    File.WriteAllText(args[1], JsonSerializer.Serialize(results));
+    Environment.Exit(0);
+  }
+}
+"""
+CSPROJ = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net{v}.0</TargetFramework>
+<AssemblyName>lab</AssemblyName><InvariantGlobalization>true</InvariantGlobalization><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings>
+<StartupObject>Runner</StartupObject><SatelliteResourceLanguages>en</SatelliteResourceLanguages><TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+</PropertyGroup></Project>"""
+
+
+def available():
+    return shutil.which("dotnet") is not None
+
+
+def _sdk():
+    out = subprocess.run(["dotnet", "--list-sdks"], capture_output=True, text=True).stdout
+    return max(int(x) for x in re.findall(r"^(\d+)\.", out, re.M))
+
+
+def _blank(code):
+    """The code with comments and texts blanked out (same length), so that searches find only real code."""
+    keep = lambda m: re.sub(r"[^\n]", " ", m.group(0))  # noqa: E731
+    return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'', keep, code, flags=re.S)
+
+
+TYPE_DEF = r"(?:\b(?:public|internal|abstract|static|sealed)\s+)*\b(?:class|interface)\s+\w+[^{;]*\{"
+METHOD_DEF = r"(?:\b(?:public|private|internal)\s+)*\bstatic\s+(?:(?:public|private|internal)\s+)*[\w\[\],]+\s+\w+\s*\([^)]*\)\s*\{"
+
+
+def _take(code, pattern):
+    """Definitions that match the pattern, with their bodies, and everything outside them."""
+    seen, found, rest, pos = _blank(code), "", "", 0
+    for m in re.finditer(pattern, seen):
+        if m.start() < pos:
+            continue
+        depth, k = 0, m.end() - 1
+        while k < len(code):
+            depth += {"{": 1, "}": -1}.get(seen[k], 0)
+            k += 1
+            if depth == 0:
+                break
+        rest += code[pos:m.start()]
+        found += code[m.start():k] + "\n"
+        pos = k
+    return found, rest + code[pos:]
+
+
+def _wrap(i, code):
+    """Puts one program in its own namespace. Statements and methods outside a class go into a class of their own."""
+    code = re.sub(r"^\s*using [\w.]+;[ \t]*$", "", code, flags=re.M)
+    classes, rest = _take(code, TYPE_DEF)
+    methods, rest = _take(rest, METHOD_DEF)
+    seen = _blank(classes)
+    main = re.search(r"static\s+void\s+Main\s*\(", seen)
+    if main and not _blank(rest).strip():
+        call = re.findall(r"\bclass\s+(\w+)", seen[: main.start()])[-1]
+    else:
+        call = "Top__"
+    loose = ""
+    if methods or _blank(rest).strip() or not main:
+        body = "" if re.search(r"static\s+void\s+Main\s*\(", _blank(methods)) and not _blank(rest).strip() else "public static void Main() {\n" + rest + "\n}"
+        loose = "static class Top__ {\n" + methods + body + "\n}\n"
+    body = classes + loose
+    args = "new string[0]" if re.search(r"\bMain\s*\(\s*string\s*\[\s*\]", _blank(body)) else ""
+    body = re.sub(r"(?:\b(?:public|private|internal)\s+)?\bstatic\s+void\s+Main\s*\(", "public static void Main(", body)
+    return f"using System;\nnamespace N{i} {{\n{body}\npublic static class Entry_{i} {{ public static void Go() {{ {call}.Main({args}); }} }}\n}}\n"
+
+
+def run_programs(progs):
+    """progs: [{'code', 'input': [...]}] -> [{'compile': 'CS0266 ...' or '', 'out': str, 'error': exception name}]"""
+    res = [{"compile": "", "out": "", "error": ""} for _ in progs]
+    if not progs:
+        return res
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        def put(name, text):
+            with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        put("lab.csproj", CSPROJ.replace("{v}", str(_sdk())))
+        put("Runner.cs", RUNNER)
+        put("in.json", json.dumps({str(i): p.get("input") or [] for i, p in enumerate(progs)}))
+        for i, p in enumerate(progs):
+            put(f"P{i}.cs", _wrap(i, p["code"]))
+        for _ in range(5):  # syntax errors hide type errors, so a few rounds may be needed
+            b = subprocess.run(["dotnet", "build", "-v", "q", "--nologo", "-o", os.path.join(d, "bin")], cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if b.returncode == 0:
+                break
+            hit = set()
+            for i, code, msg in re.findall(r"[\\/]P(\d+)\.cs\(\d+,\d+\): error (CS\d+): (.*?)(?: \[|$)", b.stdout, re.M):
+                i = int(i)
+                hit.add(i)
+                if code not in res[i]["compile"]:
+                    res[i]["compile"] += f"{code} {msg}; "
+            if not hit:
+                raise RuntimeError("dotnet build failed:\n" + b.stdout[-3000:] + b.stderr[-1000:])
+            for i in hit:
+                os.remove(os.path.join(d, f"P{i}.cs"))
+        out = os.path.join(d, "out.json")
+        subprocess.run(["dotnet", os.path.join(d, "bin", "lab.dll"), os.path.join(d, "in.json"), out], cwd=d, capture_output=True, timeout=300)
+        with open(out, encoding="utf-8") as f:
+            for k, (text, err) in json.load(f).items():
+                res[int(k)].update(out=re.sub(rf"N{k}\.(?=\w)", "", text.replace("Infinity", "\u221e")), error=err)  # as printed on Windows, and without the namespace
+    return res
+
+
+def run_engine(progs):
+    """The same programs in the lab engine -> [{'kind': None/'compile'/'runtime', 'code', 'line', 'out'}]"""
+    js = ("const {CS}=require(process.argv[1]);const P=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+          "console.log(JSON.stringify(P.map(p=>{const r=CS.run(p.code,p.input||[]);"
+          "return {out:r.out,kind:r.error&&r.error.kind,code:r.error&&r.error.code,line:r.error&&r.error.line,args:r.error&&r.error.args}})))")
+    r = subprocess.run(["node", "-e", js, os.path.abspath(ENGINE)], input=json.dumps(progs), capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        raise RuntimeError(r.stderr)
+    return json.loads(r.stdout)

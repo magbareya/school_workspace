@@ -1,0 +1,20 @@
+/* The drawing of the memory (view.js, memHTML), the same in the lab and on the slides. All sizes are in em. */
+.mem{position:relative;direction:ltr;text-align:left;display:flex;gap:3em;align-items:flex-start;line-height:1.45;padding:0 2.4em 4px 0}
+.mem svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.mem h5{margin:0 0 .3em;font:700 .85em Calibri,"Segoe UI",Arial;color:var(--mut)}
+.mem i{font-style:normal}.mem small{font-size:.82em;color:var(--mut)}.mem em{font-style:normal;color:var(--bronze);font-weight:700;font-size:.85em}
+.mem .frs{flex:none;max-width:48%}.mem .hp{flex:1;min-width:0}.mem .lvs{display:flex;gap:3em;align-items:flex-start}.mem .lv{flex:none;display:grid;gap:.6em;justify-items:start}
+.mem .fr,.mem .ob{position:relative;background:#fff;border:2px solid var(--line);border-radius:.4em;font-family:Consolas,Menlo,"DejaVu Sans Mono",monospace;font-size:.92em;min-width:7.5em}
+.mem .fr{margin-bottom:.6em;opacity:1;border-style:dashed}.mem .fr.on{border:2px solid var(--gold);box-shadow:0 0 0 2px #f6dfb4}.mem .fr.stat{border:2px solid var(--line);background:#f1f4f8}.mem .fr.more{text-align:center;border:0;background:none;color:var(--mut)}
+.mem .fr>b{display:block;padding:0 .5em;background:#ebeff3;color:var(--ink);border-radius:.25em .25em 0 0;font-size:.88em}.mem .fr.on>b{background:var(--outh);color:var(--bronze)}
+.mem .r{display:flex;justify-content:space-between;gap:.8em;align-items:center;padding:.06em .45em;white-space:nowrap}.mem .r+.r{border-top:1px solid var(--soft)}.mem .r.cur{background:#fff2cf}.mem .r.me span{color:var(--mut);font-weight:700}
+.mem .v{font-weight:700;overflow:hidden;text-overflow:ellipsis;max-width:11em}.mem .v.un{color:var(--mut)}.mem .v.nul{color:var(--no)}
+.mem .v.new,.mem td.new{background:#ffe08a;border-radius:.25em;padding:0 .25em}.mem .p.new{outline:3px solid var(--gold);outline-offset:1px}
+.mem .c0{--o:#1c5d90}.mem .c1{--o:#844806}.mem .c2{--o:#0a6454}.mem .c3{--o:#76368a}.mem .c4{--o:#a02c6a}.mem .c5{--o:#475569}
+.mem .p{background:var(--o);color:#fff;font-weight:700;border-radius:.8em;padding:0 .5em}
+.mem .ob{border-color:var(--o)}.mem .ob>b{display:block;padding:.1em .45em;border-bottom:2px solid var(--o);white-space:nowrap}.mem .ob>b:last-child{border-bottom:0}
+.mem .ob.born{box-shadow:0 0 0 3px #f6dfb4}.mem .ob.self{border-width:3px}.mem .ob.lost{border-style:dashed;background:#f1f4f8}
+.mem .g{font:700 .8em Calibri,"Segoe UI",Arial;color:var(--mut);background:#f1f4f8;padding:0 .55em}.mem .g.ar{direction:rtl;text-align:right;color:var(--no);background:none}
+.mem table{margin:.25em;border-collapse:collapse}.mem td{border:1px solid var(--line);padding:0 .45em;text-align:center;font-weight:700;background:#fff;height:auto;min-width:0;font-size:1em}.mem .idx td,.mem .ptr td{border:0;font-weight:400;font-size:.78em;color:var(--mut);background:none}.mem .ptr td{color:var(--bronze);font-weight:700}.mem td.cur{background:#fff2cf;outline:2px solid var(--gold);outline-offset:-2px}
+.mem .a{fill:none;stroke:var(--o);stroke-width:2.2}.mem .a.hd{fill:var(--o);stroke:none}.mem .a.dim{opacity:.38}.mem .a.new{stroke-width:4}
+@media(max-width:560px){.mem{display:block;padding:0}.mem svg{display:none}.mem .frs{max-width:none}.mem .lvs{flex-wrap:wrap;gap:.6em}.mem .hp{margin-top:.6em}}

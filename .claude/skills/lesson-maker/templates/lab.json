@@ -1,0 +1,26 @@
+{
+  "id": "TODO-subject-lesson",
+  "title": "مختبر: TODO",
+  "subtitle": "أساسيات علوم الحاسوب بلغة `C#`",
+  "footer": "مدرسة التسامح الشاملة، الأستاذ محمود اغبارية. ما تكتبه يُحفظ في هذا المتصفّح فقط.",
+  "goals": ["TODO", "TODO"],
+  "routes": {
+    "guided": {"text": "TODO", "exercises": ["one"]},
+    "regular": {"text": "ابدأ من:", "exercises": ["one"]},
+    "challenge": {"text": "TODO", "exercises": ["one"]}
+  },
+  "demos": [
+    {"title": "TODO", "text": "TODO", "code": ["for (int i = 0; i < 3; i++)", "{", "    Console.WriteLine(i);", "}"], "watch": ["i"]}
+  ],
+  "exercises": [
+    {
+      "id": "one", "type": "predict", "title": "TODO", "goal": 1, "where": "class", "level": "guided",
+      "text": "TODO",
+      "code": ["Console.WriteLine(7 % 4);"],
+      "output": ["3"],
+      "wrong": [{"answer": ["1"], "say": "TODO"}],
+      "hints": ["TODO", "TODO", "TODO"]
+    }
+  ],
+  "trouble": [{"see": "TODO", "why": "TODO", "do": "TODO"}]
+}
