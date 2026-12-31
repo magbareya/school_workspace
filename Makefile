@@ -14,7 +14,7 @@ ifneq ($(filter $(SOURCE_GOALS),$(MAKECMDGOALS)),)
 
 # Find all ipynb, md, tex under src
 NB  := $(shell find src -name "*.ipynb")
-MD  := $(shell find src -name "*.md")
+MD  := $(shell find src -name "*.md" -not -path "*/lessons/*")
 TEX := $(shell find src -name "*.tex")
 CS_SRC := $(shell find src -name "*.cs")
 

@@ -107,6 +107,9 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("do on a line of its own", swap(WS, "            found = true;", "            do\n            {\n                found = true;\n            } while (!found);"), "'do'", "lint"),
     ("else without braces beside a brace", swap(WS, "    return found;", "    if (found)\n    {\n        return true;\n    } else return false;"), "without braces", "lint"),
     ("a stepped program without its number", lambda d: None if "data-step=\"2\"" in deck.pre(deck.PRE.search('<pre class="step" data-step="2">\nint x = 1;\n</pre>'), d) else 1 / 0, "", "plan"),
+    ("a goal that does not exist", plan(lambda j, s: s[-1].update(goals=[9])), "has goal 9", "plan"),
+    ("one line to put in order", ex("pin", lambda x: x.update(lines=["return res;"], distractors=[])), "at least 3 lines", "lab"),
+    ("a vote with a letter that is not there", swap(SL, 'right="', 'right="F'), "a vote needs right", "lint"),
     ("the page is too wide", ex("last2", lambda x: x.update(title="W" * 90)), "too wide", "browser"),
 ]
 

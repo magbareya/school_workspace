@@ -156,7 +156,7 @@ function startLive(pre) {
   }
   function finish(h, c) { V.done = true; ['step', 'cond', 'end'].forEach(a => { q(`[data-a=${a}]`).disabled = true; }); say(h, c); }
   function error(e) { if (!(e instanceof CS.CsError)) throw e; V.fail = true; if (vm) q('.out').textContent = V.out = vm.out; code.innerHTML = codeHTML(src, null, e.line); follow(code); finish('✗ ' + errText(e), 'no'); }
-  function advance() { try { const r = it.next(); if (r.done) { finish('انتهى البرنامج.' + (tr.hasLoop ? ' كم مرّة فُحص شرط الحلقة، وكم مرّة تنفّذ جسمها؟' : ''), 'ok'); return null; } if (++n > 3000) throw new CS.CsError('runtime', 'tooLong', r.value.line); tr.see(vm, r.value); return r.value; } catch (e) { error(e); return null; } }
+  function advance() { try { const r = it.next(); if (r.done) { finish('انتهى البرنامج.' + (tr.hasLoop ? ' كم مرّة فُحص شرط الحلقة، وكم مرّة تنفّذ جسمها؟' : ''), 'ok'); return null; } if (++n > 3000) throw CS.endless(vm, r.value.line); tr.see(vm, r.value); return r.value; } catch (e) { error(e); return null; } }
   V.step = () => {
     if (V.done) return; if (pend) { const p = pend; pend = null; paint(p.st, p.old); say(rich(explain(p.st, vm, src))); return; }
     const old = snapVars(vm), st = advance(); if (!st) return;
@@ -164,7 +164,7 @@ function startLive(pre) {
     if (st.kind === 'cond') { const row = tr.rows[tr.rows.length - 1], isRow = st.loop && row && tr.loop === st.loop; if (isRow) tr.rows.pop(); paint(st, old); if (isRow) tr.rows.push(row); pend = { st, old }; say(rich(`ما رأيكم: هل الشرط \`${src.slice(st.s, st.e)}\` متحقّق الآن؟`), 'ask'); return; }
     paint(st, old); say(rich(explain(st, vm, src)));
   };
-  V.many = stop => { pend = null; const old = snapVars(vm); let st, l = null; do { st = advance(); if (st) l = st; } while (st && !stop(st)); if (l && !V.fail) paint(l, old); if (st) say(rich(explain(st, vm, src))); };
+  V.many = stop => { pend = null; const old = snapVars(vm); let st, l = null; do { st = advance(); if (st) l = st; } while (st && !stop(st)); if (l) { const v = code.innerHTML; paint(l, old); if (V.fail) { code.innerHTML = v; follow(code); } } if (st) say(rich(explain(st, vm, src))); };
   V.again = () => { V.done = V.fail = false; pend = null; n = 0; try { vm = CS.start(CS.compile(src), JSON.parse(pre.dataset.in || '[]')); vm.draw = pre.dataset.memory === 'objects'; it = vm.steps; tr = new Trace(src, pre.dataset.watch ? pre.dataset.watch.split('|') : hasOop(vm) ? [] : autoWatch(src), 0, vm.prog); box.classList.toggle('oop', hasOop(vm)); q('[data-a=cond]').textContent = vm.prog.oop ? 'تنفيذ الأمر كلّه' : 'حتّى الشرط التالي'; code.style.fontSize = hasOop(vm) ? Math.max(19, Math.min(23, Math.floor(500 / (Math.max(...src.split('\n').map(t => t.length)) * .55 + 3)), 99)) + 'px' : code.style.fontSize; box.querySelector('.vars').innerHTML = q('.mem0').innerHTML = q('.out').textContent = q('.tr').innerHTML = ''; box.querySelectorAll('button').forEach(b => { b.disabled = false; }); code.innerHTML = codeHTML(src); code.scrollTop = 0; say(vm.prog.warn.map(w => '⚠ ' + rich(MSG.warn(w)) + '<br>').join('') + 'اضغطوا «التالي». ماذا سيحدث في الخطوة الأولى؟'); } catch (e) { error(e); } };
   box.onclick = e => { e.stopPropagation(); const a = e.target.dataset.a; if (a === 'step') next(); if (a === 'cond') { const d = vm.frames.length; V.many(vm.prog.oop ? s => s.kind !== 'call' && vm.frames.length <= d : s => s.kind === 'cond'); } if (a === 'end') V.many(() => false); if (a === 'again') V.again(); if (a === 'close') stopLive(); };
   live = V; V.again(); return V;

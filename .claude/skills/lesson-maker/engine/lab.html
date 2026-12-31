@@ -154,7 +154,7 @@ function advance() { // runs one step and returns it, or null at the end
   if (S.done || !S.vm) return null;
   try {
     const r = S.it.next(); if (r.done) { S.done = true; btns(true); return null; }
-    if (++S.n > 5000) throw new CS.CsError('runtime', 'tooLong', r.value.line);
+    if (++S.n > 5000) throw CS.endless(S.vm, r.value.line);
     S.tr.see(S.vm, r.value); return r.value;
   } catch (e) { $('#out').textContent = S.vm.out; fail(e); return undefined; }
 }
@@ -169,7 +169,7 @@ function step() {
   paint(st, old); say(rich(explain(st, S.vm, S.src)));
 }
 function answer(hit) { const { st, old } = S.pend; S.pend = null; S.all++; if (hit) S.good++; $('#ask').hidden = true; btns(false); paint(st, old); say((hit ? '✓ توقّع صحيح. ' : '✗ ليس هذه المرّة. ') + rich(explain(st, S.vm, S.src)), hit ? 'ok' : 'no'); $('#score').textContent = `توقّعات صحيحة: ${S.good} من ${S.all}`; $('#step').focus(); }
-function many(stop) { let st, last = null, n = 0; const old = S.vm ? snap() : null; do { st = advance(); if (st === undefined) return; if (st) last = st; n++; } while (st && !stop(st)); if (last && S.vm) paint(last, old); if (!st) say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); else say(rich(explain(st, S.vm, S.src))); }
+function many(stop) { let st, last = null, n = 0; const old = S.vm ? snap() : null; do { st = advance(); if (st === undefined) { if (last) { const v = $('#view').innerHTML; paint(last, old); $('#view').innerHTML = v; follow($('#view')); } return; } if (st) last = st; n++; } while (st && !stop(st)); if (last && S.vm) paint(last, old); if (!st) say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); else say(rich(explain(st, S.vm, S.src))); }
 $('#step').onclick = () => { if (ready()) step(); }; $('#round').onclick = () => { if (!ready()) return; const d = S.vm.frames.length; many(S.vm.prog.oop ? s => s.kind !== 'call' && S.vm.frames.length <= d : s => s.kind === 'cond'); }; $('#run').onclick = () => { if (ready()) many(() => false); }; $('#reset').onclick = () => { editing(false); restart(); };
 $('#edit').onclick = () => { const on = $('#editor').hidden; editing(on); if (!on) restart(); }; $('#inp').onchange = restart;
 function tabs(t) { t.addEventListener('keydown', e => { // Tab indents; Escape then Tab leaves the editor

@@ -550,7 +550,7 @@ function checker(prog) {
       if (g === 'string') list = STR[f.name]; else if (g.endsWith(']') && f.name === 'GetLength') list = [M1('int', 'int')];
       else if (g === 'Random') list = dict({ Next: [M1('int', 'int', 'int'), M1('int', 'int'), M1('int')], NextDouble: [M1('double')] })[f.name];
       else if (isVal(g)) list = dict({ ToString: [M1('string')], CompareTo: [M1('int', g)], Equals: [M1('bool', g), M1('bool', 'object')] })[f.name];
-      if (!list) cerr('noMember', e.line, f.name, g);
+      if (!list) cerr(f.name === 'Length' && (g === 'string' || g.endsWith(']')) ? 'notMethod' : 'noMember', e.line, f.name, g);
     }
     const tys = args(), { m } = W.pick(list, tys);
     if (!m) { if (isReal(r || e.recv, f.name, tys.length)) cerr('unsupported', e.line, name + '(' + tys.join(', ') + ')'); if (!list.some(q => q.ps.length === tys.length)) cerr('argCount', e.line, name, list.map(q => q.ps.length).join('/'), tys.length); cerr('argType', e.line, name, tys.join(', '), list.map(q => '(' + q.ps.join(', ') + ')').join(' / ')); }
@@ -705,16 +705,17 @@ const typeOf = v => v === null || v === undefined ? null : typeof v === 'string'
 const show = (v, ty) => v === null || v === undefined ? '' : v.box ? show(v.v, v.ty) : v.a ? (NET[elOf(v.ty)] ? 'System.' + NET[elOf(v.ty)] : elOf(v.ty)) + rankOf(v.ty) : v.rnd ? 'System.Random' : v.cls ? v.cls.name : ty === 'double' ? dbl(v) : ty === 'bool' ? (v ? 'True' : 'False') : ty === 'char' ? String.fromCharCode(v) : String(v);
 const lit = (v, ty) => v === undefined ? '' : v === null ? 'null' : v.box ? lit(v.v, v.ty) : v.a ? '{ ' + v.a.map(x => lit(x, elOf(v.ty))).join(', ') + ' }' : v.rnd ? 'Random' : v.cls ? '#' + v.id : typeof v === 'string' ? '"' + v + '"' : ty === 'char' ? "'" + String.fromCharCode(v) + "'" : ty === 'bool' ? String(v) : show(v, ty);
 const zero = ty => ty === 'bool' ? false : isVal(ty) ? 0 : null;
-function even(x) { const f = Math.floor(x), d = x - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : f % 2 === 0 ? f : f + 1; }
+function even(x) { const r = half(x); return r === 0 && x < 0 ? -0 : r; } // C# prints -0 for Math.Round(-0.3)
+function half(x) { const f = Math.floor(x), d = x - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : f % 2 === 0 ? f : f + 1; }
 
 // ---------------------------------------------------------------- machine: a generator that yields after every step
-const DEEP = 8000; // calls inside calls; real C# stops with a StackOverflowException at about this depth
+const DEEP = 12000, LONG = 1e6; // calls inside calls: real C# stops with a StackOverflowException between 11000 (many variables) and 18000; symbols in one text
 function start(prog, inputs) {
   const W = prog.world, vm = { prog, out: '', inputs: (inputs || []).map(String), used: 0, frames: [], statics: {}, ids: 0 };
   const top = () => vm.frames[vm.frames.length - 1];
   const look = n => { const s = top().scopes; for (let i = s.length - 1; i >= 0; i--) if (n in s[i]) return s[i][n]; return null; };
   const need = (c, code, line, ...a) => { if (!c) rerr(code, line, ...a); };
-  const text = x => prog.src.slice(x.s, x.e);
+  const text = x => prog.src.slice(x.s, x.e), short = (s, line) => { need(s.length <= LONG, 'tooBig', line); return s; }, write = (s, line) => { vm.out += s; need(vm.out.length <= 2 * LONG, 'tooLong', line); };
   const arr = (ty, d, a) => ({ id: ++vm.ids, ty, d, a });
   function arith(op, a, b, ty, line) {
     if (ty === 'double') return op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? a / b : a % b;
@@ -752,7 +753,7 @@ function start(prog, inputs) {
       case 'name': { if (e.field) return e.field.static ? yield fixed(e.field) : top().self.f[e.field.key]; const c = look(e.name); if (c.v === undefined) throw new CsError('compile', 'unassigned', e.line, [e.name]); return c.v; }
       case 'newrnd': return { rnd: true };
       case 'new': { const a = []; for (const x of e.args) a.push(yield ev(x)); return yield create(W.K[e.cls], e.ctor, a, e); }
-      case 'newarr': { const d = []; for (const x of e.dims) d.push(yield ev(x)); need(d.every(n => n >= 0), 'negativeSize', e.line); return arr(e.ty, d, new Array(d.reduce((a, b) => a * b, 1)).fill(zero(e.el))); }
+      case 'newarr': { const d = []; for (const x of e.dims) d.push(yield ev(x)); need(d.every(n => n >= 0), 'negativeSize', e.line); need(d.reduce((a, b) => a * b, 1) <= 10 * LONG, 'tooBig', e.line); return arr(e.ty, d, new Array(d.reduce((a, b) => a * b, 1)).fill(zero(e.el))); }
       case 'arrlit': { const two = Array.isArray(e.items[0]), all = two ? e.items.flat() : e.items, a = []; for (const x of all) a.push(yield ev(x)); return arr(e.ty, e.ty.endsWith('[,]') ? [e.items.length, two ? e.items[0].length : 0] : [a.length], a); }
       case 'cast': {
         const v = yield ev(e.x); if (e.mode === 'number') return number(v, e.x.ty, e.to); if (e.mode === 'box') return { box: true, ty: e.x.ty, v }; if (e.mode === 'same') return v;
@@ -769,7 +770,7 @@ function start(prog, inputs) {
         const b = yield ev(e.b);
         if ((e.op === '==' || e.op === '!=') && typeof a === 'string' && a === b && !(e.a.ty === 'string' && e.b.ty === 'string')) rerr('stringPointers', e.line); // C# compares pointers here, and two equal texts may or may not be one object
         switch (e.op) { case '==': return a === b; case '!=': return a !== b; case '<': return a < b; case '>': return a > b; case '<=': return a <= b; case '>=': return a >= b; }
-        if (e.ty !== 'string') return arith(e.op, a, b, e.ty, e.line); const l = yield str(a, e.a); return l + (yield str(b, e.b));
+        if (e.ty !== 'string') return arith(e.op, a, b, e.ty, e.line); const l = yield str(a, e.a); return short(l + (yield str(b, e.b)), e.line);
       }
       case 'index': {
         const x = yield ev(e.x), idx = []; for (const i of e.idx) idx.push(yield ev(i));
@@ -852,8 +853,8 @@ function start(prog, inputs) {
     }
     const bad = ty => rerr('format', e.line, a[0], ty); if (/Parse$/.test(e.lib) && a[0] === null) rerr('argumentNull', e.line, e.lib);
     switch (e.lib) {
-      case 'Console.WriteLine': { const s = a.length ? yield printed(a[0], e.args[0]) : ''; vm.out += s + '\n'; return; }
-      case 'Console.Write': { const s = yield printed(a[0], e.args[0]); vm.out += s; return; }
+      case 'Console.WriteLine': { const s = a.length ? yield printed(a[0], e.args[0]) : ''; write(s + '\n', e.line); return; }
+      case 'Console.Write': { const s = yield printed(a[0], e.args[0]); write(s, e.line); return; }
       case 'Console.ReadLine': if (vm.used >= vm.inputs.length) rerr('noInput', e.line); return vm.inputs[vm.used++];
       case 'int.Parse': { const s = a[0].trim(); if (!/^[+-]?\d+$/.test(s)) bad('int'); const n = Number(s); need(n >= -2147483648 && n <= 2147483647, 'overflow', e.line, s); return n; }
       case 'double.Parse': { const s = a[0].trim(); if (!/^[+-]?(\d[\d,]*(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s)) bad('double'); return Number(s.replace(/,/g, '')); } // 1,234.5: C# reads the comma as a separator of thousands
@@ -876,7 +877,7 @@ function start(prog, inputs) {
       case 'assign': {
         const q = yield place(s.x); let was;
         if (s.op === '=') { const v = yield ev(s.v); try { was = q.get(); } catch (e) { /* the same error comes from set */ } q.set(v); }
-        else { const old = q.get(); if (old === undefined) throw new CsError('compile', 'unassigned', s.line, [s.x.name]); const v = yield ev(s.v); if (s.rt === 'string') { const l = yield str(old, s.x); q.set(l + (yield str(v, s.v))); } else q.set(number(arith(s.op[0], old, v, s.rt, s.line), s.rt, s.x.ty)); }
+        else { const old = q.get(); if (old === undefined) throw new CsError('compile', 'unassigned', s.line, [s.x.name]); const v = yield ev(s.v); if (s.rt === 'string') { const l = yield str(old, s.x); q.set(short(l + (yield str(v, s.v)), s.line)); } else q.set(number(arith(s.op[0], old, v, s.rt, s.line), s.rt, s.x.ty)); }
         let now; try { now = q.get(); } catch (e) { now = undefined; } yield step('assign', s, { target: s.x, was, now, ty: s.x.ty }); return null;
       }
       case 'expr': { const was = vm.out.length, v = yield ev(s.x); yield step('expr', s, { printed: vm.out.slice(was), value: v }); return null; }
@@ -919,11 +920,13 @@ function* drive(first) {
 }
 
 function compile(src) { const prog = parse(src); prog.warn = []; prog.world = new World(prog); return checker(prog).program(); }
+// The program was stopped after too many steps: in a loop, or in calls inside calls?
+const endless = (vm, line) => new CsError('runtime', vm.frames.length > 300 ? 'stackOverflow' : 'tooLong', line, ['']);
 function run(src, inputs, limit) {
   let vm = null, n = 0;
   try {
     vm = start(typeof src === 'string' ? compile(src) : src, inputs);
-    for (const s of vm.steps) if (++n > (limit || 100000)) throw new CsError('runtime', 'tooLong', s.line);
+    for (const s of vm.steps) if (++n > (limit || 100000)) throw endless(vm, s.line);
     return { out: vm.out, error: null, steps: n, used: vm.used };
   } catch (e) { if (!(e instanceof CsError)) { if (e instanceof RangeError) e = new CsError('runtime', 'stackOverflow', 1, ['']); else throw e; } return { out: vm ? vm.out : '', error: e, steps: n }; }
 }
@@ -942,5 +945,5 @@ function watch(vm, src) {
     return { ok: true, v: r.value, ty, text: lit(r.value, ty) };
   } catch (err) { if (!(err instanceof CsError) && !(err instanceof RangeError)) throw err; return { ok: false, text: '' }; }
 }
-root.CS = { compile, start, run, watch, show, lit, typeOf, label, CsError };
+root.CS = { endless, compile, start, run, watch, show, lit, typeOf, label, CsError };
 })(typeof window !== 'undefined' ? window : module.exports);

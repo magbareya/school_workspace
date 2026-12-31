@@ -55,6 +55,16 @@ if __name__ == "__main__":
         page.click("#step")
         check("stepping works again after a mistake, also with Random", "[object" not in page.inner_text("#sim") and "x = 5" in page.inner_text("#vars"))
 
+        page.evaluate("""() => { toSim('string s = "abc"; for (int i = 0; i <= s.Length; i++) { Console.WriteLine(s[i]); }', []); }""")
+        page.click("#run")
+        check("after an error the variables and the table are shown", "i = 3" in page.inner_text("#vars") and page.locator("#trace tr").count() == 5 and page.locator("#view .err").count() == 1)
+        page.evaluate("""() => { toSim('string s = "ab"; while (s.Length > 0) { s = s + s; }', []); }""")
+        page.click("#run")
+        check("a text that grows without end", "المحاكي" in page.inner_text("#say"))
+        page.evaluate("() => { toSim('static int F(int n) { return F(n + 1); } Console.WriteLine(F(1));', []); }")
+        page.click("#run")
+        check("calls without end", "العملية تستدعي نفسها" in page.inner_text("#say"))
+
         # Without demos: the simulator appears when an exercise sends code to it; a program that prints nothing; work that was not checked
         quiet = one("predict", id="quiet", title="</script><!-- a < b", code='if (1 > 2) { Console.WriteLine("A"); }', input=[], output="", wrong=[])
         show(dict(LAB, id="t1", demos=[], routes=None, exercises=[quiet, one("write"), one("parsons")]))

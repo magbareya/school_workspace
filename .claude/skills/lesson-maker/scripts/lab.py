@@ -92,6 +92,8 @@ def load(d, goals, rep, lint_words, lint_code):
             lint_code(w, x["code"], 1, rep)
         if x["type"] in ("write", "fill", "debug") and not x.get("bad"):
             rep.error(w, "'bad' (at least one typical wrong answer) is missing, so the feedback is not tested")
+        if x["type"] == "parsons" and len(x["lines"] + x.get("distractors", [])) < 3:
+            rep.error(w, "parsons needs at least 3 lines to put in order")
         if x["type"] in ("write", "fill", "debug", "parsons") and not x.get("tests"):
             rep.error(w, "'tests' are missing")
         if x["type"] == "choice":

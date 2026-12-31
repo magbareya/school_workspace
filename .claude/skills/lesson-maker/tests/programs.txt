@@ -282,3 +282,11 @@ Console.WriteLine(double.Parse(Console.ReadLine()));
 Console.WriteLine(int.Parse(Console.ReadLine()));
 ### in=
 Random r = new Random(); int n = r.Next(); double d = r.NextDouble(); Console.WriteLine(n >= 0 && d >= 0 && d < 1);
+### in=
+Console.WriteLine(Math.Round(-0.3)); Console.WriteLine(Math.Round(-0.5)); Console.WriteLine(Math.Round(-0.04, 1)); Console.WriteLine(Math.Round(0.3)); Console.WriteLine(Math.Ceiling(-0.5)); Console.WriteLine((int)Math.Round(-0.3)); Console.WriteLine(Math.Round(-1.5)); Console.WriteLine(Math.Round(-0.0));
+### in=
+static int F(int n) { if (n == 0) { return 0; } return 1 + F(n - 1); } Console.WriteLine(F(10000));
+### cs=CS1955
+string s = "a"; Console.WriteLine(s.Length());
+### cs=CS1955
+int[] a = { 1 }; Console.WriteLine(a.Length());

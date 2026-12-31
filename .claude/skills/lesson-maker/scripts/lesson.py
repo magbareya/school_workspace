@@ -99,7 +99,7 @@ def lint_code(where, code, first, rep, lang="csharp"):
                     continue
             if not seen[end:].lstrip().startswith("{"):
                 rep.error(f"{where}:{first + seen[:m.start()].count(chr(10))}", "if / else / for / while without braces")
-    if len(lines) > 32:
+    if len(lines) > 32 and re.match(r".*(\.tex|slides\.html):?$", where):  # the files of code/ are not printed
         rep.warn(f"{where}:{first}", f"code block of {len(lines)} lines: split it, boxes do not break across pages")
 
 
@@ -154,6 +154,9 @@ def check_plan(d, rep):
         for x in seg:
             if x["kind"] not in KINDS:
                 rep.error(where, f"unknown kind '{x['kind']}' ({', '.join(sorted(KINDS))})")
+            wrong = [g for g in x["goals"] if g not in range(1, len(goals) + 1)]
+            if wrong:
+                raise SystemExit(f"{where}: '{x['title']}' has goal {wrong[0]}, but the plan has {len(goals)} goals")
             if x["kind"] in PRACTICE:
                 practised |= set(x["goals"])
             if x["kind"] in TEST:

@@ -61,6 +61,10 @@ def lint(path, rep, lint_words, lint_code):
         for m in re.finditer(r"(?<![\w.])(\d+)(?![\w.])", s):
             if re.search("[\u0600-\u06ff]", s):
                 rep.warn(f"slides.html:{n}", f"bare number {m.group(1)}: write ${m.group(1)}$")
+    for m in re.finditer(rf"<ol\b({ATTR})\s*>(.*?)</ol>", t, re.S):
+        a, n = attrs(m.group(1)), len(re.findall(r"<li\b", m.group(2)))
+        if "vote" in str(a.get("class", "")).split() and (n > 6 or str(a.get("right")) not in "ABCDEF"[:n] or len(str(a.get("right"))) != 1):
+            rep.error(f"slides.html:{line(m.start())}", f"a vote needs right=\"...\" with the letter of one of its {n} options (at most 6)")
     for i, m in enumerate(SECTION.finditer(t), 2):
         if len(re.findall(r"<h2\b", m.group(1))) != 1:
             rep.error(f"slides.html:{line(m.start())}", f"slide {i} needs exactly one <h2>")
