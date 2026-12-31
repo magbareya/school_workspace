@@ -5,7 +5,7 @@
 \setcounter{chapter}{3}
 \fi
 
-\chapter{العمليات الخارجية وتقسيم البرنامج}
+\chapter{العمليات الخارجية وتقسيم البرنامج}\label{book:unit04}
 
 \begin{chapterGoals}
 \begin{itemize}[nosep]
@@ -16,13 +16,14 @@
     \item تركيب حلول معيارية تستدعي فيها عمليةٌ خارجية عملياتٍ مساعدةً أخرى.
 \end{itemize}
 \end{chapterGoals}
+\recallPrompt{يريد زميلك استعمال قيمة خصم في حسابين مختلفين. إذا عرضتها على الشاشة فقط، فهل يستطيع البرنامج جمعها مع قيمة أخرى؟ حدّد أين ينبغي أن تبقى القيمة.}
 
 % =============================================================================
 \section{مفهوم العملية الخارجية، المصطلحات الأربعة، وتعريف العملية}
 % =============================================================================
 
-\begin{gameHook}[أزرار ذراع التحكّم ومصنع الآلات المتخصّصة]
-عندما تضغط زرّ «القفز» أو زرّ «حساب الضرر» على ذراع التحكّم في لعبة فيديو، لا يعيد مبرمج اللعبة كتابة عشرين سطرًا من معادلات الفيزياء في خمسين موضعًا مختلفًا داخل الكود! بدلاً من ذلك، يبني مرّةً واحدةً «آلةً متخصّصةً» ذات اسم واضح (مثل \textenglish{CalcDamage})، يرسل إليها قوّة الضربة ومستوى الدرع، فتُرجع له النتيجة الجاهزة فورًا. هذه الآلات المستقلّة القابلة لإعادة الاستخدام هي \textbf{العمليات الخارجية}!
+\begin{gameHook}[ضربتان ودرع واحد]
+تعرّض بطل اللعبة لضربتين، قوّة كلّ منهما $12$ نقطة. صدّ الدرع $5$ نقاط في الأولى و$8$ في الثانية. نحسب الضرر في كلّ مرّة بالطريقة نفسها، فنطرح ما صدّه الدرع من قوّة الضربة. إذا كانت العملية \textenglish{CalcDamage} تتلقّى هاتين القيمتين وتعيد الضرر، فكم تعيد في كلّ مرّة؟ أين نكتب قاعدة الحساب إذا أردنا تعديلها لاحقًا في مكان واحد؟
 \end{gameHook}
 
 \subsection{لماذا نقسّم البرنامج إلى عمليات؟}
@@ -32,7 +33,7 @@
 في كلّ سؤال يطلب كتابة عملية، حدّد بدقّة كيف تدخل المعلومات إليها وكيف تخرج منها:
 \begin{itemize}[nosep]
     \item \textbf{تستقبل:} تقرأ قيمة من المستخدم عبر لوحة المفاتيح داخل جسم العملية (\textenglish{Console.ReadLine()}).
-    \item \textbf{تتلقى:} تأخذ معطيات (بارامترات) تُمرَّر إليها بين القوسين في \textbf{تعريف العملية} وعند تفعيلها.
+    \item \textbf{تتلقّى:} نكتب أسماء المعطيات وأنماطها بين القوسين في تعريف العملية، ونمرّر إليها القيم عند الاستدعاء.
     \item \textbf{تطبع:} تعرض نصًّا أو نتيجةً مباشرةً على الشاشة (\textenglish{Console.WriteLine(...)}).
     \item \textbf{تعيد:} تُرجع قيمةً واحدةً إلى المكان الذي استُدعيت منه بواسطة الأمر \textenglish{return}.
 \end{itemize}
@@ -40,22 +41,23 @@
 
 \filbreak
 \subsection{المبنى العام لتعريف العملية الخارجية}
-تُكتب العمليات الخارجية داخل قوسَي الفئة (\textenglish{class Program}) كشقيقات للعملية الرئيسية \textenglish{Main} — أي \textbf{خارج} قوسَي \textenglish{Main} وليس بداخلها:
+بعد كتابة \textenglish{using System;} في بداية الملف نعرّف العمليات الخارجية داخل الفئة \textenglish{Program} وخارج قوسَي \textenglish{Main}. نطبّق مثال الضربتين، بافتراض أنّ ما يصدّه الدرع لا يتجاوز قوّة الضربة.
 
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
 class Program
 {
-    public static returnType MethodName(type1 param1, type2 param2)
+    public static int CalcDamage(int power, int blocked)
     {
-        // Local variables and statements
-        return resultValue; // Omitted if returnType is void
+        return power - blocked;
     }
 
     public static void Main(string[] args)
     {
-        // Calling (activating) MethodName here
+        int first = CalcDamage(12, 5);
+        int second = CalcDamage(12, 8);
+        Console.WriteLine(first + second);
     }
 }
 \end{minted}
@@ -64,7 +66,9 @@ class Program
 
 \filbreak
 
-يتكوّن \textbf{تعريف العملية} (السطر الأوّل منها) من الأجزاء التالية:
+\textbf{تتبّع الاستدعاءين.} تعيد العملية $7$ في الاستدعاء الأوّل و$4$ في الثاني. يظهر على الشاشة عدد واحد هو $11$. حدّد السطر المسؤول عن ظهوره، ثمّ بيّن ماذا يظلّ محسوبًا إذا حذفناه.
+
+في القالب العامّ \textenglish{public static returnType MethodName(...)} نضع مكان \textenglish{returnType} نمط الإرجاع ومكان \textenglish{MethodName} اسم العملية. في المثال \textenglish{CalcDamage} هو الاسم، و\textenglish{int} قبله نمط الإرجاع، وبين القوسين مُعطيان.
 \begin{enumerate}[nosep]
     \item \textbf{أذونات الوصول والكلمة \textenglish{static}:} نكتب \textenglish{public static} للعمليات الخارجية العامّة (أو \textenglish{private static} لـ\textbf{عملية مساعدة} خاصّة داخل نفس الفئة).
     \item \textbf{نمط الإرجاع (\textenglish{returnType}):} نمط القيمة الوحيدة التي تعيدها العملية (\textenglish{int}، \textenglish{double}، \textenglish{bool}، \textenglish{char}، \textenglish{string})، أو الكلمة \textenglish{void} إذا كانت العملية \textbf{لا تعيد} قيمة.
@@ -74,8 +78,8 @@ class Program
 
 \begin{boxWarning}[— قواعد الأمر \textenglish{return}]
 \begin{itemize}[nosep]
-    \item تنفيذ الأمر \textenglish{return} يُنهي عمل العملية \textbf{فورًا} ويعيد القيمة إلى موقع الاستدعاء؛ أيّ سطر يُكتب بعده في نفس المسار لن يُنفَّذ أبدًا.
-    \item إذا كان نمط الإرجاع غير \textenglish{void}، فيجب أن ينتهي \textbf{كلّ مسار شرطي ممكن} في العملية (\textenglish{if} و \textenglish{else}) بأمر \textenglish{return} يعيد قيمةً متوافقةً مع نمط الإرجاع، وإلّا حدث خطأ في التجميع.
+    \item يُنهي الأمر \textenglish{return} تنفيذ العملية فورًا. إذا أرفقنا به قيمة عادت إلى موقع الاستدعاء، أمّا في عملية من نمط \textenglish{void} فنكتب عند الحاجة \textenglish{return;} دون قيمة.
+    \item عندما تعيد العملية قيمة، يجب أن يضمن المترجم أنّ كلّ مسار يصل إلى نهاية العملية يُعيد قيمة متوافقة مع نمط الإرجاع. يمكن كتابة \textenglish{return} داخل كلّ فرع، أو وضع أمر إرجاع واحد بعد الفروع إذا حُدّدت النتيجة في كلّ مسار.
 \end{itemize}
 \end{boxWarning}
 
@@ -85,6 +89,23 @@ class Program
 % =============================================================================
 
 \subsection{الأصناف الأربعة للعمليات الخارجية وطريقة تفعيلها}
+اسأل سؤالين مستقلّين. هل تتلقّى العملية معطيات؟ وهل تعيد قيمة؟ نحصل على أربع حالات. غطِّ العمود الأخير. اقترح مثالًا لتعريف يناسب كلّ صفّ، ثمّ قارن نمط إرجاعك وقائمة معطياتك بالمثال المعروض.
+\filbreak
+\tablekeep{9}
+{\small
+\begin{longtable}{|G{0.14\textwidth}|G{0.16\textwidth}I o{0.57\textwidth}|}
+\hline
+\inHead{تتلقّى؟} & \inHead{تُعيد قيمة؟} & \outHead{جزء التعريف بعد \textenglish{public static}} \\ \hline
+\endhead
+لا & لا & \outCode{void PrintTitle()} \\ \hline
+نعم & لا & \outCode{void PrintPoint(int x, int y)} \\ \hline
+لا & نعم & \outCode{int ReadScore()} \\ \hline
+نعم & نعم & \outCode{int CalcDamage(int power, int blocked)} \\ \hline
+\end{longtable}}
+\textbf{تأمّل الصفّ الثالث.} كيف تعرف العملية العلامة وقوساها فارغان؟ تستطيع أن تستقبلها من لوحة المفاتيح وتعيدها. أمّا في الصفّ الرابع فتصل القيم من سطر الاستدعاء.
+\filbreak
+
+في الأمثلة التالية نعرض تعريف العملية أوّلًا، ثمّ نعرض بعد التعليق \textenglish{// Usage in Main:} الأوامر التي نكتبها داخل \textenglish{Main}. نختار طريقة الاستدعاء وفق ما نحتاج إلى عمله بالنتيجة.
 
 \begin{enumerate}[nosep]
     \item \textbf{عملية من نمط \textenglish{void} (تتلقى أو لا تتلقى معطيات، ولا تعيد قيمة):}
@@ -149,7 +170,7 @@ if (IsTwoDigit(code))
 \filbreak
 \begin{ideaCard}[قالب العملية البوليانية وتوظيف عملية مساعدة داخل عملية أخرى]
 \begin{itemize}[nosep]
-    \item في العملية البوليانية البسيطة، أعد قيمة الشرط مباشرةً بـ \textenglish{return condition;} بدلاً من إطالة الكود بـ \textenglish{if (condition) return true; else return false;}.
+    \item في العملية البوليانية البسيطة، أعد قيمة الشرط مباشرةً بالأمر \textenglish{return condition;}. هذه القيمة هي نفسها التي نحتاج إليها في الشرط عند استدعاء العملية.
     \item عندما يطلب البند ($2$) في سؤال البجروت حلّ مسألة أعمّ بالاعتماد على عملية البند ($1$)، استدعِ عملية البند ($1$) داخل عملية البند ($2$) مباشرةً كوحدة جاهزة دون إعادة كتابة منطقها:
 \end{itemize}
 \begin{english}
@@ -171,7 +192,7 @@ public static bool AreAllValid(int g1, int g2, int g3)
 \subsection{التمرير بالقيمة ومجال المتغيرات المحلّية}
 
 \begin{gameHook}[تصوير الورقة قبل تسليمها لزميلك]
-تخيّل أنّك كتبتَ العدد $10$ على ورقتك الخاصّة في \textenglish{Main}، ثمّ طلبتْ منك عمليةٌ خارجيةٌ الاطّلاع على هذا العدد. في الأنماط الأساسية لا تعطيها ورقتك الأصلية، بل تطبع لها \textbf{صورةً ضوئيةً (نسخة)} عنها! إذا شطبت العملية على نسختها وكتبت $15$، فهل يتغيّر العدد $10$ المكتوب على ورقتك الأصلية في \textenglish{Main}؟ طبعًا لا! هكذا يعمل \textbf{التمرير بالقيمة} في الذاكرة.
+كتبتَ العدد $10$ على ورقة وصوّرتها، ثمّ أعطيتَ زميلك الصورة. شطب زميلك العدد وكتب $15$. أيّ الورقتين تحمل الآن $15$؟ في الرسم التالي نمرّر قيمة $x$ إلى العملية \textenglish{AddFive}. توقّع ما سيظهر على الشاشة في كلّ من سطرَي الطباعة قبل أن تقرأ التفسير.
 \end{gameHook}
 
 \filbreak
@@ -223,7 +244,7 @@ public static void Main(string[] args)
 \filbreak
 
 \begin{boxNote}[— التحميل الزائد للعمليات]
-تسمح لغة \textenglish{C\#} بتعريف أكثر من عملية \textbf{بنفس الاسم} داخل الفئة الواحدة، بشرط اختلاف قائمة المعطيات في \textbf{عددها} أو \textbf{أنماطها} (مثل وجود \textenglish{Math.Max(int, int)} و \textenglish{Math.Max(double, double)})، ويُسمّى ذلك \textbf{التحميل الزائد}.
+تسمح لغة \textenglish{C\#} بتعريف أكثر من عملية \textbf{بنفس الاسم} داخل الفئة الواحدة، بشرط اختلاف قائمة المعطيات في \textbf{عددها} أو \textbf{أنماطها} (مثل وجود \textenglish{Math.Max(int, int)} و \textenglish{Math.Max(double, double)})، ويُسمّى ذلك \textbf{التحميل الزائد}. قد يختلف ترتيب الأنماط أيضًا. أمّا تغيير أسماء المعطيات أو نمط الإرجاع وحده فلا يكفي.
 \end{boxNote}
 
 \filbreak
@@ -249,19 +270,19 @@ Console.WriteLine(total);    // 45
 \end{boxCode}
 نستخلص ثلاث قواعد:
 \begin{itemize}[nosep]
-    \item متغير معرّف في كتلة خارجية \textbf{معروف} داخل كلّ الكتل التي بداخلها.
+    \item بعد تعريف متغير في كتلة خارجيّة يمكن استعماله في الكتل التي تأتي داخلها، مع تهيئته قبل قراءة قيمته.
     \item متغير معرّف في كتلة داخلية (أو في سطر تعريف حلقة أو قائمة معطيات عملية) \textbf{غير معروف} خارجها.
     \item يجوز استعمال الاسم نفسه في كتلتين \textbf{متتاليتين}، ولا يجوز في كتلتين \textbf{متداخلتين}.
 \end{itemize}
 \filbreak
 \subsection{«تطبع» أم «تعيد»؟ الفرق الذي يكلّف علامات كثيرة}
-العملية التي \textbf{تطبع} تشبه موظّفًا يعلن الجواب بمكبّر الصوت: سمعه الناس، لكن لا توجد ورقة تأخذها معك. والعملية التي \textbf{تعيد} تشبه موظّفًا يسلّمك الجواب مكتوبًا: لن يظهر شيء على الشاشة، لكنّك تستطيع أن تحفظه أو تجمعه أو تقارنه.
+عندما تطبع العملية نتيجةً يراها المستخدم على الشاشة. وعندما تعيد قيمةً يستطيع مَن استدعاها حفظها أو استعمالها في حساب. يمكن للعملية الواحدة أن تطبع وتعيد قيمةً معًا إذا طُلب منها الأمران. قارن هنا عمليتين تجمعان العددين نفسيهما، إحداهما تطبع المجموع فقط، والأخرى تعيده فقط.
 \tablekeep{14}
 {\renewcommand{\arraystretch}{1.3}
 \small
 \begin{longtable}{|g{0.24\textwidth}I o{0.32\textwidth}|o{0.33\textwidth}|}
 \hline
-\inHead{وجه المقارنة} & \outHead{عملية تطبع} & \outHead{عملية تعيد} \\
+\inHead{وجه المقارنة} & \outHead{تطبع فقط} & \outHead{تعيد فقط} \\
 \hline
 \endhead
 نمط الإرجاع & \textenglish{void} & نمط القيمة، مثل \textenglish{int} \\
@@ -276,7 +297,7 @@ Console.WriteLine(total);    // 45
 \hline
 \end{longtable}}
 \filbreak
-القيمة المُعادة تُستعمل بثلاث طرق، وكلّها سليمة:
+توقّع ما يظهر على الشاشة بعد كلّ سطر في المثال. افترض أنّ \textenglish{Sum} تعيد المجموع دون طباعة.
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -311,7 +332,7 @@ public static bool HasTwinDigits(int n)
 \end{minted}
 \end{english}
 \end{boxCode}
-يصف ادّعاء الخروج \textbf{ماذا} تنجز العملية، لا \textbf{كيف} تنجزه. فالجملة «تقسم العدد على $10$ وتقارن خارج القسمة بالباقي» تصف طريقة الحلّ وليست ادّعاء خروج.
+يصف ادّعاء الخروج \textbf{ماذا} تنجز العملية، لا \textbf{كيف} تنجزه. فالجملة «تقسم العدد على $10$ وتقارن خارج القسمة بالباقي» تصف طريقة الحلّ وليست ادّعاء خروج. جرّب $44$ و$47$. تعيد العملية \textenglish{true} للأوّل و\textenglish{false} للثاني. كلا العددين من منزلتين كما يشترط ادّعاء الدخول، ولذلك نقارن المنزلتين مباشرة. لا نضيف شرطًا لفحص عدد المنازل.
 \filbreak
 \subsection{التخطيط من الأعلى إلى الأسفل}
 عندما تكون المسألة كبيرة، نفعل ما يفعله منظّم حفلة: لا يبدأ بتقطيع الكعكة، بل يقسم العمل إلى مهمّات (مكان، طعام، دعوات)، ثمّ يقسم كلّ مهمّة إلى أصغر منها. لنحسب ثمن طلبية بيتزا يتعلّق بالحجم وبعدد الإضافات وبالتوصيل:
@@ -328,7 +349,7 @@ public static bool HasTwinDigits(int n)
 \end{tikzpicture}
 \end{english}
 \end{center}
-نكتب العملية العليا أوّلًا كأنّ العمليات السفلى \textbf{موجودة وجاهزة}، ثمّ ننزل ونكتب كلّ واحدة منها:
+نفرض أنّ الحجم إمّا صغير \textenglish{S} بسعر $35$ شيكلًا أو كبير \textenglish{L} بسعر $50$ شيكلًا. عدد الإضافات صحيح غير سالب. كلّ إضافة تكلّف $4.5$ شيكل، والتوصيل $15$ شيكلًا للطلب. احسب ثمن بيتزا صغيرة بإضافتين مع التوصيل، ثمّ تابع كيف تُركّب العملية العليا الجواب باستدعاء عمليتين أصغر.
 \filbreak
 \begin{boxCode}
 \begin{english}
@@ -379,17 +400,19 @@ $5$ & \textenglish{Main} & تستلم القيمة $59$ وتتابع. \\
 \end{longtable}}
 \filbreak
 
+\recallCheck{الطباعة تعرض القيمة، أمّا \textenglish{return} فتعيدها إلى موضع الاستدعاء. خزّن النتيجة في متغير ثمّ استعمله في الحسابين.}
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{الالتزام بتعريف السؤال:} إذا طلب السؤال في البجروت \textbf{«اكتب عملية خارجية تتلقى ... وتعيد ...»}، فلا تضع بداخلها \textenglish{Console.ReadLine} ولا \textenglish{Console.WriteLine}، بل اعتمد على المعطيات وأعد الجواب بـ \textenglish{return}.
-    \item \textbf{قواعد تفعيل العملية:} عند الاستدعاء، يجب أن تتطابق القيم الممرَّرة مع المعطيات في \textbf{العدد} و\textbf{النمط} و\textbf{الترتيب}، وبدون كتابة اسم النمط عند الاستدعاء (نستدعي \textenglish{Calc(a, b)} وليس \textenglish{Calc(int a, int b)}).
-    \item \textbf{تحديث متغير في \textenglish{Main}:} لتغيير قيمة متغير من نمط أساسي عبر عملية خارجية، اجعل العملية \textbf{تعيد} القيمة الجديدة وأسندها: \textenglish{x = AddFive(x);}.
+    \item \textbf{قواعد التفعيل:} راعِ عدد المعطيات وترتيبها وتوافق الأنماط. يجوز تمرير عدد صحيح إلى مُعطى من نمط \textenglish{double}. اكتب القيم أو الأسماء دون أنماطها، مثل \textenglish{Calc(a, b)}.
+    \item \textbf{تحديث متغير في \textenglish{Main}:} إذا كانت \textenglish{CalcDamage} تعيد مقدار الضرر، فإنّ \textenglish{health = health - CalcDamage(12, 5);} تُنقص صحّة اللاعب $7$ نقاط. التحديث هنا يحدث بسبب الإسناد في \textenglish{Main}.
+    \item \textbf{ادّعاء الدخول.} استعمل ما يضمنه السؤال مباشرة. إذا كانت مهمّة العملية نفسها فحص سلامة تاريخ، فصحّة التاريخ هي ما نريد معرفته عند الخروج.
 \end{itemize}
 \end{chapterSummary}
 
 \clearpage
 % =============================================================================
-\section{أسئلة تأسيسية — تعريف، أخطاء، وتتبّع استدعاءات}
+\section{أسئلة تأسيسية — تعريف، أخطاء، وتتبّع استدعاءات}\label{book:diagnose04}
 % =============================================================================
 
 \begin{chapterExs}
@@ -397,10 +420,10 @@ $5$ & \textenglish{Main} & تستلم القيمة $59$ وتتابع. \\
 \item اكتب \textbf{تعريف العملية الخارجية فقط} (السطر الأوّل بدون جسم العملية) لكلّ وصف من الأوصاف الخمسة التالية:
 \begin{enumerate}
     \item عملية باسم \textenglish{CalcAverage} تتلقى ثلاثة أعداد صحيحة وتعيد معدّلها الدقيق شاملاً الكسور.
-    \item عملية باسم \textenglish{PrintWelcome} تتلقى اسم مستخدم وعمره الصحيح، وتطبع له رسالة ترحيب (لا تعيد شيئًا).
+    \item عملية باسم \textenglish{PrintWelcome} تتلقى اسم مستخدم غير فارغ وعمره الصحيح غير السالب، وتطبع له رسالة ترحيب (لا تعيد شيئًا).
     \item عملية باسم \textenglish{IsPythagorean} تتلقى ثلاثة أعداد صحيحة موجبة، وتعيد \textenglish{true} إذا كانت تحقّق نظرية فيثاغورس، وإلّا تعيد \textenglish{false}.
-    \item عملية باسم \textenglish{ReadPositivePrice} لا تتلقى أيّ مُعطى، وتستقبل من لوحة المفاتيح سعرًا عشريًّا وتعيده.
-    \item عملية باسم \textenglish{FirstCategory} تتلقى وزن طرد (\textenglish{double}) وهل الشحن سريع (\textenglish{bool})، وتعيد رمز الفئة كحرف واحد (\textenglish{char}).
+    \item عملية باسم \textenglish{ReadPositivePrice} لا تتلقى أيّ مُعطى، وتستقبل من لوحة المفاتيح سعرًا عشريًّا موجبًا وتعيده.
+    \item عملية باسم \textenglish{FirstCategory} تتلقى وزن طرد موجبًا (\textenglish{double}) وهل الشحن سريع (\textenglish{bool})، وتعيد رمز الفئة كحرف واحد (\textenglish{char}).
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -420,7 +443,7 @@ public static char FirstCategory(double weight, bool isExpress)
 
 \item كلّ مقطع ممّا يلي يحوي \textbf{خطأ في التجميع}. اشرح سبب الخطأ واكتب التصويب:
 \begin{enumerate}
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -432,7 +455,7 @@ public static int SumTwo(int a, b)
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -444,7 +467,7 @@ public static int Half(int n)
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -458,7 +481,7 @@ int res = ShowSquare(5);
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -554,7 +577,7 @@ public static void Main(string[] args)
 \fi
 \filbreak
 
-\item في البرنامج التالي يتكرّر نفس منطق حساب السعر بعد الخصم والضريبة ثلاث مرّات:
+\item في البرنامج التالي يتكرّر نفس منطق حساب السعر بعد الخصم والضريبة مرّتين:
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -568,13 +591,13 @@ Console.WriteLine("Item 2: " + p2);
 \end{minted}
 \end{english}
 \end{boxCode}
-أعد تنظيم الكود بكتابة عملية مساعدة باسم \textenglish{FinalPrice} تتلقى السعر الأساسي \textenglish{basePrice} ونسبة الخصم \textenglish{discountRate} (كلاهما \textenglish{double})، فتحسب وتعيد السعر بعد تطبيق نسبة الخصم ثمّ إضافة ضريبة القيمة المضافة ($18\%$)، واستدعِها في \textenglish{Main}.
+اكتب عملية مساعدة باسم \textenglish{FinalPrice} تتلقّى السعر الأساسيّ غير السالب \textenglish{basePrice} ونسبة الخصم \textenglish{discountRate}، وكلاهما من نمط \textenglish{double}. مرّر النسبة كعدد بين $0$ و$1$ مثل $0.10$ لخصم قدره $10\%$. تعيد العملية السعر بعد الخصم ثمّ إضافة ضريبة قدرها $18\%$. استدعِها في \textenglish{Main} لحساب السعرين السابقين.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
 \begin{english}
 \begin{minted}{csharp}
-public static double FinalPrice(double basePrice, double discountRate)
+private static double FinalPrice(double basePrice, double discountRate)
 {
     double afterDiscount = basePrice - basePrice * discountRate;
     return afterDiscount + afterDiscount * 0.18;
@@ -673,7 +696,7 @@ public static bool Check(int n)
 \fi
 \filbreak
 
-\item افحص نطاق المتغيرات في العملية التالية، وحدّد أيّ الأسطر المرقّمة يسبّب \textbf{خطأ في التجميع} ولماذا (افحص كلّ سطر كأنّ بقيّة الأخطاء غير موجودة):
+\item افحص نطاق المتغيرات في العملية التالية، وحدّد أيّ الأسطر المرقّمة يسبّب \textbf{خطأ في التجميع} ولماذا (افحص كلّ سطر كأنّ بقيّة الأخطاء غير موجودة). لا تحتاج هنا إلى حساب عدد التكرارات. يكفي أن تعرف أنّ المتغير $i$ مُعرّف في سطر \textenglish{for} ويُستعمل داخل الحلقة، وسندرس طريقة تكرارها في الفصل التالي.
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -743,7 +766,7 @@ Cost(4, 7.5, false);                      // (7)
     \item خطأ: القيمة المُعادة \textenglish{double} ولا تدخل متغيرًا من نمط \textenglish{int} دون تحويل صريح.
     \item سليم: التعبير \mbox{\textenglish{5 > 3}} قيمته \textenglish{true}، والتعبير البولياني مُعطى قانوني.
     \item خطأ: ترتيب المعطيات معكوس، فوصل $10.5$ إلى مُعطى من نمط \textenglish{int}.
-    \item سليم نحويًّا، لكنّه بلا فائدة: تُحسب القيمة ثمّ تضيع لأنّ أحدًا لم يستعملها.
+    \item سليم. تُنفَّذ العملية وتُهمَل قيمتها المُعادة. لا نعرف من تعريفها وحده إن كانت تطبع شيئًا أيضًا.
 \end{enumerate}
 \end{boxSolution}
 \fi
@@ -829,6 +852,7 @@ public static bool G(int n)
 \fi
 \filbreak
 
+\bookkeepsols{34}
 \item تتبّع البرنامج التالي مستعينًا بفكرة كومة الصحون، ثمّ أجب:
 \begin{boxCode}
 \begin{english}
@@ -881,7 +905,7 @@ public static void Main(string[] args)
 
 \begin{chapterExs}[resume]
 
-\item اكتب عملية خارجية باسم \textenglish{PrintHeader} لا تتلقى معطيات ولا تعيد قيمة، تطبع سطرًا من الفواصل \textenglish{"===================="}، وتحته عنوان النظام \textenglish{"School Grading System"}، وتحته سطر فواصل آخر. ثمّ اكتب عملية ثانية \textenglish{PrintStudentCard} تتلقى اسم الطالب (\textenglish{string}) وعلامته (\textenglish{int}) وتطبعهما بتنسيق واضح، واستدعِ العمليتين من \textenglish{Main}.
+\item اكتب عملية خارجية باسم \textenglish{PrintHeader} لا تتلقى معطيات ولا تعيد قيمة، تطبع سطرًا من الفواصل \textenglish{"===================="}، وتحته عنوان النظام \textenglish{"School Grading System"}، وتحته سطر فواصل آخر. ثمّ اكتب عملية ثانية \textenglish{PrintStudentCard} تتلقى اسم الطالب غير الفارغ (\textenglish{string}) وعلامته الصحيحة من $0$ إلى $100$ وتطبعهما بتنسيق واضح، واستدعِ العمليتين من \textenglish{Main}.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -910,7 +934,7 @@ public static void Main(string[] args)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية باسم \textenglish{PrintQuotientAndRemainder} تتلقى عددين صحيحين $a$ و $b$ (لا تعيد قيمة). إذا كان $b == 0$ تطبع رسالة خطأ، وإلّا تطبع خارج القسمة الصحيحة لـ $a$ على $b$ وباقي القسمة.
+\item اكتب عملية خارجية باسم \textenglish{PrintQuotientAndRemainder} تتلقّى عددين صحيحين $a$ و$b$، حيث $b\ne 0$، وتطبع خارج القسمة الصحيحة لـ$a$ على $b$ وباقي القسمة. لا تعيد العملية قيمة.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -918,14 +942,7 @@ public static void Main(string[] args)
 \begin{minted}{csharp}
 public static void PrintQuotientAndRemainder(int a, int b)
 {
-    if (b == 0)
-    {
-        Console.WriteLine("Error: division by zero");
-    }
-    else
-    {
-        Console.WriteLine("Quotient = " + (a / b) + ", Remainder = " + (a % b));
-    }
+    Console.WriteLine("Quotient = " + (a / b) + ", Remainder = " + (a % b));
 }
 \end{minted}
 \end{english}
@@ -933,7 +950,7 @@ public static void PrintQuotientAndRemainder(int a, int b)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية باسم \textenglish{Print12HourFormat} تتلقى ساعةً بنظام $24$ ساعة (\textenglish{hour} بين $0$ و $23$) ودقيقةً (\textenglish{minute} بين $0$ و $59$)، وتطبع الوقت بنظام $12$ ساعة مع اللاحقة \textenglish{"AM"} أو \textenglish{"PM"} (تذكّر أنّ الساعة $0$ هي $12$ \textenglish{AM}، والساعة $12$ هي $12$ \textenglish{PM}، والساعة $15$ هي $3$ \textenglish{PM}).
+\item اكتب عملية خارجية باسم \textenglish{Print12HourFormat} تتلقى ساعةً بنظام $24$ ساعة (\textenglish{hour} بين $0$ و $23$) ودقيقةً (\textenglish{minute} بين $0$ و $59$)، وتطبع الوقت بنظام $12$ ساعة مع اللاحقة \textenglish{"AM"} أو \textenglish{"PM"} (تذكّر أنّ الساعة $0$ هي $12$ \textenglish{AM}، والساعة $12$ هي $12$ \textenglish{PM}، والساعة $15$ هي $3$ \textenglish{PM}). اطبع الدقائق بمنزلتين دائمًا، مثل \textenglish{12:05 AM} عند استدعاء \textenglish{Print12HourFormat(0, 5)}.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -958,7 +975,12 @@ public static void Print12HourFormat(int hour, int minute)
         period = "PM";
     }
 
-    Console.WriteLine(h12 + ":" + minute + " " + period);
+    string minuteText = "" + minute;
+    if (minute < 10)
+    {
+        minuteText = "0" + minute;
+    }
+    Console.WriteLine(h12 + ":" + minuteText + " " + period);
 }
 \end{minted}
 \end{english}
@@ -973,7 +995,7 @@ public static void Print12HourFormat(int hour, int minute)
 
 \begin{chapterExs}[resume]
 
-\item اكتب عمليتين خارجيتين للمستطيل: الأولى \textenglish{RectArea(double width, double height)} تعيد مساحته، والثانية \textenglish{RectPerimeter(double width, double height)} تعيد محيطه. ثمّ اكتب في \textenglish{Main} برنامجًا يستقبل أبعاد غرفتين مستطيلتين ويطبع مساحة الغرفة الأكبر بينهما.
+\item اكتب عمليتين خارجيتين للمستطيل: الأولى \textenglish{RectArea(double width, double height)} تعيد مساحته، والثانية \textenglish{RectPerimeter(double width, double height)} تعيد محيطه. ثمّ اكتب في \textenglish{Main} برنامجًا يستقبل أبعاد غرفتين مستطيلتين ويطبع مساحة الغرفة الأكبر بينهما. جميع الأبعاد موجبة.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1013,22 +1035,23 @@ public static void Main(string[] args)
 \begin{minted}{csharp}
 public static int TensDigit(int n)
 {
-    int positive = Math.Abs(n);
-    return (positive / 10) % 10;
+    int digit = (n / 10) % 10;
+    return Math.Abs(digit);
 }
 \end{minted}
 \end{english}
+نأخذ القيمة المطلقة بعد استخراج المنزلة، فتكون بين $0$ و$9$ حتّى عند أصغر قيمة من نمط \textenglish{int}. مثلًا $-472$ يعطي بعد القسمة $-47$، وباقي القسمة على $10$ هو $-7$، فنعيد $7$.
 \end{boxSolution}
 \fi
 \filbreak
 
-\item اكتب عملية مساعدة \textenglish{ToMinutes(int h, int m)} تحوّل الساعات والدقائق إلى إجمالي دقائق وتعيده، ثمّ اكتب عملية ثانية \textenglish{MinutesBetween(int h1, int m1, int h2, int m2)} تستعين بـ \textenglish{ToMinutes} لتعيد الفرق المطلق بالدقائق بين وقتين في نفس اليوم.
+\item اكتب عملية مساعدة \textenglish{ToMinutes(int h, int m)} تحوّل الساعات والدقائق إلى إجمالي دقائق وتعيده، ثمّ اكتب عملية ثانية \textenglish{MinutesBetween(int h1, int m1, int h2, int m2)} تستعين بـ \textenglish{ToMinutes} لتعيد الفرق المطلق بالدقائق بين وقتين في نفس اليوم. الساعتان بين $0$ و$23$ والدقيقتان بين $0$ و$59$.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
 \begin{english}
 \begin{minted}{csharp}
-public static int ToMinutes(int h, int m)
+private static int ToMinutes(int h, int m)
 {
     return h * 60 + m;
 }
@@ -1084,7 +1107,7 @@ public static char LetterGrade(int score)
 
 \begin{chapterExs}[resume]
 
-\item اكتب عملية بوليانية باسم \textenglish{IsDivisibleBy} تتلقى عددين صحيحين $a$ و $b$، وتعيد \textenglish{true} إذا كان $b \neq 0$ وكان $a$ يقبل القسمة على $b$ بدون باقٍ، وإلّا تعيد \textenglish{false}. ثمّ اكتب في \textenglish{Main} مقطعًا يستقبل عددًا صحيحًا ويفحص — باستدعاء \textenglish{IsDivisibleBy} — ما إذا كان يقبل القسمة على $4$ وعلى $6$ معًا.
+\item اكتب عملية بوليانية باسم \textenglish{IsDivisibleBy} تتلقى عددين صحيحين $a$ و $b$، وتعيد \textenglish{true} إذا كان $b \neq 0$ وكان $a$ يقبل القسمة على $b$ بدون باقٍ، وإلّا تعيد \textenglish{false}. ثمّ اكتب في \textenglish{Main} مقطعًا يستقبل عددًا صحيحًا ويفحص — باستدعاء \textenglish{IsDivisibleBy} — ما إذا كان يقبل القسمة على $4$ وعلى $6$ معًا. افترض أنّ ناتج القسمة الصحيحة يقع ضمن مجال \textenglish{int} عندما يكون المقسوم عليه غير صفريّ. علّل أهميّة ترتيب الفحصين إذا كان $b=0$.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1109,15 +1132,16 @@ public static void Main(string[] args)
 }
 \end{minted}
 \end{english}
+عند $b=0$ يكون الشرط الأوّل \textenglish{false}، فتُحسم نتيجة \textenglish{\&\&} ولا يُحسَب باقي القسمة. لو بدأنا بالباقي لتوقّف البرنامج بخطأ قبل أن يفحص قيمة $b$.
 \end{boxSolution}
 \fi
 \filbreak
 
-\item \label{q:ch04_valid_date} قارن كم يصبح فحص التواريخ أنيقًا عند تقسيمه إلى عمليات صغيرة:
+\item\label{q:ch04_valid_date} عُد إلى مسألة التاريخ في فصل الشروط. وزّع مهمّة الفحص على ثلاث عمليات. قبل كتابة كلّ واحدة حدّد ما يفترض أن يكون سليمًا عند استدعائها.
 \begin{enumerate}
-    \item اكتب عملية بوليانية \textenglish{IsLeapYear(int year)} تعيد \textenglish{true} إذا كانت السنة كبيسة.
-    \item اكتب عملية \textenglish{DaysInMonth(int month, int year)} تتلقى رقم الشهر ($1..12$) والسنة، وتستعين بـ \textenglish{IsLeapYear} لتعيد عدد أيام ذلك الشهر ($28$ أو $29$ أو $30$ أو $31$).
-    \item اكتب عملية بوليانية \textenglish{IsValidDate(int day, int month, int year)} تستعين بـ \textenglish{DaysInMonth} لتعيد \textenglish{true} إذا وفقط إذا كان التاريخ سليمًا.
+    \item اكتب عملية بوليانية \textenglish{IsLeapYear(int year)} تعيد \textenglish{true} إذا كانت السنة كبيسة وإلّا تعيد \textenglish{false}. افترض أنّ السنة موجبة. السنة الكبيسة تقبل القسمة على $400$، أو تقبل القسمة على $4$ ولا تقبل القسمة على $100$.
+    \item اكتب عملية \textenglish{DaysInMonth(int month, int year)} تتلقى رقم الشهر ($1..12$) والسنة الموجبة، وتستعين بـ \textenglish{IsLeapYear} لتعيد عدد أيام ذلك الشهر ($28$ أو $29$ أو $30$ أو $31$).
+    \item اكتب عملية بوليانية \textenglish{IsValidDate(int day, int month, int year)} تستعين بـ \textenglish{DaysInMonth} لتعيد \textenglish{true} إذا وفقط إذا كان التاريخ سليمًا. ارفض السنة غير الموجبة والشهر خارج المجال قبل استدعاء \textenglish{DaysInMonth}. اختبر $29$ شباط $2024$ و$29$ شباط $2023$ والشهر $13$.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -1184,12 +1208,12 @@ public static double TrianglePerimeter(double x1, double y1, double x2, double y
 \fi
 \filbreak
 
-\item اكتب عملية خارجية \textenglish{RollTurnScore(Random rnd)} تتلقى كائن قرعة \textenglish{Random}، وتقترع حجرَي نرد ($1..6$). تعيد العملية مجموع الحجرين، وإذا نتج عددان متساويان (زوْج متطابق، مثل $4$ و $4$) تضيف مكافأة قدرها $5$ نقاط إضافية إلى المجموع المُعاد. استدعِ العملية في \textenglish{Main} للاعبين اثنين وأعلن الفائز.
+\item اكتب عملية خارجية \textenglish{RollTurnScore(Random rnd)} تتلقى كائن قرعة جاهزًا من الفئة \textenglish{Random}، وتقترع حجرَي نرد ($1..6$). تعيد العملية مجموع الحجرين، وإذا نتج عددان متساويان (زوْج متطابق، مثل $4$ و $4$) تضيف مكافأة قدرها $5$ نقاط إضافية إلى المجموع المُعاد. استدعِ العملية في \textenglish{Main} للاعبين اثنين واطبع نقاط كلّ منهما، ثمّ أعلن الفائز أو التعادل.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
 \begin{english}
-\begin{minted}{csharp}
+\begin{minted}[fontsize=\footnotesize]{csharp}
 public static int RollTurnScore(Random rnd)
 {
     int d1 = rnd.Next(1, 7);
@@ -1231,16 +1255,16 @@ public static void Main(string[] args)
 
 \clearpage
 % =============================================================================
-\section{أفكار عامّة وأسئلة بمستوى البجروت}
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply04}
 % =============================================================================
 
 \begin{chapterExs}[resume]
 
-\item يصنع مصنع حلقات معدنية مسطّحة (قرص دائري كبير نصف قطره الخارجي $R$ مثقوب من مركزه بدائرة نصف قطرها الداخلي $r$).
+\item يصنع مصنع حلقات معدنية مسطّحة (قرص دائري كبير نصف قطره الخارجي $R$ مثقوب من مركزه بدائرة نصف قطرها الداخلي $r$). افترض أنّ $0<r<R$ وأنّ الطولين بالوحدة نفسها.
 \begin{enumerate}
-    \item اكتب عملية \textenglish{CircleArea(double radius)} تعيد مساحة دائرة نصف قطرها \textenglish{radius} (إذا كان $\text{radius} \le 0$ تعيد $0$).
-    \item اكتب عملية \textenglish{RingArea(double outerR, double innerR)} تستعين بـ \textenglish{CircleArea} لتعيد مساحة سطح الحلقة المعدنية (إذا كان $\text{outerR} \le \text{innerR}$ أو $\text{innerR} < 0$ تعيد $0$).
-    \item اكتب عملية \textenglish{WasherMass(double outerR, double innerR, double thickness, double density)} تستعين بـ \textenglish{RingArea} لتعيد كتلة القطعة المعدنية (الحجم $=$ المساحة $\times$ السماكة، والكتلة $=$ الحجم $\times$ الكثافة).
+    \item اكتب عملية \textenglish{CircleArea(double radius)} تعيد مساحة دائرة نصف قطرها \textenglish{radius} الموجب.
+    \item اكتب عملية \textenglish{RingArea(double outerR, double innerR)} تستعين بـ \textenglish{CircleArea} لتعيد مساحة سطح الحلقة المعدنية، حيث $0<\text{innerR}<\text{outerR}$.
+    \item اكتب عملية \textenglish{WasherMass(double outerR, double innerR, double thickness, double density)} تستعين بـ \textenglish{RingArea} لتعيد كتلة القطعة المعدنية (الحجم $=$ المساحة $\times$ السماكة، والكتلة $=$ الحجم $\times$ الكثافة). افترض أنّ السماكة والكثافة موجبتان وأنّ الوحدات متوافقة.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -1249,19 +1273,11 @@ public static void Main(string[] args)
 \begin{minted}{csharp}
 public static double CircleArea(double radius)
 {
-    if (radius <= 0)
-    {
-        return 0;
-    }
     return Math.PI * radius * radius;
 }
 
 public static double RingArea(double outerR, double innerR)
 {
-    if (innerR < 0 || outerR <= innerR)
-    {
-        return 0;
-    }
     return CircleArea(outerR) - CircleArea(innerR);
 }
 
@@ -1276,15 +1292,15 @@ public static double WasherMass(double outerR, double innerR, double thickness, 
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} في مقطع شارع سريع، يمثّل المُعطى \textenglish{max} السرعة القصوى المسموحة، ويمثّل المُعطى \textenglish{min} السرعة الصغرى المسموحة (عددان صحيحان، $\text{min} < \text{max}$).
+\item \bagrutTag{بمستوى البجروت} في مقطع شارع سريع، يمثّل المُعطى \textenglish{max} السرعة القصوى المسموحة، ويمثّل المُعطى \textenglish{min} السرعة الصغرى المسموحة (عددان صحيحان، $0\le\text{min}<\text{max}$).
 \begin{enumerate}
-    \item اكتب عملية خارجية باسم \textenglish{GetStatus} تتلقى سرعة مركبة \textenglish{speed}، والحدّين \textenglish{min} و \textenglish{max} (جميعها \textenglish{int}). تعيد العملية:
+    \item اكتب عملية خارجية باسم \textenglish{GetStatus} تتلقى سرعة مركبة غير سالبة \textenglish{speed}، والحدّين \textenglish{min} و \textenglish{max} (جميعها \textenglish{int}). تعيد العملية:
     \begin{itemize}[nosep]
         \item العدد $1$: إذا كانت سرعة المركبة \textbf{أعلى بـ $10$ كم/ساعة على الأقل} من السرعة القصوى \textenglish{max}.
         \item العدد $-1$: إذا كانت سرعة المركبة \textbf{أقلّ بـ $10$ كم/ساعة على الأقل} من السرعة الصغرى \textenglish{min}.
         \item العدد $0$: إذا لم يتحقّق الشرطان أعلاه.
     \end{itemize}
-    \item اكتب عملية خارجية باسم \textenglish{CalcFine} تتلقى \textenglish{speed} و \textenglish{min} و \textenglish{max}، وتستعين بالعملية \textenglish{GetStatus} لتعيد مبلغ المخالفة: $500$ شيكل لتجاوز السرعة القصوى، و $250$ شيكلاً للبطء المخالف، و $0$ شيكل للسير القانوني.
+    \item اكتب عملية خارجية باسم \textenglish{CalcFine} تتلقى \textenglish{speed} و \textenglish{min} و \textenglish{max}، وتستعين بالعملية \textenglish{GetStatus} لتعيد مبلغ المخالفة حسب الرمز الذي أعادته العملية. المبلغ $500$ شيكل للرمز $1$، و$250$ شيكلًا للرمز $-1$، وصفر للرمز $0$.
     \item اكتب عملية رئيسية \textenglish{Main} تستقبل \textenglish{min} و \textenglish{max}، ثمّ تستقبل سرعات $3$ مركبات، وتطبع مجموع المخالفات الكلّي للمركبات الثلاث باستعمال \textenglish{CalcFine}.
 \end{enumerate}
 \ifwithsols
@@ -1343,7 +1359,7 @@ public static void Main(string[] args)
 \end{enumerate}
 \ifdetailed
 \begin{boxExample}
-العددان $25$ و $534$ يشكّلان زوج «نهاية-بداية» (آحاد $25$ هي $5$، والمنزلة اليسرى لـ $534$ هي $5$). وكذلك العددان $3090$... (في مجالنا: $390$ و $673$ لأنّ المنزلة اليسرى لـ $390$ هي $3$ وآحاد $673$ هي $3$).
+العددان $25$ و$534$ يحقّقان الشرط، لأنّ آحاد $25$ تساوي أوّل منزلة في $534$. وفي الزوج $390$ و$673$ تتحقّق المطابقة في الاتجاه الآخر، إذ إنّ آحاد $673$ تساوي أوّل منزلة في $390$. أمّا $25$ و$634$ فلا يحقّقان أيًّا من المطابقتين.
 \end{boxExample}
 \fi
 \ifwithsols
@@ -1376,10 +1392,10 @@ public static bool IsEndStart(int num1, int num2)
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} نريد مقارنة تاريخين سليمين زمنيًّا:
+\item \bagrutTag{بمستوى البجروت} نريد مقارنة تاريخين زمنيًّا. يحقّق كلّ منهما شروط التاريخ السليم الواردة في السؤال~\ref{q:ch04_valid_date}.
 \begin{enumerate}
-    \item اكتب عملية بوليانية خارجية \textenglish{IsEarlier(int d1, int m1, int y1, int d2, int m2, int y2)} تعيد \textenglish{true} إذا كان التاريخ الأوّل $(d_1, m_1, y_1)$ يسبق زمنيًّا التاريخ الثاني $(d_2, m_2, y_2)$، وخلاف ذلك (إذا تساويا أو كان الأوّل أحدث) تعيد \textenglish{false}.
-    \item اكتب عملية ثانية \textenglish{PrintChronological} تتلقى التاريخين، وتتحقّق أوّلاً من سلامتهما باستدعاء العملية \textenglish{IsValidDate} (من السؤال~\ref{q:ch04_valid_date}، يمكن استعمالها دون إعادة كتابتها)؛ فإذا كان أحدهما غير سليم تطبع \textenglish{"Invalid date"}، وإلّا تطبعهما من الأقدم إلى الأحدث باستعمال \textenglish{IsEarlier}.
+    \item اكتب عملية بوليانية خارجية \textenglish{IsEarlier(int d1, int m1, int y1, int d2, int m2, int y2)} تتلقّى تاريخين سليمين وتعيد \textenglish{true} إذا كان التاريخ الأوّل $(d_1, m_1, y_1)$ يسبق زمنيًّا التاريخ الثاني $(d_2, m_2, y_2)$، وخلاف ذلك (إذا تساويا أو كان الأوّل أحدث) تعيد \textenglish{false}.
+    \item اكتب عملية ثانية \textenglish{PrintChronological} تتلقّى تاريخين سليمين وتطبعهما من الأقدم إلى الأحدث باستعمال \textenglish{IsEarlier}. عند التساوي تطبع التاريخ نفسه مرّتين.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -1401,11 +1417,7 @@ public static bool IsEarlier(int d1, int m1, int y1, int d2, int m2, int y2)
 
 public static void PrintChronological(int d1, int m1, int y1, int d2, int m2, int y2)
 {
-    if (!IsValidDate(d1, m1, y1) || !IsValidDate(d2, m2, y2))
-    {
-        Console.WriteLine("Invalid date");
-    }
-    else if (IsEarlier(d1, m1, y1, d2, m2, y2))
+    if (IsEarlier(d1, m1, y1, d2, m2, y2))
     {
         Console.WriteLine(d1 + "/" + m1 + "/" + y1 + " then " + d2 + "/" + m2 + "/" + y2);
     }
@@ -1424,7 +1436,7 @@ public static void PrintChronological(int d1, int m1, int y1, int d2, int m2, in
 \begin{enumerate}
     \item اكتب عملية خارجية \textenglish{DigitPoints(int d)} تتلقى منزلةً واحدةً $d$ ($0..9$)، وتعيد نقاطها: $10$ نقاط إذا كانت زوجية وأكبر تمامًا من $4$، و $7$ نقاط إذا كانت فردية وأكبر من أو تساوي $7$، و $2$ نقطة في سائر الحالات.
     \item اكتب عملية خارجية \textenglish{CodeScore(int code)} تتلقى رمزًا ثلاثي المنازل، وتستعين بـ \textenglish{DigitPoints} لحساب مجموع نقاط منازله الثلاث، وتضيف مكافأة قدرها $15$ نقطة إذا كانت منازل الرمز الثلاث \textbf{كلّها مختلفة بعضها عن بعض}، ثمّ تعيد المجموع الكلّي للنقاط.
-    \item اكتب عملية خارجية \textenglish{WinningCode(int c1, int c2)} تتلقى رمزين ثلاثيَّي المنازل، وتستعين بـ \textenglish{CodeScore} لتعيد الرمز صاحب النقاط الأعلى (إذا تعادلا بالنقاط تعيد الرمز الأكبر عدديًّا).
+    \item اكتب عملية خارجية \textenglish{WinningCode(int c1, int c2)} تتلقى رمزين ثلاثيَّي المنازل، وتستعين بـ \textenglish{CodeScore} لتعيد الرمز صاحب النقاط الأعلى (إذا تعادلا بالنقاط تعيد الرمز الأكبر عدديًّا). افحص إجابتك على الرمزين $678$ و$876$، ثمّ قارن $678$ و$888$.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -1474,20 +1486,33 @@ public static int WinningCode(int c1, int c2)
 }
 \end{minted}
 \end{english}
+يحصل كلّ من $678$ و$876$ على $10+7+10+15=42$ نقطة، فيفوز $876$ عند التعادل. يحصل $888$ على $30$ نقطة فقط، فيفوز $678$ في المقارنة الثانية رغم أنّه أصغر عددًا.
 \end{boxSolution}
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} \textbf{تخطيط من الأعلى إلى الأسفل.} تنظّم مدرسة رحلة: تتّسع الحافلة لـ $50$ طالبًا وتكلفتها $900$ شيكل. سعر الدخول للطالب $35$ شيكلًا، وينخفض إلى $30$ شيكلًا إذا كان عدد الطلاّب \textbf{أكبر من} $100$. نريد معرفة كم يدفع كلّ طالب (توزَّع التكلفة بالتساوي).
+\item \bagrutTag{بمستوى البجروت} \textbf{تخطيط من الأعلى إلى الأسفل.} تنظّم مدرسة رحلة لعدد صحيح موجب من الطلّاب: تتّسع الحافلة لـ $50$ طالبًا وتكلفتها $900$ شيكل. سعر الدخول للطالب $35$ شيكلًا، وينخفض إلى $30$ شيكلًا إذا كان عدد الطلّاب \textbf{أكبر من} $100$. نريد معرفة كم يدفع كلّ طالب (توزَّع التكلفة بالتساوي).
 \begin{enumerate}
     \item ارسم مخطّط العمليات: أيّ عملية تستدعي أيّ عملية؟
-    \item اكتب العمليات \mbox{\textenglish{BusesNeeded(int students)}} و \mbox{\textenglish{EntryPrice(int students)}} و \textenglish{CostPerStudent(int students)}.
-    \item احسب يدويًّا التكلفة للطالب عندما يكون عدد الطلاّب $120$، واستعملها لفحص حلّك.
+    \item اكتب العمليات \mbox{\textenglish{BusesNeeded(int students)}} و \mbox{\textenglish{EntryPrice(int students)}} و \textenglish{CostPerStudent(int students)}. تعيد الأولى أقلّ عدد من الحافلات يكفي الجميع، والثانية ثمن الدخول للطالب الواحد، والثالثة حصّة الطالب من تكلفة الرحلة كلّها باستعمال العمليتين السابقتين.
+    \item احسب يدويًّا التكلفة للطالب عندما يكون عدد الطلّاب $120$، واستعملها لفحص حلّك.
 \end{enumerate}
 \ifwithsols
 \filbreak
 \begin{boxSolution}
-تستدعي \textenglish{CostPerStudent} العمليتين \textenglish{BusesNeeded} و \textenglish{EntryPrice}، وتستدعيها \textenglish{Main}.
+\begin{center}
+\begin{english}
+\begin{tikzpicture}[
+box/.style={draw=bookaccent!80, thick, rounded corners=4pt, fill=booklight, minimum height=0.75cm, inner xsep=5pt, font=\ttfamily\small},
+arr/.style={-{Stealth[length=2.4mm]}, thick, color=bookgold!90!black}]
+\node[box] (m) at (0,0) {Main};
+\node[box] (p) at (0,-1.2) {CostPerStudent};
+\node[box] (b) at (-2.6,-2.5) {BusesNeeded};
+\node[box] (t) at (2.6,-2.5) {EntryPrice};
+\draw[arr] (m) -- (p); \draw[arr] (p) -- (b); \draw[arr] (p) -- (t);
+\end{tikzpicture}
+\end{english}
+\end{center}
 \begin{english}
 \begin{minted}{csharp}
 // Precondition: students > 0
@@ -1500,7 +1525,13 @@ public static int BusesNeeded(int students)
     }
     return buses;
 }
-
+\end{minted}
+\end{english}
+\end{boxSolution}
+\filbreak
+\begin{boxSolution}[— تتمّة: \textenglish{EntryPrice} و \textenglish{CostPerStudent}]
+\begin{english}
+\begin{minted}{csharp}
 public static double EntryPrice(int students)
 {
     if (students > 100)
@@ -1524,4 +1555,4 @@ public static double CostPerStudent(int students)
 
 \end{chapterExs}
 
-\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

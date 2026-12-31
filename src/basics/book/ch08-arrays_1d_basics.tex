@@ -5,7 +5,7 @@
 \setcounter{chapter}{7}
 \fi
 
-\chapter{المصفوفات أحادية البعد — الأساسيات والمسح التتابعي}
+\chapter{المصفوفات أحادية البعد — الأساسيات والمسح التتابعي}\label{book:unit08}
 
 \begin{chapterGoals}
 \begin{itemize}[nosep]
@@ -16,23 +16,30 @@
     \item تنفيذ خوارزمية \textbf{البحث الخطي} وفحص الخصائص الشاملة على المصفوفة (الترتيب التصاعدي، التماثل، وتطابق مصفوفتين).
 \end{itemize}
 \end{chapterGoals}
+\recallPrompt{في النصّ \textenglish{"CAR"} ما الفرق بين $1$ و\textenglish{s[1]} و\textenglish{s.Length} إذا كان $s$ هو النصّ؟ غيّر الحرف الأوسط فقط وأعد الإجابة.}
 
 % =============================================================================
 \section{مفهوم المصفوفة أحادية البعد ونموذج الذاكرة}
 % =============================================================================
 
-\begin{gameHook}[حافلة الأرقام: لكلّ كرسي رقمه، وعلى كلّ كرسي عدد جالس!]
-تخيّل «حافلة أرقام» مصطفّةً أمام المدرسة، فيها صفٌّ واحد من الكراسي المرقّمة بالترتيب ابتداءً من الكرسي رقم $0$ خلف السائق مباشرةً، ثمّ الكرسي $1$، ثمّ الكرسي $2$، فـ $3$! أجلسنا على كلّ كرسي عددًا معيّنًا: على الكرسي $0$ يجلس العدد $14$، وعلى الكرسي $1$ يجلس العدد $7$، وعلى الكرسي $2$ يجلس العدد $22$، وعلى الكرسي $3$ يجلس العدد $5$. الآن فكّر قبل أيّ كود:
-\begin{itemize}[nosep]
-    \item \textbf{ما مجموع الأعداد الجالسة في الحافلة؟} يسير المراقب في ممرّ الحافلة من الكرسي $0$ حتّى الكرسي $3$، ويجمع الأعداد الجالسة: $14 + 7 + 22 + 5 = 48$.
-    \item \textbf{ما الفرق بين رقم الكرسي والعدد الجالس عليه؟} رقم الكرسي ($2$) هو \textbf{المؤشر} ($i$)، أمّا الراكب الجالس عليه ($22$) فهو \textbf{قيمة الحدّ} (\textenglish{bus[i]})!
-    \item \textbf{على أيّ كرسي يجلس أكبر عدد؟} أكبر راكب هو $22$، وهو يجلس على الكرسي ذي المؤشر $2$!
-\end{itemize}
-هذه الحافلة ذات المقاعد المرقّمة الثابتة هي بالضبط \textbf{المصفوفة أحادية البعد}!
+\begin{gameHook}[حافلة الأرقام]
+في الحافلة أربعة مقاعد مرقّمة من $0$ إلى $3$. على كلّ مقعد بطاقة تحمل عددًا. انظر إلى الصفّين، ثمّ غطِّ الإجابة أسفل الأسئلة.\par
+\begin{english}
+\centering
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{l|c|c|c|c|}
+\cline{2-5}
+\textarabic{رقم المقعد} $i$ & $0$ & $1$ & $2$ & $3$ \\ \hline
+\textarabic{قيمة البطاقة} \texttt{bus[i]} & $14$ & $7$ & $22$ & $5$ \\ \cline{2-5}
+\end{tabular}
+\par
+\end{english}
+ما أكبر قيمة؟ ما رقم مقعدها؟ وما مجموع قيم البطاقات؟\par
+أكبر قيمة $22$، ومؤشرها $2$، والمجموع $48$. إذا بدّلنا بطاقتي المقعدين $0$ و$2$، فأيّ إجابة من الإجابات الثلاث تتغيّر؟ في \textbf{المصفوفة الأحادية} يبقى المؤشر في مكانه، ويمكن أن تتغيّر قيمة الحدّ فيه.
 \end{gameHook}
 
 \subsection{الحاجة إلى المصفوفة، وتعريفها وإنشاؤها على خطوتين}
-رأينا في الفصل السابع كيف يصل النصّ \textenglish{string} إلى رموزه بمؤشر يبدأ من $0$ حتّى \textenglish{Length - 1}، غير أنّ النصّ يقتصر على الرموز ولا يقبل التعديل في مكانه. تخيّل الآن أنّنا نريد قراءة علامات $30$ طالبًا، ثمّ حساب معدّل الصفّ، ثمّ طباعة العلامات التي فاقت المعدّل! بدون الاحتفاظ بجميع العلامات في الذاكرة معًا يستحيل مسحها مرّةً ثانية بعد حساب المعدّل، وتعريف $30$ متغيرًا منفردًا (\textenglish{g1, g2, ..., g30}) يمنعنا من معالجتها داخل حلقة. هنا تأتي \textbf{المصفوفة}.
+رأينا في الفصل السابع كيف نصل إلى رموز النصّ \textenglish{string} بمؤشر يبدأ من $0$ حتّى \textenglish{Length - 1}، غير أنّ النصّ يقتصر على الرموز ولا يقبل التعديل في مكانه. تخيّل الآن أنّنا نريد قراءة علامات $30$ طالبًا، ثمّ حساب معدّل الصفّ، ثمّ طباعة العلامات التي فاقت المعدّل! إذا كانت كلّ علامة تُستقبَل مرّةً واحدة فقط، فكيف نعود إلى العلامات بالترتيب بعد أن نعرف المعدّل؟ تعريف $30$ متغيرًا منفردًا (\textenglish{g1, g2, ..., g30}) لا يتيح لنا اختيار علامة الطالب رقم $i$ بمجرّد تغيير قيمة $i$ داخل حلقة. هنا تأتي \textbf{المصفوفة}.
 
 \begin{boxDef}[المصفوفة أحادية البعد]
 \textbf{المصفوفة أحادية البعد} هي مبنى معطيات يخزّن في الذاكرة سلسلةً متجاورةً ذات طول ثابت من \textbf{الحدود} التي تنتمي جميعها إلى \textbf{نفس النمط}، تحت اسم واحد، بحيث نصل إلى كلّ \textbf{حدّ} فيها مباشرةً بواسطة رقم مكانه المسمّى \textbf{المؤشر}.
@@ -42,14 +49,15 @@
 
 في لغة \textenglish{C\#}، المصفوفة هي كائن في الذاكرة، لذا يتمّ تجهيزها منطقيًّا على خطوتين (يمكن دمجهما في سطر واحد):
 \begin{enumerate}[nosep]
-    \item \textbf{تعريف متغير مؤشر المصفوفة:} مثل \textenglish{int[] arr;} — يحجز متغيرًا مهمّته تخزين \textbf{عنوان} المصفوفة في الذاكرة (مؤشر إلى المصفوفة). قبل الإنشاء لا يشير إلى أيّ كتلة، وتكون قيمته \textenglish{null}.
+    \item \textbf{تعريف متغير محلّي:} في \textenglish{Main} يعرّف الأمر \textenglish{int[] arr;} متغيرًا سيحمل مؤشرًا إلى مصفوفة. لم نُسنِد إليه قيمة بعد، وقراءته الآن \textbf{خطأ في التجميع}. أمّا إذا كتبنا \textenglish{arr = null;} فقد أسندنا إليه صراحةً قيمة تعني أنّه لا يشير إلى أيّ مصفوفة.
     \item \textbf{إنشاء المصفوفة في الذاكرة بالكلمة \textenglish{new}:} مثل \textenglish{arr = new int[5];} — يحجز كتلة متجاورة تتّسع لـ $5$ حدود من نمط \textenglish{int}، ويهيّئ جميع حدودها تلقائيًّا بـ\textbf{القيمة الافتراضية} للنمط، ويربط المؤشر \textenglish{arr} بعنوان هذه الكتلة.
 \end{enumerate}
+نفترض أنّ كلّ مصفوفة نتلقّاها في مسائل هذا الفصل قد أُنشئت فعلًا وتحوي حدًّا واحدًا على الأقلّ. وعندما نتلقّى مصفوفة كلمات، نفترض أنّ كلّ كلمة فيها نصّ غير فارغ.
 
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
-int[] arr;              // Step 1: reference variable declared (currently null)
+int[] arr;              // Step 1: local variable declared, not yet assigned
 arr = new int[5];       // Step 2: 5-element block allocated, initialized to 0
 
 // Both steps in a single line (size can also be an int variable n >= 0):
@@ -69,10 +77,10 @@ double[] temps = new double[n];
     idx/.style={font=\ttfamily\scriptsize, text=bookmuted},
     ptr/.style={-{Stealth[length=2.5mm]}, very thick, color=bookgold!90!black}
 ]
-    % Step 1: null reference
+    % Step 1: unassigned local
     \node[font=\sffamily\footnotesize\bfseries, text=bookaccent] at (0.7, 1.35) {1) int[] arr;};
     \node[font=\ttfamily\small\bfseries] at (-0.45, 0.55) {arr};
-    \node[refbox] (r1) at (0.7, 0.55) {null};
+    \node[refbox] (r1) at (0.7, 0.55) {\scriptsize unassigned};
 
     % Step 2: allocated block
     \node[font=\sffamily\footnotesize\bfseries, text=bookteal] at (6.8, 1.35) {2) arr = new int[5];};
@@ -91,7 +99,7 @@ double[] temps = new double[n];
 
 \filbreak
 
-تُصفَّر حدود المصفوفة الجديدة تلقائيًّا عند تنفيذ \textenglish{new} وفق النمط كما يلي:
+تأخذ حدود المصفوفة الجديدة قيمها الافتراضية تلقائيًّا عند تنفيذ \textenglish{new} وفق النمط كما يلي:
 
 \begin{center}
 \renewcommand{\arraystretch}{1.3}
@@ -130,15 +138,16 @@ int[] scores = { 85, 92, 78, 95 };
 
 \begin{itemize}[nosep]
     \item \textbf{طول المصفوفة (\textenglish{scores.Length}):} صفة للقراءة فقط تعيد عدد حدود المصفوفة (هنا $4$). بمجرّد إنشاء المصفوفة يبقى طولها \textbf{ثابتًا} لا يتغيّر.
-    \item \textbf{مجال المؤشرات القانونية:} يبدأ دائمًا من المؤشر $0$ (\textenglish{scores[0]} هو الحدّ الأوّل $85$)، وينتهي عند المؤشر \textenglish{scores.Length - 1} (\textenglish{scores[3]} هو الحدّ الأخير $95$).
+    \item \textbf{مجال المؤشرات القانونية:} في مصفوفة غير فارغة يبدأ من المؤشر $0$ (\textenglish{scores[0]} هو الحدّ الأوّل $85$)، وينتهي عند المؤشر \textenglish{scores.Length - 1} (\textenglish{scores[3]} هو الحدّ الأخير $95$).
     \item \textbf{القراءة والتعديل المباشر:} بخلاف النصوص، حدود المصفوفة \textbf{قابلة للتعديل المباشر} في مكانها؛ فالأمر \textenglish{scores[2] = 84;} يغيّر الحدّ الثالث من $78$ إلى $84$، والأمر \textenglish{scores[0]++;} يزيد الحدّ الأوّل ليصبح $86$.
 \end{itemize}
 
-\begin{boxWarning}[— خطآن قاتلان في زمن التشغيل مع المصفوفات]
+\begin{boxWarning}[— خطآن شائعان في زمن التشغيل مع المصفوفات]
 \begin{enumerate}[nosep]
     \item \textenglish{IndexOutOfRangeException}: يحدث فور محاولة الوصول إلى مؤشر سالب أو مؤشر يساوي \textenglish{arr.Length} أو يتجاوزه (انتبه: في مصفوفة طولها $5$، المؤشرات القانونية هي $0..4$ فقط، ولا وجود لـ \textenglish{arr[5]}!).
-    \item \textenglish{NullReferenceException}: يحدث عند محاولة قراءة \textenglish{arr.Length} أو \textenglish{arr[0]} ومؤشر المصفوفة \textenglish{arr} لا يزال يحمل القيمة \textenglish{null}.
+    \item \textenglish{NullReferenceException}: يحدث عند محاولة قراءة \textenglish{arr.Length} أو \textenglish{arr[0]} ومؤشر المصفوفة \textenglish{arr} يحمل القيمة \textenglish{null}.
 \end{enumerate}
+\textbf{قارن:} عند تعريف \textenglish{int[] a = new int[0];} توجد مصفوفة طولها $0$. يمكن قراءة \textenglish{a.Length}، لكن لا يوجد حدّ أوّل نقرؤه. أيّ الخطأين السابقين يسبّبه التعبير \textenglish{a[0]} هنا؟
 \end{boxWarning}
 
 \clearpage
@@ -162,7 +171,7 @@ for (int i = 0; i < arr.Length; i++)
     arr[i] = arr[i] + 1;
 }
 
-// 2. Read-only sequential scan using 'foreach' (NO index, NO modification):
+// 2. Read-only sequential scan using 'foreach' (no index supplied):
 int sum = 0;
 foreach (int val in arr)
 {
@@ -174,24 +183,28 @@ foreach (int val in arr)
 
 \filbreak
 
+\tablekeep{8}
 {\renewcommand{\arraystretch}{1.3}
-\begin{longtable}{|>{\raggedleft\arraybackslash}p{0.26\textwidth}|>{\raggedleft\arraybackslash}p{0.67\textwidth}|}
+\small
+\begin{longtable}{|g{0.25\textwidth}I o{0.66\textwidth}|}
 \hline
-\textbf{أداة المسح} & \textbf{متى نستخدمها ومتى تُمنع؟} \\
+\inHead{أداة المسح} & \outHead{متى نفضّلها؟} \\
 \hline
-حلقة \textenglish{foreach} & تجوز \textbf{فقط} عند قراءة جميع حدود المصفوفة من الأوّل إلى الأخير دون الحاجة لرقم المؤشر ودون تعديل أيّ حدّ (محاولة تعديل متغير الحلقة داخل \textenglish{foreach} تسبّب خطأ في التجميع!). \\
+\endhead
+حلقة \textenglish{foreach} & نفضّلها عند قراءة حدود المصفوفة من الأوّل إلى الأخير دون الحاجة لرقم المؤشر ودون تعديل أيّ حدّ (محاولة تعديل متغير الحلقة داخل \textenglish{foreach} تسبّب خطأ في التجميع!). \\
 \hline
-حلقة \textenglish{for} & \textbf{إلزامية} في أربع حالات: ($1$) قراءة قيم أو تعديل حدود المصفوفة (\textenglish{arr[i] = ...})، ($2$) الحاجة للمؤشر $i$ نفسه (مثل \textenglish{maxIndex} أو المؤشرات الزوجية أو مصفوفتين متوازيتين)، ($3$) مقارنة حدود متجاورة (\textenglish{arr[i]} مع \textenglish{arr[i + 1]})، ($4$) المسح الجزئي أو العكسي. \\
+حلقة \textenglish{for} & نفضّل المسح بمؤشر في أربع حالات: ($1$) تعبئة المصفوفة أو تعديل حدود المصفوفة (\textenglish{arr[i] = ...})، ($2$) الحاجة للمؤشر $i$ نفسه (مثل \textenglish{maxIndex} أو المؤشرات الزوجية أو مصفوفتين متوازيتين)، ($3$) مقارنة حدود متجاورة (\textenglish{arr[i]} مع \textenglish{arr[i + 1]})، ($4$) المسح الجزئي أو العكسي. \\
 \hline
 \end{longtable}}
 
 \filbreak
 \subsection{تمرير مؤشر المصفوفة للعمليات الخارجية، ونسخ المؤشر مقابل النسخ الفعلي}
-عند تمرير مصفوفة كمُعطى إلى عملية خارجية، لا تُنسخ حدود المصفوفة كلّها، بل \textbf{يُنسخ مؤشر المصفوفة (عنوانها في الذاكرة)}. لذلك يشير كلٌّ من المتغير في \textenglish{Main} والمُعطى داخل العملية إلى \textbf{نفس كتلة الحدود تمامًا}، فأيّ تعديل على \textenglish{arr[i]} داخل العملية الخارجية يغيّر المصفوفة الأصلية في \textenglish{Main}!
+عند تمرير مصفوفة كمُعطى إلى عملية خارجية، لا تُنسخ حدود المصفوفة كلّها، بل \textbf{يُنسخ مؤشر المصفوفة (عنوانها في الذاكرة)}. لذلك يشير كلٌّ من المتغير في \textenglish{Main} والمُعطى داخل العملية إلى \textbf{نفس كتلة الحدود تمامًا}، وما دام المؤشران يشيران إلى المصفوفة نفسها، فإنّ أيّ تعديل على \textenglish{arr[i]} داخل العملية الخارجية يغيّر المصفوفة الأصلية في \textenglish{Main}!
 
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
+// Precondition: data.Length >= 1
 public static void ResetFirst(int[] data)
 {
     data[0] = 999; // Modifies the SAME array object in memory!
@@ -205,6 +218,12 @@ Console.WriteLine(nums[0]); // Prints: 999
 \end{english}
 \end{boxCode}
 
+\filbreak
+\begin{boxAttention}[— هل تحرّك الراكب أم تغيّر عنوان الحافلة؟]
+افترض أنّنا أعدنا تشغيل المثال بعد إضافة السطر \textenglish{data = new int[3];} في \textbf{بداية} العملية قبل تعديل الحدّ الأوّل. ارسم سهمًا من \textenglish{nums} وسهمًا من \textenglish{data}. ماذا ستطبع \textenglish{Main}؟
+
+\textbf{تحقّق:} تطبع $10$. تحوّل سهم \textenglish{data} وحده إلى مصفوفة جديدة، فاستقبلت هي القيمة $999$. انقل السطر المضاف إلى \textbf{نهاية} العملية وتوقّع الناتج من جديد.
+\end{boxAttention}
 \filbreak
 
 وبالمثل تمامًا، انتبه للفرق الجوهري بين \textbf{نسخ المؤشر} وبين \textbf{النسخ الفعلي للحدود}:
@@ -261,7 +280,7 @@ Console.WriteLine(nums[0]); // Prints: 999
 % =============================================================================
 
 \begin{ideaCard}[المجموع، المعدّل، والعدّ المشروط]
-نُهيّئ متغيرات التجميع والعدّ بـ $0$ قبل الحلقة، وعند حساب معدّل مجموعة جزئية مشروطة نتأكّد أوّلاً من أنّ العدّاد أكبر من $0$ لمنع القسمة على صفر، ونحوّل البسط بـ \textenglish{(double)} للحصول على المعدّل الدقيق:
+نُهيّئ متغيرات التجميع والعدّ بـ $0$ قبل الحلقة، وقد تكون كلّ العلامات في المجال $0..100$ ولا ينجح أحد. لذا عند حساب معدّل الناجحين نتأكّد أوّلًا من أنّ عدّاد الناجحين أكبر من $0$، ونحوّل البسط بـ \textenglish{(double)} للحصول على معدّل يشمل الكسور. اتّفقنا هنا أن تعيد العملية $0.0$ إن لم ينجح أحد:
 \begin{english}
 \begin{minted}{csharp}
 public static double PassingAverage(int[] grades)
@@ -289,12 +308,13 @@ public static double PassingAverage(int[] grades)
 \filbreak
 \begin{ideaCard}[إيجاد أكبر حدّ مقابل إيجاد مؤشر أكبر حدّ (\textenglish{maxIndex})]
 \begin{itemize}[nosep]
-    \item \textbf{إياك أن تهيّئ \textenglish{int max = 0;}} لأنّ حدود المصفوفة قد تكون جميعها سالبة! هيّئ دائمًا بالحدّ الأوّل \textenglish{max = arr[0]} (أو بمؤشر الحدّ الأوّل \textenglish{int maxIndex = 0;})، وابدأ الحلقة من المؤشر $i = 1$.
+    \item \textbf{إياك أن تهيّئ \textenglish{int max = 0;}} لأنّ حدود المصفوفة قد تكون جميعها سالبة! في المصفوفة غير الفارغة هيّئ بالحدّ الأوّل \textenglish{max = arr[0]} (أو بمؤشر الحدّ الأوّل \textenglish{int maxIndex = 0;})، وابدأ الحلقة من المؤشر $i = 1$.
     \item الاحتفاظ بـ \textenglish{maxIndex} وحده يغنيك عن متغيرَين؛ لأنّ المؤشر هو \textenglish{maxIndex} وأكبر قيمة هي \textenglish{arr[maxIndex]}!
     \item المقارنة الصارمة \textenglish{>} تحتفظ بـ\textbf{أوّل مؤشر} ظهر فيه الحدّ الأقصى، بينما \textenglish{>=} تحدّث المؤشر إلى \textbf{آخر ظهور} له.
 \end{itemize}
 \begin{english}
 \begin{minted}{csharp}
+// Precondition: arr.Length >= 1
 public static int IndexOfMax(int[] arr)
 {
     int maxIndex = 0;
@@ -395,7 +415,7 @@ public static bool HasNoAdjacentEquals(int[] arr)
 \hline
 \inCode{arr[i]} ونظيره من النهاية & \resVal{$0$} & \outCode{i < arr.Length / 2} \\
 \hline
-آخر $k$ حدود فقط & \outCode{arr.Length - k} & \outCode{i < arr.Length} \\
+آخر $k$ حدود، $0 \le k \le \text{arr.Length}$ & \outCode{arr.Length - k} & \outCode{i < arr.Length} \\
 \hline
 \end{longtable}}
 
@@ -427,7 +447,7 @@ public static bool HasNoAdjacentEquals(int[] arr)
 في القاعة $5$ مقاعد، ويقف على الباب حارس يفحص التذاكر. يتقدّم الزوّار واحدًا بعد آخر: من معه تذكرة سليمة يجلس في المقعد التالي، ومن لا يحملها يعود، \textbf{ولا يتحرّك مؤشر المقعد}. كم زائرًا سيقف أمام الحارس حتّى تمتلئ المقاعد؟ لا نعرف مسبقًا!
 \end{gameHook}
 \filbreak
-لذلك لا تناسبنا حلقة \textenglish{for} هنا، بل \textenglish{while} يتقدّم فيها المؤشر \textbf{فقط عند النجاح}:
+لذلك نختار حلقة \textenglish{while} يتقدّم فيها مؤشر الكتابة \textbf{فقط عند النجاح}:
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -449,17 +469,18 @@ public static void FillWithMultiples(int[] arr, Random rnd)
 \end{english}
 \end{boxCode}
 
+\recallCheck{الأوّل مؤشر، والثاني الرمز \textenglish{'A'}، والثالث الطول $3$. باستبدال الحرف الأوسط يتغيّر الرمز وحده. حافظ على هذا التمييز عند مسح المصفوفة.}
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{المؤشرات القانونية:} تمتدّ من $0$ حتّى \textenglish{arr.Length - 1}؛ والشرط الخاطئ \textenglish{i <= arr.Length} يسبّب \textenglish{IndexOutOfRangeException}.
     \item \textbf{دلالات المؤشر في الذاكرة:} تعديل \textenglish{arr[i]} داخل عملية خارجية يغيّر المصفوفة الأصلية؛ والأمر \textenglish{b = a} ينسخ المؤشر فقط ولا ينسخ الحدود، كما أنّ المقارنة \textenglish{a == b} تفحص تطابق العناوين لا محتوى الحدود!
-    \item \textbf{فخّ الإرجاع المبكّر الخاطئ:} إياك وكتابة \textenglish{else \{ return false; \}} أو \textenglish{else \{ return -1; \}} داخل حلقة البحث أو الفحص الشامل؛ لأنّ ذلك يُنهي العملية بعد فحص الحدّ الأوّل فقط!
+    \item \textbf{متى أحسم النتيجة؟} للبحث عن وجود حدّ يكفي تطابق واحد لنُعيد \textenglish{true}، أمّا نفي الوجود فيتطلّب إكمال المسح. وعند فحص صفة لجميع الحدود يكفي مثال مضادّ واحد لنُعيد \textenglish{false}.
 \end{itemize}
 \end{chapterSummary}
 
 \clearpage
 % =============================================================================
-\section{أسئلة تأسيسية — تتبّع، اكتشاف أخطاء، وفهم الذاكرة}
+\section{أسئلة تأسيسية — تتبّع، اكتشاف أخطاء، وفهم الذاكرة}\label{book:diagnose08}
 % =============================================================================
 
 \begin{chapterExs}
@@ -593,7 +614,7 @@ public static void Main(string[] args)
 \fi
 \filbreak
 
-\item كلّ مقطع من المقاطع الأربعة التالية يحوي خطأً شائعًا في التعامل مع المصفوفات. اشرح الخطأ واكتب التصويب:
+\item كلّ مقطع من المقاطع الأربعة التالية يحوي خطأً شائعًا في التعامل مع المصفوفات. اشرح الخطأ واكتب التصويب. في مقطع البحث، أعطِ أيضًا أقصر مصفوفة تكشف الخطأ وحدّد قيمة الهدف:
 \begin{enumerate}
     \item حساب مجموع حدود المصفوفة:
 \begin{boxCode}
@@ -651,7 +672,7 @@ public static bool Exists(int[] arr, int target)
 \end{english}
 \end{boxCode}
 \filbreak
-    \item الاحتفاظ بنسخة احتياطية من المصفوفة \textenglish{orig} قبل تصفير حدّها الأوّل:
+    \item الاحتفاظ بنسخة احتياطية من المصفوفة \textenglish{orig} غير الفارغة قبل تصفير حدّها الأوّل:
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -667,16 +688,16 @@ orig[0] = 0;
 \begin{enumerate}[nosep]
     \item \textbf{خطأ زمن التشغيل:} عند وصول $i$ إلى \textenglish{arr.Length} ينهار البرنامج بـ \textenglish{IndexOutOfRangeException}. التصويب: \textenglish{i < arr.Length}.
     \item \textbf{خطأ منطقي:} تهيئة \textenglish{int max = 0;} تعيد $0$ خطأً إذا كانت جميع حدود المصفوفة سالبة (مثل \textenglish{\{ -7, -2, -9 \}}). التصويب: \textenglish{int max = arr[0];} وبدء الحلقة من $i = 1$.
-    \item \textbf{خطأ منطقي قاتل:} وجود \textenglish{else \{ return false; \}} داخل الحلقة يجعل العملية تفحص \textenglish{arr[0]} فقط وتخرج في الدورة الأولى! التصويب: حذف فرع \textenglish{else} بالكامل وترك \textenglish{return false;} خارج الحلقة فقط.
+    \item \textbf{خطأ منطقي:} وجود \textenglish{else \{ return false; \}} داخل الحلقة يجعل العملية تفحص \textenglish{arr[0]} فقط وتخرج في الدورة الأولى! للمصفوفة \textenglish{\{3, 8\}} والهدف $8$ نحصل على \textenglish{false} خطأً. نحتاج حدّين على الأقلّ حتّى يفشل الفحص الأوّل وتنجح مطابقة لاحقة. التصويب: حذف فرع \textenglish{else} بالكامل وترك \textenglish{return false;} خارج الحلقة فقط.
     \item \textbf{خطأ منطقي:} الأمر \textenglish{int[] backup = orig;} ينسخ المؤشر فقط، فتتصفّر \textenglish{backup[0]} أيضًا! التصويب: إنشاء مصفوفة جديدة \textenglish{int[] backup = new int[orig.Length];} ونسخ الحدود بحلقة \textenglish{for}.
 \end{enumerate}
 \end{boxSolution}
 \fi
 \filbreak
 
-\item حدّد في كلّ مهمّة من المهمّات الأربع التالية هل تكفي حلقة \textenglish{foreach} لتنفيذها، أم تلزم حلقة \textenglish{for}، مع تعليل موجز:
+\item أيّ الحلقتين تختار لكلّ مهمّة، \textenglish{foreach} أم \textenglish{for}؟ علّل اختيارك. فضّل الحلّ الذي لا يحتاج إلى متغيرات إضافية لتتبّع المؤشر أو حفظ الحدّ السابق.
 \begin{enumerate}
-    \item حساب عدد النصوص التي يزيد طولها عن $6$ رموز في مصفوفة نصوص \textenglish{string[] words}.
+    \item حساب عدد النصوص التي يزيد طولها عن $6$ رموز في مصفوفة نصوص \textenglish{string[] words} لا تحوي \textenglish{null}.
     \item زيادة كلّ حدّ في مصفوفة الرواتب \textenglish{double[] salaries} بنسبة $10\%$.
     \item طباعة جميع الحدود الواقعة في المؤشرات الفردية فقط من المصفوفة \textenglish{int[] arr}.
     \item فحص ما إذا كانت المصفوفة \textenglish{int[] arr} تحتوي على حدّين متجاورين متساويين.
@@ -686,9 +707,10 @@ orig[0] = 0;
 \begin{boxSolution}
 \begin{enumerate}[nosep]
     \item \textbf{تكفي \textenglish{foreach}:} لأنّنا نقرأ كلّ نصّ من البداية إلى النهاية دون تعديل المصفوفة ودون الحاجة لرقم المؤشر.
-    \item \textbf{تلزم \textenglish{for}:} لأنّ المهمّة تتطلّب \textbf{تعديل} حدود المصفوفة في مكانها، ومتغير \textenglish{foreach} للقراءة فقط.
-    \item \textbf{تلزم \textenglish{for}:} لأنّ الشرط يعتمد على \textbf{رقم المؤشر} ($i = 1, 3, 5, \dots$) وحلقة \textenglish{foreach} لا توفّر المؤشر.
-    \item \textbf{تلزم \textenglish{for}:} لأنّنا نقارن كلّ حدّ \textenglish{arr[i]} بجاره \textenglish{arr[i + 1]} عبر مؤشريهما.
+    \item \textbf{نفضّل \textenglish{for}:} لأنّ المهمّة تتطلّب \textbf{تعديل} حدود المصفوفة في مكانها، ومتغير \textenglish{foreach} للقراءة فقط.
+    \item \textbf{نفضّل \textenglish{for}:} لأنّ الشرط يعتمد على \textbf{رقم المؤشر} ($i = 1, 3, 5, \dots$) وحلقة \textenglish{foreach} لا توفّر المؤشر.
+    \item \textbf{نفضّل \textenglish{for}:} لأنّنا نقارن كلّ حدّ \textenglish{arr[i]} بجاره \textenglish{arr[i + 1]} عبر مؤشريهما.
+ يمكن أيضًا استخدام \textenglish{foreach} إذا حفظنا الحدّ السابق وميّزنا الحدّ الأوّل.
 \end{enumerate}
 \end{boxSolution}
 \fi
@@ -723,14 +745,22 @@ for (int i = 1; i < arr.Length; i++)
 \filbreak
 \begin{boxSolution}
 \begin{enumerate}[nosep]
-    \item قبل الحلقة $\text{acc} = 2$:
-    \begin{itemize}[nosep]
-        \item $i = 1$: تصبح $\text{arr}[1] = 5 - 2 = 3$، وتصبح $\text{acc} = 2 + 3 = 5$.
-        \item $i = 2$: تصبح $\text{arr}[2] = 9 - 5 = 4$، وتصبح $\text{acc} = 5 + 4 = 9$.
-        \item $i = 3$: تصبح $\text{arr}[3] = 6 - 9 = -3$، وتصبح $\text{acc} = 9 + (-3) = 6$.
-        \item $i = 4$: تصبح $\text{arr}[4] = 14 - 6 = 8$، وتصبح $\text{acc} = 6 + 8 = 14$.
-    \end{itemize}
-    المحتوى النهائي للمصفوفة هو \textenglish{\{ 2, 3, 4, -3, 8 \}} (نلاحظ أنّ \textenglish{acc} في نهاية كلّ دورة يساوي دائمًا القيمة الأصلية لـ \textenglish{arr[i]}، فتصبح كلّ خانة مساويةً للفرق بين قيمتها الأصلية وقيمة جارتها اليسرى الأصلية!).
+    \item بدأنا بالقيمة $\text{acc} = 2$. سجّلنا الحدّ قبل التعديل ثمّ بعده، وسجّلنا \textenglish{acc} بعد الجمع.
+\begin{center}
+\begin{english}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|G{1.2cm}|G{2.3cm}|G{2.2cm}I C{2.5cm}J O{2.1cm}|}
+\hline
+\multicolumn{3}{|cI}{\inHead{\textarabic{قبل التعديل}}} & \stepHead{\textarabic{بعد الطرح}} & \outHead{\textarabic{بعد الجمع}} \\ \hline
+\inHead{$i$} & \inHead{\booktt arr[i]} & \inHead{\booktt acc} & \stepHead{\booktt arr[i]} & \outHead{\booktt acc} \\ \hline
+$1$ & $5$ & $2$ & $3$ & $5$ \\ \hline
+$2$ & $9$ & $5$ & $4$ & $9$ \\ \hline
+$3$ & $6$ & $9$ & $-3$ & $6$ \\ \hline
+$4$ & $14$ & $6$ & $8$ & $14$ \\ \hline
+\end{tabular}
+\end{english}
+\end{center}
+    المحتوى النهائي للمصفوفة هو \textenglish{\{ 2, 3, 4, -3, 8 \}} (نلاحظ أنّ \textenglish{acc} في نهاية كلّ دورة يساوي دائمًا القيمة الأصلية لـ \textenglish{arr[i]}، فيصبح كلّ حدّ بعد الحدّ الأوّل مساويًا للفرق بين قيمته الأصلية وقيمة جاره الأيسر الأصلية!).
     \item لكي تصبح جميع الحدود النهائية مساويةً لـ $5$، نبدأ بـ $\text{arr}[0] = 5$ ونزيد $5$ في كلّ مؤشر تالٍ: \textenglish{\{ 5, 10, 15, 20 \}}.
 \end{enumerate}
 \end{boxSolution}
@@ -792,7 +822,7 @@ public static int ClampAndCount(int[] arr, int low, int high)
 \fi
 \filbreak
 
-\item المصفوفة \textenglish{arr} طولها $3$، والمُدخلات بالترتيب هي: $5, -2, 0, 8, -1, 3, 9$.
+\item بعد \textenglish{int[] arr = new int[3];} نُدخل بالترتيب $5, -2, 0, 8, -1, 3, 9$.
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -812,7 +842,7 @@ while (i < arr.Length)
 \begin{enumerate}
     \item ما محتوى المصفوفة في النهاية؟ وكم عددًا قرأ البرنامج؟
     \item نقل طالب السطر \textenglish{i++;} إلى ما \textbf{بعد} قوس إغلاق \textenglish{if}. أجب عن البند الأوّل من جديد.
-    \item ماذا يحدث لو كانت كلّ المُدخلات سالبة؟
+    \item في المقطع الأصلي، ماذا يحدث لو كانت كلّ المُدخلات سالبة؟
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -879,7 +909,7 @@ public static bool What(int[] a, int[] b)
 \item \textbf{جولة في «حافلة الأرقام»:} في حافلة أرقام يوجد $n$ كرسيًّا مرقّمةً من $0$ حتّى $n - 1$ ($n \ge 1$). اكتب برنامجًا يستقبل $n$، وينشئ مصفوفة \textenglish{int[] bus} بطول $n$، ثمّ يستقبل العدد الجالس على كلّ كرسي بالترتيب، وبعدها يطبع:
 \begin{enumerate}[nosep]
     \item مجموع جميع الأعداد الجالسة في الحافلة.
-    \item رقم الكرسي (المؤشر) الذي يجلس عليه أكبر عدد في الحافلة.
+    \item رقم الكرسي (المؤشر) الذي يجلس عليه أكبر عدد في الحافلة. عند التعادل اطبع أصغر مؤشر.
     \item جميع الأعداد الجالسة في الحافلة \textbf{من الكرسي الأخير نزولاً إلى الكرسي الأوّل} في سطر واحد مفصولةً بالنصّ \textenglish{" <- "}.
 \end{enumerate}
 \ifdetailed
@@ -924,7 +954,7 @@ Console.WriteLine();
 \fi
 \filbreak
 
-\item اكتب عملية خارجية باسم \textenglish{ApplyBonusAndCap} تتلقى مصفوفة علامات طلاب \textenglish{int[] grades} ومقدار علاوة موجبًا \textenglish{int bonus} (لا تعيد قيمة). تضيف العملية مقدار العلاوة \textenglish{bonus} في نفس المصفوفة لكلّ طالب ناجح فقط (علامته $55$ فصاعدًا)، بشرط ألّا تتجاوز أيّ علامة بعد العلاوة السقف $100$ (كلّ علامة تتخطّى $100$ تُضبط على $100$)، بينما تبقى علامات الراسبين (الأقلّ من $55$) دون تغيير.
+\item اكتب عملية خارجية باسم \textenglish{ApplyBonusAndCap} تتلقى مصفوفة علامات طلاب في المجال $0..100$ \textenglish{int[] grades} ومقدار علاوة موجبًا \textenglish{int bonus} (لا تعيد قيمة). تضيف العملية مقدار العلاوة \textenglish{bonus} في نفس المصفوفة لكلّ طالب ناجح فقط (علامته $55$ فصاعدًا)، بشرط ألّا تتجاوز أيّ علامة بعد العلاوة السقف $100$ (كلّ علامة تتخطّى $100$ تُضبط على $100$)، بينما تبقى علامات الراسبين (الأقلّ من $55$) دون تغيير.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -936,11 +966,8 @@ public static void ApplyBonusAndCap(int[] grades, int bonus)
     {
         if (grades[i] >= 55)
         {
-            grades[i] += bonus;
-            if (grades[i] > 100)
-            {
-                grades[i] = 100;
-            }
+            int room = 100 - grades[i];
+            grades[i] += Math.Min(room, bonus);
         }
     }
 }
@@ -1014,7 +1041,7 @@ public static void PrintBars(int[] arr)
 \end{chapterExs}
 
 \filbreak
-\subsection{الفكرة الثانية: المجموع، المعدّل، العدّ المشروط، والقيم القصوى ومؤشراتها}
+\subsection{الفكرة الثانية: المجموع والمعدّل والعدّ المشروط والقيم القصوى ومؤشراتها}
 
 \begin{chapterExs}[resume]
 
@@ -1115,6 +1142,7 @@ public static int IndexOfSmallestPositive(int[] arr)
 }
 \end{minted}
 \end{english}
+\textbf{لماذا هذا الترتيب؟} عند أوّل قيمة موجبة يكون \textenglish{bestIndex == -1} صحيحًا، فلا يُفحص الطرف الثاني من \textenglish{||} ولا نقرأ \textenglish{arr[-1]}. وعلامة المساواة في \textenglish{<=} تحفظ الظهور الأخير عند التعادل.
 \end{boxSolution}
 \fi
 \filbreak
@@ -1156,7 +1184,7 @@ public static bool IsIndexBalanced(int[] arr)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية باسم \textenglish{SecondHalfDominates} تتلقى مصفوفة أعداد صحيحة \textenglish{int[] arr}. إذا كانت المصفوفة فارغة أو فردية الطول تعيد العملية \textenglish{false}؛ وإذا كانت زوجية الطول تعيد \textenglish{true} إذا وفقط إذا كان \textbf{كلّ حدّ في النصف الثاني} من المصفوفة أكبر تمامًا من الحدّ المناظر له في النصف الأوّل (أي الحدّ الأوّل من النصف الثاني أكبر من الحدّ الأوّل من النصف الأوّل، والثاني من الثاني، وهكذا).
+\item اكتب عملية خارجية باسم \textenglish{SecondHalfDominates} تتلقى مصفوفة أعداد صحيحة غير فارغة \textenglish{int[] arr}. إذا كانت المصفوفة فردية الطول تعيد العملية \textenglish{false}؛ وإذا كانت زوجية الطول تعيد \textenglish{true} إذا وفقط إذا كان \textbf{كلّ حدّ في النصف الثاني} من المصفوفة أكبر تمامًا من الحدّ المناظر له في النصف الأوّل (أي الحدّ الأوّل من النصف الثاني أكبر من الحدّ الأوّل من النصف الأوّل، والثاني من الثاني، وهكذا).
 \ifdetailed
 \begin{boxExample}
 للمصفوفة \textenglish{\{ 4, 10, 2, 7, 15, 9 \}} النصف الأوّل هو $4, 10, 2$ والنصف الثاني هو $7, 15, 9$؛ وبما أنّ $7 > 4$ و $15 > 10$ و $9 > 2$، تعيد العملية \textenglish{true}.
@@ -1169,7 +1197,7 @@ public static bool IsIndexBalanced(int[] arr)
 \begin{minted}{csharp}
 public static bool SecondHalfDominates(int[] arr)
 {
-    if (arr.Length == 0 || arr.Length % 2 != 0)
+    if (arr.Length % 2 != 0)
     {
         return false;
     }
@@ -1190,8 +1218,8 @@ public static bool SecondHalfDominates(int[] arr)
 \fi
 \filbreak
 
-\item تُسمّى مصفوفة الأعداد الصحيحة غير الفارغة زوجية الطول \textbf{«متكاملة الأطراف»} إذا كان مجموع الحدّ الأوّل والأخير يساوي مجموع الحدّ الثاني وقبل الأخير، ويساوي مجموع كلّ زوجين متناظرين من الطرفين حتّى وسط المصفوفة (مثلاً: المصفوفة \textenglish{\{ 3, 12, -1, 21, 8, 17 \}} متكاملة الأطراف لأنّ $3 + 17 = 12 + 8 = (-1) + 21 = 20$).
-اكتب عملية خارجية \textenglish{IsComplementary} تتلقى مصفوفة \textenglish{int[] arr} وتعيد \textenglish{true} إذا كانت غير فارغة وزوجية الطول ومتكاملة الأطراف، وإلّا تعيد \textenglish{false}.
+\item تُسمّى مصفوفة الأعداد الصحيحة غير الفارغة زوجية الطول \textbf{«متكاملة الأطراف»} إذا كان مجموع الحدّ الأوّل والأخير يساوي مجموع الحدّ الثاني وقبل الأخير، ويساوي مجموع كلّ زوج من الحدود المتناظرة من الطرفين حتّى وسط المصفوفة (مثلاً: المصفوفة \textenglish{\{ 3, 12, -1, 21, 8, 17 \}} متكاملة الأطراف لأنّ $3 + 17 = 12 + 8 = (-1) + 21 = 20$).
+اكتب عملية خارجية \textenglish{IsComplementary} تتلقى مصفوفة غير فارغة \textenglish{int[] arr} وتعيد \textenglish{true} إذا كانت زوجية الطول ومتكاملة الأطراف، وإلّا تعيد \textenglish{false}.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1199,15 +1227,15 @@ public static bool SecondHalfDominates(int[] arr)
 \begin{minted}{csharp}
 public static bool IsComplementary(int[] arr)
 {
-    if (arr.Length == 0 || arr.Length % 2 != 0)
+    if (arr.Length % 2 != 0)
     {
         return false;
     }
 
-    int targetSum = arr[0] + arr[arr.Length - 1];
+    long targetSum = (long)arr[0] + arr[arr.Length - 1];
     for (int i = 1; i < arr.Length / 2; i++)
     {
-        if (arr[i] + arr[arr.Length - 1 - i] != targetSum)
+        if ((long)arr[i] + arr[arr.Length - 1 - i] != targetSum)
         {
             return false;
         }
@@ -1328,7 +1356,7 @@ public static bool IsSymmetric(int[] arr)
 \filbreak
 \begin{boxSolution}
 \begin{enumerate}[nosep]
-    \item التعبير \textenglish{a == b} يقارن \textbf{مؤشرَي المصفوفتين} (عنوانيهما في الذاكرة)، فيعيد \textenglish{true} فقط إذا كان المتغيران يشيران إلى نفس الكتلة في الذاكرة، أمّا لمصفوفتين مستقلّتين لهما نفس الحدود مثل \textenglish{a = \{1, 2\}} و \textenglish{b = \{1, 2\}} فإنّه يعيد \textenglish{false}!
+    \item التعبير \textenglish{a == b} يقارن \textbf{مؤشرَي المصفوفتين} (عنوانيهما في الذاكرة)، فيعيد \textenglish{true} إذا كان المتغيران يشيران إلى المصفوفة نفسها أو إذا كان كلّ منهما يحمل القيمة \textenglish{null}، أمّا لمصفوفتين مستقلّتين لهما نفس الحدود مثل \textenglish{int[] a = \{1, 2\}} و \textenglish{int[] b = \{1, 2\}} فإنّه يعيد \textenglish{false}!
     \item تطبيق العملية \textenglish{AreIdentical}:
 \end{enumerate}
 \begin{english}
@@ -1355,7 +1383,7 @@ public static bool AreIdentical(int[] a, int[] b)
 \fi
 \filbreak
 
-\item تحفظ مصفوفة \textenglish{steps} عدد الخطوات التي مشاها شخص في كلّ يوم. اكتب عملية خارجية \textenglish{DayReached(int[] steps, int goal)} تعيد \textbf{مؤشر أوّل يوم} أصبح فيه مجموع الخطوات من البداية وحتّى ذلك اليوم (يشمل) أكبر من أو يساوي \textenglish{goal}. إذا لم يتحقّق ذلك تعيد $-1$.
+\item تحفظ مصفوفة \textenglish{steps} عدد الخطوات التي مشاها شخص في كلّ يوم (عدد صحيح غير سالب)، والهدف عدد صحيح موجب. اكتب عملية خارجية \textenglish{DayReached(int[] steps, int goal)} تعيد \textbf{مؤشر أوّل يوم} أصبح فيه مجموع الخطوات من البداية وحتّى ذلك اليوم (يشمل) أكبر من أو يساوي \textenglish{goal}. إذا لم يتحقّق ذلك تعيد $-1$.
 
 مثال: للمصفوفة \mbox{\textenglish{\{3000, 5000, 4000, 6000\}}} والهدف $10000$ تعيد $2$.
 \ifwithsols
@@ -1381,9 +1409,9 @@ public static int DayReached(int[] steps, int goal)
 هذا دمج لقالبين: التراكم والبحث الخطّي. نفحص \textbf{بعد} الجمع لأنّ اليوم الحالي مشمول، ونكتب \mbox{\textenglish{return -1}} بعد الحلقة فقط.
 \end{boxSolution}
 \fi
-\filbreak
+\bookjoinnext
 
-\item في لعبة \textbf{«سلسلة الكلمات»} يجب أن تبدأ كلّ كلمة بالحرف الذي انتهت به الكلمة السابقة. اكتب عملية بوليانية \mbox{\textenglish{IsWordChain(string[] words)}} تتلقى مصفوفة كلمات غير فارغة (بحروف صغيرة)، وتعيد \textenglish{true} إذا كانت سلسلة سليمة. مثلًا للمصفوفة \mbox{\textenglish{\{"table", "egg", "goat", "tiger"\}}} تعيد \textenglish{true}.
+\item في لعبة \textbf{«سلسلة الكلمات»} يجب أن تبدأ كلّ كلمة بالحرف الذي انتهت به الكلمة السابقة. اكتب عملية بوليانية \mbox{\textenglish{IsWordChain(string[] words)}} تتلقى مصفوفة تحوي كلمة واحدة على الأقلّ، وكلّ كلمة فيها نصّ غير فارغ بحروف إنجليزية صغيرة، وتعيد \textenglish{true} إذا كانت سلسلة سليمة. مثلًا للمصفوفة \mbox{\textenglish{\{"table", "egg", "goat", "tiger"\}}} تعيد \textenglish{true}.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1413,7 +1441,7 @@ public static bool IsWordChain(string[] words)
 
 \clearpage
 % =============================================================================
-\section{أفكار عامّة وأسئلة بمستوى البجروت}
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply08}
 % =============================================================================
 
 \begin{chapterExs}[resume]
@@ -1446,7 +1474,7 @@ public static int What(int[] arr)
 \end{english}
 \end{center}
 \begin{enumerate}
-    \item تتبّع بواسطة جدول متابعة استدعاء \textenglish{What(arr)} للمصفوفة المعطاة أعلاه (يشمل الجدول عمودًا لكلّ واحد من المتغيرات: $i$، \textenglish{arr[i]}، \textenglish{curr}، \textenglish{best})، واكتب القيمة التي تعيدها العملية.
+    \item تتبّع بواسطة جدول متابعة استدعاء \textenglish{What(arr)} للمصفوفة المعطاة أعلاه (يشمل الجدول عمودًا لكلّ واحد من المتغيرات: $i$، \textenglish{arr[i]}، \textenglish{curr}، \textenglish{best})، وسجّل القيمتين المتعاقبتين لـ \textenglish{curr} في كلّ دورة، ثمّ اكتب القيمة التي تعيدها العملية.
     \item ماذا تحسب وتعيد العملية \textenglish{What} بصورة عامّة لأيّ مصفوفة أعداد صحيحة غير فارغة؟
     \item اكتب مثالاً لمصفوفة \textenglish{arr} بطول $5$ تحتوي على عددين سالبين على الأقل وعددين موجبين على الأقل، بحيث يعيد الاستدعاء \textenglish{What(arr)} القيمة $11$.
 \end{enumerate}
@@ -1476,6 +1504,7 @@ public static int What(int[] arr)
     \end{english}}
     القيمة التي تعيدها العملية هي $12$.
     \item تعيد العملية \textbf{أكبر مجموع لمقطع متجاور (متصل) غير فارغ} من حدود المصفوفة (في المثال أعلاه: المقطع المتصل من المؤشر $2$ حتّى $5$ ومجموعه $5 + 3 + (-2) + 6 = 12$).
+    إذا كان المجموع الجاري سالبًا، فإنّ إضافته إلى أيّ مقطع تالٍ تُنقص مجموع ذلك المقطع، فنبدأ من جديد. ولماذا نحدّث \textenglish{best} قبل التصفير؟ للمصفوفة \textenglish{\{-3\}} الجواب $-3$، ولو صفّرنا أوّلًا لأعدنا $0$ لمقطع فارغ غير مسموح به.
     \item مثال لمصفوفة بطول $5$ تحقّق المطلوب: \textenglish{\{ -3, 7, -1, 5, -4 \}} (أكبر مجموع مقطع متصل هو $7 + (-1) + 5 = 11$).
 \end{enumerate}
 \end{boxSolution}
@@ -1489,16 +1518,16 @@ public static int What(int[] arr)
 \end{boxExample}
 \fi
 \begin{enumerate}
-    \item اكتب عملية مساعدة \textenglish{SumRange(int[] arr, int from, int to)} تعيد مجموع حدود المصفوفة من المؤشر \textenglish{from} حتّى المؤشر \textenglish{to} شاملاً الطرفين (وإذا كان $\text{from} > \text{to}$ تعيد $0$).
+    \item اكتب عملية مساعدة \textenglish{SumRange(int[] arr, int from, int to)} تعيد مجموع حدود المصفوفة من المؤشر \textenglish{from} حتّى المؤشر \textenglish{to} شاملاً الطرفين (نفترض سلامة المؤشرين عند وجود حدود في المجال، وإذا كان $\text{from} > \text{to}$ تعيد $0$).
     \item اكتب عملية خارجية \textenglish{FindBalanceIndex(int[] arr)} تستعين بالعملية \textenglish{SumRange} لتعيد أصغر مؤشر يمثّل نقطة توازن في المصفوفة، أو $-1$ إذا لم توجد أيّ نقطة توازن.
-    \item اكتب تطبيقًا بديلاً وأكثر كفاءةً للعملية \textenglish{FindBalanceIndex} يكتفي بحساب المجموع الكلّي للمصفوفة أوّلاً، ثمّ يجد نقطة التوازن \textbf{بمسح واحد إضافي} دون استدعاء حلقة داخل حلقة!
+    \item اكتب نسخة أسرع من العملية السابقة وسمِّها \textenglish{FindBalanceIndexFast}. احسب المجموع الكلّي أوّلًا، ثمّ جِد نقطة التوازن \textbf{بمسح واحد إضافي} دون حلقات متداخلة.
 \end{enumerate}
 \ifwithsols
 \filbreak
 \begin{boxSolution}[— البندان $1$ و $2$: باستخدام العملية المساعدة \textenglish{SumRange}]
 \begin{english}
 \begin{minted}{csharp}
-public static int SumRange(int[] arr, int from, int to)
+private static int SumRange(int[] arr, int from, int to)
 {
     int sum = 0;
     for (int i = from; i <= to; i++)
@@ -1553,14 +1582,15 @@ public static int FindBalanceIndexFast(int[] arr)
 }
 \end{minted}
 \end{english}
+قبل فحص المؤشر $k$ يكون \textenglish{leftSum} مجموع ما يسبقه فقط. نحذف هذا المجموع والحدّ الحالي من المجموع الكلّي لنحصل على مجموع اليمين. لهذا نضيف \textenglish{arr[k]} إلى مجموع اليسار \textbf{بعد} المقارنة. جرّب مصفوفة من حدّ واحد، فنقطة توازنها هي $0$ مهما كانت قيمته.
 \end{boxSolution}
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} تمثّل مصفوفة الأعداد الصحيحة \textenglish{heights} ارتفاعات نقاط متتالية على مسار جبلي. تُسمّى النقطة الواقعة في مؤشر داخلي $idx$ ($1 \le idx \le \text{heights.Length} - 2$) \textbf{«قمّة محلية»} إذا كان ارتفاعها \textbf{أكبر تمامًا} من ارتفاع النقطة التي تسبقها مباشرةً و\textbf{أكبر تمامًا} من ارتفاع النقطة التي تليها مباشرةً (نقطة البداية في المؤشر $0$ ونقطة النهاية في المؤشر الأخير لا تُعدّان قمّتين محليّتين حتّى لو كانتا مرتفعتين).
+\item \bagrutTag{بمستوى البجروت} تمثّل مصفوفة الأعداد الصحيحة \textenglish{heights} ارتفاعات نقاط متتالية على مسار جبلي. تُسمّى النقطة الواقعة في مؤشر داخلي \textenglish{idx} ($1 \le \text{idx} \le \text{heights.Length} - 2$) \textbf{«قمّة محلية»} إذا كان ارتفاعها \textbf{أكبر تمامًا} من ارتفاع النقطة التي تسبقها مباشرةً و\textbf{أكبر تمامًا} من ارتفاع النقطة التي تليها مباشرةً (نقطة البداية في المؤشر $0$ ونقطة النهاية في المؤشر الأخير لا تُعدّان قمّتين محليّتين حتّى لو كانتا مرتفعتين).
 \begin{enumerate}
-    \item اكتب عملية خارجية \textenglish{IsLocalPeak(int[] heights, int idx)} تعيد \textenglish{true} إذا كان \textenglish{idx} مؤشرًا داخليًّا قانونيًّا يمثّل قمّة محلية في المصفوفة \textenglish{heights}، وإلّا تعيد \textenglish{false}.
-    \item اكتب عملية خارجية \textenglish{HighestPeakIndex(int[] heights)} تستعين بالعملية \textenglish{IsLocalPeak} وتعيد \textbf{مؤشر أعلى قمّة محلية} على المسار (أي القمّة المحلية ذات الارتفاع الأكبر؛ وإذا لم توجد أيّ قمّة محلية تعيد $-1$).
+    \item اكتب عملية خارجية \textenglish{IsLocalPeak(int[] heights, int idx)} تتلقّى مصفوفة الارتفاعات ومؤشرًا داخليًّا \textenglish{idx}، وتعيد \textenglish{true} إذا كانت النقطة في هذا المؤشر قمّة محلية، وإلّا تعيد \textenglish{false}.
+    \item اكتب عملية خارجية \textenglish{HighestPeakIndex(int[] heights)} تعيد \textbf{مؤشر أعلى قمّة محلية} على المسار (أي القمّة المحلية ذات الارتفاع الأكبر). استعن بالعملية \textenglish{IsLocalPeak}. عند التعادل اختر أصغر مؤشر، وإذا لم توجد أيّ قمّة محلية تعيد $-1$.
 \end{enumerate}
 \ifdetailed
 \begin{boxExample}
@@ -1574,10 +1604,6 @@ public static int FindBalanceIndexFast(int[] arr)
 \begin{minted}{csharp}
 public static bool IsLocalPeak(int[] heights, int idx)
 {
-    if (idx <= 0 || idx >= heights.Length - 1)
-    {
-        return false;
-    }
     return heights[idx] > heights[idx - 1] && heights[idx] > heights[idx + 1];
 }
 
@@ -1602,7 +1628,7 @@ public static int HighestPeakIndex(int[] heights)
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} معطاة مصفوفتان متوازيتان بنفس الطول غير الصفري: مصفوفة أعداد صحيحة \textenglish{int[] arr}، ومصفوفة قيم منطقية \textenglish{bool[] flag}. نقول إنّ المصفوفتين \textbf{«متوافقتان»} إذا تحقّق لكلّ مؤشر $i$ ($0 \le i < \text{arr.Length}$):
+\item \bagrutTag{بمستوى البجروت} معطاة مصفوفتان، كلّ منهما غير فارغة: مصفوفة أعداد صحيحة \textenglish{int[] arr}، ومصفوفة قيم منطقية \textenglish{bool[] flag}. نقول إنّ المصفوفتين \textbf{«متوافقتان»} إذا تساوى طولاهما وتحقّق لكلّ مؤشر $i$ ($0 \le i < \text{arr.Length}$):
 \begin{itemize}[nosep]
     \item إذا كانت \textenglish{flag[i]} تساوي \textenglish{true}، فإنّ \textenglish{arr[i]} عدد \textbf{موجب تمامًا وزوجي}.
     \item إذا كانت \textenglish{flag[i]} تساوي \textenglish{false}، فإنّ \textenglish{arr[i]} \textbf{ليس} عددًا موجبًا زوجيًّا (أي أنّه سالب، أو صفر، أو فردي).
@@ -1672,7 +1698,7 @@ public static int FixFlags(int[] arr, bool[] flag)
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} في مقطع شارع سريع، تمثّل القيمة الصحيحة الموجبة \textenglish{minSpeed} سرعة السفر الصغرى المسموحة (كم/ساعة)، وتمثّل \textenglish{maxSpeed} سرعة السفر القصوى المسموحة. سُجّلت سرعات المركبات المارّة تباعًا في مصفوفة غير فارغة \textenglish{int[] speeds}.
+\item \bagrutTag{بمستوى البجروت} في محاكاة مبسّطة لحركة السير، تمثّل القيمة الصحيحة الموجبة \textenglish{minSpeed} سرعة السفر الصغرى المسموحة (كم/ساعة)، وتمثّل \textenglish{maxSpeed} سرعة السفر القصوى المسموحة ($\text{minSpeed} \le \text{maxSpeed}$). سُجّلت سرعات المركبات المارّة تباعًا في مصفوفة غير فارغة \textenglish{int[] speeds}.
 \begin{enumerate}
     \item اكتب عملية خارجية \textenglish{GetStatus(int speed, int minSpeed, int maxSpeed)} تعيد:
     \begin{itemize}[nosep]
@@ -1792,4 +1818,4 @@ public static int FindMiddle(int[] arr)
 
 \end{chapterExs}
 
-\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

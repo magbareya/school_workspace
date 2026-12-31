@@ -5,10 +5,10 @@
 \appendix
 \fi
 
-\chapter{الدليل المرجعي الرسمي ليوم امتحان البجروت}\label{app:bagrut_ref}
+\chapter{دليل المراجعة ليوم امتحان البجروت}\label{app:bagrut_ref}
 
-\begin{chapterGoals}[ورقة القوانين، المصطلحات الرسمية، والعمليات المسموحة]
-بما أنّ امتحان البجروت في أساسيات علوم الحاسوب ($899371$) يسمح بإدخال الموادّ المطبوعة، فقد صُمِّم هذا الملحق ليكون مرجعك الرسمي السريع داخل قاعة الامتحان: يجمع المصطلحات الأربعة الحاسمة في صياغة الأسئلة، والعمليات الجاهزة المسموحة، وقاموس المصطلحات ثلاثي اللغة، وقائمة الفحص النهائي قبل تسليم الدفتر (أمّا قوالب الكود الجاهزة لكلّ موضوع فستجدها مفصّلةً ورقةً بورقة في الملحق~\ref{app:exam_sheets}).
+\begin{chapterGoals}[قراءة المطلوب واختيار العملية المناسبة]
+\textbf{افترض صحّة المعطيات المُدخلة.} حدّد ما يضمنه السؤال وما يطلب منك فحصه. راجع هنا تعريف العملية وعمليات المكتبة والمصطلحات، ثمّ انتقل إلى الملحق~\ifdefined\isbookmaster\ref{app:exam_sheets}\else\textenglish{B}\fi لاختيار القالب. هذا الدليل من إعداد المؤلّف. راجع تعليمات نموذجك بشأن الموادّ المساعدة وأيّ قيود على الحلّ.
 \end{chapterGoals}
 
 % =============================================================================
@@ -38,14 +38,14 @@
 \filbreak
 
 \begin{itemize}[nosep]
-    \item \textbf{عملية خارجية} (تُكتب خارج الفئة المعطاة أو في \textenglish{Program}): تبدأ بـ \textenglish{public static}، ولا تملك كائنًا حاليًّا (\textenglish{this})، وتصل إلى صفات أيّ كائن تتلقاه عبر عمليات \textenglish{Get} و \textenglish{Set} العامّة فقط.
-    \item \textbf{عملية داخلية} (تُكتب داخل الفئة نفسها): تبدأ بـ \textenglish{public} \textbf{بدون \textenglish{static}}، وتعمل على الكائن الحالي عبر \textenglish{this.fieldName}.
-    \item \textbf{عملية بنائية} (لتشييد الكائن مع \textenglish{new}): تحمل \textbf{نفس اسم الفئة تمامًا}، وتبدأ بـ \textenglish{public}، وليس لها نمط إرجاع (ولا حتّى \textenglish{void}).
+    \item \textbf{عملية خارجية} في أسئلة الكتاب نكتبها عادةً داخل \textenglish{Program} بصيغة \textenglish{public static}. لا يوجد فيها كائن حالي، ونستعمل الواجهة العامّة للكائن الذي نتلقّاه.
+    \item \textbf{عملية داخلية} تعمل على الكائن الحالي، فنكتبها في فئته دون \textenglish{static}. نستعمل \textenglish{public} إذا كانت متاحة من خارج الفئة، و\textenglish{private} للمساعدة داخلها.
+    \item \textbf{عملية بنائية} تحمل اسم الفئة تمامًا، ولا نكتب لها نمط إرجاع حتّى لو كان \textenglish{void}. نكتبها في أمثلتنا بإذن وصول \textenglish{public} لإنشاء كائن من خارج الفئة.
 \end{itemize}
 
-\clearpage
+\filbreak
 % =============================================================================
-\section{مرجع العمليات والصفات الجاهزة المسموحة في البجروت}
+\section{العمليات والصفات الجاهزة المستعملة في الكتاب}
 % =============================================================================
 
 \tablekeep{14}
@@ -60,19 +60,19 @@
 \endhead
 \textenglish{Math} & \textenglish{Math.Abs(x)} & القيمة المطلقة $|x|$ (تعيد نفس نمط $x$). \\
 \hline
-\textenglish{Math} & \textenglish{Math.Max(a, b)} / \textenglish{Math.Min(a, b)} & الأكبر / الأصغر بين عددين (تعيد نفس نمط المُعطيين). \\
+\textenglish{Math} & \textenglish{Math.Max(a, b)} / \textenglish{Math.Min(a, b)} & الأكبر / الأصغر بين عددين (عند اتّحاد النمط تعيد النمط نفسه). \\
 \hline
 \textenglish{Math} & \textenglish{Math.Pow(x, y)} & القوّة $x^y$ — تعيد دائمًا \textenglish{double} (استخدم \textenglish{(int)} عند الحاجة). \\
 \hline
 \textenglish{Math} & \textenglish{Math.Sqrt(x)} & الجذر التربيعي $\sqrt{x}$ — تعيد دائمًا \textenglish{double}. \\
 \hline
-\textenglish{Math} & \textenglish{Math.Round(x)} & التقريب لأقرب عدد صحيح — تعيد \textenglish{double}. \\
+\textenglish{Math} & \textenglish{Math.Round(x)} & للمعطى من نمط \textenglish{double} تعيد من النمط نفسه. عند المنتصف تمامًا تختار الزوجي الأقرب، مثل $2.5$ و$3.5$ اللذين يصبحان $2$ و$4$ على الترتيب. \\
 \hline
-\textenglish{Random} & \textenglish{Random rnd = new Random();} \newline \textenglish{rnd.Next(a, b)} & عدد صحيح عشوائي من $a$ (مشمول) حتّى $b - 1$ ($b$ \textbf{غير مشمول}). \\
+\textenglish{Random} & \textenglish{Random rnd = new Random();} \newline \textenglish{rnd.Next(a, b)} & إذا كان $a<b$ فالنتيجة عدد صحيح من $a$ (مشمول) حتّى $b - 1$ ($b$ \textbf{غير مشمول}). \\
 \hline
 \textenglish{string} & \textenglish{s.Length} \quad و \quad \textenglish{s[i]} & طول النصّ، والرمز في المؤشر $i$ ($0 \le i < \text{s.Length}$، من نمط \textenglish{char}). \\
 \hline
-\textenglish{string} & \textenglish{s.Substring(start, len)} \newline \textenglish{s.Substring(start)} & نصّ جزئي يبدأ من \textenglish{start} بطول \textenglish{len} (أو حتّى نهاية النصّ إذا حُذف \textenglish{len}). \\
+\textenglish{string} & \textenglish{s.Substring(start, len)} \newline \textenglish{s.Substring(start)} & ضمن حدود النصّ، تعيد مقطعًا يبدأ من \textenglish{start} بطول \textenglish{len}، وهو عدد الرموز (أو حتّى نهاية النصّ إذا حُذف \textenglish{len}). \\
 \hline
 \textenglish{string} & \textenglish{s.IndexOf(sub)} & أوّل مؤشر يظهر عنده الحرف/النصّ \textenglish{sub}، أو $-1$ إذا لم يوجد. \\
 \hline
@@ -84,17 +84,17 @@
 \hline
 \end{longtable}}
 
-\clearpage
+\filbreak
 % =============================================================================
-\section{قاموس المصطلحات الرسمية ثلاثي اللغة (عربي – عبري – إنجليزي)}
+\section{قاموس المصطلحات ثلاثي اللغة (عربي – عبري – إنجليزي)}
 % =============================================================================
 
-ترد هذه المصطلحات نصًّا في نماذج البجروت الرسمية وورقة المصطلحات المرفقة بالامتحان:
+عندما تقرأ «مؤشرًا»، حدّد من السياق هل المقصود رقم مكان أم إشارة إلى كائن. يساعدك العمودان الآخران على التمييز بين المعنيين.
 
-\tablekeep{18}
+\tablekeep{16}
 {\renewcommand{\arraystretch}{1.28}
 \small
-\begin{longtable}{|g{0.31\textwidth}|C{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
+\begin{longtable}{|>{\raggedleft\arraybackslash}p{0.31\textwidth}|C{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
 \hline
 \inHead{المصطلح بالعربية} & \inHead{المقابل بالعبرية} & \inHead{\hfill Term in English\hfill\mbox{}} \\
 \hline
@@ -139,18 +139,18 @@
 
 \filbreak
 % =============================================================================
-\section{قائمة الفحص الذهبية قبل تسليم دفتر البجروت}
+\section{قائمة الفحص قبل تسليم دفتر البجروت}
 % =============================================================================
 
 \begin{boxAttention}[— ستّ نقاط راجعها قبل إغلاق دفتر الإجابة]
 \begin{enumerate}[nosep]
-    \item \textbf{استعمال عمليات البنود السابقة:} إذا كُتب في السؤال \textbf{«يجب استعمال العملية التي كتبتموها في البند أ»}، فاستدعِها حتمًا (حتّى لو لم تنجح في كتابة البند أ كاملاً، استدعِها في البند ب لتحصل على علامة البند ب كاملةً!).
-    \item \textbf{القسمة الصحيحة:} عند حساب معدّل أو نسبة عشرية من متغيرات \textenglish{int}، حوّل البسط صراحةً: \textenglish{(double)sum / count} وتأكّد أنّ $\text{count} > 0$.
+    \item \textbf{استعمال عمليات البنود السابقة:} إذا كُتب في السؤال \textbf{«يجب استعمال العملية التي كتبتموها في البند أ»}، فاستدعِها حتمًا (إذا تعثّرت في تطبيقها، أكمل البند ب وفق تعريفها المعطى وبيّن كيف تستعمل نتيجتها).
+    \item \textbf{القسمة الصحيحة:} عند حساب معدّل أو نسبة عشرية من متغيرات \textenglish{int}، حوّل البسط صراحةً: \textenglish{(double)sum / count}. إذا كان عدد القيم مضمونًا وموجبًا فاقسم مباشرةً. أمّا إذا كنت تعدّ القيم المطابقة لشرط فقد لا تجد أيًّا منها.
     \item \textbf{حدود المصفوفة عند مقارنة متجاورين:} عندما تقارن \textenglish{arr[i]} مع \textenglish{arr[i + 1]}، يجب أن يكون شرط الحلقة \textenglish{i < arr.Length - 1}؛ وعندما تقارن مع \textenglish{arr[i - 1]} ابدأ من \textenglish{i = 1}.
     \item \textbf{عدم تغيير المصفوفة الأصلية إذا طُلب ذلك:} إذا نصّت الملاحظة على \textbf{«لا تغيّروا المصفوفة المتلقاة»}، فأنشئ مصفوفة جديدة أو نسخة ولا تعدّل حدود المصفوفة الأصلية.
-    \item \textbf{التغليف والفحص ضدّ \textenglish{null} في الفئات:} من خارج الفئة استدعِ دائمًا \textenglish{obj.GetX()} و \textenglish{obj.SetX(...)}، وقبل استدعاء أيّ عملية على حدّ في مصفوفة كائنات تحقّق أنّ \textenglish{arr[i] != null}.
-    \item \textbf{جدول المتابعة:} ضع عمودًا لكلّ متغير طُلب في السؤال بالضبط، وتتبّع حتّى اللحظة التي يصبح فيها شرط الحلقة \textenglish{false}، واكتب الجواب النهائي بوضوح تحت الجدول.
+    \item \textbf{استعمال الكائنات:} استدعِ العمليات عبر الواجهة المعطاة مباشرةً. إذا نصّ السؤال على وجود أماكن شاغرة في المصفوفة، فتجاوزها عند المسح.
+    \item \textbf{جدول المتابعة:} ضع عمودًا لكلّ متغير طُلب في السؤال بالضبط، وسجّل سبب انتهاء التنفيذ، سواء كان وصولك إلى \textenglish{return} أم كون نتيجة فحص شرط الحلقة \textenglish{false}، واكتب الجواب النهائي بوضوح تحت الجدول.
 \end{enumerate}
 \end{boxAttention}
 
-\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

@@ -9,12 +9,11 @@
 \chapter{أوراق القوالب السريعة للامتحان المفتوح}\label{app:exam_sheets}
 
 \begin{chapterGoals}[{كيف تستعمل هذه الأوراق؟}]
-كلّ ورقة تلخّص موضوعًا واحدًا، وتبدأ في صفحة جديدة حتّى تستطيع طباعتها وحدها أو وضع علامة عليها. ابدأ من \textbf{الورقة الأولى}: ابحث فيها عن الكلمات التي وردت في نصّ السؤال، وستدلّك على القالب المناسب. \textbf{لا تنسخ القالب كما هو}؛ غيّر الشرط والأسماء والأنماط حسب السؤال.
+\textbf{افترض صحّة المعطيات المُدخلة.} لا تفحص شرطًا يضمنه السؤال. مثلًا، «كم علامة فوق المعدّل؟» تتطلّب حساب المعدّل أوّلًا ثمّ العدّ إذا لم يُعطَ المعدّل. تحدّد الورقة الأولى أين تبحث. القوالب مقاطع مستقلّة، وقد تمتدّ الورقة إلى أكثر من صفحة. عرّف المعطيات وكيّف الأسماء والشرط، ثمّ جرّب حالة حدّيّة قبل اعتماد حلّك.
 \end{chapterGoals}
-\filbreak
 \clearpage
-\section{الورقة $1$: من كلمات السؤال إلى القالب}
-\tablekeep{25}
+\section{الورقة \texorpdfstring{$1$}{1}: من كلمات السؤال إلى القالب}
+\tablekeep{8}
 {\renewcommand{\arraystretch}{1.3}
 \small
 \begin{longtable}{|g{0.36\textwidth}I o{0.35\textwidth}|O{0.13\textwidth}|}
@@ -24,15 +23,15 @@
 \endhead
 «كم مرّة»، «عدد الـ...» & عدّاد يبدأ من $0$ & $5$ \\
 \hline
-«مجموع»، «معدّل» & مجمّع يبدأ من $0$، وفحص القسمة على $0$ & $5$ \\
+«مجموع»، «معدّل» & مجمّع يبدأ من $0$، وعدّاد للقيم التي تدخل في المعدّل & $5$ \\
 \hline
-«أكبر»، «أصغر»، «الأعلى» & قيمة قصوى تبدأ بأوّل قيمة & $5$، $8$ \\
+«أكبر»، «أصغر»، «الأعلى» & ابدأ بأوّل قيمة صالحة إن وُجدت & $5$، $8$ \\
 \hline
-«حتّى يُدخل المستخدم...» & \textenglish{while} مع قراءة قبل الحلقة وفي آخرها & $5$ \\
+«حتّى يُدخل المستخدم...» & \textenglish{while} مع قراءة أولى وتحديث إن لزم & $5$ \\
 \hline
-«هل كلّ...» & نبحث عن \textbf{مثال مضادّ} ونعيد \textenglish{false} & $5$، $8$ \\
+«هل كلّ...» & مثال مضادّ واحد يكفي للنفي. أثبِت بعد إتمام المسح & $5$، $8$ \\
 \hline
-«هل يوجد...» & نبحث عن \textbf{مثال واحد} ونعيد \textenglish{true} & $5$، $8$ \\
+«هل يوجد...» & مثال واحد يكفي للإثبات. انفِ بعد إتمام المسح & $5$، $8$ \\
 \hline
 «خانات العدد»، «منازل» & \textenglish{\% 10} ثمّ \textenglish{/ 10} في حلقة & $6$ \\
 \hline
@@ -81,7 +80,7 @@
 \end{longtable}}
 \filbreak
 \clearpage
-\section{الورقة $2$: المتغيرات والإدخال والحساب}
+\section{الورقة \texorpdfstring{$2$}{2}: المتغيرات والإدخال والحساب}
 {\renewcommand{\arraystretch}{1.1}
 \small
 \begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
@@ -121,7 +120,7 @@ b = temp;
 \end{english}
 \end{pycell} \\
 \hline
-معدّل دقيق من أعداد صحيحة &
+معدّل من أعداد صحيحة عندما $\text{count}>0$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -140,7 +139,7 @@ int minutes = total % 60;
 \end{english}
 \end{pycell} \\
 \hline
-عدد المجموعات مع تقريب للأعلى (حافلات، صناديق) &
+عدد المجموعات مع تقريب للأعلى عندما $n\ge0$ و$\text{size}>0$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -184,7 +183,7 @@ int r = rnd.Next(a, b + 1);
 \end{boxWarning}
 \filbreak
 \clearpage
-\section{الورقة $3$: الشروط}
+\section{الورقة \texorpdfstring{$3$}{3}: الشروط}
 \textbf{ترتيب التنفيذ:} الأقواس، ثمّ \textenglish{!}، ثمّ العمليات الحسابية، ثمّ المقارنات، ثمّ \textenglish{\&\&}، ثمّ \textenglish{||}.
 
 {\renewcommand{\arraystretch}{1.1}
@@ -214,18 +213,11 @@ else
 \end{english}
 \end{pycell} \\
 \hline
-فحص سلامة المُدخل أوّلًا &
+القسمة عندما يُعطى أنّ $b \ne 0$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
-if (b == 0)
-{
-    Console.WriteLine("Error");
-}
-else
-{
-    Console.WriteLine((double)a / b);
-}
+Console.WriteLine((double)a / b);
 \end{minted}
 \end{english}
 \end{pycell} \\
@@ -269,7 +261,7 @@ int max = Math.Max(a, Math.Max(b, c));
 \end{longtable}}
 \filbreak
 \clearpage
-\section{الورقة $4$: العمليات الخارجية}
+\section{الورقة \texorpdfstring{$4$}{4}: العمليات الخارجية}
 {\renewcommand{\arraystretch}{1.1}
 \small
 \begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
@@ -315,7 +307,7 @@ public static bool IsEven(int n)
 {
     return n % 2 == 0;
 }
-// Call: if (IsEven(num))
+// Call: bool even = IsEven(num);
 \end{minted}
 \end{english}
 \end{pycell} \\
@@ -346,12 +338,12 @@ public static int CountEvens(int[] arr)
     \item عند الاستدعاء لا نكتب الأنماط: \mbox{\textenglish{Area(w, h)}} وليس \mbox{\textenglish{Area(double w, double h)}}.
     \item كلّ مسار في عملية غير \textenglish{void} ينتهي بأمر \textenglish{return}.
     \item متغير معرّف داخل كتلة غير معروف خارجها.
-    \item الأنماط الأساسية تُمرَّر نسخة عنها؛ أمّا المصفوفات والكائنات فيُمرَّر مؤشرها، فيظهر التعديل في الأصل.
+    \item في الاستدعاءات هنا تُنسَخ قيمة المُعطى. مع المصفوفة أو الكائن ننسخ المؤشر، فيظهر تعديل المحتوى لدى المستدعي. توجيه المُعطى إلى كائن آخر لا يغيّر مؤشر المستدعي.
 \end{itemize}
 \end{boxWarning}
 \filbreak
 \clearpage
-\section{الورقة $5$: قوالب الحلقات}
+\section{الورقة \texorpdfstring{$5$}{5}: قوالب الحلقات}
 {\renewcommand{\arraystretch}{1.1}
 \small
 \begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
@@ -385,7 +377,7 @@ while (x != STOP)
 \end{english}
 \end{pycell} \\
 \hline
-استقبال حتّى قيمة سليمة &
+إذا طلب السؤال تكرار الاستقبال حتّى تقع العلامة بين $0$ و$100$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -398,7 +390,7 @@ while (g < 0 || g > 100)
 \end{english}
 \end{pycell} \\
 \hline
-عدّ ومجموع ومعدّل بشرط &
+اطبع معدّل الأعداد الموجبة إن وُجدت &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -420,7 +412,7 @@ if (count > 0)
 \end{english}
 \end{pycell} \\
 \hline
-أكبر قيمة ورقم ترتيبها &
+أكبر قيمة ورقم أوّل ظهور لها، $n\ge1$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -439,7 +431,7 @@ for (int i = 2; i <= n; i++)
 \end{english}
 \end{pycell} \\
 \hline
-أكبر قيمتين (بعد قراءة أوّل عددين) &
+أكبر قيمتين مع السماح بتساويهما. نقرأ أوّل عددين قبل الحلقة، $n\ge2$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -479,13 +471,16 @@ for (int i = 1; i <= n; i++)
 \end{english}
 \end{pycell} \\
 \hline
-التوقّف لأحد سببين &
+توقّف عند إيجاد المطلوب أو فحص عشرة حدود من مصفوفة طولها $10$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
+int i = 0;
+bool found = false;
 while (i < 10 && !found)
 {
-    // ...
+    found = arr[i] == target;
+    i++;
 }
 \end{minted}
 \end{english}
@@ -493,7 +488,7 @@ while (i < 10 && !found)
 \hline
 \end{longtable}}
 \clearpage
-\section{الورقة $6$: الأعداد والسلاسل والحلقات المتداخلة}
+\section{الورقة \texorpdfstring{$6$}{6}: الأعداد والسلاسل والحلقات المتداخلة}
 {\renewcommand{\arraystretch}{1.1}
 \small
 \begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
@@ -501,7 +496,7 @@ while (i < 10 && !found)
 \inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
 \hline
 \endhead
-المرور على خانات عدد موجب &
+مسح خانات عدد موجب. عالج الصفر منفردًا إن كان ضمن المجال &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -515,7 +510,7 @@ while (n > 0)
 \end{english}
 \end{pycell} \\
 \hline
-عكس العدد &
+عكس العدد، نبدأ بـ $\text{rev}=0$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -524,7 +519,7 @@ rev = rev * 10 + d;
 \end{english}
 \end{pycell} \\
 \hline
-بناء عدد بالترتيب الأصلي &
+البناء بترتيب الخانات الأصلي. نبدأ بـ $\text{res}=0$ و$\text{place}=1$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -560,7 +555,7 @@ public static bool IsPrime(int n)
     {
         return false;
     }
-    for (int k = 2; k * k <= n; k++)
+    for (int k = 2; k <= n / k; k++)
     {
         if (n % k == 0)
         {
@@ -573,7 +568,7 @@ public static bool IsPrime(int n)
 \end{english}
 \end{pycell} \\
 \hline
-مقارنة كلّ مُدخل بسابقه &
+مقارنة كلّ مُدخل بسابقه، $n\ge1$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -588,7 +583,7 @@ for (int i = 2; i <= n; i++)
 \end{english}
 \end{pycell} \\
 \hline
-أطول سلسلة متتالية تحقّق شرطًا &
+أطول سلسلة أصفار. صفّر \textenglish{currLen} و\textenglish{maxLen} قبل الحلقة، ثمّ نفّذ لكلّ قيمة &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -630,7 +625,7 @@ Console.WriteLine(total); // final summary
 \hline
 \end{longtable}}
 \clearpage
-\section{الورقة $7$: الحروف والنصوص}
+\section{الورقة \texorpdfstring{$7$}{7}: الحروف والنصوص}
 {\renewcommand{\arraystretch}{1.1}
 \small
 \begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
@@ -668,11 +663,12 @@ char low = (char)(c - 'A' + 'a');
 \end{english}
 \end{pycell} \\
 \hline
-إزاحة دائرية لحرف كبير &
+إزاحة دائرية لحرف إنجليزي كبير &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
-char shifted = (char)('A' + (c - 'A' + k) % 26);
+int step = (k % 26 + 26) % 26;
+char shifted = (char)('A' + (c - 'A' + step) % 26);
 \end{minted}
 \end{english}
 \end{pycell} \\
@@ -702,7 +698,7 @@ rev = s[i] + rev;
 \end{english}
 \end{pycell} \\
 \hline
-تغيير الرمز في المؤشر $i$ (نصّ جديد) &
+تغيير الرمز في مؤشر سليم $i$ (نصّ جديد) &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -711,7 +707,7 @@ s = s.Substring(0, i) + c + s.Substring(i + 1);
 \end{english}
 \end{pycell} \\
 \hline
-ما قبل الرمز الفاصل وما بعده &
+ما قبل أوّل فاصل وما بعده. معطى أنّ النصّ يحوي \textenglish{\#} &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -742,13 +738,13 @@ return true;
 \begin{boxWarning}[{— راجع قبل التسليم}]
 \begin{itemize}[nosep]
     \item المُعطى الثاني في \textenglish{Substring} هو \textbf{الطول}، لا مؤشر النهاية.
-    \item تعيد \textenglish{IndexOf} القيمة $-1$ إذا لم يوجد المطلوب؛ افحصها قبل استعمالها.
+    \item إذا كان الفاصل معطًى فاستعمل مؤشره مباشرةً. إذا كان البحث قد يفشل فالقيمة $-1$ تعني أنّه لم يُعثر عليه.
     \item مقارنة \textenglish{s[i]} مع \mbox{\textenglish{s[i + 1]}} تحتاج إلى الشرط \mbox{\textenglish{i < s.Length - 1}}.
 \end{itemize}
 \end{boxWarning}
 \filbreak
 \clearpage
-\section{الورقة $8$: المصفوفة الأحادية — القوالب الأساسية}
+\section{الورقة \texorpdfstring{$8$}{8}: المصفوفة الأحادية — القوالب الأساسية}
 {\renewcommand{\arraystretch}{1.1}
 \small
 \begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
@@ -769,7 +765,7 @@ for (int i = 0; i < arr.Length; i++)
 \end{english}
 \end{pycell} \\
 \hline
-مؤشر أكبر حدّ &
+أوّل مؤشر للقيمة الكبرى في مصفوفة غير فارغة &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -801,7 +797,7 @@ return -1;
 \end{english}
 \end{pycell} \\
 \hline
-هل المصفوفة مرتّبة تصاعديًّا؟ &
+هل المصفوفة مرتّبة تصاعديًّا مع السماح بالتساوي؟ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -841,7 +837,7 @@ for (int i = 0; i < arr.Length / 2; i++)
 \end{boxWarning}
 \filbreak
 \clearpage
-\section{الورقة $9$: خوارزميات المصفوفات}
+\section{الورقة \texorpdfstring{$9$}{9}: خوارزميات المصفوفات}
 {\renewcommand{\arraystretch}{1.1}
 \small
 \begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
@@ -876,7 +872,7 @@ return res;
 \end{english}
 \end{pycell} \\
 \hline
-إزاحة لليمين وإدخال قيمة في البداية &
+إزاحة لليمين وإدخال قيمة في البداية. المصفوفة غير فارغة ونفقد الحدّ الأخير &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -889,7 +885,7 @@ arr[0] = newValue;
 \end{english}
 \end{pycell} \\
 \hline
-تدوير لليسار &
+تدوير لليسار لمصفوفة غير فارغة &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -912,15 +908,17 @@ for (int i = 0; i < arr.Length; i++)
 {
     freq[arr[i] - min]++;
 }
-// The value of counter c is c + min
+// freq[c] counts occurrences of c + min.
 \end{minted}
 \end{english}
 \end{pycell} \\
 \hline
-دمج مصفوفتين مرتّبتين: الحلقة الأساسية &
+دمج مصفوفتين مرتّبتين تصاعديًّا. نهيّئ المؤشرات ثمّ ننقل الأصغر &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
+int[] res = new int[a.Length + b.Length];
+int i = 0, j = 0, k = 0;
 while (i < a.Length && j < b.Length)
 {
     if (a[i] <= b[j])
@@ -955,13 +953,14 @@ while (j < b.Length)
     j++;
     k++;
 }
+return res;
 \end{minted}
 \end{english}
 \end{pycell} \\
 \hline
 \end{longtable}}
 \clearpage
-\section{الورقة $10$: المصفوفة ثنائية البعد}
+\section{الورقة \texorpdfstring{$10$}{10}: المصفوفة ثنائية البعد}
 {\renewcommand{\arraystretch}{1.1}
 \small
 \begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
@@ -1018,10 +1017,19 @@ public static int SumCol(int[,] mat, int c)
 \end{english}
 \end{pycell} \\
 \hline
+\end{longtable}
+\clearpage
+\noindent\textbf{تابع الورقة $10$ — القطران ونتائج المسح وشروط المؤشرات}\par
+\begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
+\hline
+\inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
+\hline
+\endhead
 القطران في مصفوفة \mbox{$n \times n$} (حلقة واحدة) &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
+int mainSum = 0, secondSum = 0;
 for (int i = 0; i < n; i++)
 {
     mainSum += mat[i, i];
@@ -1050,7 +1058,7 @@ for (int r = 0; r < res.Length; r++)
 \small
 \begin{longtable}{|g{0.36\textwidth}I o{0.49\textwidth}|}
 \hline
-\inHead{المنطقة المطلوبة} & \outHead{شرط المؤشّرَين} \\
+\inHead{المنطقة المطلوبة} & \outHead{شرط المؤشرَين} \\
 \hline
 \endhead
 فوق القطر الرئيسي / تحته & \textenglish{c > r} / \textenglish{c < r} \\
@@ -1064,7 +1072,8 @@ for (int r = 0; r < res.Length; r++)
 \end{longtable}}
 \filbreak
 \clearpage
-\section{الورقة $11$: هيكل الفئة الكامل}
+\section{الورقة \texorpdfstring{$11$}{11}: هيكل الفئة الكامل}
+نفترض أنّ السعر غير سالب وأنّ كلّ كائن تتلقّاه العمليات معطًى فعلًا.
 \begin{boxCodeLong}
 \begin{english}
 \begin{minted}{csharp}
@@ -1076,8 +1085,7 @@ public class Item                                // 1. Definition
     public Item(string name, double price)       // 3. Constructor
     {
         this.name = name;
-        this.price = 0;
-        this.SetPrice(price);
+        this.price = price;
     }
 
     public Item(Item other)                      // 4. Copy constructor
@@ -1098,10 +1106,7 @@ public class Item                                // 1. Definition
 
     public void SetPrice(double price)           // 6. Command
     {
-        if (price >= 0)
-        {
-            this.price = price;
-        }
+        this.price = price;
     }
 
     public bool IsCheaperThan(Item other)        // 7. Two objects
@@ -1133,12 +1138,12 @@ public class Item                                // 1. Definition
 \hline
 \textenglish{a == b} & هل يشيران إلى الكائن نفسه؟ لا تفحص تساوي الصفات. \\
 \hline
-كم كائنًا أُنشئ؟ & بعدد مرّات تنفيذ \textenglish{new}. \\
+كم كائنًا أُنشئ؟ & عدّ إنشاء كائنات الفئة المطلوبة. تنشئ \textenglish{new Item[5]} مصفوفة واحدة دون إنشاء أيّ كائن من الفئة \textenglish{Item}. \\
 \hline
 \end{longtable}}
 \filbreak
 \clearpage
-\section{الورقة $12$: مصفوفة كائنات وفئة مديرة}
+\section{الورقة \texorpdfstring{$12$}{12}: مصفوفة كائنات وفئة مديرة}
 {\renewcommand{\arraystretch}{1.1}
 \small
 \begin{longtable}{|g{0.25\textwidth}I p{0.65\textwidth}|}
@@ -1146,7 +1151,7 @@ public class Item                                // 1. Definition
 \inHead{المطلوب في السؤال} & \outHead{القالب البرمجي} \\
 \hline
 \endhead
-مسح آمن لمصفوفة قد تحوي \textenglish{null} &
+مسح مصفوفة يسمح السؤال بوجود أماكن شاغرة فيها &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -1161,7 +1166,7 @@ for (int i = 0; i < items.Length; i++)
 \end{english}
 \end{pycell} \\
 \hline
-الكائن صاحب أكبر قيمة &
+في المصفوفة نفسها، أعد أوّل كائن بالسعر الأعلى، أو \textenglish{null} إن كانت كلّ الأماكن شاغرة &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -1197,7 +1202,7 @@ public Shop(int capacity)
 \end{english}
 \end{pycell} \\
 \hline
-إضافة &
+إضافة كائن معطًى. تعيد العملية \textenglish{false} عند امتلاء المصفوفة &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -1215,7 +1220,7 @@ public bool Add(Item item)
 \end{english}
 \end{pycell} \\
 \hline
-حذف من المؤشر \textenglish{idx} دون ترك فجوة &
+حذف لا يحفظ الترتيب. نفّذه فقط إذا كان $0\le\text{idx}<\text{this.count}$ &
 \begin{pycell}
 \begin{english}
 \begin{minted}{csharp}
@@ -1249,21 +1254,21 @@ for (int i = 0; i < this.count; i++)
 \endhead
 \textenglish{this.items.Length} & السعة القصوى \\
 \hline
-\textenglish{this.count} & العدد الفعلي، وهو أيضًا مؤشر أوّل مكان فارغ \\
+\textenglish{this.count} & العدد الفعلي، وهو مؤشر أوّل مكان فارغ عند التراصّ ووجود متّسع \\
 \hline
-\textenglish{this.count - 1} & مؤشر آخر كائن موجود \\
+\textenglish{this.count - 1} & مؤشر آخر كائن عند التراصّ إذا كان العدد الفعلي موجبًا \\
 \hline
 \end{longtable}}
 \filbreak
 \clearpage
-\section{الورقة $13$: جدول المتابعة وصيد الأخطاء}
+\section{الورقة \texorpdfstring{$13$}{13}: جدول المتابعة وصيد الأخطاء}
 هذه الورقة لأسئلة التتبّع، وللمراجعة الأخيرة قبل تسليم الدفتر.
 
 \textbf{لبناء جدول متابعة سليم:}
 \begin{enumerate}
     \item عمود لكلّ متغير، وعمود لكلّ شرط، وعمود أخير للمُخرجات.
     \item سطر جديد كلّما تغيّرت قيمة أو فُحص شرط.
-    \item سجّل أيضًا المرّة \textbf{الأخيرة} التي يصبح فيها شرط الحلقة \textenglish{false}.
+    \item سجّل الفحص الأخير إذا انتهت الحلقة بفشل الشرط. عند تنفيذ \textenglish{return} تنتهي العملية فورًا دون فحص آخر.
     \item للمصفوفة: ارسم خاناتها بجانب الجدول، واشطب القيمة القديمة عند تغييرها.
     \item للكائنات: ارسم مستطيلًا لكلّ \textenglish{new}، وسهمًا من كلّ متغير إلى كائنه.
 \end{enumerate}
@@ -1287,11 +1292,11 @@ for (int i = 0; i < this.count; i++)
 \hline
 نسيان تصفير متغير المجموعة & تتبّع المجموعة \textbf{الثانية}، لا الأولى فقط. \\
 \hline
-نسيان الخانة $0$ أو العدد $0$ & افحص \mbox{$n = 0$} وعددًا فيه أصفار مثل $1050$. \\
+نسيان الخانة $0$ أو العدد $0$ & جرّب $1050$، وجرّب $0$ إذا كان ضمن المجال. \\
 \hline
 \textenglish{else} زائد في الفحص الشامل & هل ينهي الحدّ الأوّل العملية دائمًا؟ \\
 \hline
 \end{longtable}}
 \filbreak
 
-\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

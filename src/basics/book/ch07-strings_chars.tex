@@ -5,28 +5,29 @@
 \setcounter{chapter}{6}
 \fi
 
-\chapter{الحروف والنصوص (\textenglish{char} و \textenglish{string})}
+\chapter{الحروف والنصوص (\textenglish{char} و \textenglish{string})}\label{book:unit07}
 
 \begin{chapterGoals}
 \begin{itemize}[nosep]
-    \item التمييز الدقيق بين الرمز المفرد (\textenglish{char}) والنص (\textenglish{string}) والقيمة العددية، وفهم التمثيل الرقمي للرموز وفق جدول \textenglish{ASCII}.
+    \item التمييز الدقيق بين الرمز المفرد (\textenglish{char}) والنص (\textenglish{string}) والقيمة العددية، وفهم التمثيل الرقمي للحروف الإنجليزية والأرقام وفق جدول \textenglish{ASCII}.
     \item تصنيف الرموز وإجراء التحويلات الحسابية عليها: فحص الفئات، تحويل رقم حرفي إلى عدد صحيح، والتحويل بين الحروف الكبيرة والصغيرة.
     \item التعامل مع النصوص عبر الصفة \textenglish{Length} والوصول إلى رموزها بواسطة المؤشرات، وإدراك عدم قابلية رمز النص للتعديل المباشر.
     \item إتقان عمليات الفئة \textenglish{string} المعتمدة في البجروت: \textenglish{Substring}، \textenglish{IndexOf}، و \textenglish{Contains}.
     \item تطبيق القوالب الخوارزمية الأساسية على النصوص: مسح النص للعدّ والفحص، بناء نصوص جديدة بالربط، فحص التماثل، ومقارنة الرموز المتجاورة.
 \end{itemize}
 \end{chapterGoals}
+\recallPrompt{اكتب قيم $i$ التي تدخل جسم الحلقة \textenglish{for (int i = 0; i < 4; i++)}. دوّن أيضًا أوّل قيمة تفشل في الفحص. كم موضعًا زرت؟}
 
 % =============================================================================
 \section{النمط \textenglish{char} وترتيب الرموز (\textenglish{ASCII})}
 % =============================================================================
 
 \begin{gameHook}[محطّة الشيفرات السرّية وإزاحة الحروف]
-في ألعاب التجسّس وغرف الهروب، تُرسَل كلمة السرّ \textenglish{"DOOR"} مشفّرةً على هيئة \textenglish{"GRRU"} بإزاحة كلّ حرف ثلاث خطوات إلى الأمام في الأبجدية! كيف يستطيع الحاسوب «جمع $3$ على حرف» أو تحويل الرمز \textenglish{'7'} من مجرّد رسمة على الشاشة إلى العدد $7$؟ السرّ هو أنّ الحاسوب يحفظ كلّ حرف ورمز كعدد متسلسل في جدول عالمي يُسمّى \textenglish{ASCII}!
+في ألعاب التجسّس وغرف الهروب، تُرسَل كلمة السرّ \textenglish{"DOOR"} مشفّرةً على هيئة \textenglish{"GRRU"} بإزاحة كلّ حرف ثلاث خطوات إلى الأمام في الأبجدية! كيف يستطيع الحاسوب «جمع $3$ على حرف» أو تحويل الرمز \textenglish{'7'} من مجرّد رسمة على الشاشة إلى العدد $7$؟ الفكرة أنّ للأحرف الإنجليزية والأرقام قيمًا عددية مرتّبة في جدول \textenglish{ASCII}!
 \end{gameHook}
 
 \subsection{التمييز بين الحرف المفرد، النص، والعدد الصحيح}
-بعد أن أتقنّا في الفصلَين الخامس والسادس مسح الأعداد وحلقات التكرار، ننتقل الآن إلى معالجة الرموز والكلمات بنفس القوالب الخوارزمية. يمثّل المتغير من نمط \textenglish{char} \textbf{رمزًا واحدًا فقط} يُكتب دائمًا بين علامتَي اقتباس مفردتين \textenglish{' '} — سواء أكان حرفًا إنجليزيًّا (\textenglish{'A'}، \textenglish{'m'})، أم رقمًا حرفيًّا (\textenglish{'5'})، أم علامة ترقيم (\textenglish{'\#'}، \textenglish{'?'})، أم مسافة فارغة واحدة (\textenglish{' '}). أمّا النمط \textenglish{string} فيمثّل سلسلةً من صفر أو أكثر من الرموز المحاطة بعلامتَي اقتباس مزدوجتين \textenglish{" "}.
+بعد أن أتقنّا في الفصلَين الخامس والسادس مسح الأعداد وحلقات التكرار، ننتقل الآن إلى معالجة الرموز والكلمات بنفس القوالب الخوارزمية. في أمثلة هذا الفصل يمثّل المتغير من نمط \textenglish{char} \textbf{رمزًا واحدًا فقط} نكتبه في الكود بين علامتَي اقتباس مفردتين \textenglish{' '} — سواء أكان حرفًا إنجليزيًّا (\textenglish{'A'}، \textenglish{'m'})، أم رقمًا حرفيًّا (\textenglish{'5'})، أم علامة ترقيم (\textenglish{'\#'}، \textenglish{'?'})، أم مسافة فارغة واحدة (\textenglish{' '}). أمّا النمط \textenglish{string} فيمثّل سلسلةً من صفر أو أكثر من الرموز المحاطة بعلامتَي اقتباس مزدوجتين \textenglish{" "}.
 
 \begin{center}
 \renewcommand{\arraystretch}{1.3}
@@ -36,7 +37,7 @@
 \hline
 \inCode{'A'} & \outCode{char} & رمز مفرد واحد؛ يقبل المقارنة والعمليات الحسابية وفق رقمه في جدول \textenglish{ASCII}. \\
 \hline
-\inCode{"A"} & \outCode{string} & نصّ طوله $1$؛ تُستدعى عليه عمليات النصوص مثل \textenglish{Length} و \textenglish{Substring}. \\
+\inCode{"A"} & \outCode{string} & نصّ طوله $1$؛ تُقرأ منه الصفة \textenglish{Length} وتُستدعى عليه العملية \textenglish{Substring}. \\
 \hline
 \inCode{'5'} & \outCode{char} & الرمز الحرفي للرقم خمسة (رقمه في جدول \textenglish{ASCII} هو $53$ وليس $5$!). \\
 \hline
@@ -49,7 +50,7 @@ $5$ & \outCode{int} & القيمة العددية الصحيحة خمسة الم
 
 \filbreak
 \subsection{جدول \textenglish{ASCII} وفحص فئات الرموز والتحويل الحسابي}
-يحفظ الحاسوب كلّ قيمة من نمط \textenglish{char} كعدد صحيح يمثّل رقم ذلك الرمز في جدول الترميز القياسي \textenglish{ASCII} (وضمنه \textenglish{Unicode}). لحُسن الحظّ، رُتِّبت كلّ فئة من الرموز في الجدول \textbf{بأرقام متتالية متسلسلة}:
+في لغة \textenglish{C\#} تمثّل قيمة \textenglish{char} وحدةً واحدة من ترميز \textenglish{Unicode}، وقد يحتاج بعض الرموز المعروضة إلى أكثر من وحدة. تتطابق قيم أوّل $128$ رمزًا مع جدول \textenglish{ASCII}. سنكتفي هنا برموز يشغل كلّ منها موضعًا واحدًا، ونستفيد من ترتيب ثلاث مجموعات متتالية القيم:
 \begin{itemize}[nosep]
     \item الأرقام الحرفية من \textenglish{'0'} حتّى \textenglish{'9'} تقابل الأعداد المتتالية من $48$ حتّى $57$.
     \item الحروف الإنجليزية الكبيرة من \textenglish{'A'} حتّى \textenglish{'Z'} تقابل الأعداد المتتالية من $65$ حتّى $90$.
@@ -105,7 +106,8 @@ if (isLower)
 \subsection{طول النص والوصول إلى رموزه بواسطة المؤشر}
 
 \begin{boxDef}[النص ومؤشرات رموزه]
-\textbf{النص} (\textenglish{string}) هو متتالية مرتّبة من الرموز، تُعطينا الصفة \textenglish{s.Length} عدد الرموز فيه (بما يشمل المسافات وعلامات الترقيم). يُرقَّم كلّ رمز في النصّ غير الفارغ بـ\textbf{مؤشر} يبدأ من $0$ للرمز الأوّل من اليسار، وينتهي عند \textenglish{s.Length - 1} للرمز الأخير.
+\textbf{النص} (\textenglish{string}) هو متتالية مرتّبة من الرموز، تُعطينا الصفة \textenglish{s.Length} عدد الرموز فيه (بما يشمل المسافات وعلامات الترقيم). يُرقَّم كلّ رمز في النصّ غير الفارغ بـ\textbf{مؤشر} يبدأ من $0$ للرمز الأوّل في ترتيب النصّ، وينتهي عند \textenglish{s.Length - 1} للرمز الأخير.
+\par نفترض أنّ كلّ نصّ نتلقّاه في مسائل هذا الفصل غير فارغ. أمّا النصّ الذي نبنيه فقد يكون فارغًا. فمثلًا، إذا استخرجنا الأرقام فقط من النصّ \textenglish{"ABC"} حصلنا على \textenglish{""}.
 \end{boxDef}
 
 \filbreak
@@ -158,15 +160,15 @@ word = 'G' + word.Substring(1); // Now word holds "Gold"
 \subsection{عمليات الفئة \textenglish{string} المعتمدة في البجروت}
 يلخّص الجدول التالي الصفة والعمليات الأساسية الجاهزة على كائن النصّ $s$ (لنتتبّع الأمثلة على النصّ \textenglish{string s = "Program";} الذي طوله $7$ ومؤشراته $0..6$):
 
-\begin{center}
+\begingroup\setlength{\tabcolsep}{4pt}\tablekeep{7}
 \renewcommand{\arraystretch}{1.34}
 \small
-\begin{tabular}{|e{0.25\textwidth}|g{0.33\textwidth}|G{0.21\textwidth}I O{0.11\textwidth}|}
+\begin{longtable}{|e{0.25\textwidth}|g{0.33\textwidth}|G{0.21\textwidth}I O{0.11\textwidth}|}
 \hline
 \multicolumn{3}{|cI}{\inHead{العملية واستدعاؤها على \textenglish{s = "Program"} (المعطى)}} & \outHead{القيمة المُعادة} \\
 \hline
 \inHead{العملية / الصفة} & \inHead{الوظيفة ونمط الإرجاع} & \inHead{مثال الاستدعاء} & \outHead{النتيجة} \\
-\hline
+\hline\endhead
 \inCode{s.Length} & صفة تعيد عدد رموز النصّ (\textenglish{int}). & \inCode{s.Length} & \outCode{7} \\
 \hline
 \inCode{s.Substring(start)} & تعيد نصًّا جزئيًّا (\textenglish{string}) يبدأ من المؤشر \textenglish{start} حتّى نهاية النصّ. & \inCode{s.Substring(3)} & \outCode{"gram"} \\
@@ -175,19 +177,26 @@ word = 'G' + word.Substring(1); // Now word holds "Gold"
 \hline
 \inCode{s.IndexOf(ch)} \newline \inCode{s.IndexOf(sub)} & تعيد مؤشر \textbf{أوّل ظهور} (\textenglish{int}) للحرف \textenglish{ch} أو للنصّ الجزئي \textenglish{sub} داخل $s$، وتعيد $-1$ إذا لم يوجد. & \inCode{s.IndexOf('r')} \newline \inCode{s.IndexOf("am")} \newline \inCode{s.IndexOf('z')} & \outCode{1} \newline \outCode{5} \newline \outCode{-1} \\
 \hline
-\inCode{s.Contains(sub)} \newline \inCode{s.Contains(ch)} & تعيد \textenglish{true} (\textenglish{bool}) إذا كان المقطع \textenglish{sub} أو الحرف \textenglish{ch} موجودًا في $s$، وإلّا تعيد \textenglish{false}. & \inCode{s.Contains("gr")} & \resTrue \\
+\inCode{s.Contains(sub)} & تعيد \textenglish{true} (\textenglish{bool}) إذا كان المقطع \textenglish{sub} موجودًا في $s$، وإلّا تعيد \textenglish{false}. & \inCode{s.Contains("gr")} & \resTrue \\
 \hline
-\end{tabular}
-\end{center}
+\end{longtable}
+\endgroup
 
 \filbreak
 
 \begin{boxAttention}[— تنبيه حاسم في \textenglish{Substring(start, len)} وإشارة لـ \textenglish{ToUpper} / \textenglish{ToLower}]
 \begin{itemize}[nosep]
     \item المُعطى الثاني في \textenglish{s.Substring(start, len)} هو \textbf{طول المقطع المستخرَج} (\textenglish{len}) وليس مؤشر النهاية! فلاستخراج المقطع الواقع بين المؤشر $a$ والمؤشر $b$ (دون شمل $b$)، يكون طول المقطع هو $b - a$، فنكتب \textenglish{s.Substring(a, b - a)}.
+    \item لا يتجاوز المؤشر \textenglish{start} طول النصّ، ولا يتجاوز \textenglish{len} عدد الرموز الباقية من ذلك الموضع، وكلاهما غير سالب. لذلك يعيد \textenglish{s.Substring(s.Length)} نصًّا فارغًا، بينما تُسبّب قراءة \textenglish{s[s.Length]} خطأً في زمن التشغيل.
     \item توفّر الفئة \textenglish{string} أيضًا العمليتين \textenglish{s.ToUpper()} و \textenglish{s.ToLower()} اللتين تعيدان \textbf{نصًّا جديدًا} بعد تحويل حروفه الإنجليزية إلى كبيرة أو صغيرة، دون تغيير النصّ الأصلي $s$.
 \end{itemize}
 \end{boxAttention}
+\filbreak
+\begin{boxExercise}[— أين ينتهي المقطع؟]
+في النصّ \textenglish{"Program"}، نريد \textenglish{"gra"}. حدّد أوّلًا مؤشرات الحروف الثلاثة، ثمّ اكتب استدعاء \textenglish{Substring} قبل أن تنظر إلى السطر التالي.
+
+\textbf{تحقّق:} المؤشرات $3,4,5$، ولذلك نكتب \textenglish{s.Substring(3, 3)}. جرّب الآن استخراج \textenglish{"ram"} بطريقتين، إحداهما بمُعطى واحد والأخرى بمُعطيَين.
+\end{boxExercise}
 
 \clearpage
 % =============================================================================
@@ -206,7 +215,7 @@ public static int CountUpperVowels(string s)
     int count = 0;
     for (int i = 0; i < s.Length; i++)
     {
-        if (vowels.Contains(s[i]))
+        if (vowels.IndexOf(s[i]) != -1)
         {
             count++;
         }
@@ -241,15 +250,11 @@ public static string ReverseString(string s)
 
 \filbreak
 \begin{ideaCard}[مقارنة المواضع المتناظرة وفحص التماثل دون بناء نص معكوس]
-في أيّ نصّ $s$، الرمز الذي يبعد $i$ خطوات عن البداية هو \textenglish{s[i]}، والرمز المناظر له الذي يبعد $i$ خطوات عن النهاية هو \textenglish{s[s.Length - 1 - i]}. لفحص تماثل النصّ بالكامل يكفي مسح النصف الأوّل ($0 \le i < \text{s.Length} / 2$) والبحث عن أوّل زوج متناظر غير متساوٍ، دون إهدار الذاكرة في بناء نصّ معكوس. مثال تطبيقي يفحص هل أوّل $k$ رموز في النصّ هي انعكاس آخر $k$ رموز فيه (وعند تعويض $k = \text{s.Length} / 2$ يصبح فحص تماثل النصّ كاملاً!):
+في أيّ نصّ $s$، الرمز الذي يبعد $i$ خطوات عن البداية هو \textenglish{s[i]}، والرمز المناظر له الذي يبعد $i$ خطوات عن النهاية هو \textenglish{s[s.Length - 1 - i]}. لفحص تماثل النصّ بالكامل يكفي مسح النصف الأوّل ($0 \le i < \text{s.Length} / 2$) والبحث عن أوّل زوج متناظر غير متساوٍ، دون إهدار الذاكرة في بناء نصّ معكوس. مثال تطبيقي يفحص هل أوّل $k$ رموز في النصّ هي انعكاس آخر $k$ رموز فيه (معطى أنّ $0 \le k \le \text{s.Length} / 2$ بالقسمة الصحيحة، وعند تعويض $k = \text{s.Length} / 2$ يصبح فحص تماثل النصّ كاملاً!):
 \begin{english}
 \begin{minted}{csharp}
 public static bool HasMirroredBorders(string s, int k)
 {
-    if (k > s.Length / 2)
-    {
-        return false;
-    }
     for (int i = 0; i < k; i++)
     {
         if (s[i] != s[s.Length - 1 - i])
@@ -265,7 +270,7 @@ public static bool HasMirroredBorders(string s, int k)
 
 \filbreak
 \begin{ideaCard}[مقارنة الرموز المتجاورة (\textenglish{s[i]} و \textenglish{s[i + 1]})]
-عند مقارنة كلّ رمز في النصّ بجاره الذي يليه مباشرةً \textenglish{s[i + 1]}، يجب أن تتوقّف الحلقة عند \textenglish{i < s.Length - 1} (أي أنّ آخر قيمة للمؤشر $i$ هي \textenglish{s.Length - 2}) حتّى لا يخرج التعبير \textenglish{s[i + 1]} خارج حدود النصّ!
+نريد مقارنة كلّ رمز بجاره التالي \textenglish{s[i + 1]}. يجب أن يتحقّق \textenglish{i + 1 < s.Length}، ولذلك \textbf{نستمرّ} ما دام \textenglish{i < s.Length - 1}. إذا كان الطول $4$ نفحص الأزواج $(0,1)$ و$(1,2)$ و$(2,3)$. كم زوجًا نفحص إذا كان الطول $1$؟
 \begin{english}
 \begin{minted}{csharp}
 public static bool HasAdjacentEqualChars(string s)
@@ -285,7 +290,7 @@ public static bool HasAdjacentEqualChars(string s)
 
 \filbreak
 \subsection{رمز أم نصّ أم عدد؟ جدول الفخاخ}
-العامل \mbox{$+$} يغيّر معناه حسب ما على جانبَيه. اسأل دائمًا: هل يوجد \textbf{نصّ} على أحد الطرفين؟ إذا نعم فهو ربط، وإذا كان الطرفان من \textenglish{char} و \textenglish{int} فهو \textbf{جمع حسابي}:
+عند اجتماع عدّة إشارات \mbox{$+$} دون أقواس نبدأ من اليسار. في كلّ خطوة، إن كان أحد الطرفين نصًّا فالعامل يربط، وإن كان كلّ طرف من نمط \textenglish{char} أو \textenglish{int} فالعامل يجمع عدديًّا. توقّع الفرق بين التعبيرين اللذين يحويان \textenglish{'1'} و\textenglish{'2'}، ثمّ افحص الجدول:
 \tablekeep{14}
 {\renewcommand{\arraystretch}{1.3}
 \small
@@ -314,11 +319,11 @@ public static bool HasAdjacentEqualChars(string s)
 إذا كانت الساعة الآن $11$ فبعد ثلاث ساعات ستكون $2$ وليس $14$، لأنّ العقرب يدور ويعود إلى البداية. تخيّل الآن ساعة عليها $26$ حرفًا بدل $12$ رقمًا: بعد الحرف \textenglish{'Z'} يعود العقرب إلى \textenglish{'A'}. هذه هي فكرة \textbf{شيفرة قيصر} التي تُنسب إلى يوليوس قيصر!
 \end{gameHook}
 \filbreak
-لإزاحة حرف إنجليزي كبير بمقدار $k$ خطوات نعمل بثلاث خطوات: نحوّل الحرف إلى \textbf{رقم مكانه} ($0..25$)، ثمّ نزيح ونأخذ الباقي على $26$، ثمّ نعود إلى حرف:
+لإزاحة حرف إنجليزي كبير بمقدار $k$ خطوات ($0 \le k \le 25$) نعمل بثلاث خطوات: نحوّل الحرف إلى \textbf{رقم مكانه} ($0..25$)، ثمّ نزيح ونأخذ الباقي على $26$، ثمّ نعود إلى حرف:
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
-// Precondition: 'A' <= c <= 'Z' and k >= 0
+// Precondition: 'A' <= c <= 'Z' and 0 <= k <= 25
 public static char ShiftLetter(char c, int k)
 {
     int position = c - 'A';               // 'A' -> 0, 'B' -> 1, ..., 'Z' -> 25
@@ -333,7 +338,7 @@ public static char ShiftLetter(char c, int k)
 
 \filbreak
 \subsection{تقطيع الجملة إلى كلمات}
-فكّر في الجملة كشريط ورق كُتبت عليه كلمات تفصلها فراغات. نبحث عن أوّل فراغ، نقصّ ما قبله، ثمّ نتابع العمل على \textbf{ما بقي من الشريط}، حتّى لا يبقى أيّ فراغ:
+نفترض أنّ الجملة تحوي كلمة واحدة على الأقلّ، وبين كلّ كلمتين فراغ واحد، دون فراغ في الطرفين. تخيّلها شريطًا من الورق. نبحث عن أوّل فراغ، نقصّ ما قبله، ثمّ نتابع العمل على \textbf{ما بقي من الشريط}، حتّى لا يبقى أيّ فراغ:
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -370,6 +375,7 @@ $2$ & \inCode{"love code"} & \resVal{$4$} & \outCode{love} \\
 \end{longtable}}
 \filbreak
 
+\recallCheck{زرت المواضع $0$ و$1$ و$2$ و$3$. يفشل الفحص عند $4$. لهذا لا يصلح طول نصّ من أربعة رموز مؤشرًا لرمزه الأخير.}
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{التحويل الحسابي للرموز:} قيمة رقم حرفي \textenglish{ch} كعدد صحيح هي \textenglish{ch - '0'}، وفحص كونه رقمًا هو \textenglish{ch >= '0' \&\& ch <= '9'}.
@@ -381,7 +387,7 @@ $2$ & \inCode{"love code"} & \resVal{$4$} & \outCode{love} \\
 
 \clearpage
 % =============================================================================
-\section{أسئلة تأسيسية — تعابير، اكتشاف أخطاء، وتتبّع}
+\section{أسئلة تأسيسية — تعابير، اكتشاف أخطاء، وتتبّع}\label{book:diagnose07}
 % =============================================================================
 
 \begin{chapterExs}
@@ -573,6 +579,7 @@ public static int CommonPrefixLength(string s1, string s2)
 \filbreak
 \begin{boxSolution}
 الفراغ الأوّل: \textenglish{s1.Length}، والفراغ الثاني: \textenglish{s2.Length}، والشرط الثالث داخل حلقة \textenglish{while}: \textenglish{s1[i] == s2[i]} (ويجب أن يأتي \textenglish{i < limit} على يسار \textenglish{\&\&} حتّى لا يُفحص \textenglish{s1[i]} بعد انتهاء أحد النصّين).
+جرّب النصّين \textenglish{"go"} و\textenglish{"goal"}. عند $i = 2$ ينتهي النصّ الأقصر، فيتوقّف الفحص قبل محاولة قراءة \textenglish{s1[2]}.
 \end{boxSolution}
 \fi
 \filbreak
@@ -650,7 +657,7 @@ public static string Secret(string s)
 
 \begin{chapterExs}[resume]
 
-\item تُعتبر كلمة المرور \textenglish{pass} \textbf{قوية} إذا تحقّقت فيها جميع الشروط الخمسة التالية معًا:
+\item في هذا التمرين نعتبر كلمة المرور \textenglish{pass} \textbf{قوية} إذا تحقّقت فيها جميع الشروط الخمسة التالية معًا:
 \begin{itemize}[nosep]
     \item طولها $8$ رموز على الأقل.
     \item تحتوي على حرف إنجليزي كبير واحد على الأقل (\textenglish{'A'}..\textenglish{'Z'}).
@@ -813,11 +820,11 @@ public static string EncodeText(string s, int k)
 
 public static string DecodeText(string s, int k)
 {
-    return EncodeText(s, 26 - k);
+    return EncodeText(s, (26 - k) % 26);
 }
 \end{minted}
 \end{english}
-الناتج في البند الثاني هو \mbox{\textenglish{"ABC D"}}. وإذا كان \mbox{$k = 0$} فإنّ الإزاحة $26$ دورة كاملة لا تغيّر شيئًا، لذلك يعمل الحلّ في هذه الحالة أيضًا.
+الناتج في البند الثاني هو \textenglish{"ABC D"}. عند $k = 0$ يعيد باقي القسمة قيمة الإزاحة إلى $0$، فتبقى في المجال المطلوب $0..25$.
 \end{boxSolution}
 \fi
 \filbreak
@@ -861,7 +868,7 @@ public static string MirrorText(string s)
 
 \begin{chapterExs}[resume]
 
-\item اكتب عملية خارجية باسم \textenglish{SwapHalves} تتلقى نصًّا $s$ وتعيد نصًّا جديدًا بعد تبديل نصفه الأوّل مع نصفه الثاني باستخدام \textenglish{Substring}:
+\item اكتب عملية خارجية باسم \textenglish{SwapHalves} تتلقى نصًّا غير فارغ $s$ وتعيد نصًّا جديدًا بعد تبديل نصفه الأوّل مع نصفه الثاني باستخدام \textenglish{Substring}:
 \begin{itemize}[nosep]
     \item إذا كان طول النصّ زوجيًّا: ينتقل النصف الثاني إلى البداية والنصف الأوّل إلى النهاية (مثلاً: $\text{"ABCDEF"} \rightarrow \text{"DEFABC"}$).
     \item إذا كان طول النصّ فرديًّا: يبقى الرمز الأوسط في مكانه تمامًا، ويتبدّل النصف الأيسر مع النصف الأيمن حوله (مثلاً: $\text{"ABCDE"} \rightarrow \text{"DECAB"}$).
@@ -898,7 +905,7 @@ public static string SwapHalves(string s)
     \item لا يحتوي على أيّ مسافة فارغة (\textenglish{' '}).
     \item يظهر فيه الرمز \textenglish{'@'} \textbf{مرّة واحدة بالضبط}، مع وجود رمز واحد على الأقل قبله (أي ليس في المؤشر $0$).
     \item المقطع الواقع بعد \textenglish{'@'} (اسم النطاق) يحتوي على نقطة \textenglish{'.'} واحدة على الأقل.
-    \item النقطة لا تقع في أوّل رمز مباشرةً بعد \textenglish{'@'} ولا في آخر رمز من العنوان.
+    \item لا يبدأ اسم النطاق بنقطة ولا ينتهي بها. لا نطلب فحوصات أخرى في هذه الصيغة المبسّطة.
 \end{itemize}
 اكتب عملية خارجية \textenglish{GetValidDomain} تتلقى النصّ \textenglish{email}؛ فإذا كان سليمًا تعيد اسم النطاق الواقع بعد \textenglish{'@'} (مثلاً: لـ \textenglish{"dana@school.org"} تعيد \textenglish{"school.org"})، وإلّا تعيد \textenglish{"Invalid"}.
 \ifwithsols
@@ -939,7 +946,7 @@ public static string GetValidDomain(string email)
 \fi
 \filbreak
 
-\item تُحفظ بيانات علامتَي طالب في نصّ واحد \textenglish{record} وفق الصيغة المنظّمة \textenglish{"Name\#Grade1,Grade2"}، حيث يمثّل \textenglish{Name} اسم الطالب، ويفصله الرمز \textenglish{'\#'} عن علامتين صحيحتين غير سالبتين تفصل بينهما فاصلة \textenglish{','} (قد تتكوّن كلّ علامة من منزلة واحدة أو منزلتين أو ثلاث، مثلاً: \textenglish{"Lina\#85,100"}).
+\item يخزّن النصّ \textenglish{record} بيانات طالب بالصيغة \textenglish{"Name\#Grade1,Grade2"}، حيث يمثّل \textenglish{Name} اسم الطالب الذي يخلو من الفاصلة ومن الرمز \textenglish{'\#'}، ويفصله الرمز \textenglish{'\#'} عن علامتين صحيحتين غير سالبتين تفصل بينهما فاصلة \textenglish{','} (قد تتكوّن كلّ علامة من منزلة واحدة أو منزلتين أو ثلاث، مثلاً: \textenglish{"Lina\#85,100"}).
 اكتب عملية خارجية \textenglish{FormatStudentSummary} تتلقى نصًّا سليمًا بهذه الصيغة، وتستخرج الاسم والعلامتين (باستخدام \textenglish{IndexOf} و \textenglish{Substring} و \textenglish{int.Parse})، ثمّ تعيد نصًّا يلخّص معدّل الطالب العشري الدقيق بالصورة \textenglish{"Lina: 92.5"}.
 \ifwithsols
 \filbreak
@@ -967,7 +974,7 @@ public static string FormatStudentSummary(string record)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية \mbox{\textenglish{SwapEndWords(string text)}} تتلقى نصًّا من \textbf{كلمتين على الأقلّ} مفصولة بفراغ واحد، وتعيد نصًّا جديدًا بعد تبديل الكلمة الأولى مع الأخيرة. مثلًا للنصّ \mbox{\textenglish{"good morning dear friend"}} تعيد \mbox{\textenglish{"friend morning dear good"}}.
+\item اكتب عملية خارجية \mbox{\textenglish{SwapEndWords(string text)}} تتلقى نصًّا من \textbf{كلمتين على الأقلّ}، بين كلّ كلمتين فراغ واحد ودون فراغ في الطرفين، وتعيد نصًّا جديدًا بعد تبديل الكلمة الأولى مع الأخيرة. مثلًا للنصّ \mbox{\textenglish{"good morning dear friend"}} تعيد \mbox{\textenglish{"friend morning dear good"}}.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -987,7 +994,7 @@ public static string SwapEndWords(string text)
     }
     string firstWord = text.Substring(0, first);
     string lastWord = text.Substring(last + 1);
-    string middle = text.Substring(first, last - first + 1); // Includes both spaces
+    string middle = text.Substring(first, last - first + 1); // Include boundary spaces
     return lastWord + middle + firstWord;
 }
 \end{minted}
@@ -998,8 +1005,8 @@ public static string SwapEndWords(string text)
 \filbreak
 
 \item \begin{enumerate}
-    \item اكتب عملية خارجية \textenglish{CountOccurrences(string s, string sub)} تعيد عدد المرّات التي يظهر فيها النصّ غير الفارغ \textenglish{sub} داخل $s$، مع احتساب الظهورات المتداخلة. مثلًا \textenglish{CountOccurrences("banana", "ana")} تعيد $2$.
-    \item لماذا يجب أن يكون شرط الحلقة \mbox{\textenglish{i <= s.Length - sub.Length}} وليس \mbox{\textenglish{i < s.Length}}؟
+    \item اكتب عملية خارجية \textenglish{CountOccurrences(string s, string sub)} تعيد عدد المرّات التي يظهر فيها النصّ غير الفارغ \textenglish{sub} داخل النصّ غير الفارغ $s$، مع احتساب الظهورات المتداخلة. مثلًا \textenglish{CountOccurrences("banana", "ana")} تعيد $2$.
+    \item لماذا نستعمل الشرط \mbox{\textenglish{i <= s.Length - sub.Length}} وليس \mbox{\textenglish{i < s.Length}}؟
     \item ماذا تعيد العملية عندما يكون \textenglish{sub} أطول من $s$؟
 \end{enumerate}
 \ifwithsols
@@ -1022,6 +1029,7 @@ public static int CountOccurrences(string s, string sub)
 \end{minted}
 \end{english}
 آخر مؤشر يمكن أن يبدأ عنده مقطع كامل هو \mbox{\textenglish{s.Length - sub.Length}}. لو تابعنا بعده لطلبت \textenglish{Substring} رموزًا غير موجودة، فيتوقّف البرنامج بخطأ في زمن التشغيل. وإذا كان \textenglish{sub} أطول من $s$ يكون الطرف الأيمن سالبًا، فلا تدور الحلقة وتعيد العملية $0$.
+عند تساوي النصّين يكفي فحص الموضع $0$. لو استبدلنا \textenglish{<=} بـ \textenglish{<} لضاعت هذه المطابقة الوحيدة.
 \end{boxSolution}
 \fi
 \filbreak
@@ -1066,8 +1074,8 @@ public static string FilterLettersReversed(string s)
 
 \item يُسمّى النصّ \textbf{«شبه متماثل»} إذا لم يكن متماثلاً في حالته الراهنة، ولكن يمكن تحويله إلى نصّ متماثل عن طريق \textbf{استبدال رمز واحد فقط} فيه برمز آخر (مثلاً: النصّ \textenglish{"RADBR"} شبه متماثل لأنّ استبدال \textenglish{'B'} بـ \textenglish{'A'} يجعله \textenglish{"RADAR"}، بينما \textenglish{"RADAR"} متماثل أصلاً فلا يُعدّ شبه متماثل، و \textenglish{"ABCD"} يحتاج لتغيير أكثر من رمز واحد).
 \begin{enumerate}
-    \item اكتب عملية مساعدة \textenglish{CountSymmetricDiffs} تتلقى نصًّا $s$ وتعيد عدد أزواج المواضع المتناظرة (\textenglish{s[i]} و \textenglish{s[s.Length - 1 - i]}) التي يختلف فيها الرمزان أحدهما عن الآخر.
-    \item اكتب عملية خارجية \textenglish{IsAlmostPalindrome} تتلقى نصًّا $s$ وتستعين بالعملية \textenglish{CountSymmetricDiffs} لتعيد \textenglish{true} إذا كان $s$ شبه متماثل، وإلّا تعيد \textenglish{false}.
+    \item اكتب عملية خارجية باسم \textenglish{CountSymmetricDiffs} تتلقى نصًّا $s$ وتعيد عدد أزواج المواضع المتناظرة (\textenglish{s[i]} و \textenglish{s[s.Length - 1 - i]}) التي يختلف فيها الرمزان أحدهما عن الآخر.
+    \item اكتب عملية خارجية \textenglish{IsAlmostPalindrome} تتلقّى نصًّا $s$. أعد استعمال العملية السابقة لحساب عدد الاختلافات. تعيد العملية الجديدة \textenglish{true} إذا كان النصّ شبه متماثل، وإلّا تعيد \textenglish{false}.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -1093,11 +1101,12 @@ public static bool IsAlmostPalindrome(string s)
 }
 \end{minted}
 \end{english}
+الموضع الأوسط، إن وُجد، يقابل نفسه. تغيير رمز واحد يُصلح زوجًا مختلفًا واحدًا على الأكثر. لذا فوجود زوجين مختلفين يستبعد الحلّ، وغياب أيّ اختلاف يعني أنّ النصّ متماثل أصلًا.
 \end{boxSolution}
 \fi
-\filbreak
+\bookjoinnext
 
-\item اكتب عملية خارجية باسم \textenglish{CollapseDuplicates} تتلقى نصًّا $s$، وتعيد نصًّا جديدًا بعد دمج كلّ تسلسل من الرموز المتجاورة المتطابقة في رمز واحد فقط (مثلاً: للنصّ \textenglish{"boooookkeeper!!"} تعيد \textenglish{"bokeper!"}، وللنصّ الفارغ \textenglish{""} تعيد \textenglish{""}).
+\item اكتب عملية خارجية \textenglish{CollapseDuplicates} تتلقّى نصًّا غير فارغ $s$. تعيد العملية نصًّا جديدًا تستبدل فيه بكلّ مجموعة رموز متطابقة ومتجاورة رمزًا واحدًا منها. \par مثلًا، من \textenglish{"boooookkeeper!!"} نحصل على \textenglish{"bokeper!"}، ومن \textenglish{"A"} نحصل على \textenglish{"A"}.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1105,11 +1114,6 @@ public static bool IsAlmostPalindrome(string s)
 \begin{minted}{csharp}
 public static string CollapseDuplicates(string s)
 {
-    if (s.Length == 0)
-    {
-        return "";
-    }
-
     string res = "" + s[0];
     for (int i = 1; i < s.Length; i++)
     {
@@ -1124,7 +1128,7 @@ public static string CollapseDuplicates(string s)
 \end{english}
 \end{boxSolution}
 \fi
-\filbreak
+\bookjoinnext
 
 \item اكتب عملية خارجية \mbox{\textenglish{Initials(string text)}} تتلقى نصًّا غير فارغ، كلماته مفصولة بفراغ واحد بالضبط ولا يبدأ ولا ينتهي بفراغ، وتعيد نصًّا مكوّنًا من \textbf{الحرف الأوّل لكلّ كلمة}. مثلًا للنصّ \mbox{\textenglish{"World Health Organization"}} تعيد \textenglish{"WHO"}.
 \ifwithsols
@@ -1156,7 +1160,7 @@ public static string Initials(string text)
 
 \clearpage
 % =============================================================================
-\section{أفكار عامّة وأسئلة بمستوى البجروت}
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply07}
 % =============================================================================
 
 \begin{chapterExs}[resume]
@@ -1205,7 +1209,7 @@ public static void Guess(string secretStr, string playerStr)
             {
                 exact++;
             }
-            else if (secretStr.Contains(playerStr[i]))
+            else if (secretStr.Contains("" + playerStr[i]))
             {
                 hit++;
             }
@@ -1266,6 +1270,7 @@ public static void Guess(string secretStr, string playerStr)
 }
 \end{minted}
 \end{english}
+تنجح المقارنة بين \textenglish{pos} و$i$ لأنّ كلّ حرف يظهر مرّة واحدة على الأكثر في النصّ السرّي. لو تكرّر فيه حرف، لأعادت \textenglish{IndexOf} مؤشر ظهوره الأوّل حتى لو تطابق موضع لاحق.
 \end{boxSolution}
 \fi
 \filbreak
@@ -1373,6 +1378,7 @@ public static string Compress(string s)
 }
 \end{minted}
 \end{english}
+افحص النصّ \textenglish{"A"} وحده. لا تدور الحلقة، ومع ذلك يجب أن نعيد \textenglish{"A1"}. هذا أصغر مثال يكشف نسيان إضافة المجموعة الأخيرة بعد الحلقة.
 \end{boxSolution}
 
 \filbreak
@@ -1401,19 +1407,19 @@ public static string Decompress(string comp)
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} يُسمّى النصّ غير الفارغ \textbf{«نصًّا مضاعفًا»} إذا كان مكوّنًا من مقطعين متطابقين تمامًا متجاورين (مثلاً: \textenglish{"mama"} و \textenglish{"AB1AB1"} نصّان مضاعفان، بينما \textenglish{"aba"} و \textenglish{"abcd"} والنصّ الفارغ \textenglish{""} ليست نصوصًا مضاعفة).
+\item \bagrutTag{بمستوى البجروت} يُسمّى النصّ غير الفارغ \textbf{«نصًّا مضاعفًا»} إذا كان مكوّنًا من مقطعين متطابقين تمامًا متجاورين (مثلاً: \textenglish{"mama"} و \textenglish{"AB1AB1"} نصّان مضاعفان، بينما \textenglish{"aba"} و \textenglish{"abcd"} ليسا نصّين مضاعفين).
 \begin{enumerate}
-    \item اكتب عملية خارجية \textenglish{IsDouble} تتلقى نصًّا $s$ وتعيد \textenglish{true} إذا كان نصًّا مضاعفًا، وإلّا تعيد \textenglish{false}.
+    \item اكتب عملية خارجية \textenglish{IsDouble} تتلقى نصًّا غير فارغ $s$ وتعيد \textenglish{true} إذا كان نصًّا مضاعفًا، وإلّا تعيد \textenglish{false}.
     \item معطى نصّ غير فارغ \textenglish{chain} يمثّل سلسلة كلمات غير فارغة مفصولة بالرمز \textenglish{'-'} (لا يبدأ بـ \textenglish{'-'} ولا ينتهي بـ \textenglish{'-'} ولا يحوي شرطتين متجاورتين، مثلاً: \textenglish{"coco-sun-berber-sky-dada"}). اكتب عملية خارجية \textenglish{CountDoubleWords} تتلقى النصّ \textenglish{chain}، وتستعين بالعملية \textenglish{IsDouble} لتعيد عدد الكلمات المضاعفة في السلسلة (دون استخدام المصفوفات؛ في المثال تعيد $3$).
 \end{enumerate}
 \ifwithsols
 \filbreak
 \begin{boxSolution}
 \begin{english}
-\begin{minted}{csharp}
+\begin{minted}[fontsize=\footnotesize]{csharp}
 public static bool IsDouble(string s)
 {
-    if (s.Length == 0 || s.Length % 2 != 0)
+    if (s.Length % 2 != 0)
     {
         return false;
     }
@@ -1455,4 +1461,4 @@ public static int CountDoubleWords(string chain)
 
 \end{chapterExs}
 
-\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

@@ -83,13 +83,13 @@
 
 % ---------- Modern Print-Safe Colour Palette ----------
 \definecolor{bookaccent}{RGB}{18,74,130}     % Primary Oxford Navy (headings, rules, running heads)
-\definecolor{booksecondary}{RGB}{36,113,163} % Secondary Cerulean Blue (subsections, pills)
+\definecolor{booksecondary}{RGB}{28,93,144} % Secondary Cerulean Blue (subsections, pills)
 \definecolor{bookgold}{RGB}{196,125,20}      % Warm Amber Gold (accents, chapter summary, badges)
-\definecolor{bookteal}{RGB}{17,122,101}      % Emerald Teal (algorithmic pattern / idea cards)
+\definecolor{bookteal}{RGB}{10,100,84}      % Emerald Teal (algorithmic pattern / idea cards)
 \definecolor{bookgame}{RGB}{118,54,138}      % Rich Plum (gamified & real-life mental model hooks)
 \definecolor{bookslate}{RGB}{44,62,80}       % Dark Slate (code frames, secondary titles)
 \definecolor{booklight}{RGB}{245,248,252}    % Ultra-light tint (clean in B&W laser print)
-\colorlet{bookmuted}{black!58}
+\colorlet{bookmuted}{black!70}
 
 % ---------- Input (Given) vs. Output (Result) Table Styling ----------
 % Visually separates given/input columns from computed/result/output columns in both
@@ -161,7 +161,7 @@
   \mbox{\tikz[baseline=(B.base)]{%
     \node[fill=bookgold!13!white, draw=bookgold!80!black, line width=0.5pt,
           rounded corners=2.5pt, inner xsep=5.5pt, inner ysep=1.6pt] (B)
-      {\footnotesize\bfseries\color{bookgold!80!black}\textarabic{#1}};%
+      {\footnotesize\bfseries\color{bookouttext}\textarabic{#1}};%
   }}%
 }
 
@@ -184,11 +184,11 @@
   {\bfseries}
   {\chapterpill{\chaptertitlename\ \thechapter}}
   {0.6ex}
-  {\Huge\color{bookaccent!90!black}}
+  {\LARGE\raggedleft\color{bookaccent!90!black}}
   [\bookchapterrule]
 
 \titleformat{name=\chapter,numberless}[display]
-  {\bfseries}{}{0pt}{\Huge\color{bookaccent!90!black}}
+  {\bfseries}{}{0pt}{\LARGE\raggedleft\color{bookaccent!90!black}}
   [\bookchapterrule]
 
 \titlespacing*{\chapter}{0pt}{-3.5ex}{2.6ex plus 0.4ex}
@@ -216,7 +216,7 @@
 \makeatother
 
 \titleformat{\section}
-  {\Large\bfseries\color{bookaccent}}
+  {\Large\bfseries\raggedleft\color{bookaccent}}
   {\sectionpill{\thesection}}
   {0.55em}
   {}
@@ -260,13 +260,22 @@
 
 % Standard chapter exercise list style (continuous numbering across sections of a chapter)
 \newlist{chapterExs}{enumerate}{1}
+% \item\besidebox: for an item whose content starts with a code box. It starts a text line, so that the
+% number stays on the right, and then moves the box up beside the number.
+\newcommand{\besidebox}{\leavevmode\par\nobreak\vspace{-\baselineskip}\vspace{-\parskip}\vspace{5pt}}
+% \bookjoinnext: replaces \filbreak between the last short questions of a section, so that a single short
+% question is not left alone on a page. With solutions the questions are long enough to break normally.
+\newcommand{\bookjoinnext}{\ifwithsols\filbreak\fi}
+% \bookkeepsols{n}: with solutions only, start a new page if fewer than n lines are left. Keeps a question
+% together with a short solution (or the last lines of one) that would otherwise fill a page alone.
+\newcommand{\bookkeepsols}[1]{\ifwithsols\bookkeepwithnext{#1\baselineskip}\fi}
 \setlist[chapterExs,1]{
   label=\textbf{\arabic*.},
   ref=\arabic*,
   wide=0pt,
   leftmargin=*,
   topsep=6pt,
-  itemsep=1.55em,
+  itemsep=1.1em,
   parsep=3pt
 }
 
@@ -332,9 +341,9 @@
 }
 
 \renewtcolorbox{boxSolution}[1][]{
-  boxcolor={green!4!white}{green!60!black},
+  boxcolor={green!4!white}{bookteal},
   breakable,
-  lines before break=22,
+  lines before break=16,
   pad at break*=3pt,
   title={{\emoji✅} حل\ifx\\#1\\\else ~#1\fi :}
 }
@@ -342,8 +351,70 @@
 % \tablekeep{n}: put right before a longtable of about n text lines. If fewer than n lines are
 % left on the page, the table moves to the next page (prevents an orphan header row).
 \newcommand{\tablekeep}[1]{\par
-  \vskip 0pt plus #1\baselineskip\penalty-100\vskip 0pt plus -#1\baselineskip
-  \vskip #1\baselineskip\penalty9999\vskip -#1\baselineskip}
+  \begingroup
+  % Only reserve the header and the first few rows. Long tables repeat headers.
+  \dimen0=#1\baselineskip\relax
+  \ifdim\dimen0>9\baselineskip \dimen0=9\baselineskip\fi
+  \vskip 0pt plus \dimen0\penalty-100\vskip 0pt plus -\dimen0
+  \vskip \dimen0\penalty9999\vskip -\dimen0\endgroup}
+
+% bidi typesets every page part that ends with a longtable inside a right-to-left box. That box also
+% mirrors the indents of whatever precedes the table on the page: heading numbers and list labels
+% stick out into the margin and callout boxes shift sideways. Before each longtable, wrap the
+% current page in a left-to-right box so that its indents stay as they were typeset.
+% The wrapped page can no longer be broken, so the page break is settled first: if the table does
+% not fit and the page offers a preferred break (\filbreak, \tablekeep), the page ends there.
+\makeatletter
+\newbox\book@pretable
+\newtoks\book@normaloutput
+\newdimen\book@tableneed
+\newdimen\book@savedgoal
+\newdimen\book@savedvsize
+\newif\ifbook@keptpage
+\LTchunksize=100 % measure the whole table at once
+\AfterEndPreamble{%
+  \let\book@LTstart\LT@start
+  \def\LT@start{%
+    \endgraf
+    \ifdim\pagetotal>\z@
+      \begingroup
+      \book@normaloutput=\expandafter{\the\output}%
+      % \box0 holds the table rows here.
+      \book@tableneed=\LTpre
+      \advance\book@tableneed\ht\z@ \advance\book@tableneed\dp\z@
+      \advance\book@tableneed\ht\LT@head \advance\book@tableneed\dp\LT@head
+      \dimen@=\pagetotal \advance\dimen@\book@tableneed
+      \ifdim\dimen@>\pagegoal
+        \global\book@keptpagefalse
+        \book@savedgoal=\pagegoal \book@savedvsize=\vsize
+        \output={%
+          \ifnum\outputpenalty<\z@
+            \the\book@normaloutput
+          \else % no preferred break: put the page back and let the table rows break
+            \global\book@keptpagetrue
+            \global\vsize=\maxdimen
+            \unvbox\@cclv
+            \ifnum\outputpenalty<\@M \penalty\outputpenalty\fi
+          \fi}%
+        \penalty\@M \vskip\book@savedvsize \penalty9999 \vskip-\book@savedvsize
+        \ifbook@keptpage
+          \global\vsize=\book@savedvsize \global\pagegoal=\book@savedgoal
+        \fi
+      \fi
+      % Only the marker penalty collects the page. Any other break uses LaTeX's own routine.
+      \output={\ifnum\outputpenalty=-20042
+          \global\setbox\book@pretable\vbox{\unvbox\@cclv}%
+        \else\the\book@normaloutput\fi}%
+      \penalty-20042
+      \endgroup
+      \ifvoid\footins\else\insert\footins{\unvbox\footins}\fi
+      \ifvoid\book@pretable\else
+        \nointerlineskip
+        \hbox to\textwidth{\beginL\vbox{\unvbox\book@pretable}\hss\endL}%
+      \fi
+    \fi
+    \book@LTstart}}
+\makeatother
 
 % For rare multi-class code listings (>36 lines) that cannot physically fit on a single page:
 \newtcolorbox{boxCodeLong}{
@@ -371,29 +442,42 @@
 % 2. Gamified & Real-Life Intuitive Mental Model Hook (before diving into code!)
 \newtcolorbox{gameHook}[1][]{
   boxcolor={bookgame!5!white}{bookgame},
-  title={{\emoji🎮} من الواقع والتلعيب إلى البرمجة\ifx\\#1\\\else ~— #1\fi}
+  title={{\emoji🎮} تخيّل الموقف\ifx\\#1\\\else ~— #1\fi}
 }
 
 % 3. Reusable Algorithmic Pattern / Core Idea Card (ideal for open-book Bagrut reference)
 \newtcolorbox{ideaCard}[1][]{
   boxcolor={teal!4!white}{bookteal},
-  title={{\emoji🧭} القالب البرمجي والفكرة الأساسية\ifx\\#1\\\else : #1\fi}
+  title={{\emoji🧭} فكرة الحلّ\ifx\\#1\\\else : #1\fi}
 }
 
 % 4. Quick Chapter Exam Summary / Cheat-Sheet Box
 \newtcolorbox{chapterSummary}[1][]{
-  boxcolor={yellow!6!white}{bookgold!85!black},
-  title={{\emoji📌} ملخّص سريع ومفاتيح الحل للامتحان\ifx\\#1\\\else ~— #1\fi}
+  boxcolor={yellow!6!white}{bookouttext},
+  title={{\emoji📌} ملخّص سريع ومفاتيح الحلّ للامتحان\ifx\\#1\\\else ~— #1\fi}
 }
 
+% Compact prompts. The check appears later, after an independent attempt.
+\newcommand{\recallPrompt}[1]{%
+  \par\filbreak
+  \begin{tcolorbox}[boxcolor={booklight}{bookaccent},before skip=4pt,after skip=6pt]
+    \textbf{\textcolor{bookaccent}{قبل أن تبدأ.}} #1
+  \end{tcolorbox}%
+  \filbreak
+}
+\newcommand{\recallCheck}[1]{%
+  \par\filbreak
+  \begin{tcolorbox}[boxcolor={bookteal!4!white}{bookteal},before skip=5pt,after skip=5pt]
+    \textbf{\textcolor{bookteal}{راجع إجابتك عن سؤال البداية.}} #1
+  \end{tcolorbox}%
+  \filbreak
+}
 % ---------- Standard Closing & Modular Chapter Helpers ----------
 \newcommand{\bookclosing}{%
-  \vspace{1cm}
+  \par\smallskip
   \begin{flushleft}
-  أرجو لكم وقتًا ممتعًا.
-
-  الأستاذ محمود اغبارية.
-  \end{flushleft}
+  أرجو لكم وقتًا ممتعًا. \quad الأستاذ محمود اغبارية.
+  \end{flushleft}%
 }
 
 \newcommand{\importpdfpage}[2]{%
@@ -409,3 +493,18 @@
         \includegraphics[width=0.9\paperwidth,keepaspectratio]{#1}%
     }%
 }%
+
+% Close the inclusion guard before LaTeX invokes its end hooks.
+\newcommand{\bookstandaloneend}{\end{document}}
+
+% A chapter printed on its own has no access to the master study guide.
+\newif\ifbookinputsnotice
+\bookinputsnoticetrue
+\BeforeBeginEnvironment{chapterExs}{%
+  \ifdefined\isbookmaster\else
+    \ifbookinputsnotice
+      \global\bookinputsnoticefalse
+      \par\noindent\textbf{افترض صحّة المعطيات المُدخلة.} لا تُعِد فحص ما يضمنه السؤال.\par\nobreak
+    \fi
+  \fi
+}

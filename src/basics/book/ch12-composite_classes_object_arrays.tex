@@ -5,7 +5,7 @@
 \setcounter{chapter}{11}
 \fi
 
-\chapter{مصفوفات الكائنات والفئات المركّبة}
+\chapter{مصفوفات الكائنات والفئات المركّبة}\label{book:unit12}
 
 \begin{chapterGoals}
 \begin{itemize}[nosep]
@@ -16,6 +16,7 @@
     \item بناء \textbf{فئة مديرة لمصفوفة كائنات} مقترنة بعدّاد منطقي \textenglish{count} لتنفيذ عمليات البحث، الإضافة، والحذف بالضغط دون ترك فجوات.
 \end{itemize}
 \end{chapterGoals}
+\recallPrompt{يشير $a$ و$b$ إلى الكائن نفسه. قارن بين تغيير صفة فيه باستعمال $b$ وجعل $b$ يشير إلى كائن آخر. في أيّ الحالتين نرى أثر التغيير من خلال $a$؟}
 
 % =============================================================================
 \section{مصفوفة الكائنات والمسح الآمن ضدّ القيمة الفارغة \texorpdfstring{\textenglish{null}}{null}}
@@ -29,10 +30,10 @@
 
 \filbreak
 \subsection{الإنشاء على مرحلتين ونموذج الذاكرة لمصفوفة المؤشرات}
-يجمع هذا الفصل الختامي حصيلة مسارنا كلّه: خوارزميات المصفوفات من الفصلَين الثامن والتاسع مع تصميم الفئات والتغليف من الفصل الحادي عشر. عندما ننشئ مصفوفة من نمط أساسي مثل \textenglish{int[] nums = new int[5];} تُحجز $5$ خلايا تحوي القيمة العددية $0$ مباشرةً. أمّا عند التعامل مع فئة مثل \textenglish{Monster}، فإنّ إنشاء مصفوفة الكائنات يتمّ حتمًا على \textbf{مرحلتين منفصلتين}:
+يجمع هذا الفصل الختامي حصيلة مسارنا كلّه: خوارزميات المصفوفات من الفصلَين الثامن والتاسع مع تصميم الفئات والتغليف من الفصل الحادي عشر. عندما ننشئ مصفوفة من نمط أساسي مثل \textenglish{int[] nums = new int[5];} تُحجز $5$ خلايا تحوي القيمة العددية $0$ مباشرةً. أمّا عند التعامل مع فئة مثل \textenglish{Monster}، فعلينا أن نميّز بين \textbf{إنشاء المصفوفة} و\textbf{إنشاء الكائنات} ولو كتبناهما في سطر واحد. لِنُنفّذ ذلك على مرحلتين:
 \begin{enumerate}[nosep]
     \item \textbf{المرحلة الأولى — إنشاء مصفوفة المؤشرات:} الأمر \textenglish{Monster[] arena = new Monster[5];} لا يستدعي العملية البنائية للفئة \textenglish{Monster} ولا ينشئ أيّ وحش! إنّما يحجز مصفوفة طولها $5$ حدود، كلّ حدّ فيها هو \textbf{مؤشر فارغ} مهيّأ تلقائيًّا بالقيمة \textenglish{null}.
-    \item \textbf{المرحلة الثانية — إنشاء الكائنات الفردية:} نضع كائنًا فعليًّا في الحدّ ذي المؤشر $i$ باستدعاء \textenglish{new Monster(...)} وإسناد عنوانه إلى \textenglish{arena[i]}. ويمكن أن تبقى بعض حدود المصفوفة فارغة (\textenglish{null}) إذا لم نُسند إليها كائنات بعد.
+    \item \textbf{المرحلة الثانية — إنشاء الكائنات الفردية:} نضع كائنًا فعليًّا في الحدّ ذي المؤشر $i$ باستدعاء \textenglish{new Monster(...)} وإسناد عنوانه إلى \textenglish{arena[i]}. ويمكن أن تبقى بعض حدود المصفوفة فارغة (\textenglish{null}) إذا لم نُسند إليها كائنات بعد. ويمكننا أيضًا إسناد مؤشر وحش موجود إلى منصّة ثانية. هل زاد بذلك عدد الوحوش أم عدد المنصّات المشغولة؟
 \end{enumerate}
 
 \begin{boxCode}
@@ -110,7 +111,7 @@ arena[1].BoostPower(10);       // Golem's power becomes 90
 
 \filbreak
 \subsection{المسح الآمن، إيجاد الكائن الأفضل، والتصفية على مرحلتين}
-عند كتابة عملية خارجية تمسح مصفوفة كائنات قد تشتمل على حدود فارغة (\textenglish{null})، فإنّ استدعاء \textenglish{arena[i].GetPower()} مباشرةً سيفجّر خطأ زمن التشغيل \textenglish{NullReferenceException} فور وصول الحلقة إلى أوّل منصّة فارغة!
+عند كتابة عملية خارجية تمسح مصفوفة كائنات قد تشتمل على حدود فارغة (\textenglish{null})، فإنّ استدعاء \textenglish{arena[i].GetPower()} مباشرةً يسبّب خطأ في زمن التشغيل \textenglish{NullReferenceException} فور وصول الحلقة إلى أوّل منصّة فارغة!
 
 \begin{boxWarning}[— الترتيب الإلزامي في شرط الحماية من \textenglish{null}]
 اكتب دائمًا فحص عدم الفراغ \textenglish{arena[i] != null} في \textbf{الطرف الأيسر} للعامل المنطقي \textenglish{\&\&}:
@@ -127,7 +128,7 @@ if (arena[i] != null && arena[i].GetPower() >= 85)
 
 \filbreak
 
-كذلك عند البحث عن الكائن صاحب القيمة الأكبر أو الأصغر (مثل الوحش الأقوى)، \textbf{يُمنع تهيئة المتغير الأفضل بالحدّ الأوّل \textenglish{Monster best = arena[0];}} لأنّ \textenglish{arena[0]} نفسه قد يكون \textenglish{null}! نبدأ دائمًا بـ \textenglish{Monster best = null;} كما في القالب القياسي التالي:
+نريد معرفة أقوى وحش. هل يصلح أن نبدأ بـ \mbox{\textenglish{Monster best = arena[0];}}؟ إذا كان الطول صفرًا فلا وجود لهذا الحدّ، وإذا كانت المنصّة الأولى فارغة فلا نستطيع سؤالها عن القوّة. نبدأ بـ \mbox{\textenglish{Monster best = null;}} ومعناها «لم أجد أيّ وحش بعد». اقرأ الشرطين التاليين وحدّد أيّهما يحمي الوحش الجاري فحصه وأيّهما يحمي أفضل وحش وجدناه حتّى الآن.
 
 \begin{ideaCard}[المسح الآمن وإيجاد الكائن الأفضل في مصفوفة قد تحوي \textenglish{null}]
 \begin{english}
@@ -150,13 +151,17 @@ public static Monster GetStrongest(Monster[] arena)
 \end{minted}
 \end{english}
 \end{ideaCard}
+\filbreak
+\begin{boxAttention}[— تتبّع مسابقة تبدأ بمنصّة فارغة]
+قوّة الوحوش على المنصّات بالترتيب \mbox{\textenglish{null, 80, 95, 95}}. بعد المنصّة الأولى يبقى \textenglish{best} فارغًا. عند الثانية يتحقّق \mbox{\textenglish{best == null}}، فلا نقرأ قوّة وحش غير موجود. أكمل التتبّع بنفسك. أيّ الوحشين المتعادلين بقي في الصدارة؟ كيف تغيّر النتيجة بتغيير عامل مقارنة واحد؟ وماذا تعيد العملية لو كانت كلّ المنصّات فارغة؟
+\end{boxAttention}
 
 \filbreak
 
-أمّا عندما يطلب السؤال عمليةً \textbf{تعيد مصفوفة جديدة} تضمّ فقط الكائنات (أو أرقام الهوية) التي تحقّق شرطًا معيّنًا، فلا يجوز حجز مصفوفة بطول المصفوفة الأصلية لأنّ ذلك يترك أصفارًا أو حدودًا فارغة في نهايتها! نطبّق دائمًا قالب \textbf{التصفية على مرحلتين}:
+عندما نريد مصفوفة تضمّ فقط الوحوش التي بلغت قوّتها حدًّا معيّنًا، تذكّر حافلة الفائزين. قد تتّسع الساحة لعشرة وحوش وتضمّ ثلاثة فقط، وقد يتأهّل اثنان منهما. كم مكانًا نحتاج إلى حجزه؟ نستعمل \textbf{التصفية على مرحلتين}:
 \begin{enumerate}[nosep]
     \item \textbf{المسحة الأولى (العدّ):} نمسح المصفوفة لنعدّ الحدود غير الفارغة التي تحقّق الشرط في متغير \textenglish{count}.
-    \item \textbf{المسحة الثانية (الإنشاء والتعبئة):} ننشئ المصفوفة الجديدة بالطول الدقيق \textenglish{new Monster[count]}، ونمسح المصفوفة مرّةً ثانية بعدّاد مستقلّ \textenglish{idx} يبدأ من $0$ لتعبئة الحدود المطابقة فقط.
+    \item {\emergencystretch=6em \textbf{المسحة الثانية (الإنشاء والتعبئة):} ننشئ المصفوفة الجديدة بالطول الدقيق \textenglish{new Monster[count]}، ونمسح المصفوفة مرّةً ثانية بعدّاد مستقلّ \textenglish{idx} يبدأ من $0$ لتعبئة الحدود المطابقة فقط.\par}
 \end{enumerate}
 
 \begin{boxCode}
@@ -189,6 +194,10 @@ public static Monster[] GetEliteMonsters(Monster[] arena, int minPower)
 \end{english}
 \end{boxCode}
 
+\filbreak
+\textbf{ماذا نسخنا؟} في السطر \mbox{\textenglish{result[idx] = arena[i];}} نسخنا مؤشر الوحش. إذا زادت قوّته عبر مصفوفة الفائزين ظهرت الزيادة في الساحة أيضًا. أمّا إذا استبدلنا المؤشر في مصفوفة الفائزين فلن يتغيّر ما على منصّة الساحة.
+\filbreak
+
 \clearpage
 % =============================================================================
 \section{فئة تحتوي على مصفوفة كصفة داخلية}
@@ -197,20 +206,22 @@ public static Monster[] GetEliteMonsters(Monster[] arena, int minPower)
 \begin{gameHook}[حقيبة نقاط اللاعب والمرآب الذكي]
 بدلاً من ترك المصفوفات مبعثرةً في \textenglish{Main}، كثيرًا ما تكون المصفوفة جزءًا أصيلاً من كيان واحد: فكلّ لاعب \textenglish{Player} في البطولة يحمل داخل ملفّه الشخصي \textbf{مصفوفة نقاطه في الجولات} (\textenglish{private int[] scores;})، وكلّ مرآب ذكي \textenglish{Parking} يمتلك بداخله \textbf{لوحة حسّاسات مواقفه} (\textenglish{private bool[] spots;}).
 
-وضعُ المصفوفة كصفة \textenglish{private} داخل الفئة يمنحنا درع حماية قويًّا: لا يستطيع أيّ كود خارجي تخريب نقطة جولة بعدد سالب أو حجز موقف خارج الحدود، لأنّ كلّ وصول إلى حدود المصفوفة يمرّ عبر عمليات الفئة نفسها!
+لو جعلتَ مصفوفة النقاط \textenglish{private}، ثمّ احتفظ لاعب بمؤشر آخر إلى المصفوفة نفسها، فهل يستطيع تغيير نقاطه دون أن يستدعي عملية التعديل؟ لنتتبّع من أين قد يحصل على ذلك المؤشر.
 \end{gameHook}
 
 \filbreak
 \subsection{تهيئة مصفوفة الصفة في العملية البنائية والنسخ الدفاعي}
-تعريف الصفة \textenglish{private int[] scores;} في رأس الفئة يحجز مؤشرًا فارغًا (\textenglish{null}) فقط. لذا يجب على العملية البنائية تهيئة المصفوفة بإحدى طريقتين شائعتين في أسئلة البجروت:
+تعريف الصفة \textenglish{private int[] scores;} داخل الفئة يحجز مؤشرًا فارغًا (\textenglish{null}) فقط. لذا يجب على العملية البنائية تهيئة المصفوفة بإحدى طريقتين شائعتين في أسئلة البجروت:
 \begin{enumerate}[nosep]
     \item \textbf{تلقّي عدد الحدود المطلوب:} تتلقى العملية البنائية طول المصفوفة (مثلاً \textenglish{int numMatches}) وتنشئها بالداخل: \textenglish{this.scores = new int[numMatches];} (فتُصفَّر جميع حدودها إلى $0$).
     \item \textbf{تلقّي مصفوفة جاهزة كمُعطى:} هنا يجب تطبيق \textbf{النسخ الدفاعي}! لو كتبنا \textenglish{this.scores = scores;} لأشارت صفة الكائن والمصفوفة الخارجية في \textenglish{Main} إلى \textbf{نفس المصفوفة في الذاكرة}، فيستطيع الكود الخارجي تعديل صفات الكائن سرًّا دون المرور بعمليات \textenglish{Set}! الحلّ السليم هو إنشاء مصفوفة داخلية جديدة بنفس الطول ونسخ الحدود حدًّا فحدًّا.
 \end{enumerate}
 
+\filbreak
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
+// Assume at least one match, and nonnegative scores and valid match indices.
 public class Player
 {
     private string name;
@@ -234,11 +245,10 @@ public class Player
 
     public void SetScore(int matchIdx, int val)
     {
-        if (matchIdx >= 0 && matchIdx < this.scores.Length && val >= 0)
-        {
-            this.scores[matchIdx] = val;
-        }
+        this.scores[matchIdx] = val;
     }
+
+    public string GetName() { return this.name; }
 }
 \end{minted}
 \end{english}
@@ -300,7 +310,7 @@ private int FindIndex(string candidateName)
 \filbreak
 \subsection{الاحتواء الفردي، منع تشارك المؤشرات، وتسلسل الاستدعاءات}
 
-\begin{boxDef}[الاحتواء]
+\begin{boxDef}[— الاحتواء]
 \textbf{الاحتواء} هو علاقة تركيب بين فئتين تشتمل فيها الفئة المركّبة ضمن صفاتها الخاصّة على كائن واحد (أو مصفوفة كائنات) من فئة أخرى. لا تملك الفئة المركّبة إذن وصول مباشر إلى الصفات الخاصّة للكائن المُحتوى، بل تتعامل معه عبر عملياته العامّة (\textenglish{Get} و \textenglish{Set} وبقيّة واجهته) حصرًا!
 \end{boxDef}
 
@@ -338,8 +348,8 @@ public class Circle
 
 \filbreak
 
-\textbf{قاعدة قراءة تسلسل الاستدعاءات:}
-لقراءة تعبير متسلسل مثل \textenglish{client.GetBirthdate().GetYear()} أو \textenglish{store.GetProducts()[i].GetPrice()}، نتتبّعه \textbf{من اليسار إلى اليمين} بتحديد نمط كلّ خطوة:
+{\emergencystretch=6em \textbf{قاعدة قراءة تسلسل الاستدعاءات:}
+نتتبّع كلّ تعبير \textbf{من اليسار إلى اليمين}. في المثال الأوّل نقرأ \textenglish{client.GetBirthdate().GetYear()}، وفي الثاني نقرأ \textenglish{store.GetProducts()[i].GetPrice()}. حدّد نمط الناتج بعد كلّ خطوة. نفترض أنّ المؤشرات تشير إلى كائنات فعليّة وأنّ $i$ داخل حدود المصفوفة.\par}
 \begin{itemize}[nosep]
     \item \textenglish{client} كائن من نمط \textenglish{Client} $\leftarrow$ استدعاء \textenglish{client.GetBirthdate()} يعيد كائنًا من نمط \textenglish{Birthdate} $\leftarrow$ استدعاء \textenglish{.GetYear()} عليه يعيد عددًا من نمط \textenglish{int}.
     \item \textenglish{store.GetProducts()} يعيد مصفوفة من نمط \textenglish{Product[]} $\leftarrow$ تطبيق المؤشر \textenglish{[i]} عليها يعيد كائنًا واحدًا من نمط \textenglish{Product} $\leftarrow$ استدعاء \textenglish{.GetPrice()} عليه يعيد \textenglish{double}.
@@ -347,10 +357,10 @@ public class Circle
 
 \filbreak
 \subsection{الفئة المديرة لمصفوفة كائنات مع عدّاد منطقي: الإضافة والحذف بالضغط}
-عندما تدير فئة مثل \textenglish{EsportsTeam} قائمة ديناميكية من الكائنات بسعة قصوى ثابتة (مثلاً $10$ لاعبين)، نعرّف صفتين متلازمتين:
+عندما تدير فئة مثل \textenglish{EsportsTeam} قائمة لاعبين بسعة ثابتة، قد يتغيّر عدد اللاعبين المسجّلين دون أن يتغيّر طول المصفوفة. سنرسم مثالًا بسعة $6$ لاعبين. نعرّف صفتين:
 \begin{enumerate}[nosep]
     \item \textbf{مصفوفة الكائنات (\textenglish{private Player[] roster;}):} يمثّل طولها \textenglish{this.roster.Length} \textbf{السعة الفيزيائية القصوى} للفريق.
-    \item \textbf{العدّاد المنطقي (\textenglish{private int count;}):} يمثّل \textbf{العدد الفعلي الحالي} للاعبين الموجودين في الفريق، وهو في الوقت نفسه \textbf{مؤشر أوّل مكان فارغ متاح للإضافة التالية}!
+    \item \textbf{العدّاد المنطقي (\textenglish{private int count;}):} يمثّل عدد اللاعبين المسجّلين. إذا بقي مكان فهو أيضًا مؤشر أوّل حدّ فارغ. عند الامتلاء يصبح \textenglish{count} مساويًا لطول المصفوفة، فلا يجوز استعماله مؤشرًا.
 \end{enumerate}
 
 بفضل هذا التنظيم، تتجمّع الكائنات الفعّالة دائمًا بشكل متراصّ في المؤشرات $0, 1, \dots, \text{count} - 1$، وتبقى المؤشرات من $\text{count}$ حتّى $\text{Length} - 1$ فارغة (\textenglish{null}):
@@ -391,14 +401,14 @@ public class Circle
 
 \filbreak
 
-وعند حذف كائن من المؤشر \textenglish{idx} في وسط المصفوفة، لا نترك مكانه \textenglish{null} حتّى لا تنشأ فجوة، بل ننقل \textbf{الكائن الأخير الفعّال} (\textenglish{this.roster[this.count - 1]}) ليحلّ محلّه، ثمّ نفرّغ الخانة الأخيرة ونُنقص \textenglish{this.count} بواحد:
+إذا حذفنا لاعبًا من الوسط وأردنا سدّ الفجوة دون اشتراط بقاء الترتيب، ننقل \textbf{مؤشر آخر لاعب} إلى موضع المحذوف، ونفرغ الحدّ الأخير المستعمَل ثمّ ننقص العدّاد. أمّا إذا كان الترتيب مهمًّا، فنزيح كلّ ما يلي المحذوف خطوةً إلى اليسار. في القالب الآتي نفترض أنّ المصفوفة أُنشئت وأنّ \textenglish{Player} توفّر \textenglish{GetName()}.
 
 \begin{ideaCard}[الإضافة والحذف بالضغط في الفئة المديرة لمصفوفة كائنات]
 \begin{english}
 \begin{minted}{csharp}
 public bool AddPlayer(Player player)
 {
-    if (player == null || this.count >= this.roster.Length)
+    if (this.count >= this.roster.Length)
     {
         return false;
     }
@@ -424,6 +434,8 @@ public bool RemovePlayer(string targetName)
 \end{minted}
 \end{english}
 \end{ideaCard}
+\filbreak
+\textbf{اختبر الحالتين على الرسم.} احذف أوّل لاعب. انتقل \textenglish{P2} إلى المؤشر $0$، وبقي \textenglish{P1} في المؤشر $1$، وأصبح \textenglish{count} مساويًا لـ $2$. عُد إلى الرسم الأصلي واحذف آخر لاعب هذه المرّة. أيّ إسناد ينسخ مؤشرًا إلى مكانه نفسه؟ حدّد مكان الإضافة التالية دون إعادة مسح المصفوفة.
 
 \filbreak
 
@@ -482,7 +494,7 @@ public int CountThirsty(int today)
 \end{longtable}}
 \filbreak
 \subsection{ثلاثة مستويات للنسخ}
-نشارك صديقًا «ألبوم صور» بثلاث طرق مختلفة تمامًا:
+نشارك صديقًا «ألبوم صور» بثلاث طرق. في الجدول نفترض أنّنا أنشأنا المصفوفتين $c$ و$d$ بطول $a$، وأنّ \textenglish{Player} هنا توفّر عملية بنائية ناسخة تنسخ نقاط اللاعب إلى كائن مستقلّ. إذا كان \textenglish{a[i]} فارغًا نترك الحدّ المناظر فارغًا، ونطبّق النسخ الآتي على الحدود غير الفارغة فقط.
 \tablekeep{11}
 {\renewcommand{\arraystretch}{1.3}
 \small
@@ -501,19 +513,23 @@ public int CountThirsty(int today)
 \filbreak
 الفرق يظهر عند التعديل: \textbf{استبدال} حدّ في المصفوفة (\mbox{\textenglish{a[1] = ...}}) يؤثّر على المستوى الأوّل فقط، أمّا \textbf{تعديل كائن} عبر عملياته (\textenglish{a[0].AddPoints(5)}) فيظهر في المستويين الأوّل والثاني معًا.
 
+\recallCheck{تظهر الصفة الجديدة عبر $a$ في الحالة الأولى فقط. في الثانية يتغيّر اتجاه سهم $b$ وحده. اسأل السؤال نفسه عندما يكون $b$ حدًّا في مصفوفة كائنات.}
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{إنشاء مصفوفة الكائنات ومسحها:} الأمر \textenglish{new T[n]} ينشئ $n$ مؤشرات قيمتها \textenglish{null}. عند مسح مصفوفة قد تحوي فراغات، افحص دائمًا \textenglish{arr[i] != null} في الطرف الأيسر للشرط، وابدأ البحث عن الأفضل بـ \textenglish{T best = null;} وليس \textenglish{arr[0]}.
     \item \textbf{إرجاع مصفوفة مفلترة:} استعمل دائمًا \textbf{التصفية على مرحلتين} (مسحة أولى لحساب الطول الدقيق \textenglish{count}، ثمّ إنشاء \textenglish{new T[count]} ومسحة ثانية بمؤشر تعبئة مستقلّ \textenglish{idx}).
     \item \textbf{حماية التغليف من تشارك المؤشرات:} انسخ المصفوفات الممرَّرة إلى العملية البنائية حدًّا فحدًّا (\textbf{النسخ الدفاعي})، واستنسخ الكائنات المُحتواة بواسطة \textbf{العملية البنائية الناسخة} \textenglish{new Inner(obj)}.
-    \item \textbf{الفئة المديرة مع عدّاد منطقي \textenglish{count}:} جميع حلقات البحث والجمع داخل الفئة المديرة تمسح من $0$ حتّى $\text{this.count} - 1$ فقط، وليس حتّى \textenglish{this.arr.Length}!
+    \item \textbf{حدود المسح:} إذا كانت الكائنات متراصّة بلا فجوات فامسح ما دام \mbox{\textenglish{i < this.count}}. أمّا إذا أمكن وجود فراغات بينها، كما في ساحة الوحوش، فامسح المصفوفة كلّها وافحص كلّ حدّ قبل استعماله.
 \end{itemize}
 \end{chapterSummary}
 
 \clearpage
 % =============================================================================
-\section{أسئلة تأسيسية — فهم، ذاكرة، واكتشاف أخطاء}
+\section{أسئلة تأسيسية — فهم، ذاكرة، واكتشاف أخطاء}\label{book:diagnose12}
 % =============================================================================
+
+اعتمد تعريف الفئة المعطى في كلّ سؤال، فقد يتكرّر الاسم مع اختلاف الصفات أو العمليات. نفترض سلامة المعطيات، وأنّ المؤشرات العددية ضمن الحدود، وأنّ الكائنات والمصفوفات الممرَّرة موجودة فعلًا. قد يكون طول المصفوفة صفرًا ما لم نقيّده. نفحص حدًّا قبل استعمال كائنه إذا كان السؤال يسمح بحدود فارغة.
+\filbreak
 
 \begin{chapterExs}
 
@@ -542,7 +558,7 @@ public class Monster
 }
 \end{minted}
 \end{english}
-\end{boxCode}
+\end{boxCode}\filbreak
 
 \begin{boxCode}
 \begin{english}
@@ -616,14 +632,14 @@ public static string TopStudentName(Student[] arr)
 \end{english}
 \end{boxCode}
 
-يشتمل الكود أعلاه على \textbf{$3$ أخطاء جوهرية} (خطأ تجميع وخطأَين في زمن التشغيل). حدّد الأخطاء الثلاثة، ثمّ اكتب العملية مصحَّحةً بالكامل (بحيث تعيد \textenglish{"None"} إذا كانت جميع حدود المصفوفة فارغة).
+حدّد خطأ التجميع في المقارنة. بعد تصويبه، اختبر ثلاث حالات \textbf{كلًّا على حدة}، مصفوفة طولها صفر، ومصفوفة فيها حدّ واحد فارغ، ومصفوفة فيها طالب يليه حدّ فارغ. في أيّ سطر يفشل التنفيذ في كلّ حالة؟ اكتب العملية مصحّحة بحيث تعيد \textenglish{"None"} إذا لم يوجد أيّ طالب، واسم أوّل المتفوّقين عند التعادل.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
 \begin{itemize}[nosep]
-    \item \textbf{الخطأ الأوّل (خطأ تجميع):} الوصول المباشر إلى الصفة الخاصّة \textenglish{grade} خارج الفئة (\textenglish{arr[i].grade})، والصواب استدعاء \textenglish{GetGrade()}.
-    \item \textbf{الخطأ الثاني (خطأ زمن تشغيل):} تهيئة \textenglish{best = arr[0]} دون فحص؛ فإذا كان \textenglish{arr[0]} يساوي \textenglish{null} سينهار البرنامج عند استدعاء عملية عليه، كما ينهار عند \textenglish{best.GetName()} إذا كانت المصفوفة كلّها فارغة.
-    \item \textbf{الخطأ الثالث (خطأ زمن تشغيل):} غياب شرط الحماية \textenglish{arr[i] != null} قبل استدعاء \textenglish{arr[i].GetGrade()} داخل الحلقة.
+    \item \textbf{التجميع:} الصفة \textenglish{grade} خاصّة. نكتب \mbox{\textenglish{arr[i].GetGrade() > best.GetGrade()}} لتصويب المقارنة في الطرفين.
+    \item \textbf{التنفيذ:} إذا كان الطول صفرًا يفشل الوصول إلى \textenglish{arr[0]}. وإذا كان فيها حدّ واحد فارغ، ينجح الإسناد لكنّ الاستدعاء \textenglish{best.GetName()} يفشل. وفي الحالة الثالثة يفشل الاستدعاء \textenglish{arr[i].GetGrade()} عند $i = 1$.
+    \item \textbf{التصويب:} نبدأ بلا مرشّح، ونتجاهل الحدّ الفارغ، ونحفظ أوّل طالب نجده قبل إجراء أيّ مقارنة. نفحص في النهاية هل وجدنا طالبًا أصلًا.
 \end{itemize}
 \begin{english}
 \begin{minted}{csharp}
@@ -718,7 +734,7 @@ public Point GetCenter()
 \begin{minted}{csharp}
 public bool AddMember(Member m)
 {
-    if (m == null || /* (1) */)
+    if (/* (1) */)
     {
         return false;
     }
@@ -765,12 +781,12 @@ public bool RemoveMember(string targetId)
     \item في الفئة \textenglish{Birthdate}: \textenglish{public int GetYear()} و \textenglish{public int GetMonth()}.
     \item في الفئة \textenglish{Client}: \textenglish{public Birthdate GetBirthdate()}.
 \end{itemize}
-بافتراض أنّ \textenglish{store} كائن من نمط \textenglish{Store}، و \textenglish{client} كائن من نمط \textenglish{Client}، و $i$ مؤشر قانوني غير فارغ في المصفوفة، حدّد لكلّ تعبير في الجدول هل هو \textbf{سليم أم خطأ تجميع}، وما \textbf{نمط القيمة} التي يعيدها إن كان سليمًا:
+بافتراض أنّ \textenglish{store} كائن من نمط \textenglish{Store}، و \textenglish{client} كائن من نمط \textenglish{Client}، و $i$ مؤشر قانوني يشير إلى حدّ غير فارغ في المصفوفة، حدّد لكلّ تعبير في الجدول هل هو \textbf{سليم أم خطأ تجميع}، وما \textbf{نمط القيمة} التي يعيدها إن كان سليمًا:
 
 \begin{center}
 \renewcommand{\arraystretch}{1.32}
 \small
-\begin{tabular}{|G{0.8cm}|e{0.42\textwidth}I U{0.19\textwidth}|U{0.19\textwidth}|}
+\begin{tabular}{|G{0.8cm}|e{0.45\textwidth}I U{0.17\textwidth}|U{0.17\textwidth}|}
 \hline
 \multicolumn{2}{|cI}{\inHead{التعبير البرمجي (المعطى)}} & \multicolumn{2}{c|}{\outHead{الإجابة المطلوبة}} \\
 \hline
@@ -840,11 +856,22 @@ public int Deltas(bool isPositive)
 \filbreak
 \begin{boxSolution}
 \begin{enumerate}[nosep]
-    \item الفروق المتتالية $\text{arr}[i] - \text{arr}[i - 1]$ للمؤشرات $i = 1..5$ هي:
-    \begin{itemize}[nosep]
-        \item $i = 1$: $17 - 10 = +7$ \quad | \quad $i = 2$: $13 - 17 = -4$ \quad | \quad $i = 3$: $13 - 13 = 0$
-        \item $i = 4$: $22 - 13 = +9$ \quad | \quad $i = 5$: $18 - 22 = -4$
-    \end{itemize}
+    \item يبدأ المجموع من صفر في كلّ استدعاء. نعرض في العمودين الأخيرين قيمته بعد كلّ دورة في استدعاءين منفصلين.
+{\begin{english}
+\renewcommand{\arraystretch}{1.16}
+\begin{center}
+\begin{tabular}{|G{1.0cm}|G{2.6cm}I C{1.5cm}J O{2.2cm}|O{2.2cm}|}
+\hline
+\multicolumn{2}{|cI}{\inHead{\textarabic{المعطيات}}} & \stepHead{\textarabic{الفرق}} & \multicolumn{2}{c|}{\outHead{\textarabic{المجموع بعد الدورة}}} \\ \hline
+\inHead{\booktt i} & \inHead{\booktt arr[i-1], arr[i]} & \stepHead{\booktt diff} & \outHead{\booktt true} & \outHead{\booktt false} \\ \hline
+$1$ & $10,17$ & $+7$ & $7$ & $0$ \\ \hline
+$2$ & $17,13$ & $-4$ & $7$ & $4$ \\ \hline
+$3$ & $13,13$ & $0$ & $7$ & $4$ \\ \hline
+$4$ & $13,22$ & $+9$ & $16$ & $4$ \\ \hline
+$5$ & $22,18$ & $-4$ & \resVal{$16$} & \resVal{$8$} \\ \hline
+\end{tabular}
+\end{center}
+\end{english}}
     إذن الاستدعاء \textenglish{log.Deltas(true)} يجمع الفروق الموجبة ويعيد $7 + 9 = 16$، والاستدعاء \textenglish{log.Deltas(false)} يجمع القيم المطلقة للفروق السالبة ويعيد $4 + 4 = 8$.
     \item \textbf{هدف العملية:} حساب مجموع مقادير الارتفاعات بين كلّ قراءتين متجاورتين عندما يكون المُعطى \textenglish{true}، أو مجموع مقادير الانخفاضات بين كلّ قراءتين متجاورتين عندما يكون المُعطى \textenglish{false}.
 \end{enumerate}
@@ -852,7 +879,7 @@ public int Deltas(bool isPositive)
 \fi
 \filbreak
 
-\item تملك الفئة \textenglish{TourPackage} العمليتين \textenglish{public int GetId()} (رقم هوية موجب للزبون) و \textenglish{public int GetExtra()} (مبلغ الرسوم الإضافية). أراد مبرمج كتابة عملية خارجية تعيد مصفوفة تضمّ \textbf{فقط} أرقام هوية الزبائن الذين ترتّبت عليهم رسوم إضافية ($\text{extra} > 0$)، فكتب الكود التالي:
+\item تملك الفئة \textenglish{TourPackage} العمليتين \textenglish{public int GetId()} (رقم هوية موجب للزبون) و \textenglish{public int GetExtra()} (مبلغ الرسوم الإضافية). قد تحوي مصفوفة الحزم حدودًا فارغة. أراد مبرمج كتابة عملية خارجية تعيد مصفوفة تضمّ \textbf{فقط} أرقام هوية الزبائن الذين ترتّبت عليهم رسوم إضافية ($\text{extra} > 0$)، فكتب الكود التالي:
 
 \begin{boxCode}
 \begin{english}
@@ -876,7 +903,7 @@ public static int[] GetExtraIdsBuggy(TourPackage[] packages)
 \end{boxCode}
 
 \begin{enumerate}
-    \item إذا كان طول المصفوفة \textenglish{packages} هو $5$، وحقّق الشرط زبونان فقط رقما هويتيهما $104$ و $209$، فما محتوى المصفوفة التي تعيدها العملية؟ وما الخطأ المنطقي في ذلك؟
+    \item إذا كان طول المصفوفة \textenglish{packages} هو $5$، وحقّق الشرط زبونان فقط رقما هويتيهما $104$ ثمّ $209$ حسب ترتيب المسح، فما محتوى المصفوفة التي تعيدها العملية؟ وما الخطأ المنطقي في ذلك؟
     \item أعد كتابة العملية بصورة سليمة بأسلوب التصفية على مرحلتين.
 \end{enumerate}
 \ifwithsols
@@ -987,13 +1014,13 @@ Console.WriteLine(a[1].GetPoints() + " " + c[1].GetPoints() + " " + d[1].GetPoin
 \begin{boxSolution}
 \begin{enumerate}[nosep]
     \item ثلاث مصفوفات ($a$ و $b$ مصفوفة واحدة)، وخمسة كائنات: اثنان في البداية، واثنان في النسخ الكامل، وواحد في السطر \mbox{\textenglish{b[1] = ...}}.
-    \item السطر الأوّل \mbox{\textenglish{15 15 10}}: التعديل على الكائن ظهر عبر \textenglish{c} لأنّها تشير إلى الكائن نفسه، أمّا \textenglish{d} فتحوي نسخة مستقلّة. السطر الثاني \mbox{\textenglish{99 20 20}}: استبدلنا الحدّ في المصفوفة المشتركة بين $a$ و $b$، أمّا \textenglish{c[1]} فما زالت تشير إلى الكائن القديم.
+    \item السطر الأوّل \mbox{\textenglish{15 15 10}}: التعديل على الكائن ظهر عبر $c$ لأنّها تشير إلى الكائن نفسه، أمّا $d$ فتحوي نسخة مستقلّة. السطر الثاني \mbox{\textenglish{99 20 20}}: استبدلنا الحدّ في المصفوفة المشتركة بين $a$ و $b$، أمّا \textenglish{c[1]} فما زالت تشير إلى الكائن القديم.
 \end{enumerate}
 \end{boxSolution}
 \fi
 \filbreak
 
-\item معطاة الواجهات التالية: في الفئة \textenglish{Garden} العمليتان \textenglish{GetPlants()} (تعيد \textenglish{Plant[]}) و \textenglish{GetCount()} (تعيد \textenglish{int})، وفي الفئة \textenglish{Plant} العمليتان \textenglish{GetName()} (تعيد \textenglish{string}) و \mbox{\textenglish{NeedsWater(int today)}} (تعيد \textenglish{bool}). المتغير \textenglish{g} من نمط \textenglish{Garden}، والحديقة فيها نبتة واحدة على الأقلّ. حدّد نمط كلّ تعبير، أو اشرح لماذا يسبّب خطأ في التجميع:
+\item معطاة الواجهات التالية: في الفئة \textenglish{Garden} العمليتان \textenglish{GetPlants()} (تعيد \textenglish{Plant[]}) و \textenglish{GetCount()} (تعيد \textenglish{int})، وفي الفئة \textenglish{Plant} العمليتان \textenglish{GetName()} (تعيد \textenglish{string}) و \mbox{\textenglish{NeedsWater(int today)}} (تعيد \textenglish{bool}). المتغير $g$ من نمط \textenglish{Garden}، ومصفوفة الحديقة تحوي في المؤشر $0$ نبتة اسمها غير فارغ. حدّد نمط كلّ تعبير، أو اشرح لماذا يسبّب خطأ في التجميع:
 \begin{enumerate}
     \item \textenglish{g.GetPlants()[0]}
     \item \textenglish{g.GetPlants().Length}
@@ -1041,7 +1068,7 @@ Console.WriteLine(a[1].GetPoints() + " " + c[1].GetPoints() + " " + d[1].GetPoin
 \fi
 \filbreak
 
-\item أضاف مبرمج إلى الفئة \textenglish{Garden} (سعتها $20$ نبتة، و \textenglish{this.count} عدد النباتات الفعلي) العملية التالية:
+\item أضاف مبرمج إلى الفئة \textenglish{Garden} (سعتها $20$ نبتة، و \textenglish{this.count} عدد النباتات المتراصّة من البداية، وبقيّة الحدود فارغة) العملية التالية:
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -1119,7 +1146,7 @@ public bool AllWatered(int today)
 \hline
 صفات خاصّة: اسم الوحش، قوّته الهجومية ($\ge 1$)، ونقاط صحّته الحالية ($\ge 0$). & \textenglish{private string name;} \newline \textenglish{private int power;} \newline \textenglish{private int health;} \\
 \hline
-عملية بنائية تتلقى الاسم والقوّة والصحّة الابتدائية. & \textenglish{public Monster(string name, int power, int health)} \\
+عملية بنائية تتلقّى الاسم والقوّة والصحّة الابتدائية ضمن المجالين المذكورين. & \textenglish{public Monster(string name, int power, int health)} \\
 \hline
 عمليات استعلام للصفات الثلاث، وعملية بوليانية تعيد \textenglish{true} إذا كانت الصحّة $> 0$. & \textenglish{GetName(), GetPower(), GetHealth(), IsAlive()} \\
 \hline
@@ -1129,11 +1156,11 @@ public bool AllWatered(int today)
 
 \begin{enumerate}
     \item طبّق الفئة \textenglish{Monster} بالكامل.
-    \item اكتب ثلاث عمليات خارجية آمنة ضدّ \textenglish{null} تتلقى مصفوفة منصّات الساحة \textenglish{Monster[] arena}:
+    \item اكتب ثلاث عمليات خارجية آمنة ضدّ \textenglish{null} تتلقى مصفوفة منصّات الساحة \textenglish{Monster[] arena}، وافترض أنّ كلّ وحش يشغل منصّة واحدة فقط:
     \begin{itemize}[nosep]
         \item \textenglish{CountAlive(Monster[] arena)}: تعيد عدد الوحوش الحيّة في الساحة.
-        \item \textenglish{StrongestAlive(Monster[] arena)}: تعيد مؤشر الوحش \textbf{الحيّ} ذي القوّة الهجومية الأعلى (أو \textenglish{null} إذا لم يوجد أيّ وحش حيّ).
-        \item \textenglish{ApplyArenaWave(Monster[] arena, int dmg)}: تضرب كلّ وحش حيّ في الساحة بضرر مقداره \textenglish{dmg}، وتعيد عدد الوحوش التي \textbf{سقطت في هذه الموجة تحديدًا} (كانت حيّة قبل الضربة وأصبحت غير حيّة بعدها).
+        \item \textenglish{StrongestAlive(Monster[] arena)}: تعيد مؤشر الوحش \textbf{الحيّ} ذي القوّة الهجومية الأعلى (أو \textenglish{null} إذا لم يوجد أيّ وحش حيّ). عند التعادل أعد أوّل وحش من بين الأقوى في ترتيب المسح.
+        \item \textenglish{ApplyArenaWave(Monster[] arena, int dmg)}: تضرب كلّ وحش حيّ في الساحة بضرر موجب مقداره \textenglish{dmg}، وتعيد عدد الوحوش التي \textbf{سقطت في هذه الموجة تحديدًا} (كانت حيّة قبل الضربة وأصبحت غير حيّة بعدها).
     \end{itemize}
 \end{enumerate}
 \ifdetailed
@@ -1155,8 +1182,8 @@ public class Monster
     public Monster(string name, int power, int health)
     {
         this.name = name;
-        this.power = Math.Max(1, power);
-        this.health = Math.Max(0, health);
+        this.power = power;
+        this.health = health;
     }
 
     public string GetName() { return this.name; }
@@ -1166,12 +1193,12 @@ public class Monster
 
     public void TakeDamage(int dmg)
     {
-        if (dmg > 0) { this.health = Math.Max(0, this.health - dmg); }
+        this.health = Math.Max(0, this.health - dmg);
     }
 
     public void Heal(int amount)
     {
-        if (this.IsAlive() && amount > 0) { this.health += amount; }
+        if (this.IsAlive()) { this.health += amount; }
     }
 
     public override string ToString()
@@ -1248,7 +1275,7 @@ public static int ApplyArenaWave(Monster[] arena, int dmg)
 \hline
 \end{longtable}}
 
-بافتراض أنّ المصفوفة \textenglish{Student[] arr} قد تشتمل على حدود فارغة (\textenglish{null})، اكتب ثلاث عمليات خارجية:
+بافتراض أنّ المصفوفة \textenglish{Student[] arr} قد تشتمل على حدود فارغة (\textenglish{null})، وأنّ كلّ طالب يظهر مرّة واحدة على الأكثر، اكتب ثلاث عمليات خارجية:
 \begin{enumerate}
     \item \textenglish{CountPassing(Student[] arr)}: تعيد عدد الطلاب الناجحين (علامتهم $55$ فما فوق).
     \item \textenglish{CurveFailing(Student[] arr)}: تمنح كلّ طالب راسب (علامته أقلّ من $55$) إضافة دعم قدرها $5$ درجات عبر \textenglish{SetGrade}.
@@ -1338,7 +1365,7 @@ public static Student[] GetTopStudents(Student[] arr)
 بافتراض أنّ مصفوفة المعرض \textenglish{Car[] cars} قد تحوي مواقف شاغرة (\textenglish{null})، اكتب ثلاث عمليات خارجية:
 \begin{enumerate}
     \item \textenglish{TotalShowroomValue(Car[] cars)}: تعيد مجموع أسعار جميع المركبات الموجودة في المعرض.
-    \item \textenglish{CheapestCar(Car[] cars)}: تعيد مؤشر المركبة الأرخص سعرًا في المعرض (أو \textenglish{null} إذا كان المعرض خاليًا تمامًا).
+    \item \textenglish{CheapestCar(Car[] cars)}: تعيد مؤشر المركبة الأرخص سعرًا في المعرض (أو \textenglish{null} إذا كان المعرض خاليًا تمامًا). عند التعادل أعد أوّل مركبة من بين الأرخص.
     \item \textenglish{GetAffordable(Car[] cars, double budget)}: تعيد مصفوفة \textenglish{Car[]} بحجم دقيق تضمّ جميع المركبات التي لا يتجاوز سعرها الميزانية \textenglish{budget}.
 \end{enumerate}
 \ifwithsols
@@ -1531,7 +1558,7 @@ public static int IgniteDarkWall(Lantern[] wall)
 \begin{enumerate}
     \item طبّق الفئة \textenglish{TourPackage}: في العملية \textenglish{SetExtra(int minutes, int data)} يُدفع $1$ شيكل عن كلّ دقيقة تتجاوز \textenglish{maxMinutes}، ويُدفع $2$ شيكل عن كلّ جيجابايت يتجاوز \textenglish{maxData} (وإذا لم يحدث أيّ تجاوز تُخزَّن $0$ في \textenglish{extra}).
     \item اكتب العملية الخارجية \textenglish{CountWithExtra(TourPackage[] arr)} التي تعيد عدد الحزم غير الفارغة التي ترتّب عليها دفع إضافي ($\text{extra} > 0$).
-    \item اكتب العملية الخارجية \textenglish{GetExtraCustomerIds(TourPackage[] arr)} التي تستعين بـ \textenglish{CountWithExtra} لتعيد مصفوفة أعداد صحيحة \textenglish{int[]} بحجم دقيق تضمّ أرقام هوية الزبائن المطالبين بدفع إضافي فقط.
+    \item اكتب العملية الخارجية \textenglish{GetExtraCustomerIds(TourPackage[] arr)} التي تستعين بـ \textenglish{CountWithExtra} لتعيد مصفوفة أعداد صحيحة \textenglish{int[]} بحجم دقيق تضمّ أرقام هوية الزبائن المطالبين بدفع إضافي فقط. انسخ رقمًا لكلّ حزمة مطابقة، حسب ترتيب المسح.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -1625,7 +1652,7 @@ public static int[] GetExtraCustomerIds(TourPackage[] arr)
 \hline
 \end{longtable}}
 
-اكتب عملية خارجية \textenglish{AnalyzeVotes(Vote[] votes)} تستخدم \textbf{مصفوفة عدّادات} لفرز جميع الأصوات غير الفارغة والمصادَق عليها (\textenglish{IsValid()})، ثمّ تطبع لكلّ فئة من $1$ إلى $8$ عدد الأصوات التي نالتها، وتعيد رقم الفئة الفائزة بأكبر عدد من الأصوات.
+اكتب عملية خارجية \textenglish{AnalyzeVotes(Vote[] votes)} تستخدم \textbf{مصفوفة عدّادات} لفرز جميع الأصوات غير الفارغة والمصادَق عليها (\textenglish{IsValid()})، ثمّ تطبع لكلّ فئة من $1$ إلى $8$ عدد الأصوات التي نالتها، وتعيد رقم الفئة الفائزة بأكبر عدد من الأصوات. عند التعادل أعد أصغر رقم بين المتصدّرين. إذا لم يوجد أيّ صوت مصادَق عليه فاطبع الأعداد الثمانية كالمعتاد ثمّ أعد $-1$.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1652,6 +1679,7 @@ public static int AnalyzeVotes(Vote[] votes)
             winnerCat = c;
         }
     }
+    if (counts[winnerCat] == 0) { return -1; }
     return winnerCat;
 }
 \end{minted}
@@ -1677,7 +1705,7 @@ public static int AnalyzeVotes(Vote[] votes)
 \hline
 صفتان خاصّتان: اسم اللاعب، ومصفوفة نقاطه في الجولات ($\ge 1$ جولة). & \textenglish{private string name;} \newline \textenglish{private int[] scores;} \\
 \hline
-عملية بنائية أولى تتلقى الاسم وعدد الجولات وتهيّئ جميع النقاط إلى $0$؛ وعملية بنائية ثانية تتلقى الاسم ومصفوفة نقاط وتنسخها نسخًا دفاعيًّا. & \textenglish{public Player(string name, int numMatches)} \newline \textenglish{public Player(string name, int[] scores)} \\
+عملية بنائية أولى تتلقى الاسم وعدد الجولات وتهيّئ جميع النقاط إلى $0$؛ وعملية بنائية ثانية تتلقى الاسم ومصفوفة نقاط غير سالبة وتنسخها نسخًا دفاعيًّا. & \textenglish{public Player(string name, int numMatches)} \newline \textenglish{public Player(string name, int[] scores)} \\
 \hline
 استعلام عن الاسم، وتحديث نتيجة جولة بمؤشر قانوني وقيمة غير سالبة. & \textenglish{GetName(), SetScore(int matchIdx, int val)} \\
 \hline
@@ -1716,10 +1744,7 @@ public class Player
 
     public void SetScore(int matchIdx, int val)
     {
-        if (matchIdx >= 0 && matchIdx < this.scores.Length && val >= 0)
-        {
-            this.scores[matchIdx] = val;
-        }
+        this.scores[matchIdx] = val;
     }
 \end{minted}
 \end{english}
@@ -1780,7 +1805,7 @@ public class Player
 \hline
 عملية بنائية تتلقى رقم المرآب وسعته ($\text{capacity} > 0$) وتهيّئ جميع المواقف كشاغرة. & \textenglish{public Parking(int parkingId, int capacity)} \\
 \hline
-حجز الموقف ذي المؤشر \textenglish{idx} إذا كان قانونيًّا وشاغرًا، وإخلاء الموقف ذي المؤشر \textenglish{idx} إذا كان قانونيًّا ومشغولاً. & \textenglish{public bool ParkCar(int idx)} \newline \textenglish{public bool RemoveCar(int idx)} \\
+نفترض أنّ \textenglish{idx} مؤشر قانوني. ينجح حجز الموقف إذا كان شاغرًا، وينجح إخلاؤه إذا كان مشغولًا. & \textenglish{public bool ParkCar(int idx)} \newline \textenglish{public bool RemoveCar(int idx)} \\
 \hline
 إعادة مؤشر أوّل موقف شاغر في المرآب (أو $-1$ إذا امتلأ المرآب)، وإعادة عدد المواقف الشاغرة. & \textenglish{public int FirstFreeSpot()} \newline \textenglish{public int FreeSpotsCount()} \\
 \hline
@@ -1807,7 +1832,7 @@ public class Parking
 
     public bool ParkCar(int idx)
     {
-        if (idx >= 0 && idx < this.spots.Length && !this.spots[idx])
+        if (!this.spots[idx])
         {
             this.spots[idx] = true;
             return true;
@@ -1817,7 +1842,7 @@ public class Parking
 
     public bool RemoveCar(int idx)
     {
-        if (idx >= 0 && idx < this.spots.Length && this.spots[idx])
+        if (this.spots[idx])
         {
             this.spots[idx] = false;
             return true;
@@ -1904,15 +1929,12 @@ public class Pharmacy
 
     public void AddStock(int code, int units)
     {
-        if (code >= 0 && code < this.stock.Length && units > 0)
-        {
-            this.stock[code] += units;
-        }
+        this.stock[code] += units;
     }
 
     public bool Dispense(int code, int units)
     {
-        if (code >= 0 && code < this.stock.Length && units > 0 && this.stock[code] >= units)
+        if (this.stock[code] >= units)
         {
             this.stock[code] -= units;
             return true;
@@ -2053,7 +2075,7 @@ public class Results
 \hline
 صفتان خاصّتان متوازيتان: مصفوفة أسماء المرشّحين، ومصفوفة عدد الأصوات لكلّ مرشّح. & \textenglish{private string[] candidates;} \newline \textenglish{private int[] votes;} \\
 \hline
-عملية بنائية تتلقى مصفوفة أسماء المرشّحين (طولها $\ge 1$)، تنسخها نسخًا دفاعيًّا، وتهيّئ مصفوفة الأصوات الموازية إلى $0$. & \textenglish{public Election(string[] names)} \\
+عملية بنائية تتلقى مصفوفة أسماء المرشّحين المختلفة (طولها $\ge 1$)، تنسخها نسخًا دفاعيًّا، وتهيّئ مصفوفة الأصوات الموازية إلى $0$. & \textenglish{public Election(string[] names)} \\
 \hline
 عملية مساعدة خاصّة تعيد مؤشر المرشّح في المصفوفة (أو $-1$ إذا لم يوجد). & \textenglish{private int FindIndex(string name)} \\
 \hline
@@ -2061,7 +2083,7 @@ public class Results
 \hline
 \end{longtable}}
 
-طبّق الفئة \textenglish{Election} بالكامل مستعينًا بالعملية المساعدة \textenglish{FindIndex}.
+طبّق الفئة \textenglish{Election} بالكامل مستعينًا بالعملية المساعدة \textenglish{FindIndex}. تعيد \textenglish{Vote} نتيجة نجاح التسجيل. افترض عند استدعاء \textenglish{Winner} أنّ صوتًا واحدًا على الأقلّ سُجّل، وأعد أوّل المتعادلين في ترتيب المصفوفة.
 \ifwithsols
 \filbreak
 \begin{boxSolution}[— الجزء الأوّل: الصفات والعملية البنائية والبحث المساعد]
@@ -2224,12 +2246,12 @@ public class Employee
 
     public void SetDept(Department dept)
     {
-        if (dept != null) { this.dept = new Department(dept); }
+        this.dept = new Department(dept);
     }
 
     public bool IsInSameDept(Employee other)
     {
-        return other != null && this.dept.GetName() == other.GetDept().GetName();
+        return this.dept.GetName() == other.GetDept().GetName();
     }
 }
 \end{minted}
@@ -2254,7 +2276,7 @@ public class Employee
 \hline
 عملية بنائية وعمليتا استعلام مع نسخ وقائي للمركز لمنع تشارك المؤشرات. & \textenglish{Circle(Point center, double radius)} \newline \textenglish{GetCenter(), GetRadius()} \\
 \hline
-حساب مساحة الدائرة، وفحص وقوع نقطة داخل الدائرة أو على محيطها، وفحص تقاطع أو تلامس دائرتين (المسافة بين المركزين $\le$ مجموع نصفَي القطرين). & \textenglish{Area()} (\textenglish{double}) \newline \textenglish{Contains(Point pt)} (\textenglish{bool}) \newline \textenglish{Intersects(Circle other)} (\textenglish{bool}) \\
+حساب مساحة الدائرة، وفحص وقوع نقطة داخل الدائرة أو على محيطها، وفحص اشتراك القرصين في نقطة واحدة على الأقلّ، بما في ذلك الاحتواء الكامل (المسافة بين المركزين $\le$ مجموع نصفَي القطرين). & \textenglish{Area()} (\textenglish{double}) \newline \textenglish{Contains(Point pt)} (\textenglish{bool}) \newline \textenglish{Intersects(Circle other)} (\textenglish{bool}) \\
 \hline
 \end{longtable}}
 
@@ -2451,7 +2473,7 @@ public class Flight
 
 \begin{enumerate}
     \item طبّق الفئتين \textenglish{Birthdate} و \textenglish{Client}.
-    \item اكتب العملية الخارجية \textenglish{PrintUniqueClients(Client[] clients)} التي تطبع بيانات كلّ عميل في المصفوفة لا يوجد أيّ عميل آخر مطابق له (\textenglish{AreSame}) في موضع آخر من المصفوفة.
+    \item اكتب العملية الخارجية \textenglish{PrintUniqueClients(Client[] clients)} التي تطبع بيانات كلّ عميل في المصفوفة لا يوجد أيّ عميل آخر مطابق له (\textenglish{AreSame}) في موضع آخر من المصفوفة. تجاهل الحدود الفارغة.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -2592,7 +2614,7 @@ public static void PrintUniqueClients(Client[] clients)
 \hline
 \end{longtable}}
 
-طبّق الفئتين \textenglish{Product} و \textenglish{Store} بالكامل.
+طبّق الفئتين \textenglish{Product} و \textenglish{Store} بالكامل. في \textenglish{FindMostExpensive} افحص كلّ منتج، ولو نفد مخزونه. أعد أوّل منتج من بين الأغلى سعرًا، أو \textenglish{null} إذا كانت كلّ الخانات فارغة.
 \ifwithsols
 \filbreak
 \begin{boxSolution}[— الجزء الأوّل: تطبيق الفئة \textenglish{Product}]
@@ -2639,7 +2661,7 @@ public class Store
 
     public void SetProduct(int slot, Product p)
     {
-        if (slot >= 0 && slot < this.products.Length) { this.products[slot] = p; }
+        this.products[slot] = p;
     }
 
     public int CountAvailable()
@@ -2711,7 +2733,7 @@ public class Store
 \fi
 \filbreak
 
-\item بالاعتماد على الفئة \textenglish{Player} التي بنيناها في السؤال~\ref{q:ch12_player} (والتي توفّر \textenglish{GetName()} و \textenglish{GetAverage()})، نبني الفئة المديرة \textenglish{EsportsTeam} لإدارة فريق رياضات إلكترونية بسعة قصوى تبلغ $10$ لاعبين:
+\item {\emergencystretch=6em بالاعتماد على الفئة \textenglish{Player} التي بنيناها في السؤال~\ref{q:ch12_player} (والتي توفّر \textenglish{GetName()} و \textenglish{GetAverage()})، نبني الفئة المديرة \textenglish{EsportsTeam} لإدارة فريق رياضات إلكترونية بسعة قصوى تبلغ $10$ لاعبين:\par}
 
 {\renewcommand{\arraystretch}{1.22}
 \small
@@ -2764,7 +2786,7 @@ public class EsportsTeam
 
     public bool AddPlayer(Player player)
     {
-        if (player == null || this.count >= this.roster.Length || this.HasPlayer(player.GetName()))
+        if (this.count >= this.roster.Length || this.HasPlayer(player.GetName()))
         {
             return false;
         }
@@ -2830,7 +2852,7 @@ public class EsportsTeam
 \hline
 عملية بنائية تتلقى العنوان والسعة القصوى للمقاطع والسقف الزمني بالثواني. & \textenglish{public Playlist(string title, int maxSongs, int maxSeconds)} \\
 \hline
-إجمالي مدّة المقاطع الحالية بالثواني، وإضافة مقطع جديد فقط إذا اتّسعت المصفوفة ولم يتجاوز الإجمالي بعد الإضافة \textenglish{maxSeconds}، وإعادة المقطع الأطول زمنًا (أو \textenglish{null}). & \textenglish{TotalDuration()} (\textenglish{int}) \newline \textenglish{AddSong(Song song)} (\textenglish{bool}) \newline \textenglish{LongestSong()} (\textenglish{Song}) \\
+إجمالي مدّة المقاطع الحالية بالثواني، وإضافة مقطع جديد فقط إذا اتّسعت المصفوفة ولم يتجاوز الإجمالي بعد الإضافة \textenglish{maxSeconds}، وإعادة المقطع الأطول زمنًا (الأوّل عند التعادل، أو \textenglish{null} إذا كانت القائمة فارغة). & \textenglish{TotalDuration()} (\textenglish{int}) \newline \textenglish{AddSong(Song song)} (\textenglish{bool}) \newline \textenglish{LongestSong()} (\textenglish{Song}) \\
 \hline
 \end{longtable}}
 
@@ -2891,8 +2913,8 @@ public class Playlist
 
     public bool AddSong(Song song)
     {
-        if (song == null || this.count >= this.songs.Length) { return false; }
-        if (this.TotalDuration() + song.GetSeconds() > this.maxSeconds) { return false; }
+        if (this.count >= this.songs.Length) { return false; }
+        if (song.GetSeconds() > this.maxSeconds - this.TotalDuration()) { return false; }
         this.songs[this.count] = song;
         this.count++;
         return true;
@@ -2925,17 +2947,17 @@ public class Playlist
 \hline
 رقم الغرفة، عدد الأسرّة، سعر الليلة، وهل الغرفة مشغولة حاليًّا (تبدأ غير مشغولة). & \textenglish{private int roomNumber, beds;} \newline \textenglish{private double pricePerNight; private bool isOccupied;} \\
 \hline
-عملية بنائية، استعلامات، وتعديل حالة الإشغال. & \textenglish{Room(int num, int beds, double price), GetRoomNumber()} \newline \textenglish{GetBeds(), GetPricePerNight(), IsOccupied(), SetOccupied(bool occ)} \\
+عملية بنائية، وناسخة تنسخ الصفات الأربع بما فيها حالة الإشغال، واستعلامات، وتعديل حالة الإشغال. & \textenglish{Room(int num, int beds, double price)} \newline \textenglish{Room(Room other), GetRoomNumber()} \newline \textenglish{GetBeds(), GetPricePerNight(), IsOccupied(), SetOccupied(bool occ)} \\
 \hline
 \multicolumn{2}{|c|}{\textbf{الفئة المديرة: \textenglish{Hotel}}} \\
 \hline
-مصفوفة غرف الفندق (جميع حدودها مهيّأة بكائنات غرف فعلية)، وعملية بنائية تتلقى المصفوفة وتنسخها نسخًا دفاعيًّا. & \textenglish{private Room[] rooms;} \newline \textenglish{public Hotel(Room[] rooms)} \\
+مصفوفة غرف الفندق (جميع حدودها مهيّأة بكائنات غرف فعلية)، وعملية بنائية تتلقى المصفوفة وتنسخ المصفوفة وكلّ غرفة فيها نسخًا مستقلًّا. & \textenglish{private Room[] rooms;} \newline \textenglish{public Hotel(Room[] rooms)} \\
 \hline
-العملية \textenglish{BookCheapestRoom(int guests)}: تبحث عن أرخص غرفة \textbf{غير مشغولة} تتّسع لعدد النزلاء ($\text{beds} \ge \text{guests}$)، فتحجزها وتعيد رقمها (أو تعيد $-1$ إن لم توجد غرفة ملائمة). & \textenglish{public int BookCheapestRoom(int guests)} \\
+العملية \textenglish{BookCheapestRoom(int guests)}: تبحث عن أرخص غرفة \textbf{غير مشغولة} تتّسع لعدد النزلاء ($\text{beds} \ge \text{guests}$)، فتحجزها وتعيد رقمها، وعند التعادل تختار الأسبق في المصفوفة (أو تعيد $-1$ إن لم توجد غرفة ملائمة). & \textenglish{public int BookCheapestRoom(int guests)} \\
 \hline
 \end{longtable}}
 
-طبّق الفئتين \textenglish{Room} و \textenglish{Hotel} بالكامل.
+طبّق الفئتين \textenglish{Room} و \textenglish{Hotel} بالكامل. افترض أنّ أرقام الغرف مختلفة وموجبة وأنّ عدد النزلاء موجب. بعد إنشاء الفندق، يجب ألّا يؤثّر حجز غرفة فيه على أيّ كائن في المصفوفة الأصلية.
 \ifwithsols
 \filbreak
 \begin{boxSolution}[— الجزء الأوّل: تطبيق الفئة \textenglish{Room}]
@@ -2954,6 +2976,14 @@ public class Room
         this.beds = beds;
         this.pricePerNight = price;
         this.isOccupied = false;
+    }
+
+    public Room(Room other)
+    {
+        this.roomNumber = other.roomNumber;
+        this.beds = other.beds;
+        this.pricePerNight = other.pricePerNight;
+        this.isOccupied = other.isOccupied;
     }
 
     public int GetRoomNumber() { return this.roomNumber; }
@@ -2981,7 +3011,7 @@ public class Hotel
         this.rooms = new Room[rooms.Length];
         for (int i = 0; i < rooms.Length; i++)
         {
-            this.rooms[i] = rooms[i];
+            this.rooms[i] = new Room(rooms[i]);
         }
     }
 
@@ -2991,7 +3021,7 @@ public class Hotel
         for (int i = 0; i < this.rooms.Length; i++)
         {
             Room cur = this.rooms[i];
-            if (cur != null && !cur.IsOccupied() && cur.GetBeds() >= guests)
+            if (!cur.IsOccupied() && cur.GetBeds() >= guests)
             {
                 if (chosen == null || cur.GetPricePerNight() < chosen.GetPricePerNight())
                 {
@@ -3024,14 +3054,14 @@ public class Hotel
 \hline
 مصفوفة الكتب وعدّاد الكتب الفعلي. & \textenglish{private Book[] books; private int count;} \\
 \hline
-عملية بنائية تتلقى السعة القصوى، وإضافة كتاب، واستعلام عن العدد الفعلي، واستعلام عن الكتاب في مؤشر قانوني، وفحص هل تضمّ المكتبة أيّ كتاب لمؤلّف معيّن. & \textenglish{Library(int capacity), AddBook(Book b)} \newline \textenglish{GetCount(), GetBookAt(int idx)} \newline \textenglish{HasAuthor(string author)} \\
+عملية بنائية تتلقى السعة القصوى، وإضافة كتاب، واستعلام عن العدد الفعلي، واستعلام عن الكتاب في مؤشر من $0$ حتّى $\text{count}-1$، وفحص هل تضمّ المكتبة أيّ كتاب لمؤلّف معيّن. & \textenglish{Library(int capacity), AddBook(Book b)} \newline \textenglish{GetCount(), GetBookAt(int idx)} \newline \textenglish{HasAuthor(string author)} \\
 \hline
 \end{longtable}}
 
 \begin{enumerate}
     \item طبّق الفئتين \textenglish{Book} و \textenglish{Library}.
     \item اكتب العملية الخارجية \textenglish{CommonAuthorBooksCount(Library libA, Library libB)} التي تعيد عدد الكتب الموجودة في \textenglish{libA} والتي يمتلك مؤلّفها كتابًا واحدًا على الأقل في المكتبة الثانية \textenglish{libB}.
-    \item اكتب العملية الخارجية \textenglish{MergeAvailableBooks(Library libA, Library libB)} التي تعيد مصفوفة \textenglish{Book[]} بحجم دقيق تجمع جميع الكتب المتاحة غير المُعارة (\textenglish{!IsBorrowed()}) من المكتبتين معًا.
+    \item {\emergencystretch=6em اكتب العملية الخارجية \textenglish{MergeAvailableBooks(Library libA, Library libB)} التي تعيد مصفوفة \textenglish{Book[]} بحجم دقيق تجمع جميع الكتب المتاحة غير المُعارة (\textenglish{!IsBorrowed()}) من المكتبتين معًا. حافظ على ترتيب الكتب في كلّ مكتبة، وضع كتب الأولى قبل كتب الثانية. احسب كلّ نسخة على حدة.\par}
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -3080,13 +3110,12 @@ public class Library
 
     public Book GetBookAt(int idx)
     {
-        if (idx >= 0 && idx < this.count) { return this.books[idx]; }
-        return null;
+        return this.books[idx];
     }
 
     public bool AddBook(Book b)
     {
-        if (b == null || this.count >= this.books.Length) { return false; }
+        if (this.count >= this.books.Length) { return false; }
         this.books[this.count] = b;
         this.count++;
         return true;
@@ -3155,7 +3184,7 @@ public static Book[] MergeAvailableBooks(Library libA, Library libB)
 
 \clearpage
 % =============================================================================
-\section{أفكار عامّة وأسئلة بمستوى البجروت}
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply12}
 % =============================================================================
 
 \begin{chapterExs}[resume]
@@ -3170,18 +3199,18 @@ public static Book[] MergeAvailableBooks(Library libA, Library libB)
 \hline
 رقم العرض الفريد، رقم القاعة ($1..6$)، السعة الكلّية للمقاعد، عدد المقاعد المبيعة (يبدأ من $0$)، وسعر التذكرة الواحدة. & \textenglish{private int showId, hallNum, totalSeats, soldSeats;} \newline \textenglish{private double ticketPrice;} \\
 \hline
-عملية بنائية، استعلامات، وحساب المقاعد الشاغرة، وحساب إيراد التذاكر المبيعة، وعملية \textenglish{BookSeats(int num)} لحجز مقاعد موجبة إن توفّرت. & \textenglish{Show(int showId, int hallNum, int totalSeats, double price)} \newline \textenglish{GetShowId(), GetHallNum(), AvailableSeats()} \newline \textenglish{Revenue(), BookSeats(int num)} \\
+عملية بنائية، استعلامات، وحساب المقاعد الشاغرة، وحساب إيراد التذاكر المبيعة، وعملية \textenglish{BookSeats(int num)} تحجز العدد المطلوب كاملًا إذا توفّرت المقاعد، وتعيد هل نجح الحجز. افترض أنّ العدد المطلوب موجب. & \textenglish{Show(int showId, int hallNum, int totalSeats, double price)} \newline \textenglish{GetShowId(), GetHallNum(), AvailableSeats()} \newline \textenglish{Revenue(), BookSeats(int num)} \\
 \hline
 \multicolumn{2}{|c|}{\textbf{واجهة الفئة المعطاة: \textenglish{TicketOrder}}} \\
 \hline
-إعادة رقم العرض المطلوب وعدد المقاعد المطلوبة في الطلب. & \textenglish{GetShowId()} (\textenglish{int}), \textenglish{GetSeatsWanted()} (\textenglish{int}) \\
+إعادة رقم العرض المطلوب وعدد المقاعد المطلوبة في الطلب، وهو عدد موجب. & \textenglish{GetShowId()} (\textenglish{int}), \textenglish{GetSeatsWanted()} (\textenglish{int}) \\
 \hline
 \end{longtable}}
 
 \begin{enumerate}
     \item طبّق الفئة \textenglish{Show} بالكامل.
-    \item اكتب العملية الخارجية \textenglish{FulfillOrders(Show[] shows, TicketOrder[] orders)} التي تعالج طلبات الحجز بالتتابع: لكلّ طلب تبحث عن العرض المطابق لرقم \textenglish{GetShowId()} وتحاول حجز المقاعد المطلوبة، وتعيد في النهاية عدد الطلبات التي نجح حجزها فعليًّا.
-    \item اكتب العملية الخارجية \textenglish{TopRevenueHall(Show[] shows)} التي تستخدم مصفوفة تجميع لحساب إجمالي إيرادات كلّ قاعة من القاعات $1..6$ عبر جميع عروضها، وتعيد رقم القاعة الأعلى إيرادًا.
+    \item {\emergencystretch=6em اكتب العملية الخارجية \textenglish{FulfillOrders(Show[] shows, TicketOrder[] orders)} التي تعالج طلبات الحجز بالتتابع: لكلّ طلب تبحث عن العرض المطابق لرقم \textenglish{GetShowId()} وتحاول حجز المقاعد المطلوبة، وتعيد في النهاية عدد الطلبات التي نجح حجزها فعليًّا. تجاهل الحدود الفارغة والطلبات التي لا يقابلها عرض.\par}
+    \item اكتب العملية الخارجية \textenglish{TopRevenueHall(Show[] shows)} التي تستخدم مصفوفة تجميع لحساب إجمالي إيرادات كلّ قاعة من القاعات $1..6$ عبر جميع عروضها، وتعيد رقم القاعة الأعلى إيرادًا. عند التعادل أعد أصغر رقم بين القاعات المتصدّرة، حتّى إذا كانت الإيرادات كلّها صفرًا.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -3212,7 +3241,7 @@ public class Show
 
     public bool BookSeats(int num)
     {
-        if (num > 0 && this.AvailableSeats() >= num)
+        if (this.AvailableSeats() >= num)
         {
             this.soldSeats += num;
             return true;
@@ -3241,7 +3270,11 @@ public static int FulfillOrders(Show[] shows, TicketOrder[] orders)
             {
                 if (shows[j] != null && shows[j].GetShowId() == orders[i].GetShowId())
                 {
-                    if (shows[j].BookSeats(orders[i].GetSeatsWanted())) { success++; }
+                    int seats = orders[i].GetSeatsWanted();
+                    if (shows[j].BookSeats(seats))
+                    {
+                        success++;
+                    }
                 }
             }
         }
@@ -3291,7 +3324,7 @@ public static int TopRevenueHall(Show[] shows)
 
 \begin{enumerate}
     \item طبّق الفئتين \textenglish{Workout} و \textenglish{Member}.
-    \item اكتب العملية الخارجية \textenglish{GetRewardMembers(Member[] club, int targetCalories)} التي تعيد مصفوفة \textenglish{Member[]} بحجم دقيق تضمّ المشتركين الذين حقّقوا الشرطين معًا: حرقوا \textenglish{targetCalories} على الأقل خلال الشهر، وحقّقوا سلسلة $3$ أيّام تدريب متتالية.
+    \item {\emergencystretch=6em اكتب العملية الخارجية \textenglish{GetRewardMembers(Member[] club, int targetCalories)} التي تعيد مصفوفة \textenglish{Member[]} بحجم دقيق تضمّ المشتركين الذين حقّقوا الشرطين معًا: حرقوا \textenglish{targetCalories} على الأقل خلال الشهر، وحقّقوا سلسلة $3$ أيّام تدريب متتالية.\par}
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -3329,7 +3362,7 @@ public class Member
 
     public void LogWorkout(int day, Workout w)
     {
-        if (day >= 0 && day < this.days.Length) { this.days[day] = w; }
+        this.days[day] = w;
     }
 \end{minted}
 \end{english}
@@ -3378,7 +3411,7 @@ public static Member[] GetRewardMembers(Member[] club, int targetCalories)
     int count = 0;
     for (int i = 0; i < club.Length; i++)
     {
-        if (club[i] != null && club[i].MonthlyCalories() >= targetCalories &&
+        if (club[i].MonthlyCalories() >= targetCalories &&
             club[i].HasThreeDayStreak())
         {
             count++;
@@ -3389,7 +3422,7 @@ public static Member[] GetRewardMembers(Member[] club, int targetCalories)
     int idx = 0;
     for (int i = 0; i < club.Length; i++)
     {
-        if (club[i] != null && club[i].MonthlyCalories() >= targetCalories &&
+        if (club[i].MonthlyCalories() >= targetCalories &&
             club[i].HasThreeDayStreak())
         {
             winners[idx] = club[i];
@@ -3424,7 +3457,7 @@ public static Member[] GetRewardMembers(Member[] club, int targetCalories)
 \hline
 \end{longtable}}
 
-طبّق الفئتين \textenglish{Drone} و \textenglish{DeliveryStation} بالكامل.
+طبّق الفئتين \textenglish{Drone} و \textenglish{DeliveryStation} بالكامل. افترض أنّ الأرقام والحمولات والمسافات ومعدّلات الطيران موجبة. عند التعادل أرسل أوّل طائرة مؤهّلة من بين المتصدّرات. تخصم \textenglish{ExecuteTrip} النسبة المطلوبة فقط إذا بقي الاحتياطي بعد الرحلة.
 \ifwithsols
 \filbreak
 \begin{boxSolution}[— الجزء الأوّل: تطبيق الفئة \textenglish{Drone}]
@@ -3461,7 +3494,11 @@ public class Drone
 
     public void ExecuteTrip(double distanceKm)
     {
-        this.batteryPercent -= this.RequiredBattery(distanceKm);
+        int needed = this.RequiredBattery(distanceKm);
+        if (this.batteryPercent - needed >= 15)
+        {
+            this.batteryPercent -= needed;
+        }
     }
 }
 \end{minted}
@@ -3487,7 +3524,7 @@ public class DeliveryStation
 
     public bool AddDrone(Drone d)
     {
-        if (d == null || this.count >= this.fleet.Length) { return false; }
+        if (this.count >= this.fleet.Length) { return false; }
         this.fleet[this.count] = d;
         this.count++;
         return true;
@@ -3531,13 +3568,13 @@ public class DeliveryStation
 \hline
 رقم هوية الطالب، مصفوفة المساقات بسعة قصوى $8$، وعدّاد المساقات المسجّلة. & \textenglish{private int studentId;} \newline \textenglish{private Course[] courses; private int count;} \\
 \hline
-عملية بنائية، استعلام عن عدد المساقات وعن مساق بمؤشر قانوني، وإضافة مساق بشرط عدم تكرار رمز المساق لدى الطالب، وحساب المعدّل الموزون بالوحدات. & \textenglish{StudentCard(int studentId), GetCount()} \newline \textenglish{GetCourseAt(int idx), AddCourse(Course c)} \newline \textenglish{WeightedAverage()} \\
+عملية بنائية، استعلام عن عدد المساقات وعن مساق بمؤشر من $0$ حتّى $\text{count}-1$، وإضافة مساق بشرط عدم تكرار رمز المساق لدى الطالب، وحساب المعدّل الموزون بالوحدات. & \textenglish{StudentCard(int studentId), GetCount()} \newline \textenglish{GetCourseAt(int idx), AddCourse(Course c)} \newline \textenglish{WeightedAverage()} \\
 \hline
 \end{longtable}}
 
 \begin{enumerate}
     \item طبّق الفئتين \textenglish{Course} و \textenglish{StudentCard} (المعدّل الموزون يساوي $\sum (\text{finalGrade} \times \text{credits}) / \sum \text{credits}$، ويعيد $0.0$ إذا لم يسجّل الطالب أيّ مساق).
-    \item اكتب العملية الخارجية \textenglish{MostPopularCourse(StudentCard[] school)} التي توظّف مصفوفة عدّادات لإحصاء عدد الطلاب المسجّلين في كلّ رمز مساق من $1$ إلى $12$ وتعيد رمز المساق الأكثر إقبالاً.
+    \item اكتب العملية الخارجية \textenglish{MostPopularCourse(StudentCard[] school)} التي توظّف مصفوفة عدّادات لإحصاء عدد الطلاب المسجّلين في كلّ رمز مساق من $1$ إلى $12$ وتعيد رمز المساق الأكثر إقبالاً. افترض وجود بطاقة واحدة على الأكثر لكلّ طالب، وتجاهل الحدود الفارغة. عند التعادل أعد أصغر رمز متصدّر، وإذا لم يُسجّل أيّ مساق فأعد $-1$.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -3588,13 +3625,12 @@ public class StudentCard
 
     public Course GetCourseAt(int idx)
     {
-        if (idx >= 0 && idx < this.count) { return this.courses[idx]; }
-        return null;
+        return this.courses[idx];
     }
 
     public bool AddCourse(Course c)
     {
-        if (c == null || this.count >= this.courses.Length) { return false; }
+        if (this.count >= this.courses.Length) { return false; }
         for (int i = 0; i < this.count; i++)
         {
             if (this.courses[i].GetCourseCode() == c.GetCourseCode()) { return false; }
@@ -3650,6 +3686,7 @@ public static int MostPopularCourse(StudentCard[] school)
             bestCode = c;
         }
     }
+    if (counts[bestCode] == 0) { return -1; }
     return bestCode;
 }
 \end{minted}
@@ -3678,7 +3715,7 @@ public static int MostPopularCourse(StudentCard[] school)
 \hline
 \end{longtable}}
 
-ملاحظة: يتداخل عرضان زمنيًّا إذا وفقط إذا تحقّق $\text{this.StartMinute()} < \text{other.EndMinute()}$ وكذلك $\text{other.StartMinute()} < \text{this.EndMinute()}$ (انتهاء عرض في نفس الدقيقة التي يبدأ فيها عرض آخر لا يُعدّ تداخلاً). طبّق الفئتين \textenglish{Act} و \textenglish{Stage} بالكامل (بافتراض أنّ جميع العروض المضافة تقع ضمن فترة عمل المهرجان).
+{\emergencystretch=6em ملاحظة: يتداخل عرضان زمنيًّا إذا وفقط إذا تحقّق $\text{this.StartMinute()} < \text{other.EndMinute()}$ وكذلك $\text{other.StartMinute()} < \text{this.EndMinute()}$ (انتهاء عرض في نفس الدقيقة التي يبدأ فيها عرض آخر لا يُعدّ تداخلاً). طبّق الفئتين \textenglish{Act} و \textenglish{Stage} بالكامل (بافتراض أنّ جميع العروض المضافة تقع ضمن فترة عمل المهرجان، وأنّ الافتتاح والإغلاق في اليوم نفسه والإغلاق لاحق للافتتاح).\par}
 \ifwithsols
 \filbreak
 \begin{boxSolution}[— الجزء الأوّل: تطبيق الفئة المركّبة \textenglish{Act}]
@@ -3732,7 +3769,7 @@ public class Stage
 
     public bool AddAct(Act act)
     {
-        if (act == null || this.count >= this.schedule.Length) { return false; }
+        if (this.count >= this.schedule.Length) { return false; }
         for (int i = 0; i < this.count; i++)
         {
             if (this.schedule[i].OverlapsWith(act)) { return false; }
@@ -3777,7 +3814,9 @@ public class Stage
 \hline
 \end{longtable}}
 
-قاعدة التوافق المبسّطة في \textenglish{CanGiveTo}: فصيلة \textenglish{"O"} تعطي الجميع، والمريض ذو فصيلة \textenglish{"AB"} يستقبل من الجميع، وفي بقيّة الحالات يشترط تطابق الفصيلتين نصّيًّا.
+\textbf{تنبيه:} المُدد وقواعد التوافق هنا افتراضات مبسّطة لتمرين برمجي فقط. لا تُستعمل لاتّخاذ قرار طبّي.
+
+قاعدة التوافق المبسّطة في \textenglish{CanGiveTo}: فصيلة \textenglish{"O"} تعطي الجميع، والمريض ذو فصيلة \textenglish{"AB"} يستقبل من الجميع، وفي بقيّة الحالات يشترط تطابق الفصيلتين نصّيًّا. في \textenglish{AddDonation}، ارفض التسجيل إذا امتلأ السجلّ أو لم يحقّق التاريخ شرط \textenglish{CanDonateOn}. أعد \textenglish{true} فقط عند التسجيل.
 \begin{enumerate}
     \item طبّق الفئتين \textenglish{Donation} و \textenglish{Donor}.
     \item اكتب العملية الخارجية \textenglish{GetCompatibleReadyDonors(Donor[] donors, string neededType, int today)} التي تعيد مصفوفة \textenglish{Donor[]} بحجم دقيق للمتبرّعين المؤهّلين زمنيًّا اليوم والمتوافقين مع الفصيلة المطلوبة.
@@ -3828,7 +3867,8 @@ public class Donor
 \begin{minted}{csharp}
     public bool AddDonation(Donation d)
     {
-        if (d == null || this.count >= this.history.Length) { return false; }
+        if (this.count >= this.history.Length) { return false; }
+        if (!this.CanDonateOn(d.GetDayOfYear())) { return false; }
         this.history[this.count] = d;
         this.count++;
         return true;
@@ -3865,7 +3905,7 @@ public static Donor[] GetCompatibleReadyDonors(Donor[] donors, string neededType
     int matchCount = 0;
     for (int i = 0; i < donors.Length; i++)
     {
-        if (donors[i] != null && donors[i].CanDonateOn(today) &&
+        if (donors[i].CanDonateOn(today) &&
             donors[i].CanGiveTo(neededType))
         {
             matchCount++;
@@ -3876,7 +3916,7 @@ public static Donor[] GetCompatibleReadyDonors(Donor[] donors, string neededType
     int idx = 0;
     for (int i = 0; i < donors.Length; i++)
     {
-        if (donors[i] != null && donors[i].CanDonateOn(today) &&
+        if (donors[i].CanDonateOn(today) &&
             donors[i].CanGiveTo(neededType))
         {
             ready[idx] = donors[i];
@@ -3911,7 +3951,7 @@ public static Donor[] GetCompatibleReadyDonors(Donor[] donors, string neededType
 \hline
 \end{longtable}}
 
-طبّق الفئتين \textenglish{Apartment} و \textenglish{Building} بالكامل.
+طبّق الفئتين \textenglish{Apartment} و \textenglish{Building} بالكامل. افترض أنّ أرقام الشقق موجبة ومختلفة، وعند التعادل أعد رقم أوّل شقّة من بين المتصدّرات.
 \ifwithsols
 \filbreak
 \begin{boxSolution}[— الجزء الأوّل: تطبيق الفئة \textenglish{Apartment}]
@@ -3974,7 +4014,7 @@ public class Building
 
     public bool AddApartment(Apartment apt)
     {
-        if (apt == null || this.count >= this.apartments.Length) { return false; }
+        if (this.count >= this.apartments.Length) { return false; }
         this.apartments[this.count] = apt;
         this.count++;
         return true;
@@ -4047,7 +4087,7 @@ public class Building
 \hline
 اسم النادي، نقاطه في الدوري، الأهداف المسجَّلة له، والأهداف المسجَّلة عليه (تبدأ الأعداد الثلاثة من $0$). & \textenglish{private string name;} \newline \textenglish{private int points, goalsFor, goalsAgainst;} \\
 \hline
-عملية بنائية تتلقى الاسم، واستعلامات، وعملية \textenglish{RecordMatch(int scored, int conceded)} لتحديث الأهداف وإضافة $3$ نقاط للفوز أو $1$ للتعادل أو $0$ للخسارة، وفارق الأهداف، وعملية \textenglish{Outranks(Club other)} للمفاضلة في الترتيب. & \textenglish{Club(string name), GetName(), GetPoints()} \newline \textenglish{GoalDiff(), RecordMatch(int scored, int conceded)} \newline \textenglish{Outranks(Club other)} \\
+عملية بنائية تتلقى الاسم، واستعلامات، وعملية \textenglish{RecordMatch(int scored, int conceded)} لتحديث الأهداف وإضافة $3$ نقاط للفوز أو $1$ للتعادل أو $0$ للخسارة، وفارق الأهداف، وعملية \textenglish{Outranks(Club other)} للمفاضلة في الترتيب. & \textenglish{Club(string name), GetName(), GetPoints(), GetGoalsFor()} \newline \textenglish{GoalDiff(), RecordMatch(int scored, int conceded)} \newline \textenglish{Outranks(Club other)} \\
 \hline
 \multicolumn{2}{|c|}{\textbf{الفئة المديرة: \textenglish{League}}} \\
 \hline
@@ -4057,7 +4097,7 @@ public class Building
 \hline
 \end{longtable}}
 
-قاعدة المفاضلة في \textenglish{Outranks(Club other)}: يتقدّم النادي على منافسه إذا كان رصيد نقاطه أكبر؛ وعند التساوي في النقاط يُفضَّل صاحب فارق الأهداف (\textenglish{GoalDiff()}) الأكبر؛ وعند التساوي فيهما أيضًا يُفضَّل صاحب الأهداف المسجَّلة (\textenglish{goalsFor}) الأكبر. طبّق الفئتين \textenglish{Club} و \textenglish{League} بالكامل.
+قاعدة المفاضلة في \textenglish{Outranks(Club other)}: يتقدّم النادي على منافسه إذا كان رصيد نقاطه أكبر؛ وعند التساوي في النقاط يُفضَّل صاحب فارق الأهداف (\textenglish{GoalDiff()}) الأكبر؛ وعند التساوي فيهما أيضًا يُفضَّل صاحب الأهداف المسجَّلة (\textenglish{goalsFor}) الأكبر. طبّق الفئتين \textenglish{Club} و \textenglish{League} بالكامل. ارفض تسجيل اسم نادٍ مكرّر. تجاهل المباراة التي لا تجمع ناديين مختلفين مسجّلين. إذا تعادل ناديان في المعايير الثلاثة فلا يتفوّق أحدهما على الآخر، وأعد أوّل المتصدّرين في ترتيب التسجيل. إن لم يوجد نادٍ فأعد \textenglish{null}.
 \ifwithsols
 \filbreak
 \begin{boxSolution}[— الجزء الأوّل: تطبيق الفئة \textenglish{Club}]
@@ -4130,7 +4170,7 @@ public class League
 
     public bool AddClub(Club c)
     {
-        if (c == null || this.count >= this.clubs.Length || this.FindClub(c.GetName()) != null)
+        if (this.count >= this.clubs.Length || this.FindClub(c.GetName()) != null)
         {
             return false;
         }
@@ -4150,10 +4190,9 @@ public class League
 \begin{minted}{csharp}
     public void ApplyMatch(MatchResult m)
     {
-        if (m == null) { return; }
         Club home = this.FindClub(m.GetHomeClub());
         Club away = this.FindClub(m.GetAwayClub());
-        if (home != null && away != null)
+        if (home != null && away != null && home != away)
         {
             home.RecordMatch(m.GetHomeGoals(), m.GetAwayGoals());
             away.RecordMatch(m.GetAwayGoals(), m.GetHomeGoals());
@@ -4183,7 +4222,7 @@ public class League
 \item \bagrutTag{بمستوى البجروت}
 للفئة \textenglish{Plant} ثلاث صفات خاصّة: الاسم \textenglish{name} (\textenglish{string})، ويوم السقي الأخير \textenglish{lastWatered} (\textenglish{int})، وعدد الأيّام بين سقي وآخر \textenglish{interval} (\textenglish{int} موجب). وللفئة \textenglish{Garden} صفتان: \textenglish{plants} (مصفوفة نباتات سعتها $20$) و \textenglish{count} (عدد النباتات الفعلي، وهي متراصّة من المؤشر $0$).
 \begin{enumerate}
-    \item اكتب في الفئة \textenglish{Plant} الصفات، وعملية بنائية تتلقى الاسم والفترة (يوم السقي الأخير يبدأ من $0$)، والعمليتين \mbox{\textenglish{NeedsWater(int today)}} و \mbox{\textenglish{Water(int today)}}.
+    \item اكتب في الفئة \textenglish{Plant} الصفات، وعملية بنائية تتلقى الاسم والفترة (يوم السقي الأخير يبدأ من $0$)، والعمليتين \mbox{\textenglish{NeedsWater(int today)}} و \mbox{\textenglish{Water(int today)}}. تحتاج النبتة إلى الماء إذا بلغ عدد الأيّام منذ آخر سقي قيمة \textenglish{interval} أو تجاوزها. حدّث يوم السقي إلى \textenglish{today} عند سقيها.
     \item اكتب في الفئة \textenglish{Garden} الصفات، والعملية البنائية التي تنشئ حديقة فارغة، والعملية \mbox{\textenglish{AddPlant(Plant p)}} التي تعيد هل نجحت الإضافة.
     \item اكتب في الفئة \textenglish{Garden} العملية \mbox{\textenglish{WaterAll(int today)}} التي تسقي النباتات العطشى \textbf{فقط}، وتعيد كم نبتة سُقيت.
     \item اكتب عملية خارجية \textenglish{TotalWatered(Garden[] gardens, int today)} تتلقى مصفوفة حدائق (قد تحوي \textenglish{null})، وتسقي كلّ الحدائق، وتعيد مجموع النباتات التي سُقيت.
@@ -4233,7 +4272,7 @@ public class Garden
 
     public bool AddPlant(Plant p)
     {
-        if (p == null || this.count == this.plants.Length)
+        if (this.count == this.plants.Length)
         {
             return false;
         }
@@ -4282,4 +4321,4 @@ public static int TotalWatered(Garden[] gardens, int today)
 \end{chapterExs}
 
 
-\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

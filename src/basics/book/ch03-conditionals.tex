@@ -5,24 +5,25 @@
 \setcounter{chapter}{2}
 \fi
 
-\chapter{التعابير البوليانية وجملة الشرط \textenglish{if}}
+\chapter{التعابير البوليانية وجملة الشرط \textenglish{if}}\label{book:unit03}
 
 \begin{chapterGoals}
 \begin{itemize}[nosep]
     \item التعامل مع النمط البولياني \textenglish{bool} وعوامل المقارنة الستّة لبناء شروط دقيقة.
     \item تركيب تعابير بوليانية مركّبة باستخدام العوامل المنطقية (\textenglish{!}، \textenglish{\&\&}، \textenglish{||}) وفق جدول الحقيقة وأولويات التنفيذ.
     \item إتقان صياغة جمل الشرط: \textenglish{if - else}، و \textenglish{if} المنفردة، والشروط المتسلسلة \textenglish{else if}، والشروط المتداخلة.
-    \item بناء مسننة مُدخلات بسيطة لفحص سلامة القيم قبل معالجتها (مثل منع القسمة على $0$).
+    \item صياغة شرط يفحص سلامة قيمة حين يطلب السؤال التحقّق منها، مثل فحص المقسوم عليه.
     \item تتبّع البرامج المشروطة بواسطة \textbf{جدول متابعة} يتضمّن أعمدةً لقيم الشروط.
 \end{itemize}
 \end{chapterGoals}
+\recallPrompt{جرّب ذهنيًّا العددين $30$ و$31$. ما باقي قسمة كلّ منهما على $3$؟ اكتب بالكلمات ما الذي يكفي فحصه لتعرف هل يمكن تكوين مجموعات من ثلاثة دون أن يبقى أحد.}
 
 % =============================================================================
 \section{النمط البولياني \textenglish{bool}، المقارنات، والعوامل المنطقية}
 % =============================================================================
 
-\begin{gameHook}[حارس بوابة مدينة الملاهي وشروط فتح المرحلة التالية]
-تخيّل حارسًا آليًّا يقف أمام أفعوانية عملاقة في مدينة الملاهي، ولا يفتح البوابة إلّا إذا تحقّق شرطان معًا: طول الراكب $140$ سم على الأقل \textbf{وَ} يحمل تذكرة صالحة! وفي لعبة إلكترونية تُفتح بوابة الزعيم إذا جمع اللاعب $3$ مفاتيح \textbf{أو} كان يملك البطاقة الذهبية، ويتلقّى الضرر فقط إذا كان \textbf{لا} يرتدي درع الحماية. هذه القرارات المنطقية المبنية على «نعم/لا» (\textenglish{true} / \textenglish{false}) هي قلب النمط البولياني وجمل الشرط!
+\begin{gameHook}[ثلاثة ركّاب عند بوّابة مدينة الملاهي]
+يقف ثلاثة ركّاب عند بوّابة لعبة. طول الأوّل $140$ سم ومعه تذكرة صالحة، وطول الثاني $150$ سم دون تذكرة، وطول الثالث $139$ سم ومعه تذكرة. يُسمح بالدخول لمن يبلغ طوله $140$ سم على الأقلّ ويحمل تذكرة صالحة. مَن يدخل؟ غيّر كلمة «و» إلى «أو» وتوقّع كيف تتغيّر الإجابة. سنفحص جوابك بجدول الحقيقة.
 \end{gameHook}
 
 \filbreak
@@ -58,7 +59,7 @@
 \begin{enumerate}[nosep]
     \item \textbf{الخلط بين $=$ و \textenglish{==}:} الرمز $=$ للإسناد، بينما \textenglish{==} للمقارنة.
     \item \textbf{المقارنة المتسلسلة غير مسموحة:} كتابة \textenglish{0 <= grade <= 100} في \textenglish{C\#} تسبّب \textbf{خطأ في التجميع}! لفحص انتماء متغير إلى مجال نربط شرطين بالعامل \textenglish{\&\&}: \textenglish{grade >= 0 \&\& grade <= 100}.
-    \item \textbf{مقارنة الأعداد العشرية بـ \textenglish{==}:} بسبب محدودية تمثيل الكسور الثنائية في ذاكرة الحاسوب، قد تنتج فروق ضئيلة جدًّا في حسابات \textenglish{double} (مثل $0.1 + 0.2 \neq 0.3$)؛ لذا نتجنّب مقارنة نتائج عشرية محسوبة بالعامل \textenglish{==} مباشرةً، أو نفحص صغر الفرق المطلق \textenglish{Math.Abs(a - b) < 0.0001}.
+    \item \textbf{نتائج الحساب العشريّ.} في الحساب الرياضيّ $0.1+0.2=0.3$، لكنّ \textenglish{0.1 + 0.2 == 0.3} في حسابات \textenglish{double} قد تعطي \textenglish{false} بسبب التقريب. إذا سمحت المسألة بفرق يقلّ عن $0.0001$ نفحص \textenglish{Math.Abs(a - b) < 0.0001}. نختار الدقّة وفق المطلوب في المسألة.
 \end{enumerate}
 \end{boxWarning}
 
@@ -90,10 +91,12 @@
 
 \filbreak
 
+\textbf{عُد إلى البوّابة.} اجعل $p$ شرط الطول و$q$ شرط التذكرة. يمثّل الصفّ الأوّل الراكب الأوّل، والثاني الراكب الثاني، والثالث الراكب الثالث. مع «و» يدخل الأوّل وحده، ومع «أو» يدخل الثلاثة. صِفْ راكبًا يمثّل الصفّ الأخير. هل يختلف قراره إذا بدّلنا العامل؟
+\filbreak
 \begin{boxNote}[— أولوية \textenglish{\&\&} أعلى من أولوية \textenglish{||}، وعكس الشروط (قانونا دي مورغان)]
 \begin{itemize}[nosep]
-    \item في التعبير \textenglish{a || b \&\& c} يُنفَّذ \textenglish{b \&\& c} أوّلاً (تمامًا كما يُنفَّذ الضرب قبل الجمع)، والأقواس \textenglish{( )} تتقدّم على الجميع.
-    \item عند عكس شرط مركّب: عكس \textenglish{(x >= 0 \&\& x <= 100)} هو \textenglish{(x < 0 || x > 100)} (تنقلب $\ge$ إلى $<$، وتنقلب $\le$ إلى $>$، وتنقلب \textenglish{\&\&} إلى \textenglish{||}).
+    \item نقرأ \textenglish{a || b \&\& c} على صورة \textenglish{a || (b \&\& c)}. تحدّد الأولوية طريقة تجميع الشروط، ويبدأ الفحص من اليسار. إذا تحقّق $a$ فقد حُسمت نتيجة «أو» ولا حاجة لفحص ما بعدها.
+    \item عند عكس شرط مركّب: عكس \textenglish{(x >= 0 \&\& x <= 100)} هو \textenglish{(x < 0 || x > 100)} (تنقلب $\ge$ إلى $<$، وتنقلب $\le$ إلى $>$، وتنقلب \textenglish{\&\&} إلى \textenglish{||}). وبالعكس، نفي \textenglish{p || q} هو \textenglish{!p \&\& !q}.
 \end{itemize}
 \end{boxNote}
 
@@ -103,7 +106,7 @@
 % =============================================================================
 
 \begin{gameHook}[مفترق الطرق وتطوير لعبة تخمين العدد السرّي]
-هل تذكر لعبة تخمين العدد السرّي التي بدأناها مع \textenglish{Random} في الفصل الثاني؟ هناك لم يكن البرنامج قادرًا إلّا على حساب المسافة $|\text{secret} - \text{guess}|$. أمّا الآن، فبفضل جملة الشرط \textenglish{if - else if - else} سيتحوّل البرنامج إلى حَكَمٍ ذكيّ يفحص تخمينك ويوجّهك فورًا: «إصابة مباشرة!» إذا طابقتَ العدد، أو «جرّب عددًا أكبر!» أو «جرّب عددًا أصغر!» مع تلميح «ساخن جدًّا!» عندما تقترب لمسافة $3$ خطوات أو أقلّ!
+في لعبة التخمين حسبنا بُعد التخمين عن العدد السرّي. إذا كان العدد $20$، فإنّ التخمينين $18$ و$22$ يبعدان عنه بالقدر نفسه. هل نعطي اللاعب التلميح نفسه؟ في الحالة الأولى نطلب عددًا أكبر، وفي الثانية عددًا أصغر. سنختار بالشرط تلميحًا واحدًا، ثمّ نفحص إن كان اللاعب قريبًا من الهدف.
 \end{gameHook}
 
 \subsection{جملة \textenglish{if - else} وجملة \textenglish{if} المنفردة}
@@ -126,7 +129,7 @@ else
 
 \filbreak
 
-إذا أردنا تنفيذ أمر إضافي عند تحقّق الشرط فقط (دون فعل شيء عند عدم تحقّقه)، نكتفي بجملة \textenglish{if} المنفردة بدون \textenglish{else}، كما في إضافة رسوم توصيل أو تطبيق مسننة مُدخلات:
+عند إضافة رسوم التوصيل للطلبات التي تقلّ قيمتها عن $120$ شيكلًا نحتاج إلى \textenglish{if} منفردة. قبل قراءة الكود توقّع المبلغ النهائي لطلب قيمته $119$ شيكلًا وآخر قيمته $120$، علمًا بأنّ الرسوم $20$ شيكلًا.
 
 \begin{boxCode}
 \begin{english}
@@ -143,13 +146,15 @@ Console.WriteLine("Final total = " + total);
 
 \filbreak
 
+\textbf{تحقّق.} للطلب الأوّل تُضاف الرسوم فيُطبع $139$، وللثاني يُطبع $120$. أين تضع أمر الطباعة إذا أردت أن يظهر المبلغ في الحالتين؟ لاحظ مكانه بعد القوس الذي يُنهي جسم الشرط.
+\filbreak
 \begin{boxWarning}[— احذر الفاصلة المنقوطة الخاطئة بعد \textenglish{if (...)}!]
 كتابة فاصلة منقوطة مباشرةً بعد قوس الشرط مثل \textenglish{if (x > 0);} تُنهي جملة الشرط بجسم فارغ، فيتنفّذ القوس المجعّد الذي يليها \textbf{دائمًا} بغضّ النظر عن قيمة الشرط! واحرص دائمًا على إحاطة جسم \textenglish{if} وجسم \textenglish{else} بأقواس مجعّدة \textenglish{\{ \}}.
 \end{boxWarning}
 
 \filbreak
 \subsection{الشروط المتسلسلة \textenglish{if - else if - else} والشروط المتداخلة}
-عندما نقسّم المسألة إلى ثلاث حالات متنافية أو أكثر (مثل شرائح الضريبة أو التقديرات)، نستخدم السلسلة المترابطة \textenglish{if - else if - else}: بمجرّد أن يتحقّق أوّل شرط في السلسلة، يُنفَّذ فرعه فقط \textbf{ويتمّ تخطّي جميع فروع \textenglish{else if} و \textenglish{else} المتبقّية}.
+عندما نقسّم المسألة إلى ثلاث حالات متنافية أو أكثر (مثل شرائح الضريبة أو التقديرات)، نستخدم السلسلة المترابطة \textenglish{if - else if - else}: بمجرّد أن يتحقّق أوّل شرط في السلسلة، يُنفَّذ فرعه فقط \textbf{ويتمّ تخطّي جميع فروع \textenglish{else if} و \textenglish{else} المتبقّية}. في المثال التالي نستقبل علامة صحيحة من $0$ إلى $100$.
 
 \begin{boxCode}
 \begin{english}
@@ -176,6 +181,8 @@ else
 \end{boxCode}
 
 \filbreak
+\textbf{أكمل المتابعة.} للعلامة $90$ يتحقّق الشرط الأوّل فنطبع \textenglish{Excellent} ونتوقّف عن فحص الفروع. للعلامة $89$ نفحص شرطين. حدّد بنفسك عدد الشروط المفحوصة للعلامتَين $75$ و$74$، ثمّ تحقّق. نصل مع $75$ إلى الفرع الثاني، ومع $74$ إلى الثالث. لماذا لا يلزم أن نكتب في الفرع الثاني أنّ العلامة أصغر من $90$؟
+\filbreak
 \begin{ideaCard}[قالب الشرائح المتدرّجة وفحص انتماء قيمة إلى مجال]
 \begin{itemize}[nosep]
     \item \textbf{فحص انتماء متغير $x$ إلى المجال المغلق $[a, b]$:} نربط طرفَي المجال بالعامل \textenglish{\&\&}: \textenglish{x >= a \&\& x <= b}، وللخروج عن المجال نستخدم \textenglish{||}: \textenglish{x < a || x > b}.
@@ -184,7 +191,7 @@ else
 \end{ideaCard}
 
 \filbreak
-أمّا \textbf{الجمل الشرطية المتداخلة} فهي كتابة جملة \textenglish{if} داخل جسم \textenglish{if} أو \textenglish{else} أخرى، وتُعدّ مثالية عندما نتحقّق أوّلاً من سلامة المُدخلات (مسننة مُدخلات)، ثمّ نفحص التفريعات الداخلية داخل الفرع السليم:
+في \textbf{الجمل الشرطية المتداخلة} نضع جملة \textenglish{if} داخل جسم \textenglish{if} أو \textenglish{else} أخرى. في هذا المثال نطلب من البرنامج أن يحدّد هل العدد الصحيح المُدخل موجب ومكوّن من منزلتين، وأن يفحص تساويهما في هذه الحالة. متى نصل إلى فحص الآحاد والعشرات؟
 
 \begin{boxCode}
 \begin{english}
@@ -210,8 +217,8 @@ else
 \end{boxCode}
 
 \filbreak
-\begin{ideaCard}[قالب مسننة المُدخلات المبدئية قبل الحساب]
-لحماية البرنامج من أخطاء زمن التشغيل (مثل القسمة على $0$ أو حساب جذر عدد سالب) أو رفض قيم غير منطقية (مثل طول سالب أو وقت خارج المجال)، نفحص سلامة المُدخل أوّلاً؛ فإن فسد نطبع رسالة خطأ، وإن صحّ ننفّذ الحساب داخل فرع \textenglish{else}:
+\begin{ideaCard}[قالب التحقّق من سلامة المُدخلات قبل الحساب]
+افترض أنّ \textenglish{numer} و\textenglish{denom} عددان صحيحان. في هذا المثال قد تكون قيمة المقسوم عليه صفرًا، والمطلوب عندئذ طباعة رسالة. أمّا إذا ضمن السؤال أنّ المقسوم عليه غير صفريّ، فنحسب خارج القسمة مباشرة. وبالمثل، إذا أُعطينا عددًا غير سالب لحساب جذره، نستعمل \textenglish{Math.Sqrt} دون فحص إشارته.
 \begin{english}
 \begin{minted}{csharp}
 if (denom == 0)
@@ -228,7 +235,7 @@ else
 
 \filbreak
 \subsection{جدول المتابعة للبرامج المشروطة}
-في جدول المتابعة لبرنامج يحوي شروطًا، نضيف \textbf{عمودًا خاصًّا لكلّ شرط} نكتب فيه \textenglish{true} أو \textenglish{false} في اللحظة التي يصل فيها التنفيذ إلى ذلك الشرط (ونترك الشروط التي تمّ تخطّيها فارغة أو نضع شرطة «—»):
+في جدول المتابعة لبرنامج يحوي شروطًا، نضيف \textbf{عمودًا خاصًّا لكلّ شرط} نكتب فيه \textenglish{true} أو \textenglish{false} في اللحظة التي يصل فيها التنفيذ إلى ذلك الشرط (ونترك الشروط التي تمّ تخطّيها فارغة أو نضع شرطة «—»). توقّع الفرق بين المُدخلين $47$ و$7$ في عمود الشرط الداخليّ. هل تكتب \textenglish{false} في الحالتين؟
 
 \begin{center}
 \begin{english}
@@ -240,6 +247,7 @@ else
 \inHead{\booktt num} & \stepHead{\booktt num >= 10 \&\& num <= 99} & \stepHead{\booktt num / 10 == num \% 10} & \outHead{\textarabic{المُخرجات}} \\
 \hline
 $44$ & \resTrue & \resTrue & \outCode{Two identical digits} \\ \hline
+$47$ & \resTrue & \resFalse & \outCode{Two different digits} \\ \hline
 $7$ & \resFalse & — & \outCode{Error: Not a positive 2-digit number} \\ \hline
 \end{tabular}
 \end{english}
@@ -284,14 +292,14 @@ $7$ & \resFalse & — & \outCode{Error: Not a positive 2-digit number} \\ \hline
 \endhead
 جمل \textenglish{if} منفصلة & من $0$ حتّى جميعها & قائمة مشتريات: أفحص كلّ صنف وحده، وقد أشتري أكثر من صنف. & الفحوصات مستقلّة عن بعضها. \\
 \hline
-سلسلة \textenglish{else if} & واحد فقط & مفترق طرق: أدخل أوّل طريق مفتوح، وأترك البقيّة. & الحالات بدائل لبعضها. \\
+سلسلة \textenglish{else if} & واحد على الأكثر، وواحد حتمًا بوجود \textenglish{else} أخيرة & مفترق طرق: أدخل أوّل طريق مفتوح، وأترك البقيّة. & الحالات بدائل لبعضها. \\
 \hline
 \textenglish{if} داخل \textenglish{if} & يتعلّق بالفحص الخارجي & بوّابة المدرسة ثمّ باب الصفّ: لا أصل إلى الثاني إلّا بعد الأوّل. & الفحص الثاني لا معنى له قبل نجاح الأوّل. \\
 \hline
 \end{longtable}}
 \filbreak
 \subsection{احسب أوّلًا، واطبع مرّة واحدة في النهاية}
-عندما تختلف الفروع في \textbf{القيمة} فقط ويتشابه أمر الطباعة، نخزّن النتيجة في متغير داخل الفروع، ونطبع بعدها مرّة واحدة. فإذا أردنا تغيير صيغة الرسالة عدّلنا سطرًا واحدًا، لا كلّ الفروع:
+عندما تختلف الفروع في \textbf{القيمة} فقط ويتشابه أمر الطباعة، نخزّن النتيجة في متغير داخل الفروع، ونطبع بعدها مرّة واحدة. فإذا أردنا تغيير صيغة الرسالة عدّلنا سطرًا واحدًا فقط. في المثال التالي نفترض أنّ المسافة عدد صحيح غير سالب.
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -316,17 +324,19 @@ Console.WriteLine("Delivery fee: " + fee + " NIS"); // One output line for all b
 لم نعطِ \textenglish{fee} قيمة أوّلية، ومع ذلك يقبل المترجم الكود، لأنّ \textbf{كلّ مسار ممكن} يعطيها قيمة. لو حذفنا فرع \textenglish{else} الأخير لحصلنا على خطأ في التجميع.
 \filbreak
 
+\recallCheck{الباقيان $0$ و$1$ على الترتيب. يعبّر الشرط \textenglish{n \% 3 == 0} عن إمكان التوزيع بلا باقٍ. لا نحتاج إلى معرفة عدد المجموعات.}
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{الشروط المترابطة مقابل المستقلّة:} إذا كانت الفروع بدائل لحالة واحدة (فرع واحد فقط يجب أن يعمل)، استخدم \textenglish{if - else if - else}؛ أمّا إذا كانت الفحوصات مستقلّة وقد يتحقّق أكثر من واحد منها معًا، فاستخدم جمل \textenglish{if} منفصلة.
-    \item \textbf{اختصار الشروط البوليانية:} لا تكتب \textenglish{if (flag == true)} بل اكتب بأناقة \textenglish{if (flag)}، ولا تكتب \textenglish{if (flag == false)} بل اكتب \textenglish{if (!flag)}.
+    \item \textbf{اختصار الشروط البوليانية:} إذا كان \textenglish{flag} بوليانيًّا، فإنّ \textenglish{if (flag)} تكافئ \textenglish{if (flag == true)}، و\textenglish{if (!flag)} تكافئ \textenglish{if (flag == false)}.
     \item \textbf{ترجمة ألفاظ المقارنة:} انتبه للكلمات المفتاحية في نصّ السؤال: \textbf{«أكبر من»} ($>$) مقابل \textbf{«على الأقل / فصاعدًا»} ($\ge$)، و\textbf{«أصغر من»} ($<$) مقابل \textbf{«على الأكثر / لا يتجاوز»} ($\le$).
+    \item \textbf{ما الذي نَفحصه؟} خذ المعطيات ضمن المجال الذي يضمنه السؤال. إذا طُلب منك تحديد انتماء قيمة إلى مجال، فاكتب شرط الانتماء نفسه.
 \end{itemize}
 \end{chapterSummary}
 
 \clearpage
 % =============================================================================
-\section{أسئلة تأسيسية — تعابير بوليانية، أخطاء، وتتبّع}
+\section{أسئلة تأسيسية — تعابير بوليانية، أخطاء، وتتبّع}\label{book:diagnose03}
 % =============================================================================
 
 \begin{chapterExs}
@@ -337,8 +347,8 @@ Console.WriteLine("Delivery fee: " + fee + " NIS"); // One output line for all b
     \item \textenglish{b \% a == 4 \&\& c > 0}
     \item \textenglish{b \% a == 4 || c > 0}
     \item \textenglish{!active \&\& (a + c == 3)}
-    \item \textenglish{c > 0 || a == 6 \&\& active}
-    \item \textenglish{(c > 0 || a == 6) \&\& active}
+    \item \textenglish{c < 0 || a == 6 \&\& active}
+    \item \textenglish{(c < 0 || a == 6) \&\& active}
     \item \textenglish{!(a >= b || c < -5)}
     \item \textenglish{a \% 2 == 0 \&\& b \% 2 == 0 \&\& c \% 2 == 0}
 \end{enumerate}
@@ -350,8 +360,8 @@ Console.WriteLine("Delivery fee: " + fee + " NIS"); // One output line for all b
     \item \textenglish{false} (الطرف الأيمن $c > 0$ خاطئ)
     \item \textenglish{true} (الطرف الأيسر $10 \% 6 == 4$ صحيح)
     \item \textenglish{true} (\textenglish{!false} صحيح، و $6 + (-3) == 3$ صحيح)
-    \item \textenglish{false} (لأنّ \textenglish{\&\&} تُنفَّذ قبل \textenglish{||}: \textenglish{true \&\& false} تعطي \textenglish{false}، ثمّ \textenglish{false || false} تعطي \textenglish{false})
-    \item \textenglish{false} (القوس \textenglish{true}، و \textenglish{true \&\& false} تعطي \textenglish{false})
+    \item \textenglish{true} لأنّ $c<0$ متحقّق ويكفي لصحّة التعبير \textenglish{c < 0 || (a == 6 \&\& active)}.
+    \item \textenglish{false} لأنّ القوس يساوي \textenglish{true}، ثمّ نربطه بـ\textenglish{active} التي تساوي \textenglish{false}. تغيّر العامل الذي يحسم النتيجة بسبب القوسين.
     \item \textenglish{true} (داخل القوس \textenglish{false || false} أي \textenglish{false}، ونفيه \textenglish{true})
     \item \textenglish{false} (لأنّ $c = -3$ فردي، $-3 \% 2 = -1 \neq 0$)
 \end{enumerate}
@@ -361,7 +371,7 @@ Console.WriteLine("Delivery fee: " + fee + " NIS"); // One output line for all b
 
 \item اكتب تعبيرًا بوليانيًّا في لغة \textenglish{C\#} يعيد \textenglish{true} إذا وفقط إذا تحقّق الوصف المطلوب في كلّ بند:
 \begin{enumerate}
-    \item العدد الصحيح $n$ مكوّن من ثلاث منازل موجبة (بين $100$ و $999$ شامل الطرفين).
+    \item العدد الصحيح $n$ موجب ومكوّن من ثلاث منازل (بين $100$ و $999$ شامل الطرفين).
     \item العلامة \textenglish{grade} \textbf{غير قانونية} (أصغر من $0$ أو أكبر من $100$).
     \item العدد الصحيح $x$ يقبل القسمة على $3$ وعلى $5$ في آنٍ واحد.
     \item واحد \textbf{بالضبط} من العددين $a$ و $b$ موجب والآخر سالب (افتَرض أنّهما لا يساويان $0$).
@@ -383,9 +393,9 @@ Console.WriteLine("Delivery fee: " + fee + " NIS"); // One output line for all b
 \fi
 \filbreak
 
-\item اكتشف الأخطاء (تجميعية أو منطقية) في كلّ مقطع من المقاطع الأربعة التالية وصوّبها:
+\item افترض أنّ المتغيرات في المقاطع الأربعة التالية أعداد صحيحة معرّفة ومهيّأة. اكتشف الخطأ في كلّ مقطع، وحدّد هل هو خطأ في التجميع أم خطأ منطقيّ، ثمّ صوّبه.
 \begin{enumerate}
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -397,7 +407,7 @@ if (x = 10)
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -409,7 +419,7 @@ if (10 <= age <= 18)
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -601,9 +611,9 @@ $5$. \inCode{num >= 10 \&\& num < 50} & \\
 \fi
 \filbreak
 
-\item أعد كتابة كلّ مقطع ممّا يلي بصورة مختصرة وأنيقة في سطر واحد أو سطرين دون تكرار غير ضروري:
+\item أعد كتابة كلّ مقطع ممّا يلي باختصار، محافظًا على عمله وعلى الأقواس المجعّدة حيث تلزم:
 \begin{enumerate}
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -620,7 +630,7 @@ else
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -878,7 +888,7 @@ else
 \fi
 \filbreak
 
-\item كتبت طالبة مقطعًا يصف حالة الطقس حسب درجة الحرارة:
+\item طُلب من طالبة أن تطبع \textenglish{Hot} إذا تجاوزت الحرارة $25$، و\textenglish{Mild} إذا تجاوزت $10$ ولم تتجاوز $25$، و\textenglish{Cold} فيما عدا ذلك. فكتبت المقطع التالي.
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -942,7 +952,7 @@ else
 
 \begin{chapterExs}[resume]
 
-\item \textbf{تطوير لعبة تخمين العدد السرّي:} يختار الحاسوب عددًا سرّيًّا عشوائيًّا بين $1$ و $50$ باستخدام \textenglish{Random}، ثمّ يستقبل تخمين اللاعب (\textenglish{int}). إذا أصاب اللاعب العدد السرّي يطبع البرنامج \textenglish{"Exact Hit!"}، وإذا كان تخمينه أصغر يطبع \textenglish{"Too Low!"}، وإذا كان أكبر يطبع \textenglish{"Too High!"}. وبصورة إضافية (عند عدم الإصابة المباشرة)، إذا كان الفرق المطلق بين التخمين والعدد السرّي لا يتجاوز $3$ يطبع البرنامج أيضًا \textenglish{"Very Hot!"}، ثمّ يكشف العدد السرّي.
+\item \textbf{تطوير لعبة تخمين العدد السرّي:} يختار الحاسوب عددًا سرّيًّا عشوائيًّا بين $1$ و $50$ باستخدام \textenglish{Random}، ثمّ يستقبل تخمين اللاعب من المجال نفسه (\textenglish{int}). إذا أصاب اللاعب العدد السرّي يطبع البرنامج \textenglish{"Exact Hit!"}، وإذا كان تخمينه أصغر يطبع \textenglish{"Too Low!"}، وإذا كان أكبر يطبع \textenglish{"Too High!"}. وبصورة إضافية (عند عدم الإصابة المباشرة)، إذا كان الفرق المطلق بين التخمين والعدد السرّي لا يتجاوز $3$ يطبع البرنامج أيضًا \textenglish{"Very Hot!"}. يكشف البرنامج العدد السرّي في نهاية المحاولة غير المصيبة فقط.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -978,7 +988,7 @@ else
 \fi
 \filbreak
 
-\item اكتب برنامجًا يستقبل عددًا صحيحًا $n$. إذا كان العدد سالبًا يضربه في $-1$ ليصبح موجبًا (دون استخدام \textenglish{Math.Abs})، ثمّ يطبع القيمة الموجبة ويطبع في السطر التالي ما إذا كانت زوجية (\textenglish{Even}) أم فردية (\textenglish{Odd}).
+\item اكتب برنامجًا يستقبل عددًا صحيحًا $n$ أكبر من \textenglish{int.MinValue}. إذا كان العدد سالبًا يضربه في $-1$ ليصبح موجبًا (دون استخدام \textenglish{Math.Abs})، ثمّ يطبع القيمة المطلقة ويطبع في السطر التالي ما إذا كانت زوجية (\textenglish{Even}) أم فردية (\textenglish{Odd}). اختبر $0$ أيضًا.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1004,7 +1014,7 @@ else
 \fi
 \filbreak
 
-\item اكتب برنامجًا يستقبل عددين حقيقيين $a$ و $b$، وينفّذ \textbf{مسننة مُدخلات} لفحص المقسوم عليه $b$: إذا كان $b$ يساوي $0$ يطبع رسالة الخطأ \textenglish{Division by zero is undefined}، وإلّا يطبع خارج القسمة $a / b$.
+\item اكتب برنامجًا يستقبل عددين حقيقيين $a$ و $b$، ويفحص المقسوم عليه $b$: إذا كان $b$ يساوي $0$ يطبع رسالة الخطأ \textenglish{Division by zero is undefined}، وإلّا يطبع خارج القسمة $a / b$.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1026,7 +1036,7 @@ else
 \fi
 \filbreak
 
-\item يقدّم متجر إلكتروني شحنًا مجانيًّا للطلبيات التي تبلغ قيمتها $200$ شيكل فصاعدًا، بينما يضيف رسوم شحن قدرها $30$ شيكلاً للطلبيات الأقلّ من $200$ شيكل. كما يمنح المتجر خصمًا إضافيًّا قدره $15$ شيكلاً إذا أدخل الزبون رمز القسيمة \textenglish{"SAVE15"}. اكتب برنامجًا يستقبل مبلغ الطلبية (\textenglish{double})، ثمّ نصّ القسيمة (\textenglish{string})، ويطبع المبلغ النهائي للدفع.
+\item يقدّم متجر إلكتروني شحنًا مجانيًّا للطلبيات التي تبلغ قيمتها $200$ شيكل فصاعدًا، بينما يضيف رسوم شحن قدرها $30$ شيكلاً للطلبيات الأقلّ من $200$ شيكل. كما يمنح المتجر خصمًا إضافيًّا قدره $15$ شيكلاً إذا أدخل الزبون رمز القسيمة \textenglish{"SAVE15"}. اكتب برنامجًا يستقبل مبلغ الطلبية غير السالب (\textenglish{double})، ثمّ رمزًا غير فارغ للقسيمة (\textenglish{string})، ويطبع المبلغ النهائي للدفع. حدّد استحقاق الشحن المجّاني وفق المبلغ قبل الخصم. افحص طلبية قيمتها $200$ شيكل مع القسيمة. يجب أن يدفع الزبون $185$ شيكلًا.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1082,18 +1092,14 @@ else
 
 \begin{chapterExs}[resume]
 
-\item اكتب برنامجًا يستقبل سرعة الرياح بالكيلومترات في الساعة (\textenglish{int}). إذا كانت السرعة سالبة يطبع \textenglish{Invalid speed}، وإذا كانت بين $0$ و $19$ يطبع \textenglish{Calm}، وبين $20$ و $49$ يطبع \textenglish{Moderate breeze}، وبين $50$ و $88$ يطبع \textenglish{Strong wind}، ومن $89$ فصاعدًا يطبع \textenglish{Storm}.
+\item اكتب برنامجًا يستقبل سرعة الرياح بالكيلومترات في الساعة (عدد صحيح غير سالب). إذا كانت السرعة بين $0$ و $19$ يطبع \textenglish{Calm}، وبين $20$ و $49$ يطبع \textenglish{Moderate breeze}، وبين $50$ و $88$ يطبع \textenglish{Strong wind}، ومن $89$ فصاعدًا يطبع \textenglish{Storm}.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
 \begin{english}
 \begin{minted}{csharp}
 int speed = int.Parse(Console.ReadLine());
-if (speed < 0)
-{
-    Console.WriteLine("Invalid speed");
-}
-else if (speed <= 19)
+if (speed <= 19)
 {
     Console.WriteLine("Calm");
 }
@@ -1121,7 +1127,7 @@ else
     \item الـ $150$ وحدة التالية (من $101$ حتى $250$): بسعر $0.7$ شيكل للوحدة.
     \item كلّ وحدة إضافية فوق $250$: بسعر $1.0$ شيكل للوحدة.
 \end{itemize}
-بالإضافة إلى رسوم اشتراك ثابتة قدرها $20$ شيكلاً تُضاف لكلّ فاتورة. اكتب برنامجًا يستقبل عدد الوحدات المستهلكة ويطبع قيمة الفاتورة النهائية.
+تُضاف إلى كلّ فاتورة رسوم اشتراك ثابتة قدرها $20$ شيكلًا، حتّى إذا لم تُستهلك أيّ وحدة. اكتب برنامجًا يستقبل عدد الوحدات ويطبع قيمة الفاتورة النهائية. احسب قبل البرمجة فاتورتَي $100$ و$101$ وحدة. كم وحدة في الثانية تُحسب بسعر $0.7$؟
 \ifdetailed
 \begin{boxExample}
 إذا كان الاستهلاك $300$ وحدة، تطبع الفاتورة $225$ شيكلاً، لأنّ:
@@ -1153,11 +1159,12 @@ cost += 20; // Fixed subscription fee
 Console.WriteLine("Total electricity bill = " + cost);
 \end{minted}
 \end{english}
+فاتورة $100$ وحدة تساوي $70$ شيكلًا. عند $101$ وحدة نحاسب عن وحدة واحدة فقط بالسعر الجديد، فتصبح الفاتورة $70.7$ شيكلًا. إذا حصلت على $90.7$ فقد حسبتَ الوحدات كلّها بسعر الشريحة الثانية.
 \end{boxSolution}
 \fi
 \filbreak
 
-\item اكتب برنامجًا يستقبل معاملات المعادلة التربيعية $a x^2 + b x + c = 0$ (ثلاثة أعداد من نمط \textenglish{double}، افتَرض أنّ $a \neq 0$). يحسب البرنامج المميّز $\Delta = b^2 - 4ac$، ثمّ:
+\item اكتب برنامجًا يستقبل معاملات المعادلة التربيعية $a x^2 + b x + c = 0$ (ثلاثة أعداد من نمط \textenglish{double}، افترض أنّ $a \ne 0$، وأنّ المُدخلات في هذا التمرين تعطي قيمة دقيقة للمميّز دون خطأ تقريب). يحسب البرنامج المميّز $\Delta = b^2 - 4ac$، ثمّ:
 \begin{itemize}[nosep]
     \item إذا كان $\Delta > 0$: يطبع أنّ للمعادلة حلّين حقيقيين مختلفين ويطبع قيمتيهما $\dfrac{-b + \sqrt{\Delta}}{2a}$ و $\dfrac{-b - \sqrt{\Delta}}{2a}$.
     \item إذا كان $\Delta == 0$: يطبع أنّ للمعادلة حلًّا حقيقيًّا وحيدًا ويطبع قيمته $\dfrac{-b}{2a}$.
@@ -1194,7 +1201,7 @@ else
 \fi
 \filbreak
 
-\item تحسب شركة شحن رسوم الطرد حسب وزنه بالكيلوغرام (\textenglish{double} موجب): حتّى $2$ كغم (يشمل) $18$ شيكلًا؛ وفوق ذلك حتّى $10$ كغم (يشمل) $30$ شيكلًا؛ وفوق $10$ كغم $30$ شيكلًا مع إضافة $3$ شواكل عن كلّ كيلوغرام \textbf{فوق} العشرة. اكتب برنامجًا يستقبل الوزن ويطبع الرسوم، بشرط أن يحتوي البرنامج على أمر طباعة \textbf{واحد فقط} للنتيجة.
+\item تحسب شركة شحن رسوم الطرد حسب وزنه بالكيلوغرام (\textenglish{double} موجب): حتّى $2$ كغم (يشمل) $18$ شيكلًا؛ وفوق ذلك حتّى $10$ كغم (يشمل) $30$ شيكلًا؛ وفوق $10$ كغم $30$ شيكلًا مع إضافة $3$ شواكل عن كلّ كيلوغرام \textbf{فوق} العشرة. اكتب برنامجًا يستقبل الوزن ويطبع الرسوم، بشرط أن يحتوي البرنامج على أمر طباعة \textbf{واحد فقط} للنتيجة. يُحاسَب جزء الكيلوغرام بنسبة وزنه، فرسوم $10.5$ كغم هي $31.5$ شيكلًا.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1229,7 +1236,7 @@ Console.WriteLine("Fee = " + fee);
 
 \begin{chapterExs}[resume]
 
-\item اكتب برنامجًا يستقبل ثلاثة أعداد موجبة $a$ و $b$ و $c$ (\textenglish{double}). يفحص البرنامج أوّلاً ما إذا كانت تصلح أضلاعًا لمثلّث؛ فإن لم تصلح يطبع \textenglish{Not a valid triangle}، وإن صلحت يصنّف المثلّث ويطبع أحد الأوصاف: متساوي الأضلاع (\textenglish{Equilateral})، أو متساوي الساقين (\textenglish{Isosceles})، أو مختلف الأضلاع (\textenglish{Scalene}).
+\item اكتب برنامجًا يستقبل ثلاثة أعداد موجبة $a$ و $b$ و $c$ (\textenglish{double}). يفحص البرنامج أوّلاً ما إذا كانت تصلح أضلاعًا لمثلّث؛ فإن لم تصلح يطبع \textenglish{Not a valid triangle}، وإن صلحت يصنّف المثلّث ويطبع أحد الأوصاف: متساوي الأضلاع (\textenglish{Equilateral})، أو متساوي الساقين (\textenglish{Isosceles})، أو مختلف الأضلاع (\textenglish{Scalene}). افترض أنّ التقريب لا يغيّر نتيجة فحص الأضلاع. حدّد ما سيُطبع للأطوال $2,2,4$ و$2,2,3$ و$2,2,2$ قبل التشغيل.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1264,7 +1271,7 @@ else
 \fi
 \filbreak
 
-\item تُحدَّد تسعيرة تذكرة قطار حسب العمر (\textenglish{age} من نمط \textenglish{int})، ودرجة المقعد (\textenglish{seatClass} من نمط \textenglish{char}: \textenglish{'R'} للعادية و \textenglish{'F'} للدرجة الأولى)، وبطاقة الطالب (\textenglish{isStudent} من نمط \textenglish{bool}):
+\item تُحدَّد تسعيرة تذكرة قطار حسب العمر غير السالب (\textenglish{age} من نمط \textenglish{int})، ودرجة المقعد (\textenglish{seatClass} من نمط \textenglish{char}: \textenglish{'R'} للعادية و \textenglish{'F'} للدرجة الأولى)، وبطاقة الطالب (\textenglish{isStudent} من نمط \textenglish{bool}):
 \begin{itemize}[nosep]
     \item السعر الأساسي: مجّاني ($0$ شيكل) لمن عمره أقلّ من $5$ سنوات؛ و $20$ شيكلاً للأطفال والفتيان ($5$ حتى $17$) وللمسنّين ($65$ فصاعدًا)؛ و $40$ شيكلاً للبالغين ($18$ حتى $64$).
     \item إذا لم تكن التذكرة مجّانية واختار الراكب الدرجة الأولى (\textenglish{'F'})، يُضاف $25$ شيكلاً للسعر.
@@ -1309,7 +1316,7 @@ Console.WriteLine("Ticket price = " + price);
 \fi
 \filbreak
 
-\item اكتب برنامجًا يستقبل ثلاثة أعداد صحيحة $a$ و $b$ و $c$، ويطبعها مرتّبةً تصاعديًّا من الأصغر إلى الأكبر.
+\item اكتب برنامجًا يستقبل ثلاثة أعداد صحيحة $a$ و $b$ و $c$، ويطبعها مرتّبةً تصاعديًّا من الأصغر إلى الأكبر. إذا استعملتَ التبديل فجرّب الأعداد $2,3,1$. هل تكفي مقارنة الأوّل بالثاني ثمّ الثاني بالثالث؟
 \ifwithsols
 \filbreak
 \begin{boxSolution}[— طريقة أولى: الترتيب بالتبديل المتتالي للمتغيرات]
@@ -1340,6 +1347,7 @@ if (a > b)
 Console.WriteLine(a + " <= " + b + " <= " + c);
 \end{minted}
 \end{english}
+بعد المقارنتين الأوليين تصبح القيم $2,1,3$. وصل الأكبر إلى مكانه لكنّ الأوّلين ما زالا بحاجة إلى مقارنة أخيرة.
 \end{boxSolution}
 
 \filbreak
@@ -1407,7 +1415,7 @@ else
 \fi
 \filbreak
 
-\item تفتح مكتبة بلدية أبوابها حسب اليوم ($1$ للأحد حتّى $7$ للسبت): في الأيّام $1$ و $3$ و $5$ من الساعة $8$ حتّى قبل الساعة $14$؛ وفي اليومين $2$ و $4$ من الساعة $12$ حتّى قبل الساعة $18$؛ وهي مغلقة في اليومين $6$ و $7$. اكتب برنامجًا يستقبل رقم اليوم والساعة (عددان صحيحان)، ويطبع \textenglish{Open} أو \textenglish{Closed}. إذا كان اليوم أو الساعة ($0..23$) خارج المجال يطبع \textenglish{Invalid}.
+\item تفتح مكتبة بلدية أبوابها حسب اليوم ($1$ للأحد حتّى $7$ للسبت): في الأيّام $1$ و $3$ و $5$ من الساعة $8$ حتّى قبل الساعة $14$؛ وفي اليومين $2$ و $4$ من الساعة $12$ حتّى قبل الساعة $18$؛ وهي مغلقة في اليومين $6$ و $7$. اكتب برنامجًا يستقبل رقم اليوم من $1$ إلى $7$ والساعة من $0$ إلى $23$ (عددان صحيحان)، ويطبع \textenglish{Open} أو \textenglish{Closed}.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1415,22 +1423,15 @@ else
 \begin{minted}{csharp}
 int day = int.Parse(Console.ReadLine());
 int hour = int.Parse(Console.ReadLine());
-if (day < 1 || day > 7 || hour < 0 || hour > 23)
+bool morning = (day == 1 || day == 3 || day == 5) && hour >= 8 && hour < 14;
+bool evening = (day == 2 || day == 4) && hour >= 12 && hour < 18;
+if (morning || evening)
 {
-    Console.WriteLine("Invalid");
+    Console.WriteLine("Open");
 }
 else
 {
-    bool morning = (day == 1 || day == 3 || day == 5) && hour >= 8 && hour < 14;
-    bool evening = (day == 2 || day == 4) && hour >= 12 && hour < 18;
-    if (morning || evening)
-    {
-        Console.WriteLine("Open");
-    }
-    else
-    {
-        Console.WriteLine("Closed");
-    }
+    Console.WriteLine("Closed");
 }
 \end{minted}
 \end{english}
@@ -1443,12 +1444,12 @@ else
 
 \clearpage
 % =============================================================================
-\section{أفكار عامّة وأسئلة بمستوى البجروت}
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply03}
 % =============================================================================
 
 \begin{chapterExs}[resume]
 
-\item يُفتَح موقف سيّارات يوميًّا من الساعة $07:00$ حتّى الساعة $23:59$. اكتب برنامجًا يستقبل ساعة الدخول ودقيقة الدخول، ثمّ ساعة الخروج ودقيقة الخروج لسيّارة في نفس اليوم (أربعة أعداد صحيحة). إذا كان وقت الخروج يسبق وقت الدخول يطبع \textenglish{Invalid time}. وإلّا يحسب مدّة الوقوف بالدقائق، ويحسب رسوم الوقوف وفق القاعدة: الساعتان الأوليان ($120$ دقيقة) مجّانًا، وكلّ دقيقة ابتداءً من الدقيقة $121$ تكلّف شيكلاً واحدًا، على ألّا يتجاوز المبلغ الأقصى للدفع $75$ شيكلاً في اليوم.
+\item يُفتَح موقف سيّارات يوميًّا من الساعة $07:00$ حتّى الساعة $23:59$. اكتب برنامجًا يستقبل ساعة الدخول ودقيقة الدخول، ثمّ ساعة الخروج ودقيقة الخروج لسيّارة في نفس اليوم (أربعة أعداد صحيحة، وكلّ وقت منهما سليم وضمن ساعات العمل). افترض أنّ وقت الخروج لا يسبق وقت الدخول. يحسب البرنامج ويطبع مدّة الوقوف بالدقائق، ورسوم الوقوف وفق القاعدة: الساعتان الأوليان ($120$ دقيقة) مجّانًا، وكلّ دقيقة ابتداءً من الدقيقة $121$ تكلّف شيكلاً واحدًا، على ألّا يتجاوز المبلغ الأقصى للدفع $75$ شيكلاً في اليوم.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1462,24 +1463,17 @@ int outM = int.Parse(Console.ReadLine());
 int startTotal = inH * 60 + inM;
 int endTotal = outH * 60 + outM;
 
-if (endTotal < startTotal)
+int duration = endTotal - startTotal;
+int fee = 0;
+if (duration > 120)
 {
-    Console.WriteLine("Invalid time");
-}
-else
-{
-    int duration = endTotal - startTotal;
-    int fee = 0;
-    if (duration > 120)
+    fee = duration - 120;
+    if (fee > 75)
     {
-        fee = duration - 120;
-        if (fee > 75)
-        {
-            fee = 75;
-        }
+        fee = 75;
     }
-    Console.WriteLine("Duration = " + duration + " min, Fee = " + fee + " NIS");
 }
+Console.WriteLine("Duration = " + duration + " min, Fee = " + fee + " NIS");
 \end{minted}
 \end{english}
 \end{boxSolution}
@@ -1489,7 +1483,7 @@ else
 \item اكتب برنامجًا يستقبل ثلاثة أعداد صحيحة تمثّل تاريخًا: اليوم $d$، والشهر $m$، والسنة $y$ ($y > 0$)، ويفحص ما إذا كان التاريخ \textbf{سليمًا} أم لا، فيطبع \textenglish{Valid date} أو \textenglish{Invalid date}.
 \begin{itemize}[nosep]
     \item الأشهر $1, 3, 5, 7, 8, 10, 12$ فيها $31$ يومًا؛ والأشهر $4, 6, 9, 11$ فيها $30$ يومًا.
-    \item الشهر $2$ فيه $29$ يومًا في السنة الكبيسة، و $28$ يومًا في السنة البسيطة (السنة الكبيسة هي التي تقبل القسمة على $400$، أو تقبل القسمة على $4$ ولا تقبل القسمة على $100$).
+    \item الشهر $2$ فيه $29$ يومًا في السنة الكبيسة، و $28$ يومًا في السنة البسيطة (السنة الكبيسة هي التي تقبل القسمة على $400$، أو تقبل القسمة على $4$ ولا تقبل القسمة على $100$). افحص اليوم $29$ من الشهر $2$ في السنتين $1900$ و$2000$.
 \end{itemize}
 \ifwithsols
 \filbreak
@@ -1500,7 +1494,7 @@ int d = int.Parse(Console.ReadLine());
 int m = int.Parse(Console.ReadLine());
 int y = int.Parse(Console.ReadLine());
 
-if (y <= 0 || m < 1 || m > 12 || d < 1)
+if (m < 1 || m > 12 || d < 1)
 {
     Console.WriteLine("Invalid date");
 }
@@ -1539,6 +1533,7 @@ else
 }
 \end{minted}
 \end{english}
+تقبل السنتان القسمة على $100$، وتنفرِد سنة $2000$ بقبول القسمة على $400$، فيصحّ التاريخ فيها وحدها.
 \end{boxSolution}
 \fi
 \filbreak
@@ -1587,7 +1582,7 @@ Console.WriteLine(h + ":" + m + ":" + s);
     \item مَن يعمل داخل المدينة (\textenglish{true}) يستحقّ تخفيضًا في رسوم موقف السيّارات.
 \end{itemize}
 تُرمَّز استحقاقات الساكن بعدد صحيح مكوّن من \textbf{ثلاث منازل} مركّب من الرقمين $1$ (يستحقّ) و $2$ (لا يستحقّ): منزلة المئات للأرنونا، ومنزلة العشرات لرياض الأطفال، ومنزلة الآحاد لموقف السيّارات.
-اكتب برنامجًا يستقبل عمر الساكن (\textenglish{int})، وعدد أولاده (\textenglish{int})، وهل يعمل في المدينة (\textenglish{bool})، ويبني ويطبع رمز الاستحقاق ثلاثي المنازل كعدد صحيح واحد.
+اكتب برنامجًا يستقبل عمر الساكن غير السالب (\textenglish{int})، وعدد أولاده غير السالب (\textenglish{int})، وهل يعمل في المدينة (\textenglish{bool})، ويبني ويطبع رمز الاستحقاق ثلاثي المنازل كعدد صحيح واحد.
 \ifdetailed
 \begin{boxExample}
 لساكن عمره $72$ عامًا، ولديه ولدان ($2$)، ولا يعمل في المدينة (\textenglish{false})، يطبع البرنامج العدد $122$.
@@ -1624,8 +1619,8 @@ Console.WriteLine(code);
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} في منظومة مبيعات لمتجر، لكلّ طلبية ثلاثة معطيات: سعر الوحدة \textenglish{price} (\textenglish{double})، وكمّية الوحدات \textenglish{quantity} (\textenglish{int} موجب)، وهل تشمل الطلبية شحنًا إلى البيت \textenglish{delivery} (\textenglish{bool}).
-تبلغ رسوم الشحن إلى البيت $100$ شيكل، إلّا أنّه إذا طُلبت $10$ وحدات \textbf{على الأقل} في نفس الطلبية، \textbf{وبالإضافة إلى ذلك} كان مبلغ الطلبية (بدون الشحن) \textbf{أعلى تمامًا} من $170.0$ شيكل، يصبح الشحن \textbf{مجّانيًّا}.
+\item \bagrutTag{بمستوى البجروت} في منظومة مبيعات لمتجر، لكلّ طلبية ثلاثة معطيات: سعر الوحدة الموجب \textenglish{price} (\textenglish{double})، وكمّية الوحدات \textenglish{quantity} (\textenglish{int} موجب)، وهل تشمل الطلبية شحنًا إلى البيت \textenglish{delivery} (\textenglish{bool}).
+تبلغ رسوم الشحن إلى البيت $100$ شيكل، إلّا أنّه إذا طُلبت $10$ وحدات \textbf{على الأقل} في نفس الطلبية، \textbf{وبالإضافة إلى ذلك} كان مبلغ الطلبية (بدون الشحن) \textbf{أعلى تمامًا} من $170.0$ شيكل، يصبح الشحن \textbf{مجّانيًّا}. افترض أنّ التقريب لا يغيّر نتيجة المقارنة. اختبر شحن $10$ وحدات بسعر $17$ للوحدة ثمّ بسعر $18$، وعلّل لماذا يمكن أن ينخفض المبلغ النهائي عند رفع السعر.
 اكتب برنامجًا يستقبل \textenglish{price} و \textenglish{quantity} و \textenglish{delivery}، ويطبع في السطر الأوّل مبلغ المنتجات بدون شحن، وفي السطر الثاني المبلغ النهائي الذي سيدفعه الزبون شاملاً الشحن (إن وُجد).
 \ifwithsols
 \filbreak
@@ -1651,10 +1646,11 @@ Console.WriteLine("Subtotal = " + subtotal);
 Console.WriteLine("Total cost = " + totalCost);
 \end{minted}
 \end{english}
+عند $170$ لا يتجاوز المبلغ الحدّ المطلوب، فنضيف $100$ ليصبح المجموع $270$. وعند $180$ يتحقّق الشرطان معًا فيُعفى الزبون من الشحن ويدفع $180$ فقط.
 \end{boxSolution}
 \fi
 \filbreak
 
 \end{chapterExs}
 
-\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

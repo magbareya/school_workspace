@@ -5,7 +5,7 @@
 \setcounter{chapter}{8}
 \fi
 
-\chapter{المصفوفات أحادية البعد — الخوارزميات ومصفوفة العدّادات}
+\chapter{المصفوفات أحادية البعد — الخوارزميات ومصفوفة العدّادات}\label{book:unit09}
 
 \begin{chapterGoals}
 \begin{itemize}[nosep]
@@ -16,6 +16,7 @@
     \item إتقان \textbf{دمج مصفوفتين مرتّبتين} في مسح واحد بثلاثة مؤشرات مستقلّة، و\textbf{العمل من الطرفين بمؤشرين} لتقسيم حدود المصفوفة دون مسح مزدوج.
 \end{itemize}
 \end{chapterGoals}
+\recallPrompt{إذا كانت \textenglish{a = \{6, 1, 6, 8\}}، فاكتب مؤشرات الحدود الزوجية ثمّ اكتب قيمها. هل عدد الحدود الزوجية هو عدد القيم الزوجية المختلفة؟}
 
 % =============================================================================
 \section{عمليات تبني وتعيد مصفوفة جديدة}
@@ -94,7 +95,7 @@ public static int[] ExtractHotDays(int[] temps)
 
 \filbreak
 
-انظر كيف يتحرّك المؤشر $i$ على جميع حدود \textenglish{temps} ($6$ حدود)، بينما لا يتقدّم المؤشر المستقلّ $j$ إلّا عند العثور على حدّ أكبر تمامًا من $35$:
+قبل أن تنظر إلى النتيجة، غطِّ المصفوفة \textenglish{hot} وتتبّع درجات الحرارة الستّ. حين نصل إلى الدرجة $41$، كم درجةً نقلنا قبلها؟ في أيّ مؤشر سنكتبها؟
 
 \begin{center}
 \begin{english}
@@ -112,6 +113,9 @@ public static int[] ExtractHotDays(int[] temps)
 
 \filbreak
 
+\textbf{تحقّق من توقّعك.} قرأنا قبلها أربع درجات، ونقلنا واحدة فقط هي $38$، فالدرجة $35$ لا تحقّق الشرط. إذن $i = 4$ و$j = 1$ قبل النقل، وبعده يصبح $j = 2$. في كلّ خطوة يخبرك $j$ بعدد الحدود المنقولة حتّى الآن. جرّب الآن تتبّع المصفوفة نفسها إذا صار الشرط «$35$ فأكثر». أيّ حدّ سيُضاف، وأيّ مؤشرات ستتغيّر؟
+\filbreak
+
 \begin{boxWarning}[— خطأ شائع: الكتابة في \textenglish{hot[i]} بدلاً من \textenglish{hot[j]}!]
 إيّاك أن تكتب \textenglish{hot[i] = temps[i]} في المسح الثاني! في المثال أعلاه طول المصفوفة \textenglish{hot} هو $3$ فقط (مؤشراتها $0..2$)، وعندما يصل المؤشر $i$ إلى $4$ لنسخ القيمة $41$، فإنّ محاولة الوصول إلى \textenglish{hot[4]} تسبّب فورًا \textbf{خطأ في زمن التشغيل} لتجاوز حدود المصفوفة!
 \end{boxWarning}
@@ -122,7 +126,7 @@ public static int[] ExtractHotDays(int[] temps)
 % =============================================================================
 
 \begin{gameHook}[إزاحة ركّاب الحافلة مقعدًا إلى الخلف دون أن يجلس راكب فوق زميله!]
-تخيّل أنّنا نريد إخلاء الكرسي الأوّل (رقم $0$) في الحافلة ليجلس عليه ضيف جديد، مع إزاحة كلّ راكب مقعدًا واحدًا إلى الخلف. من يجب أن يقوم وينتقل أوّلاً؟ لو بدأ راكب الكرسي $0$ وجلس على الكرسي $1$ قبل أن يتحرّك صاحب الكرسي $1$، لضاع راكب الكرسي $1$! الطريقة الآمنة الوحيدة هي أن نبدأ \textbf{من آخر الحافلة نزولاً نحو المقدّمة} (\textenglish{\texttt{i--}})، فينتقل الأخير أوّلاً ويُفرِغ مقعده لمن قبله!
+تخيّل أنّنا نريد إخلاء الكرسي الأوّل (رقم $0$) في الحافلة ليجلس عليه ضيف جديد، مع إزاحة كلّ راكب مقعدًا واحدًا إلى الخلف. من يجب أن يقوم وينتقل أوّلاً؟ لو بدأ راكب الكرسي $0$ وجلس على الكرسي $1$ قبل أن يتحرّك صاحب الكرسي $1$، لضاع راكب الكرسي $1$! لِنُنزِل الراكب الأخير أوّلاً، ثمّ نبدأ النقل \textbf{من آخر الحافلة نزولاً نحو المقدّمة} (\textenglish{\texttt{i--}})، فينتقل كلّ راكب إلى مقعدٍ أخلاه زميله!
 \end{gameHook}
 
 \subsection{عكس مقطع جزئي من المصفوفة في مكانه بمؤشرين متقابلين}
@@ -150,12 +154,12 @@ public static void ReverseSubArray(int[] arr, int left, int right)
 \filbreak
 
 \begin{boxAttention}[— لماذا يكون شرط استمرار الحلقة \textenglish{left < right}؟]
-لو لم تتوقّف الحلقة لحظة التقاء المؤشرين أو تجاوزهما، لبُدِّل كلّ زوج من الحدود المتقابلة \textbf{مرّتين} فترجع حدود المقطع إلى ترتيبها الأصلي تمامًا وكأنّنا لم نفعل شيئًا! وعندما يكون طول المقطع فرديًّا يلتقي المؤشران عند الحدّ الأوسط ($\text{left} == \text{right}$)، فيتوقّف الشرط ويبقى الحدّ الأوسط في مكانه الصحيح تلقائيًّا.
+جرّب عكس المقطع \mbox{\textenglish{\{4, 7, 9\}}}. بعد مبادلة $4$ و$9$ يلتقي المؤشران عند $7$. انتهى العمل! لو كتبنا \mbox{\textenglish{left <= right}} لبدّلنا $7$ بنفسها دون أن تتغيّر النتيجة. أمّا لو واصلنا التبديل بعد أن يتجاوز أحد المؤشرين الآخر لبدأنا بإلغاء ما أنجزناه. وفي المقطع الزوجيّ الطول يتجاوز المؤشران أحدهما الآخر دون أن يلتقيا.
 \end{boxAttention}
 
 \filbreak
 \subsection{إزاحة الحدود والتدوير الدائري لليمين أو لليسار}
-في مسائل الطوابير وسجلّات الأحداث الأخيرة، نحتاج إلى \textbf{إزاحة} حدود المصفوفة خطوةً واحدةً إلى اليمين أو إلى اليسار. وإذا نقلنا الحدّ الخارج من أحد الطرفين وأعدناه إلى الطرف المقابل سُمّيت العملية \textbf{تدويرًا دائريًّا}:
+نفترض هنا أنّ المصفوفة غير فارغة. في سجلّات الأحداث الأخيرة نحتاج إلى \textbf{إزاحة} حدود المصفوفة خطوةً واحدةً إلى اليمين أو إلى اليسار. وإذا نقلنا الحدّ الخارج من أحد الطرفين وأعدناه إلى الطرف المقابل سُمّيت العملية \textbf{تدويرًا دائريًّا}:
 
 \begin{center}
 \begin{english}
@@ -183,15 +187,12 @@ public static void ReverseSubArray(int[] arr, int left, int right)
 \begin{minted}{csharp}
 public static void RotateRight(int[] arr)
 {
-    if (arr.Length > 1)
+    int last = arr[arr.Length - 1];
+    for (int i = arr.Length - 1; i > 0; i--)
     {
-        int last = arr[arr.Length - 1];
-        for (int i = arr.Length - 1; i > 0; i--)
-        {
-            arr[i] = arr[i - 1];
-        }
-        arr[0] = last;
+        arr[i] = arr[i - 1];
     }
+    arr[0] = last;
 }
 \end{minted}
 \end{english}
@@ -251,7 +252,7 @@ public static void EvensBeforeOdds(int[] arr)
 
 \subsection{مقارنة الحدود المتجاورة وإيجاد طول أطول سلسلة متتالية}
 لفحص علاقة بين كلّ حدّ وجاره المباشر (مثل فحص الترتيب التصاعدي \textenglish{arr[i] <= arr[i + 1]}، أو حساب الفروق بين القراءات المتتالية)، نقارن \textenglish{arr[i]} مع \textenglish{arr[i + 1]}.
-\textbf{انتبه لشرط التوقّف:} يجب أن تتوقّف الحلقة عند \textenglish{i < arr.Length - 1}؛ لأنّ عدد الأزواج المتجاورة في مصفوفة طولها $n$ هو $n - 1$ فقط، وعند المؤشر الأخير لا يوجد جار أيمن!
+\textbf{انتبه لشرط الاستمرار:} ما آخر قيمة مسموحة لـ $i$؟ بما أنّ $i + 1$ لا يجوز أن يتجاوز $\text{arr.Length} - 1$، نستمرّ ما دام \mbox{\textenglish{i < arr.Length - 1}}. في مصفوفة طولها $5$ نقارن الأزواج التي تبدأ عند $0$ و$1$ و$2$ و$3$. وفي مصفوفة طولها $0$ أو $1$ لن ندخل الحلقة أصلًا.
 
 ومن أشهر أنماط البجروت إيجاد \textbf{طول أطول سلسلة متتالية} من الحدود التي تحقّق خاصّية معيّنة:
 
@@ -288,6 +289,10 @@ public static int LongestZeroStreak(int[] arr)
 \end{minted}
 \end{english}
 \end{ideaCard}
+\filbreak
+\begin{boxAttention}[— لماذا نبدأ من الصفر هنا ومن الواحد هناك؟]
+ضع أمامك المصفوفة \mbox{\textenglish{\{7\}}}. كم صفرًا متتاليًا فيها؟ ما طول أطول سلسلة من الحدود المتساوية فيها؟ لا توجد أصفار، لكنّ العدد $7$ وحده سلسلة طولها $1$. جرّب الآن \mbox{\textenglish{\{7, 0, 0\}}}. حدّد الطولين قبل التتبّع، ثمّ افحص هل سجّلتَ السلسلة الأخيرة مع أنّك لم تصادف حدًّا يقطعها.
+\end{boxAttention}
 
 \filbreak
 \subsection{فحص الاحتواء والتقاطع ودمج مصفوفتين}
@@ -319,7 +324,7 @@ public static int[] Concatenate(int[] a, int[] b)
 % =============================================================================
 
 \begin{gameHook}[صناديق الاقتراع المرقّمة بدل إعادة فرز الأوراق مئات المرّات!]
-تخيّل انتخابات مجلس الطلاب حيث صوّت $1000$ طالب لمرشّحين يحملون الأرقام من $1$ إلى $6$. الطريقة المتعبة هي أن تمسك رزمة الألف ورقة وتعدّ أوراق المرشّح $1$، ثمّ تعيد فحص الألف ورقة لتعدّ المرشّح $2$... ستّ مرّات! أمّا الطريقة الذكية فهي أن تضع على الطاولة $6$ صناديق مرقّمة، وبمرور واحد فقط على الأوراق، كلّ ورقة تحمل الرقم $v$ تزيد عدّاد الصندوق رقم $v$ بواحد! هذه الصناديق المرقّمة هي \textbf{مصفوفة العدّادات}.
+تخيّل انتخابات مجلس الطلاب حيث صوّت $1000$ طالب لمرشّحين يحملون الأرقام من $1$ إلى $6$. الطريقة المتعبة هي أن تمسك رزمة الألف ورقة وتعدّ أوراق المرشّح $1$، ثمّ تعيد فحص الألف ورقة لتعدّ المرشّح $2$... ستّ مرّات! أمّا الطريقة الذكية فهي أن تضع على الطاولة $6$ صناديق مرقّمة، وبمسح واحد فقط للأوراق، كلّ ورقة تحمل الرقم $v$ تزيد عدّاد الصندوق رقم $v$ بواحد! هذه الصناديق المرقّمة هي \textbf{مصفوفة العدّادات}. انتبه إلى الترقيم عند كتابة الكود. إذا حجزتَ ستّة حدود، ففي أيّ مؤشر ستسجّل صوت المرشّح السادس؟
 \end{gameHook}
 
 \subsection{استخدام القيمة كمؤشر وإزاحة المجال}
@@ -382,8 +387,11 @@ public static int LeastRolledFace(int[] rolls)
 \end{ideaCard}
 
 \filbreak
+\textbf{من الوجه إلى المؤشر ثمّ بالعكس.} الصوت السادس يذهب إلى المؤشر $5$، تمامًا كما يحدث للوجه السادس في مثال حجر النرد. غطِّ سطر الإرجاع وتوقّع نتيجة \textenglish{LeastRolledFace} للرميات \mbox{\textenglish{\{1, 2, 2, 4, 6\}}}. الوجهان $3$ و$5$ لم يظهرا. بقي المؤشر $2$ لأنّنا لا نغيّر \textenglish{minIdx} عند التساوي، فأعدنا رقم الوجه $3$. ماذا لو استعملنا \mbox{\textenglish{<=}} بدل $<$؟
+\filbreak
+
 \subsection{مصفوفة الظهور المنطقية \textenglish{bool[]}}
-عندما لا يهمّنا عدد مرّات التكرار، بل يهمّنا فقط \textbf{هل ظهرت القيمة أم لم تظهر} (مثل اكتشاف أوّل تكرار أو إيجاد القيم الغائبة من المجال $0..k$)، نستخدم مصفوفة منطقية \textenglish{bool[] seen = new bool[k + 1];}؛ فجميع حدودها تبدأ بالقيمة \textenglish{false} تلقائيًّا، وعند مصادفة القيمة \textenglish{arr[i]} نسجّل ظهورها بـ \textenglish{seen[arr[i]] = true;}:
+عندما لا يهمّنا عدد مرّات التكرار، بل يهمّنا فقط \textbf{هل ظهرت القيمة أم لم تظهر} (مثل اكتشاف أوّل تكرار أو إيجاد القيم الغائبة من المجال $0..k$)، نستخدم مصفوفة منطقية \textenglish{bool[] seen = new bool[k + 1];}؛ فجميع حدودها تبدأ بالقيمة \textenglish{false} تلقائيًّا، وعند مصادفة القيمة \textenglish{arr[i]} نسجّل ظهورها بـ \textenglish{seen[arr[i]] = true;}. في العملية التالية معطى أنّ $k \ge 0$ وأنّ جميع الحدود ضمن المجال $0..k$، فنستعمل قيمة كلّ حدّ مؤشرًا مباشرةً.
 
 \begin{boxCode}
 \begin{english}
@@ -393,10 +401,7 @@ public static bool ContainsAllZeroToK(int[] arr, int k)
     bool[] seen = new bool[k + 1];
     for (int i = 0; i < arr.Length; i++)
     {
-        if (arr[i] >= 0 && arr[i] <= k)
-        {
-            seen[arr[i]] = true;
-        }
+        seen[arr[i]] = true;
     }
     for (int v = 0; v <= k; v++)
     {
@@ -417,13 +422,36 @@ public static bool ContainsAllZeroToK(int[] arr, int k)
 % =============================================================================
 
 \begin{gameHook}[{صفّان حسب الطول يصبحان صفًّا واحدًا}]
-يقف طلاّب الصفّ الأوّل في طابور مرتّب \textbf{من الأقصر إلى الأطول}، وكذلك طلاّب الصفّ الثاني. كيف تكوّن منهما طابورًا واحدًا مرتّبًا؟ لا حاجة لخلطهم وترتيبهم من جديد! انظر فقط إلى \textbf{أوّل الواقفين} في كلّ طابور، وأرسل الأقصر منهما إلى الطابور الجديد، ثمّ كرّر. وعندما يفرغ أحد الطابورين، يلتحق كلّ من بقي في الآخر دون أيّ مقارنة.
+يقف طلّاب الصفّ الأوّل في طابور مرتّب \textbf{من الأقصر إلى الأطول}، وكذلك طلّاب الصفّ الثاني. كيف تكوّن منهما طابورًا واحدًا مرتّبًا؟ لا حاجة لخلطهم وترتيبهم من جديد! انظر فقط إلى \textbf{أوّل الواقفين} في كلّ طابور، وأرسل الأقصر منهما إلى الطابور الجديد، ثمّ كرّر. وعندما يفرغ أحد الطابورين، يلتحق كلّ من بقي في الآخر دون أيّ مقارنة.
 \end{gameHook}
 
-\subsection{الفكرة الخامسة: دمج مصفوفتين مرتّبتين والعمل من الطرفين}
+\subsection{دمج مصفوفتين مرتّبتين بثلاثة مؤشرات}
+بفرض أنّ المصفوفتين $a$ و $b$ مرتّبتان تصاعديًّا، نبني مصفوفة جديدة طولها مجموع الطولين في \textbf{مسح واحد فقط} باستعمال ثلاثة مؤشرات مستقلّة: $i$ لأوّل حدّ لم يُنقل بعد في $a$، و $j$ لأوّل حدّ لم يُنقل بعد في $b$، و $k$ لأوّل مقعد فارغ في مصفوفة النتيجة. لنتتبّع أوّلاً دمج \mbox{\textenglish{\{2, 5, 9\}}} مع \mbox{\textenglish{\{3, 4, 10, 12\}}}:
 
+\tablekeep{11}
+{\renewcommand{\arraystretch}{1.3}
+\small
+\begin{longtable}{|G{0.12\textwidth}|G{0.20\textwidth}I O{0.20\textwidth}|o{0.35\textwidth}|}
+\hline
+\inHead{الخطوة} & \inHead{المقارنة} & \outHead{الحدّ المنقول} & \outHead{النتيجة حتّى الآن} \\
+\hline
+\endhead
+$1$ & $2$ مع $3$ & $2$ من $a$ & \outCode{\{2\}} \\
+\hline
+$2$ & $5$ مع $3$ & $3$ من $b$ & \outCode{\{2, 3\}} \\
+\hline
+$3$ & $5$ مع $4$ & $4$ من $b$ & \outCode{\{2, 3, 4\}} \\
+\hline
+$4$ & $5$ مع $10$ & $5$ من $a$ & \outCode{\{2, 3, 4, 5\}} \\
+\hline
+$5$ & $9$ مع $10$ & $9$ من $a$ & \outCode{\{2, 3, 4, 5, 9\}} \\
+\hline
+$6$ & انتهت $a$ & بقيّة $b$ & \outCode{\{2, 3, 4, 5, 9, 10, 12\}} \\
+\hline
+\end{longtable}}
+
+\filbreak
 \begin{ideaCard}[دمج مصفوفتين مرتّبتين بثلاثة مؤشرات (\textenglish{MergeSorted})]
-بفرض أنّ $a$ و $b$ مرتّبتان تصاعديًّا، نبني مصفوفة مرتّبة في مسح واحد بثلاثة مؤشرات مستقلّة: $i$ لأوّل حدّ متبقٍّ في $a$، و $j$ لأوّل حدّ متبقٍّ في $b$، و $k$ لأوّل مكان فارغ في النتيجة:
 \begin{english}
 \begin{minted}{csharp}
 public static int[] MergeSorted(int[] a, int[] b)
@@ -452,29 +480,6 @@ public static int[] MergeSorted(int[] a, int[] b)
 \end{english}
 \end{ideaCard}
 
-لنتتبّع دمج \mbox{\textenglish{\{2, 5, 9\}}} مع \mbox{\textenglish{\{3, 4, 10, 12\}}}:
-\tablekeep{11}
-{\renewcommand{\arraystretch}{1.3}
-\small
-\begin{longtable}{|G{0.12\textwidth}|G{0.20\textwidth}I O{0.20\textwidth}|o{0.35\textwidth}|}
-\hline
-\inHead{الخطوة} & \inHead{المقارنة} & \outHead{الحدّ المنقول} & \outHead{النتيجة حتّى الآن} \\
-\hline
-\endhead
-$1$ & $2$ مع $3$ & $2$ من $a$ & \outCode{\{2\}} \\
-\hline
-$2$ & $5$ مع $3$ & $3$ من $b$ & \outCode{\{2, 3\}} \\
-\hline
-$3$ & $5$ مع $4$ & $4$ من $b$ & \outCode{\{2, 3, 4\}} \\
-\hline
-$4$ & $5$ مع $10$ & $5$ من $a$ & \outCode{\{2, 3, 4, 5\}} \\
-\hline
-$5$ & $9$ مع $10$ & $9$ من $a$ & \outCode{\{2, 3, 4, 5, 9\}} \\
-\hline
-$6$ & انتهت $a$ & بقيّة $b$ & \outCode{\{2, 3, 4, 5, 9, 10, 12\}} \\
-\hline
-\end{longtable}}
-
 \filbreak
 \begin{boxAttention}[— ثلاثة أسئلة تكشف الفهم]
 \begin{itemize}[nosep]
@@ -486,7 +491,7 @@ $6$ & انتهت $a$ & بقيّة $b$ & \outCode{\{2, 3, 4, 5, 9, 10, 12\}} \\
 
 \filbreak
 \subsection{التقسيم في مسح واحد بالعمل من الطرفين بمؤشرين}
-يمكن تقسيم الحدود إلى مجموعتين في \textbf{مسح واحد}: المجموعة الأولى تُكتب من اليسار إلى الداخل، والثانية من اليمين إلى الداخل، حتّى يلتقي المؤشران:
+يمكن تقسيم الحدود إلى مجموعتين في \textbf{مسح واحد}: المجموعة الأولى تُكتب من اليسار إلى الداخل، والثانية من اليمين إلى الداخل، وعندما يلتقي المؤشران يبقى مكان واحد للكتابة، وبعد ملئه يتجاوز أحدهما الآخر:
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -514,33 +519,34 @@ public static int[] SplitByParity(int[] arr)
 \end{minted}
 \end{english}
 \end{boxCode}
-قارنها بالعملية \textenglish{EvensBeforeOdds} السابقة: هنا مسح واحد بدل مسحين، لكنّ ترتيب المجموعة اليمنى \textbf{ينعكس}. للمصفوفة \mbox{\textenglish{\{1, 2, 3, 4\}}} نحصل على \mbox{\textenglish{\{2, 4, 3, 1\}}}. إذا طلب السؤال الحفاظ على الترتيب الأصلي فاستعمل طريقة المسحين.
+قارنها بالعملية \textenglish{EvensBeforeOdds} السابقة: هنا نمسح المصفوفة الأصلية مرّةً واحدةً ونعيد مصفوفة جديدة، بينما نمسحها هناك مرّتين ثمّ ننسخ النتيجة إليها، لكنّ ترتيب المجموعة اليمنى \textbf{ينعكس}. للمصفوفة \mbox{\textenglish{\{1, 2, 3, 4\}}} نحصل على \mbox{\textenglish{\{2, 4, 3, 1\}}}. إذا طلب السؤال الحفاظ على الترتيب الأصلي فاستعمل طريقة المسحين.
 
 \filbreak
 
 \begin{boxNote}[— إضاءة مفاهيمية: ترتيب المصفوفة وفكرة البحث الثنائي]
-تعتمد خوارزميات ترتيب المصفوفة الكلاسيكية على بناء جزء مرتّب في بداية المصفوفة يتّسع تدريجيًّا: ففي \textbf{الترتيب بالاختيار} نبحث في كلّ خطوة عن أصغر حدّ في الجزء غير المرتّب ونبدّله إلى موضعه الصحيح، وفي \textbf{الترتيب بالإدراج} نزيح الحدود الأكبر خطوةً لليمين لإدراج الحدّ الجديد في موضعه المناسب. وتكمن الفائدة الكبرى للمصفوفة المرتّبة في إتاحة \textbf{البحث الثنائي}: بدلاً من مسح المصفوفة حدًّا تلو الآخر من البداية (وهو البحث الخطّي الذي قد يفحص $1000$ حدّ في مصفوفة طولها $1000$)، نقارن القيمة المطلوبة بالحدّ الأوسط فنستبعد نصف مجال البحث في كلّ خطوة، ممّا يحسم البحث في مصفوفة طولها $1000$ بنحو $10$ خطوات فقط! وللإثراء والتوسّع والاطّلاع على الشرح الكامل والكود وجداول المتابعة والتمارين لخوارزميات البحث الثنائي والترتيب بالاختيار والترتيب بالإدراج، راجع ملحق الإثراء (الملحق~\ref{app:search_sort}).
+تعتمد خوارزميات ترتيب المصفوفة الكلاسيكية على بناء جزء مرتّب في بداية المصفوفة يتّسع تدريجيًّا: ففي \textbf{الترتيب بالاختيار} نبحث في كلّ خطوة عن أصغر حدّ في الجزء غير المرتّب ونبدّله إلى موضعه الصحيح، وفي \textbf{الترتيب بالإدراج} نزيح الحدود الأكبر خطوةً لليمين لإدراج الحدّ الجديد في موضعه المناسب. وتكمن الفائدة الكبرى للمصفوفة المرتّبة في إتاحة \textbf{البحث الثنائي}: بدلاً من مسح المصفوفة حدًّا تلو الآخر من البداية (وهو البحث الخطّي الذي قد يفحص $1000$ حدّ في مصفوفة طولها $1000$)، نقارن القيمة المطلوبة بالحدّ الأوسط فنستبعد نصف مجال البحث في كلّ خطوة، ممّا يحسم البحث في مصفوفة طولها $1000$ بنحو $10$ خطوات فقط! وللإثراء والتوسّع والاطّلاع على الشرح الكامل والكود وجداول المتابعة والتمارين لخوارزميات البحث الثنائي والترتيب بالاختيار والترتيب بالإدراج، راجع ملحق الإثراء (الملحق~\ifdefined\isbookmaster\ref{app:search_sort}\else\textenglish{C}\fi).
 \end{boxNote}
 
 \filbreak
+\recallCheck{المؤشرات $0$ و$2$ و$3$، والقيم بالترتيب $6$ و$6$ و$8$. لدينا ثلاثة حدود زوجية وقيمتان زوجيتان مختلفتان. عند التصفية نحتفظ بالتكرار ما لم يُطلب غير ذلك.}
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{التصفية على مرحلتين:} لإرجاع مصفوفة مفلترة بدون حدود فارغة، طبّق المسح الأوّل للعدّ (\textenglish{count})، والمسح الثاني للنقل بمؤشر كتابة مستقلّ $j$.
     \item \textbf{اتّجاه الإزاحة الآمنة:} عند إزاحة حدود المصفوفة \textbf{لليمين} امسح عكسيًّا من النهاية بـ \textenglish{\texttt{i--}} حتّى لا تدهس القيم، وعند الإزاحة \textbf{لليسار} امسح تصاعديًّا من البداية بـ \textenglish{i++}.
     \item \textbf{حماية حدود الجيران:} في حلقات مقارنة الجيران \textenglish{arr[i]} و \textenglish{arr[i + 1]}، اجعل شرط الحلقة \textenglish{i < arr.Length - 1} دائمًا.
-    \item \textbf{شرط مصفوفة العدّادات:} لا تصلح مصفوفة العدّادات إلّا عندما تكون القيم صحيحة ومحصورة في مجال محدود معروف $\text{min}..\text{max}$؛ وحجمها دائمًا $\text{max} - \text{min} + 1$ (لا تنسَ $+ 1$!).
+    \item \textbf{اختيار مصفوفة العدّادات:} للأعداد الصحيحة في مجال معروف وصغير بما يكفي، نحجز $\text{max} - \text{min} + 1$ عدّادًا، ونسجّل القيمة $v$ في المؤشر $v - \text{min}$.
     \item \textbf{دمج مرتّبتين والعمل من الطرفين:} في \textenglish{MergeSorted} اجمع شرطَي البقاء بـ \textenglish{\&\&} ثمّ انقل البقايا بحلقتين منفصلتين؛ وفي التقسيم بمؤشرين من الطرفين ينعكس ترتيب المجموعة اليمنى.
 \end{itemize}
 \end{chapterSummary}
 
 \clearpage
 % =============================================================================
-\section{أسئلة تأسيسية — تتبّع، أخطاء، وإكمال كود}
+\section{أسئلة تأسيسية — تتبّع، أخطاء، وإكمال كود}\label{book:diagnose09}
 % =============================================================================
 
 \begin{chapterExs}
 
-\item بفرض تعريف المصفوفة \textenglish{int[] a = \{4, 7, 2, 9\};} قبل كلّ مقطع على حدة، تتبّع قيم حدود المصفوفة $a$ بعد تنفيذ كلٍّ من المقطعين (أ) و(ب)، واشرح سبب الفشل المنطقي في المقطع (أ):
+\item المطلوب إزاحة الحدود خطوةً واحدةً إلى اليمين، وإدخال $0$ في البداية والتخلّي عن الحدّ الأخير. بفرض تعريف المصفوفة \textenglish{int[] a = \{4, 7, 2, 9\};} قبل كلّ مقطع على حدة، تتبّع قيم حدود المصفوفة $a$ بعد تنفيذ كلٍّ من المقطعين (أ) و(ب)، واشرح سبب الفشل المنطقي في المقطع (أ):
 
 {\renewcommand{\arraystretch}{1.3}
 \begin{longtable}{|p{0.47\textwidth}|p{0.47\textwidth}|}
@@ -675,9 +681,9 @@ for (int i = 0; i < arr.Length; i++)
 \filbreak
 \begin{boxSolution}
 \begin{enumerate}[nosep]
-    \item في الدورة الأخيرة ($i = \text{arr.Length} - 1$) يحاول التعبير \textenglish{arr[i + 1]} الوصول إلى المؤشر \textenglish{arr.Length} خارج حدود المصفوفة. التصويب: تغيير شرط الحلقة إلى \textenglish{i < arr.Length - 1}.
+    \item إذا كانت المصفوفة غير فارغة ومرتّبة فلن تخرج العملية مبكّرًا. في الدورة الأخيرة ($i = \text{arr.Length} - 1$) يحاول التعبير \textenglish{arr[i + 1]} الوصول إلى المؤشر \textenglish{arr.Length} خارج حدود المصفوفة. التصويب: تغيير شرط الحلقة إلى \textenglish{i < arr.Length - 1}.
     \item المصفوفة بطول $100$ تملك المؤشرات $0..99$ فقط؛ فإذا وُجدت العلامة $100$ يحدث خطأ في زمن التشغيل عند \textenglish{freq[100]}. التصويب: \textenglish{int[] freq = new int[101];}.
-    \item استُخدم مؤشر المصفوفة الأصلية $i$ للكتابة في \textenglish{positives[i]} ممّا يتجاوز حدود المصفوفة الأصغر. التصويب: تعريف مؤشر مستقلّ \textenglish{int j = 0;} قبل الحلقة، وكتابة \textenglish{positives[j] = arr[i];} متبوعةً بـ \textenglish{j++;} داخل الشرط.
+    \item استُخدم مؤشر المصفوفة الأصلية $i$ للكتابة في \textenglish{positives[i]} وقد يتجاوز حدود المصفوفة الأصغر. جرّب \mbox{\textenglish{\{-1, 5\}}} حيث يوجد مكان واحد للكتابة ومؤشره $0$. التصويب: تعريف مؤشر مستقلّ \textenglish{int j = 0;} قبل الحلقة، وكتابة \textenglish{positives[j] = arr[i];} متبوعةً بـ \textenglish{j++;} داخل الشرط.
 \end{enumerate}
 \end{boxSolution}
 \fi
@@ -765,7 +771,7 @@ public static int[] FilterThreeDigit(int[] arr)
 \begin{enumerate}[nosep]
     \item الفراغ ($1$): \textenglish{arr[i] >= 100 \&\& arr[i] <= 999}
     \item الفراغ ($2$): \textenglish{count}
-    \item الفراغ ($3$): \textenglish{\texttt{j}}
+    \item الفراغ ($3$): $j$
     \item الفراغ ($4$): \textenglish{j++}
 \end{enumerate}
 \end{boxSolution}
@@ -863,7 +869,7 @@ $7$ & \resFalse\ ($6 > 20$) & $1$ & \resVal{$4$} \\ \hline
 \begin{enumerate}
     \item ماذا يحدث في حلّ الطالب الأوّل للمصفوفتين \mbox{\textenglish{\{1, 2\}}} و \mbox{\textenglish{\{5\}}}؟
     \item ماذا تعيد عملية الطالبة للمصفوفتين \mbox{\textenglish{\{1, 2\}}} و \mbox{\textenglish{\{5, 7\}}}؟
-    \item أعطِ مصفوفتين غير فارغتين يُظهر حلّ الطالبة عليهما \textbf{أقلّ} عدد ممكن من الأخطاء. هل يوجد مُدخل ينجح تمامًا؟
+    \item أعطِ مصفوفتين غير فارغتين تترك فيهما الطالبة أقلّ عدد ممكن من الحدود \textbf{دون نقل}. هل يمكن أن تكون النتيجة صحيحة رغم ذلك؟ علّل بمثال.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -871,7 +877,7 @@ $7$ & \resFalse\ ($6 > 20$) & $1$ & \resVal{$4$} \\ \hline
 \begin{enumerate}[nosep]
     \item بعد نقل $1$ و $2$ يصبح \mbox{$i = 2$}. الشرط ما زال متحقّقًا بسبب $j$، فيحاول الكود قراءة \textenglish{a[2]} ويتوقّف بخطأ في زمن التشغيل \textenglish{IndexOutOfRangeException}.
     \item تعيد \mbox{\textenglish{\{1, 2, 0, 0\}}}: توقّفت الحلقة عند انتهاء $a$، وبقي مكان $5$ و $7$ على القيمة الافتراضية.
-    \item الحلقة الأولى تتوقّف عندما تنتهي إحدى المصفوفتين، فيبقى في الأخرى حدّ واحد \textbf{على الأقلّ} دائمًا. لذلك لا ينجح الحلّ تمامًا على مصفوفتين غير فارغتين؛ وأقلّ ضرر هو حدّ واحد مفقود، مثل \mbox{\textenglish{\{1, 4\}}} و \mbox{\textenglish{\{2, 9\}}}. ملاحظة: إذا كان الحدّ المفقود يساوي $0$ (مثل \mbox{\textenglish{\{-3\}}} و \mbox{\textenglish{\{0\}}}) تظهر النتيجة سليمة \textbf{بالصدفة} فقط.
+    \item في كلّ دورة ننقل حدًّا واحدًا من إحدى المصفوفتين، فلا تنتهيان معًا. أقلّ ما يبقى حدّ واحد، مثل $9$ عند دمج \mbox{\textenglish{\{1, 4\}}} و\mbox{\textenglish{\{2, 9\}}}. نعم، قد تصحّ النتيجة بالصدفة! عند دمج \mbox{\textenglish{\{-3\}}} و\mbox{\textenglish{\{0\}}} ننسخ $-3$ وحدها، وتوافق القيمة الابتدائية $0$ الحدّ الذي لم ننقله. إذن لا يكفي نجاح هذا الاختبار للحكم على الحلّ.
 \end{enumerate}
 \end{boxSolution}
 \fi
@@ -924,7 +930,7 @@ public static int[] Arrange(int[] arr)
 \item \textbf{اختيار القالب.} لكلّ وصف، اختر القالب الأنسب من القائمة، دون كتابة كود: تصفية على مرحلتين، مصفوفة عدّادات، حدود متجاورة، دمج مرتّبتين، بحث خطّي، إزاحة.
 \begin{enumerate}
     \item إيجاد العلامة الأكثر تكرارًا بين $5000$ علامة في المجال $0..100$.
-    \item بناء مصفوفة جديدة تحوي أطوال الطلاّب الذين يزيد طولهم على $180$ سم، دون أماكن فارغة.
+    \item بناء مصفوفة جديدة تحوي أطوال الطلّاب الذين يزيد طولهم على $180$ سم، دون أماكن فارغة.
     \item فحص هل يوجد يومان متتاليان ارتفعت بينهما الحرارة بأكثر من $10$ درجات.
     \item إضافة نتيجة جديدة في بداية قائمة «آخر عشر نتائج»، وحذف الأقدم.
     \item بناء قائمة أسعار واحدة مرتّبة من قائمتين مرتّبتين.
@@ -1050,7 +1056,7 @@ public static int[] ExtractMultiples(int[] arr, int k)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية باسم \textenglish{AboveAverageGrades} تتلقى مصفوفة علامات غير فارغة \textenglish{grades} من نمط \textenglish{double[]}، فتحسب المعدّل الدقيق للعلامات، ثمّ تبني وتعيد مصفوفة جديدة من نمط \textenglish{double[]} بدون حدود فارغة تضمّ فقط العلامات \textbf{الأكبر تمامًا} من المعدّل.
+\item اكتب عملية خارجية باسم \textenglish{AboveAverageGrades} تتلقى مصفوفة علامات غير فارغة \textenglish{grades} من نمط \textenglish{double[]}، فتحسب معدّل العلامات دون تقريب، ثمّ تبني وتعيد مصفوفة جديدة من نمط \textenglish{double[]} بدون حدود فارغة تضمّ فقط العلامات \textbf{الأكبر تمامًا} من المعدّل.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1102,7 +1108,7 @@ public static double[] AboveAverageGrades(double[] grades)
 \item نريد عكس كلّ نصف من نصفي مصفوفة زوجية الطول على حدة في مكانه دون مصفوفة مساعدة:
 \begin{enumerate}
     \item اكتب عملية خارجية مساعدة باسم \textenglish{ReverseSubArray} من نمط \textenglish{void} تتلقى مصفوفة أعداد صحيحة \textenglish{arr} ومؤشرين سليمين \textenglish{left} و \textenglish{right} ($0 \le \text{left} \le \text{right} < \text{arr.Length}$)، وتعكس موضعيًّا ترتيب الحدود الواقعة في المجال من \textenglish{left} حتّى \textenglish{right} شاملاً الطرفين.
-    \item بالاعتماد على استدعاء \textenglish{ReverseSubArray}، اكتب عملية خارجية باسم \textenglish{ReverseHalves} من نمط \textenglish{void} تتلقى مصفوفة أعداد صحيحة \textenglish{arr} طولها زوجي، وتعكس النصف الأوّل في مكانه ثمّ تعكس النصف الثاني في مكانه.
+    \item استدعِ \textenglish{ReverseSubArray} داخل عملية خارجية جديدة اسمها \textenglish{ReverseHalves} من نمط \textenglish{void} تتلقى مصفوفة أعداد صحيحة \textenglish{arr} طولها زوجي موجب، وتعكس النصف الأوّل في مكانه ثمّ تعكس النصف الثاني في مكانه.
 \end{enumerate}
 \ifdetailed
 \begin{boxExample}
@@ -1129,11 +1135,8 @@ public static void ReverseSubArray(int[] arr, int left, int right)
 public static void ReverseHalves(int[] arr)
 {
     int mid = arr.Length / 2;
-    if (mid > 1)
-    {
-        ReverseSubArray(arr, 0, mid - 1);
-        ReverseSubArray(arr, mid, arr.Length - 1);
-    }
+    ReverseSubArray(arr, 0, mid - 1);
+    ReverseSubArray(arr, mid, arr.Length - 1);
 }
 \end{minted}
 \end{english}
@@ -1141,9 +1144,9 @@ public static void ReverseHalves(int[] arr)
 \fi
 \filbreak
 
-\item نريد تدوير حدود مصفوفة دائريًّا إلى اليسار:
+\item نريد تدوير حدود مصفوفة غير فارغة دائريًّا إلى اليسار:
 \begin{enumerate}
-    \item اكتب عملية خارجية باسم \textenglish{RotateLeftOnce} من نمط \textenglish{void} تتلقى مصفوفة أعداد صحيحة \textenglish{arr}، وتدوّر حدودها خطوةً واحدةً إلى اليسار (ينتقل كلّ حدّ في المؤشر $i$ إلى المؤشر $i - 1$، وينتقل الحدّ الأوّل إلى المؤشر الأخير).
+    \item اكتب عملية خارجية باسم \textenglish{RotateLeftOnce} من نمط \textenglish{void} تتلقى مصفوفة أعداد صحيحة \textenglish{arr}، وتدوّر حدودها خطوةً واحدةً إلى اليسار (ينتقل كلّ حدّ في المؤشر $i > 0$ إلى المؤشر $i - 1$، وينتقل الحدّ الأوّل إلى المؤشر الأخير). إذا كان فيها حدّ واحد بقي في مكانه.
     \item اكتب عملية خارجية باسم \textenglish{RotateLeftByK} من نمط \textenglish{void} تتلقى المصفوفة \textenglish{arr} وعدد خطوات صحيحًا غير سالب $k$، وتدوّر المصفوفة $k$ خطوات إلى اليسار بالاعتماد على استدعاء \textenglish{RotateLeftOnce}.
 \end{enumerate}
 \ifwithsols
@@ -1153,26 +1156,20 @@ public static void ReverseHalves(int[] arr)
 \begin{minted}{csharp}
 public static void RotateLeftOnce(int[] arr)
 {
-    if (arr.Length > 1)
+    int first = arr[0];
+    for (int i = 0; i < arr.Length - 1; i++)
     {
-        int first = arr[0];
-        for (int i = 0; i < arr.Length - 1; i++)
-        {
-            arr[i] = arr[i + 1];
-        }
-        arr[arr.Length - 1] = first;
+        arr[i] = arr[i + 1];
     }
+    arr[arr.Length - 1] = first;
 }
 
 public static void RotateLeftByK(int[] arr, int k)
 {
-    if (arr.Length > 1)
+    int steps = k % arr.Length;
+    for (int s = 0; s < steps; s++)
     {
-        int steps = k % arr.Length;
-        for (int s = 0; s < steps; s++)
-        {
-            RotateLeftOnce(arr);
-        }
+        RotateLeftOnce(arr);
     }
 }
 \end{minted}
@@ -1206,7 +1203,7 @@ public static void InsertAt(int[] arr, int pos, int val)
 \fi
 \filbreak
 
-\item اكتب عملية خارجية باسم \textenglish{RandomizeFromStart} من نمط \textenglish{void} تتلقى مصفوفة أعداد صحيحة غير فارغة \textenglish{arr} وعددًا صحيحًا موجبًا $k$، فتكرّر $k$ مرّات اختيار مؤشر عشوائي $r$ ضمن حدود المصفوفة باستخدام الفئة \textenglish{Random}، وتبدّل الحدّ في المؤشر $0$ مع الحدّ في المؤشر $r$.
+\item اكتب عملية خارجية باسم \textenglish{RandomizeFromStart} من نمط \textenglish{void} تتلقى مصفوفة أعداد صحيحة غير فارغة \textenglish{arr} وعددًا صحيحًا موجبًا $k$، فتكرّر $k$ مرّات اختيار مؤشر عشوائي $r$ ضمن حدود المصفوفة باستخدام الفئة \textenglish{Random}، وتبدّل الحدّ في المؤشر $0$ مع الحدّ في المؤشر $r$. يجوز أن يكون $r = 0$، وعندها تُحتسب الخطوة وإن لم يتغيّر الترتيب.
 \ifwithsols
 \filbreak
 \begin{boxSolution}
@@ -1306,7 +1303,7 @@ public static int LongestEqualRun(int[] arr)
 \item نريد استخراج الحدود المشتركة بين مصفوفتين دون حدود فارغة:
 \begin{enumerate}
     \item اكتب عملية مساعدة باسم \textenglish{Contains} تتلقى مصفوفة أعداد صحيحة \textenglish{arr} وعددًا صحيحًا \textenglish{target}، وتعيد \textenglish{true} إذا ظهر \textenglish{target} في \textenglish{arr}، وإلّا تعيد \textenglish{false}.
-    \item بفرض أنّ حدود المصفوفة الأولى $a$ كلّها مختلفة بعضها عن بعض (لا تكرار داخل $a$)، اكتب عملية خارجية باسم \textenglish{Intersection} تتلقى المصفوفتين $a$ و $b$، وتستعين بالعملية \textenglish{Contains} وبقالب التصفية على مرحلتين لتبني وتعيد مصفوفة جديدة تحوي الحدود التي ظهرت في $a$ وفي $b$ معًا.
+    \item بفرض أنّ حدود المصفوفة الأولى $a$ كلّها مختلفة بعضها عن بعض (لا تكرار داخل $a$)، اكتب عملية خارجية باسم \textenglish{Intersection} تتلقى المصفوفتين $a$ و $b$، وتستعين بالعملية \textenglish{Contains} وبقالب التصفية على مرحلتين لتبني وتعيد مصفوفة جديدة تحوي الحدود التي ظهرت في $a$ وفي $b$ معًا. احفظ ترتيب ظهورها في $a$ ولو تكرّرت في $b$.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -1471,7 +1468,7 @@ public static int CountMissing1ToN(int[] arr, int n)
 \filbreak
 
 \item \begin{enumerate}
-    \item اكتب عملية بوليانية \textenglish{AppearsBefore(int[] arr, int idx)} تعيد \textenglish{true} إذا ظهرت القيمة \textenglish{arr[idx]} في مؤشر أصغر من \textenglish{idx}.
+    \item اكتب عملية بوليانية \textenglish{AppearsBefore(int[] arr, int idx)} تعيد \textenglish{true} إذا ظهرت القيمة \textenglish{arr[idx]} في مؤشر أصغر من \textenglish{idx}. افترض أنّ \textenglish{idx} مؤشر سليم في المصفوفة.
     \item بالاستعانة بها، اكتب عملية \mbox{\textenglish{CountDistinct(int[] arr)}} تعيد عدد \textbf{القيم المختلفة} في المصفوفة. مثلًا للمصفوفة \mbox{\textenglish{\{5, 3, 5, 5, 9, 3\}}} تعيد $3$.
     \item إذا كانت كلّ القيم في المجال $0..100$، اقترح حلًّا أسرع بمسح واحد للمصفوفة. أيّ قالب من هذا الفصل تختار؟
 \end{enumerate}
@@ -1555,6 +1552,10 @@ public static int CountCommon(int[] a, int[] b)
 }
 \end{minted}
 \end{english}
+\end{boxSolution}
+\filbreak
+\bookkeepsols{32}
+\begin{boxSolution}[— تتمّة: \textenglish{UniteCustomers}]
 \begin{english}
 \begin{minted}{csharp}
 public static int[] UniteCustomers(int[] a, int[] b)
@@ -1593,12 +1594,12 @@ public static int[] UniteCustomers(int[] a, int[] b)
 
 \clearpage
 % =============================================================================
-\section{أفكار عامّة وأسئلة بمستوى البجروت}
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply09}
 % =============================================================================
 
 \begin{chapterExs}[resume]
 
-\item \bagrutTag{بمستوى البجروت} تحفظ منظومة حماية آخر $10$ كلمات سرّ استخدمها المشترك (كلّ كلمة سرّ ممثّلة بعدد صحيح موجب) في مصفوفة \textenglish{arr} طولها $10$، بحيث تقع كلمة السرّ الأحدث في المؤشر $0$، وتقع الأقدم في المؤشر $9$.
+\item \bagrutTag{بمستوى البجروت} تحفظ منظومة حماية آخر $10$ كلمات سرّ استخدمها المشترك (كلّ كلمة سرّ ممثّلة بعدد صحيح موجب) في مصفوفة \textenglish{arr} طولها $10$، بحيث تقع كلمة السرّ الأحدث في المؤشر $0$، وتقع الأقدم في المؤشر $9$. افترض أنّ كلّ كلمة سرّ مقترحة عدد صحيح موجب.
 \begin{enumerate}
     \item اكتب عملية خارجية باسم \textenglish{GetPass} تتلقى مصفوفة كلمات السرّ العشر \textenglish{arr} وكلمة سرّ جديدة مقترحة \textenglish{password} (من نمط \textenglish{int}). تفحص العملية ما إذا كانت \textenglish{password} موجودة مسبقًا ضمن حدود \textenglish{arr}:
     \begin{itemize}[nosep]
@@ -1653,14 +1654,14 @@ while (accepted < 3)
 
 \item \bagrutTag{بمستوى البجروت} لإعداد رزمة بطاقات عشوائية في لعبة حاسوب، نريد خلط حدود مصفوفة أعداد صحيحة موضعيًّا:
 \begin{enumerate}
-    \item اكتب عملية خارجية باسم \textenglish{Shuffle} من نمط \textenglish{void} تتلقى مصفوفة أعداد صحيحة \textenglish{arr} (طولها $2$ على الأقلّ)، وتنفّذ \textbf{بالضبط $30$ عملية تبديل فعلية}. في كلّ محاولة تختار العملية عشوائيًّا مؤشرين ضمن حدود المصفوفة باستخدام الفئة \textenglish{Random}؛ وفقط إذا كان المؤشران \textbf{مختلفين} تبدّل الحدّين الواقعين فيهما وتزيد عدّاد التبديلات الناجحة بواحد (أمّا إذا تساوى المؤشران فتُهمَل المحاولة وتُعاد القرعة).
+    \item اكتب عملية خارجية باسم \textenglish{Shuffle} من نمط \textenglish{void} تتلقى مصفوفة أعداد صحيحة \textenglish{arr} (طولها $2$ على الأقلّ)، وتنفّذ \textbf{بالضبط $30$ عملية تبديل فعلية}. في كلّ محاولة تختار العملية عشوائيًّا مؤشرين ضمن حدود المصفوفة باستخدام الفئة \textenglish{Random}؛ وفقط إذا كان المؤشران \textbf{مختلفين} تبدّل الحدّين الواقعين فيهما وتزيد عدّاد التبديلات الناجحة بواحد (أمّا إذا تساوى المؤشران فتُهمَل المحاولة وتُعاد القرعة). يُحتسب تبديل موضعين مختلفين ولو تساوت القيمتان.
     \item اشرح لماذا لا تتوقّف الحلقة لو مرّرنا إلى \textenglish{Shuffle} مصفوفةً طولها $1$، ثمّ اكتب عملية خارجية باسم \textenglish{CreateShuffledDeck} تتلقى عددًا صحيحًا $n$ ($n \ge 2$)، فتبني مصفوفة طولها $n$ تحوي الأعداد $1..n$ بالترتيب، ثمّ تخلطها باستدعاء \textenglish{Shuffle} وتعيدها.
 \end{enumerate}
 \ifwithsols
 \filbreak
 \begin{boxSolution}
 \begin{itemize}[nosep]
-    \item في مصفوفة طولها $1$، تعيد \textenglish{rnd.Next(1)} دائمًا المؤشر $0$ لكلا المتغيرين، فيظلّ الشرط \textenglish{idx1 != idx2} خاطئًا دائمًا ولا يرتفع العدّاد أبدًا (حلقة لا نهائية).
+    \item في مصفوفة طولها $1$، تعيد \textenglish{rnd.Next(1)} دائمًا المؤشر $0$ لكلا المتغيرين، فيظلّ الشرط \textenglish{idx1 != idx2} خاطئًا دائمًا ولا يرتفع العدّاد أبدًا (حلقة لا نهائية). ولا يضمن تنفيذ التبديلات تغيّر الترتيب النهائي. فعند وجود بطاقتين فقط يعيدهما كلّ تبديلين ناجحين إلى ترتيبهما الأوّل، و$30$ عدد زوجيّ.
 \end{itemize}
 \begin{english}
 \begin{minted}{csharp}
@@ -1788,10 +1789,10 @@ public static bool IsPartitionedBySign(int[] arr)
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} ترصد منظومة مراقبة مرورية سرعات المركبات على شارع سريع له سرعة قصوى مسموحة \textenglish{max} وسرعة صغرى مسموحة \textenglish{min} (عددان صحيحان يحقّقان $\text{min} < \text{max}$). تُحرَّر مخالفة تجاوز سرعة للمركبة إذا زادت سرعتها عن \textenglish{max} بمقدار $10$ كم/ساعة \textbf{أو أكثر}، وتُحرَّر مخالفة بطء معيق للسير إذا قلّت سرعتها عن \textenglish{min} بمقدار $10$ كم/ساعة \textbf{أو أكثر}، وفيما عدا ذلك تُعدّ سرعتها قانونية.
+\item \bagrutTag{بمستوى البجروت} في محاكاة تعليمية، ترصد منظومة مراقبة مرورية سرعات المركبات على شارع سريع له سرعة قصوى مسموحة \textenglish{max} وسرعة صغرى مسموحة \textenglish{min} (عددان صحيحان يحقّقان $\text{min} < \text{max}$). تُحرَّر مخالفة تجاوز سرعة للمركبة إذا زادت سرعتها عن \textenglish{max} بمقدار $10$ كم/ساعة \textbf{أو أكثر}، وتُحرَّر مخالفة بطء معيق للسير إذا قلّت سرعتها عن \textenglish{min} بمقدار $10$ كم/ساعة \textbf{أو أكثر}، وفيما عدا ذلك تُعدّ سرعتها قانونية.
 \begin{enumerate}
     \item اكتب عملية خارجية باسم \textenglish{GetStatus} تتلقى سرعة مركبة \textenglish{speed} والحدّين \textenglish{max} و \textenglish{min}، وتعيد $1$ لمخالفة تجاوز السرعة، و $-1$ لمخالفة البطء، و $0$ للسرعة القانونية.
-    \item اكتب عملية خارجية باسم \textenglish{GetAllStatus} تتلقى مصفوفة سرعات المركبات \textenglish{speeds} والحدّين \textenglish{max} و \textenglish{min}، وتستعين بالعملية \textenglish{GetStatus} لتبني وتعيد مصفوفة حالات مطابقة في الطول.
+    \item اكتب عملية خارجية باسم \textenglish{GetAllStatus} تتلقى مصفوفة غير فارغة من سرعات المركبات الصحيحة \textenglish{speeds} والحدّين \textenglish{max} و \textenglish{min}، وتستعين بالعملية \textenglish{GetStatus} لتبني وتعيد مصفوفة حالات مطابقة في الطول.
     \item اكتب عملية خارجية بوليانية باسم \textenglish{MostFined} تتلقى \textenglish{speeds} و \textenglish{max} و \textenglish{min}، وتستعين بالعملية \textenglish{GetAllStatus} لتعيد \textenglish{true} إذا كان \textbf{نصف المركبات على الأقلّ} قد حصل على مخالفة (من أيّ صنف)، وإلّا تعيد \textenglish{false}.
 \end{enumerate}
 \ifwithsols
@@ -1853,6 +1854,7 @@ public static bool MostFined(int[] speeds, int max, int min)
 \begin{itemize}[nosep]
     \item \textbf{البند الأوّل:} في \textenglish{"SMART"} مؤشرات الحروف هي: $\text{S}\rightarrow 0$، $\text{M}\rightarrow 1$، $\text{A}\rightarrow 2$، $\text{R}\rightarrow 3$، $\text{T}\rightarrow 4$. لذا للنصّ المشفَّر \textenglish{"RTSMA"} تكون مصفوفة المفاتيح: \textenglish{\{3, 4, 0, 1, 2\}}.
 \end{itemize}
+في البند الثاني نختبر قانونيّة المفتاح لأنّها المطلوب. في البند الثالث أُعطيت لنا، فنستعمل المفتاح مباشرةً.
 \begin{english}
 \begin{minted}{csharp}
 public static bool IsValidKey(int[] key)
@@ -1889,18 +1891,18 @@ public static string OriginalText(string enc, int[] key)
 \begin{enumerate}
     \item يُسمّى تسلسل من الأيّام المتتالية \textbf{«موجة ارتفاع متواصل»} إذا كانت درجة حرارة كلّ يوم فيه \textbf{أكبر تمامًا} من درجة حرارة اليوم الذي سبقه مباشرةً. اكتب عملية خارجية باسم \textenglish{LongestRisingWave} تتلقى المصفوفة \textenglish{temps} وتعيد عدد الأيّام في أطول موجة ارتفاع متواصل (إذا لم ترتفع الحرارة في أيّ يوم مقارنةً بسابقه تعيد العملية $1$).
     \item اكتب عملية خارجية باسم \textenglish{MaxDailyJump} تتلقى المصفوفة \textenglish{temps} وتعيد أكبر فرق مطلق في درجات الحرارة بين يومين متجاورين.
-    \item بفرض أنّ جميع القراءات في \textenglish{temps} تقع في المجال $10..45$ شاملاً الطرفين، اكتب عملية خارجية باسم \textenglish{MostCommonTemp} تستعين بمصفوفة عدّادات مُزاحة لتعيد درجة الحرارة الأكثر تكرارًا خلال الفترة المرصودة.
+    \item بفرض أنّ جميع القراءات في \textenglish{temps} تقع في المجال $10..45$ شاملاً الطرفين، اكتب عملية خارجية باسم \textenglish{MostCommonTemp} تستعين بمصفوفة عدّادات مُزاحة لتعيد درجة الحرارة الأكثر تكرارًا خلال الفترة المرصودة. عند التعادل أعد درجة الحرارة الصغرى بين الدرجات الأكثر تكرارًا.
 \end{enumerate}
 \ifdetailed
 \begin{boxExample}
-للمصفوفة \textenglish{\{22, 25, 24, 26, 29, 31, 31, 25\}} تعيد \textenglish{LongestRisingWave} القيمة $4$ (الموجة \textenglish{24, 26, 29, 31})، وتعيد \textenglish{MaxDailyJump} القيمة $6$ (بين $31$ و $25$).
+للمصفوفة \textenglish{\{22, 25, 24, 26, 29, 31, 31, 25\}} تعيد \textenglish{LongestRisingWave} القيمة $4$ (الموجة \textenglish{24, 26, 29, 31})، وتعيد \textenglish{MaxDailyJump} القيمة $6$ (بين $31$ و $25$). وتتكرّر كلّ من الدرجتين $25$ و$31$ مرّتين، لذا تعيد \textenglish{MostCommonTemp} القيمة $25$.
 \end{boxExample}
 \fi
 \ifwithsols
 \filbreak
 \begin{boxSolution}
 \begin{english}
-\begin{minted}{csharp}
+\begin{minted}[fontsize=\footnotesize]{csharp}
 public static int LongestRisingWave(int[] temps)
 {
     int currWave = 1;
@@ -1965,4 +1967,4 @@ public static int MostCommonTemp(int[] temps)
 
 \end{chapterExs}
 
-\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi

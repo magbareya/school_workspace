@@ -5,7 +5,7 @@
 \setcounter{chapter}{10}
 \fi
 
-\chapter{الفئات والكائنات — بناء الفئة والتغليف}
+\chapter{الفئات والكائنات — بناء الفئة والتغليف}\label{book:unit11}
 
 \begin{chapterGoals}
 \begin{itemize}[nosep]
@@ -16,6 +16,7 @@
     \item كتابة عمليات داخلية حسابية وتحديثية، وعمليات داخلية تتلقى كائنًا آخر \textenglish{other} من نفس الفئة، وعمليات خارجية تتعامل مع الكائنات عبر واجهتها.
 \end{itemize}
 \end{chapterGoals}
+\recallPrompt{بعد \textenglish{int[] b = a;} حيث $a$ مصفوفة غير فارغة، نكتب \textenglish{b[0] = 9;}. ماذا نقرأ من \textenglish{a[0]}؟ ارسم سهمًا لكلّ متغير قبل الإجابة.}
 
 % =============================================================================
 \section{مفهوم الفئة والكائن ومبدأ التغليف}
@@ -28,9 +29,9 @@
 \subsection{لماذا نحتاج إلى الفئات والكائنات؟ الفئة كقالب والكائن كظهور}
 في الفصول السابقة مثّلنا المعطيات بواسطة الأنماط الأساسية في اللغة (\textenglish{int}، \textenglish{double}، \textenglish{bool}، \textenglish{char}، \textenglish{string}). غير أنّ تمثيل كيان واقعي مثل «حساب بنكي» لعدّة زبائن عبر متغيرات منفصلة ومتناثرة (\textenglish{owner1}، \textenglish{balance1}، \textenglish{owner2}، \textenglish{balance2}...) يجعل البرنامج هشًّا وصعب الصيانة؛ إذ لا يوجد رابط برمجي يجمع معطيات الحساب الواحد في حزمة متماسكة أو يمنع تعديل الرصيد بصورة غير قانونية.
 
-تتيح البرمجة الموجّهة للكائنات تعريف \textbf{نمط} جديد مخصّص يجمع في وحدة واحدة كُلًّا من \textbf{المعطيات} التي تصف الكيان و\textbf{العمليات} التي تعمل عليها:
+تتيح البرمجة كائنية التوجّه تعريف \textbf{نمط} جديد مخصّص يجمع في وحدة واحدة كُلًّا من \textbf{المعطيات} التي تصف الكيان و\textbf{العمليات} التي تعمل عليها:
 
-\begin{boxDef}[الفئة والكائن]
+\begin{boxDef}[— الفئة والكائن]
 \begin{itemize}[nosep]
     \item \textbf{الفئة:} قالب برمجي (مخطّط تصميمي) يحدّد \textbf{الصفات} المشتركة و\textbf{العمليات} المشتركة لجميع الكيانات التي تنتمي إلى هذا النمط، ويُعرَّف بالكلمة المحجوزة \textenglish{class}. تعريف الفئة بحدّ ذاته لا يحجز كائنًا في الذاكرة.
     \item \textbf{الكائن:} \textbf{ظهور} فعلي ومستقلّ يُنشأ في ذاكرة الحاسوب وفق قالب الفئة باستخدام الكلمة المحجوزة \textenglish{new}. كلّ كائن يحتفظ بقيم خاصّة ومستقلّة لصفاته.
@@ -85,20 +86,23 @@
 
 لحماية الكائن من أيّ استعمال خارجي خاطئ يفسد معطياته (مثل إسناد رصيد غير قانوني أو ساعة تساوي $-9$ أو شهر يساوي $17$)، نلتزم منذ اللحظة الأولى بمبدأ \textbf{التغليف}:
 
-\begin{boxDef}[التغليف والحالة السليمة للكائن]
-\textbf{التغليف} هو جمع صفات الكائن وعملياته في فئة واحدة، مع \textbf{إخفاء جميع الصفات} عن العالم الخارجي بإذن الوصول \textenglish{private}، وحصر التفاعل مع الكائن عبر عمليات عامّة تحمل إذن الوصول \textenglish{public}. يضمن التغليف بقاء الكائن دائمًا في \textbf{حالة سليمة} متوافقة مع قيود المسألة منذ لحظة إنشائه وطوال فترة تشغيل البرنامج.
+\begin{boxDef}[— التغليف والحالة السليمة للكائن]
+\textbf{التغليف} هو جمع الصفات والعمليات في فئة واحدة، وإخفاء الصفات بإذن الوصول \textenglish{private}، وتحديد ما نُتيحه للمستخدم عبر عمليات \textenglish{public}. ولكي نحافظ على \textbf{الحالة السليمة} علينا أن نفحص ما تفعله العملية البنائية وكلّ عملية تستطيع تعديل الصفات. فكّر في حساب سرّي الرصيد يسمح بسحب أيّ مبلغ، ولو تجاوز الرصيد. هل تكفي كلمة \textenglish{private} وحدها لحمايته؟
 \end{boxDef}
 
 \filbreak
 
 يلخّص الجدول التالي الفرق بين إذنَي الوصول المطلوبين في بناء الفئات:
 
+\tablekeep{8}
 {\renewcommand{\arraystretch}{1.3}
-\begin{longtable}{|C{1.8cm}|>{\raggedleft\arraybackslash}p{0.44\textwidth}|>{\raggedleft\arraybackslash}p{0.35\textwidth}|}
+\small
+\begin{longtable}{|G{1.8cm}I o{0.42\textwidth}|o{0.34\textwidth}|}
 \hline
-\textbf{إذن الوصول} & \textbf{من يحقّ له الوصول؟} & \textbf{الاستعمال القياسي في الفئة} \\
+\inHead{إذن الوصول} & \outHead{من يحقّ له الوصول؟} & \outHead{الاستعمال القياسي في الفئة} \\
 \hline
-\textenglish{private} & الكود المكتوب \textbf{داخل قوسَي نفس الفئة فقط} (مخفيّ تمامًا عن \textenglish{Main} وعن الفئات الأخرى). & \textbf{جميع صفات الفئة} بدون استثناء، والعمليات المساعدة الداخلية. \\
+\endhead
+\textenglish{private} & الكود المكتوب \textbf{داخل قوسَي نفس الفئة فقط} (فلا تصل إليه \textenglish{Main} المكتوبة في فئة أخرى). & \textbf{جميع صفات الفئة} بدون استثناء، والعمليات المساعدة الداخلية. \\
 \hline
 \textenglish{public} & الكود داخل الفئة و\textbf{خارجها} (مثل \textenglish{Main} وأيّ فئة أخرى في البرنامج). & العمليات البنائية، والعمليات الداخلية التي تشكّل \textbf{واجهة الفئة}. \\
 \hline
@@ -106,8 +110,8 @@
 
 \filbreak
 
-\begin{boxWarning}[— قاعدة ذهبية في امتحانات البجروت]
-يُمنع منعًا باتًّا تعريف أيّ صفة في الفئة بإذن الوصول \textenglish{public}! تُعرَّف جميع الصفات دائمًا \textenglish{private} وبأسلوب \textenglish{camelCase} (تبدأ بحرف صغير، مثل \textenglish{accountNum} و \textenglish{maxSpeed})، وتُكتب أسماء الفئات والعمليات بأسلوب \textenglish{PascalCase} (تبدأ بحرف كبير، مثل \textenglish{BankAccount} و \textenglish{GetBalance}).
+\begin{boxWarning}[— قاعدة نتّبعها عند تطبيق الفئات]
+تسمح لغة \textenglish{C\#} بتعريف صفة عامّة، لكنّ ذلك يتيح لكود خارجي تغييرها مباشرةً. في تماريننا نعرّف الصفات \textenglish{private} وبأسلوب \textenglish{camelCase} (تبدأ بحرف صغير، مثل \textenglish{accountNum} و \textenglish{maxSpeed})، وتُكتب أسماء الفئات والعمليات بأسلوب \textenglish{PascalCase} (تبدأ بحرف كبير، مثل \textenglish{BankAccount} و \textenglish{GetBalance}).
 \end{boxWarning}
 
 \clearpage
@@ -121,22 +125,22 @@
 نلتزم بالكتابة الصريحة \textenglish{this.attributeName} عند كلّ قراءة أو تعديل لصفة من صفات الكائن الحالي لسببين حاسمين:
 \begin{enumerate}[nosep]
     \item \textbf{تمييز الصفات عن المتغيرات المحلّية والمعطيات فورًا:} عندما يحمل مُعطى العملية نفس اسم الصفة (مثل المُعطى \textenglish{balance} والصفة \textenglish{balance})، فإنّ \textenglish{this.balance} تعني صفة الكائن، بينما \textenglish{balance} وحدها تعني المُعطى المحلّي!
-    \item \textbf{منع خطأ التظليل الصامت:} كتابة \textenglish{balance = balance;} بدون \textenglish{this.} تسند المُعطى إلى نفسه وتترك صفة الكائن على قيمتها الأولية $0$ دون أن ينبّهك البرنامج وقت التشغيل!
+    \item \textbf{منع خطأ التظليل الصامت:} كتابة \textenglish{balance = balance;} بدون \textenglish{this.} تسند المُعطى إلى نفسه ولا تغيّر الصفة. إذا حدث ذلك في البداية بقيت قيمتها $0$، ولو حدث في عملية تعديل لبقي الرصيد السابق. قد يحذّرك المترجم، لكنّ البرنامج قد يعمل ويعطي نتيجة خاطئة.
 \end{enumerate}
 
 \filbreak
 \subsection{العمليات البنائية، التحميل الزائد، والعملية البنائية الناسخة}
-\textbf{العملية البنائية} هي عملية خاصّة تُفعَّل تلقائيًّا في اللحظة التي ننشئ فيها كائنًا جديدًا بالأمر \textenglish{new}، ومهمّتها تهيئة جميع صفات الكائن بقيم أولية تضمن حالته السليمة. تتميّز العملية البنائية بثلاث قواعد نحوية صارمة:
+\textbf{العملية البنائية} هي عملية خاصّة تُفعَّل تلقائيًّا في اللحظة التي ننشئ فيها كائنًا جديدًا بالأمر \textenglish{new}، ومهمّتها تهيئة جميع صفات الكائن بقيم أولية تضمن حالته السليمة. عند كتابتها في تماريننا انتبه إلى ثلاث نقاط:
 \begin{itemize}[nosep]
-    \item تحمل إذن الوصول \textenglish{public}.
+    \item نكتبها بإذن الوصول \textenglish{public} حتّى نتمكّن من إنشاء الكائن من خارج الفئة.
     \item يطابق اسمها \textbf{اسم الفئة حرفيًّا} (شاملاً حالة الأحرف الكبيرة والصغيرة).
     \item \textbf{ليس لها نمط إرجاع بتاتًا — حتّى الكلمة \textenglish{void} يُمنع كتابتها في تعريفها!}
 \end{itemize}
 
-\begin{ideaCard}[الأصناف الأربعة للعمليات البنائية في الفئة]
+\begin{ideaCard}[كيف نهيّئ كائنًا بأكثر من طريقة؟]
 \begin{enumerate}[nosep]
-    \item \textbf{عملية بنائية بمعطيات:} تتلقى قيمًا أولية لصفات الكائن وتفحص سلامتها قبل تخزينها في \textenglish{this.field}.
-    \item \textbf{عملية بنائية افتراضية:} لا تتلقى أيّ مُعطى \textenglish{public BankAccount()} وتهيّئ الصفات بقيم افتراضية سليمة.
+    \item \textbf{عملية بنائية بمعطيات:} تتلقى قيمًا أولية لصفات الكائن وتخزّنها في \textenglish{this.field}.
+    \item \textbf{عملية بنائية افتراضية (بلا معطيات):} نكتب مثلًا \textenglish{public Lamp()} لتحديد حالة المصباح عند إنشائه دون أن يزوّدنا المستخدم بأيّة قيمة.
     \item \textbf{التحميل الزائد للعمليات البنائية:} تعريف أكثر من عملية بنائية بنفس اسم الفئة مع اختلاف قائمة المعطيات في عددها أو أنماطها (شائع جدًّا في البجروت: عملية بنائية تتلقى بعض المعطيات فقط وتضبط بقيّة الصفات إلى ثوابت محدّدة في نصّ السؤال).
     \item \textbf{العملية البنائية الناسخة:} تتلقى كائنًا آخر \textenglish{other} من نفس الفئة \textenglish{public BankAccount(BankAccount other)}، وتنسخ قيم صفاته إلى صفات الكائن الجديد المستقلّ.
 \end{enumerate}
@@ -145,7 +149,7 @@
 \filbreak
 
 \begin{boxAttention}[— متى يوفّر المترجم عملية بنائية افتراضية ومتى تختفي؟]
-إذا لم تكتب في الفئة \textbf{أيّ عملية بنائية على الإطلاق}، يوفّر مترجم \textenglish{C\#} تلقائيًّا عملية بنائية افتراضية خفيّة تصفّر الصفات العددية إلى $0$ والبوليانية إلى \textenglish{false} والمؤشرات النصّية والكائنية إلى \textenglish{null}. أمّا \textbf{بمجرّد كتابة عملية بنائية واحدة على الأقل بمعطيات}، فيلغي المترجم العملية الافتراضية التلقائية! حينئذٍ يصبح استدعاء \textenglish{new ClassName()} خطأً في التجميع ما لم تكتب العملية البنائية الافتراضية بنفسك صراحةً.
+في الفئات التي نبنيها هنا، إذا لم نكتب أيّ عملية بنائية، يوفّر المترجم عملية بنائية افتراضية بلا معطيات. أمّا إذا كتبنا مثلًا \textenglish{Lamp(int watts)} فقط، فلن يوفّرها، وسيفشل تجميع \textenglish{new Lamp()} حتّى نكتب \textenglish{Lamp()} أيضًا. انتبه إلى الفرق بين ذلك وبين تهيئة الصفات. فالصفة العددية التي لم نُعطِها قيمة تبدأ بـ $0$، والمنطقية بـ \textenglish{false}، ومؤشر الكائن بـ \textenglish{null}، حتّى عندما نكتب العملية البنائية بأنفسنا.
 \end{boxAttention}
 
 \filbreak
@@ -153,12 +157,13 @@
 لكي يتواصل الكود الخارجي مع الصفات المغلَّفة بأمان، نرفق بالفئة ثلاث عائلات قياسية من العمليات الداخلية:
 \begin{itemize}[nosep]
     \item \textbf{عمليات الاستعلام (\textenglish{Get}):} تتيح قراءة قيمة صفة خاصّة دون تعديلها؛ لا تتلقى معطيات وتعيد قيمة الصفة (\textenglish{public double GetBalance()}).
-    \item \textbf{عمليات التعديل (\textenglish{Set}):} تتيح تحديث صفة خاصّة بطريقة منضبطة؛ تتلقى القيمة الجديدة وتكون من نمط \textenglish{void}، وتفحص شروط السلامة قبل التعديل (ونمتنع أصلاً عن كتابة عملية \textenglish{Set} لصفة لا يجوز تغييرها بعد الإنشاء مثل رقم الحساب!).
+    \item \textbf{عمليات التعديل (\textenglish{Set}):} تتيح تحديث صفة خاصّة بطريقة منضبطة؛ تتلقى القيمة الجديدة وتكون من نمط \textenglish{void}، وتعدّل الصفة وفق المطلوب (ونمتنع أصلاً عن كتابة عملية \textenglish{Set} لصفة لا يجوز تغييرها بعد الإنشاء مثل رقم الحساب!).
     \item \textbf{عملية التمثيل النصّي (\textenglish{ToString}):} تُكتَب بالتعريف القياسي \textenglish{public override string ToString()}؛ لا تطبع شيئًا بنفسها، بل \textbf{تركّب وتعيد نصًّا} (\textenglish{string}) يصف حالة الكائن، فيمكن طباعته في \textenglish{Main} عبر \textenglish{Console.WriteLine(acc1.ToString())} أو اختصارًا \textenglish{Console.WriteLine(acc1)}.
 \end{itemize}
 
-يجمع المثال التالي المكوّنات القياسية الكاملة في الفئة \textenglish{BankAccount} (مقسّمةً إلى الصفات والعمليات البنائية، ثمّ عمليات الواجهة):
+لنبنِ معًا الفئة \textenglish{BankAccount}. نفترض أنّ اسم صاحب الحساب غير فارغ، ورقم الحساب سليم، والرصيد الابتدائي غير سالب. اقرأ الجزأين التاليين كفئة واحدة، وسنضيف إليها عمليات الإيداع والسحب والتحويل لاحقًا.
 
+\filbreak
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -167,13 +172,12 @@ public class BankAccount
     private string owner;
     private int accountNum;
     private double balance;
-    // 1. Parameterized constructor (with valid-state check)
+    // 1. Parameterized constructor
     public BankAccount(string owner, int accountNum, double balance)
     {
         this.owner = owner;
         this.accountNum = accountNum;
-        if (balance >= 0) { this.balance = balance; }
-        else { this.balance = 0; }
+        this.balance = balance;
     }
 
     // 2. Overloaded constructor & 3. Copy constructor
@@ -198,17 +202,14 @@ public class BankAccount
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
-    // Continuation of class BankAccount: Getters, Controlled Setter, and ToString
+    // Continuation of class BankAccount: Getters, Setter, and ToString
     public string GetOwner() { return this.owner; }
     public int GetAccountNum() { return this.accountNum; }
     public double GetBalance() { return this.balance; }
 
     public void SetOwner(string owner)
     {
-        if (owner != "")
-        {
-            this.owner = owner;
-        }
+        this.owner = owner;
     }
 
     public override string ToString()
@@ -228,22 +229,25 @@ public class BankAccount
 \subsection{العمليات الداخلية مقابل العمليات الخارجية (\textenglish{static})}
 إلى جانب \textenglish{Get} و \textenglish{Set} و \textenglish{ToString}، نزوّد الفئة بـ\textbf{عمليات داخلية} تنفّذ الحسابات والسلوكيات الخاصّة بالكائن (مثل \textenglish{Deposit} للإيداع و \textenglish{Withdraw} للسحب). انتبه للفروق الحاسمة بين العملية الداخلية والعملية الخارجية:
 
+\tablekeep{11}
 {\renewcommand{\arraystretch}{1.3}
-\begin{longtable}{|>{\raggedleft\arraybackslash}p{0.24\textwidth}|>{\raggedleft\arraybackslash}p{0.34\textwidth}|>{\raggedleft\arraybackslash}p{0.34\textwidth}|}
+\small
+\begin{longtable}{|g{0.23\textwidth}I o{0.33\textwidth}|o{0.33\textwidth}|}
 \hline
-\textbf{وجه المقارنة} & \textbf{العملية الداخلية (في الفئة)} & \textbf{العملية الخارجية (في \textenglish{Program})} \\
+\inHead{وجه المقارنة} & \outHead{العملية الداخلية (في الفئة)} & \outHead{العملية الخارجية (في \textenglish{Program})} \\
 \hline
+\endhead
 الكلمة \textenglish{static} & \textbf{لا تُكتَب} فيها الكلمة \textenglish{static}. & \textbf{تُكتَب} في تعريفها \textenglish{public static}. \\
 \hline
 طريقة الاستدعاء & تُستدعى على كائن محدّد عبر النقطة: \textenglish{acc1.Deposit(200);}. & تُستدعى باسمها مباشرةً وتُمرَّر الكائنات إليها كمعطيات: \textenglish{PrintRich(acc1);}. \\
 \hline
-الوصول إلى الصفات & تصل مباشرةً إلى صفات الكائن الحالي عبر \textenglish{this.balance}. & \textbf{ممنوعة} من لمس الصفات الخاصّة؛ تتعامل مع الكائن عبر عملياته العامّة \textenglish{Get}/\textenglish{Set} فقط! \\
+الوصول إلى الصفات & تصل إلى صفات الكائن الحالي عبر \textenglish{this.balance}. & تتعامل مع الكائن عبر واجهته العامّة، مثل \textenglish{GetBalance()} و\textenglish{Deposit(200)}. \\
 \hline
 \end{longtable}}
 
 \filbreak
 
-يمكن للعملية الداخلية أن تستدعي عمليةً داخليةً أخرى (أو \textbf{عملية مساعدة} \textenglish{private}) على نفس الكائن الحالي بكتابة \textenglish{this.CanWithdraw(amount)} أو مباشرةً \textenglish{CanWithdraw(amount)}.
+يجوز لعملية داخلية أن تستدعي عملية أخرى على الكائن الحالي. في مثال الحساب سنستعمل \textenglish{this.Withdraw(amount)} في عملية التحويل، فتُفحَص كفاية الرصيد في موضع واحد. لاحظ أنّ هذه العملية \textbf{تخصم} المبلغ عند النجاح، فهل من الصواب استدعاؤها ثانيةً بعد التأكّد من نجاحها؟
 
 \filbreak
 \subsection{نموذج الذاكرة للمؤشرات، الإسناد مقابل الاستنساخ، والقيمة \textenglish{null}}
@@ -254,12 +258,12 @@ public class BankAccount
 
 \filbreak
 
-المتغير من نمط أساسي (\textenglish{int x = 10;}) يخزّن العدد $10$ في خليّته مباشرةً. أمّا المتغير من نمط فئة (\textenglish{BankAccount a1}) فهو \textbf{لا يخزّن الكائن بداخله}، بل يخزّن \textbf{مؤشرًا} (عنوانًا في الذاكرة) يشير إلى الكائن الفعلي الذي أنشأه الأمر \textenglish{new}!
+يخزّن المتغير $x$ في \mbox{\textenglish{int x = 10;}} العدد $10$ نفسه. أمّا المتغير الكائني، فعندما نسند إليه كائنًا نخزّن فيه \textbf{مؤشرًا} نُمثّله في الرسم بسهم يصل المتغير بالكائن. التعريف المحلّي \mbox{\textenglish{BankAccount a1;}} وحده لا ينشئ حسابًا ولا يتيح قراءة قيمة المتغير قبل إسناد قيمة إليه.
 
 يترتّب على نموذج المؤشرات هذا ثلاث نتائج بالغة الأهمّية في التتبّع والبرمجة:
 \begin{enumerate}[nosep]
     \item \textbf{إسناد متغير كائني إلى آخر (\textenglish{BankAccount a2 = a1;}) ينسخ المؤشر فقط ولا ينسخ الكائن!} يصبح المتغيران \textenglish{a1} و \textenglish{a2} مؤشرين يشتركان في الإشارة إلى \textbf{نفس الكائن الوحيد} في الذاكرة، فأيّ تعديل عبر \textenglish{a2.Deposit(300)} يظهر فورًا عند الاستعلام عبر \textenglish{a1.GetBalance()}. أمّا للحصول على كائن ثانٍ مستقلّ فنستعمل العملية البنائية الناسخة مع \textenglish{new}: \textenglish{BankAccount a3 = new BankAccount(a1);}.
-    \item \textbf{العامل \textenglish{==} بين متغيرين كائنيين يفحص تطابق المؤشرين في الذاكرة!} التعبير \textenglish{a1 == a3} يعيد \textenglish{false} حتّى لو تساوت جميع صفاتهما لأنّهما كائنان منفصلان في عنوانين مختلفين؛ بينما \textenglish{a1 == a2} يعيد \textenglish{true} لأنّهما يشيران إلى نفس العنوان. لمقارنة محتوى كائنين نكتب عملية داخلية مثل \textenglish{IsEqual}.
+    \item \textbf{في الفئات التي نكتبها هنا، يفحص العامل \textenglish{==} هل يشير المتغيران إلى الكائن نفسه أو هل كلاهما \textenglish{null}.} التعبير \textenglish{a1 == a3} يعيد \textenglish{false} حتّى لو تساوت جميع صفاتهما لأنّهما كائنان منفصلان في عنوانين مختلفين؛ بينما \textenglish{a1 == a2} يعيد \textenglish{true} لأنّهما يشيران إلى نفس العنوان. لمقارنة محتوى كائنين نكتب عملية داخلية مثل \textenglish{IsEqual}. وتذكّر أنّ المقارنة بين نصّين من نمط \textenglish{string} بالعامل نفسه تفحص تساوي محتواهما.
     \item \textbf{القيمة الخاصّة \textenglish{null}:} تعني مؤشرًا فارغًا \textbf{لا يشير إلى أيّ كائن} في الذاكرة. محاولة تفعيل أيّ عملية على مؤشر قيمته \textenglish{null} (مثل \textenglish{a4.GetBalance()}) تُسقط البرنامج فورًا بخطأ وقت التشغيل \textenglish{NullReferenceException}! لذا نفحص المؤشر المشكوك فيه بشرط الحماية \textenglish{if (a4 != null)} قبل استدعاء عملياته.
 \end{enumerate}
 
@@ -299,22 +303,19 @@ public class BankAccount
 
 \filbreak
 \subsection{عمليات داخلية تتلقى كائنًا آخر \textenglish{other} وتمرير الكائنات}
-كثيرًا ما نحتاج داخل الفئة إلى عملية تقارن الكائن الحالي بكائن آخر من نفس الفئة أو تنقل معطيات بينهما. عند استدعاء \textenglish{a1.TransferTo(a2, 400)} يكون الكائن على يسار النقطة (\textenglish{a1}) هو \textbf{الكائن الحالي \textenglish{this}}، ويكون الكائن الممرَّر بين القوسين (\textenglish{a2}) هو \textbf{المُعطى \textenglish{other}}:
+نفترض أنّ المبالغ موجبة وأنّ \textenglish{other} يشير إلى حساب موجود. ارجع إلى الرسم. الرصيد في كلّ من الحسابين $2500$، و\textenglish{a1} و\textenglish{a2} يشيران إلى الحساب نفسه. نضيف العمليات التالية \textbf{داخل} الفئة \textenglish{BankAccount} قبل قوسها الأخير. في الاستدعاء \textenglish{a1.TransferTo(a2, 400)} يمثّل \textenglish{a1} الكائن الحالي \textenglish{this}، وينتقل مؤشر \textenglish{a2} إلى \textenglish{other}. توقّع نتيجة هذا الاستدعاء، ثمّ توقّع ما يحدث إذا استبدلنا \textenglish{a2} بـ \textenglish{a3}.
 
 \begin{ideaCard}[قالب العمليات الداخلية التي تتلقى كائنًا آخر \textenglish{other} من نفس الفئة]
 \begin{english}
 \begin{minted}{csharp}
 public void Deposit(double amount)
 {
-    if (amount > 0)
-    {
-        this.balance += amount;
-    }
+    this.balance += amount;
 }
 
 public bool Withdraw(double amount)
 {
-    if (amount > 0 && this.balance >= amount)
+    if (this.balance >= amount)
     {
         this.balance -= amount;
         return true;
@@ -324,12 +325,12 @@ public bool Withdraw(double amount)
 
 public bool HasSameBalance(BankAccount other)
 {
-    return other != null && this.balance == other.balance;
+    return this.balance == other.balance;
 }
 
 public bool TransferTo(BankAccount other, double amount)
 {
-    if (other != null && this != other && this.Withdraw(amount))
+    if (this != other && this.Withdraw(amount))
     {
         other.Deposit(amount);
         return true;
@@ -339,12 +340,14 @@ public bool TransferTo(BankAccount other, double amount)
 \end{minted}
 \end{english}
 \end{ideaCard}
+\filbreak
+\textbf{تحقّق من توقّعك.} في المحاولة الأولى تفشل المقارنة \mbox{\textenglish{this != other}}، فيتوقّف فحص الشرط قبل السحب وتعيد العملية \textenglish{false}. في الثانية ينجح السحب ثمّ الإيداع، فتصبح الأرصدة التي نقرؤها عبر \textenglish{a1} و\textenglish{a2} و\textenglish{a3} بالترتيب $2100$ و$2100$ و$2900$. لماذا يبقى مجموع الرصيدين $5000$ مع أنّنا قرأنا ثلاث قيم؟ ارسم السهمين اللذين يفسّران تكرار $2100$.
 
 \filbreak
 
 \begin{boxNote}[— الوصول إلى صفات \textenglish{other} وتمرير مؤشر الكائن إلى عملية خارجية]
 \begin{itemize}[nosep]
-    \item بما أنّ العملية المكتوبة داخل الفئة \textenglish{BankAccount} تقع ضمن نطاق الفئة نفسها، يسمح المترجم لها بقراءة \textenglish{other.balance} أو استدعاء \textenglish{other.GetBalance()}؛ وكلاهما سليم تمامًا داخل الفئة.
+    \item بما أنّ العملية المكتوبة داخل الفئة \textenglish{BankAccount} تقع ضمن نطاق الفئة نفسها، يسمح المترجم لها بقراءة \textenglish{other.balance} أو استدعاء \textenglish{other.GetBalance()}؛ وفي الحالتين نتحقّق أوّلًا من وجود كائن إذا جاز أن يكون المؤشر فارغًا.
     \item عند تمرير متغير كائني \textenglish{acc} إلى عملية خارجية \textenglish{public static void Gift(BankAccount x)}، تُنسخ قيمة \textbf{المؤشر} إلى المُعطى $x$ (فيشير $x$ إلى نفس الكائن!). لذلك إذا استدعت العملية \textenglish{x.Deposit(50);} يتعدّل الكائن الأصلي في \textenglish{Main}؛ أمّا إذا أسندت \textenglish{x = new BankAccount("Temp", 1, 0);} فإنّها توجّه المؤشر المحلّي $x$ وحده إلى كائن جديد ولا يتأثّر مؤشر \textenglish{acc} في \textenglish{Main}!
 \end{itemize}
 \end{boxNote}
@@ -385,7 +388,7 @@ public bool TransferTo(BankAccount other, double amount)
     \item \textbf{تسليم العنوان:} يعيد \textenglish{new} مؤشرًا إلى الكائن، ويُخزَّن في المتغير \textenglish{desk}.
 \end{enumerate}
 
-لذلك \textbf{عدد الكائنات في الذاكرة يساوي عدد مرّات تنفيذ \textenglish{new}}، لا عدد المتغيرات المعرّفة.
+في مقاطعنا، لعدّ كائنات \textenglish{Lamp} التي \textbf{أُنشئت} تتبّع مرّات تنفيذ \textenglish{new Lamp(...)}. قد يُنفَّذ السطر نفسه عدّة مرّات في حلقة، وقد يشير متغيران إلى المصباح نفسه. ولعدّ المصابيح التي ما زالت متغيراتك تشير إليها، ارسم الأسهم وعدّ الكائنات المختلفة التي تنتهي عندها.
 \filbreak
 \subsection{اقرأ الاستدعاء كجملة: من الفاعل؟}
 الاستدعاء \textenglish{a.IsLongerThan(b)} يُقرأ: «يا $a$، هل أنت أطول من $b$؟». الكائن قبل النقطة هو \textbf{الفاعل} ويصبح \textenglish{this}، والكائن بين القوسين هو \textenglish{other}. ويمكن كتابة السؤال نفسه كعملية خارجية، وعندها لا يوجد فاعل، بل حَكَم خارجي يتلقى الكائنين معًا:
@@ -430,18 +433,22 @@ public static bool IsLonger(Song a, Song b)
 \end{longtable}}
 \filbreak
 
+\recallCheck{نقرأ $9$ لأنّ السهمين يصلان إلى المصفوفة نفسها. ينطبق ذلك أيضًا على متغيرين يشيران إلى الكائن نفسه. نسخ المؤشر وحده لا ينشئ كائنًا ثانيًا.}
 \begin{chapterSummary}
 \begin{itemize}[nosep]
     \item \textbf{هيكل الفئة القياسي في البجروت:} جميع الصفات \textenglish{private} بأسلوب \textenglish{camelCase} $\leftarrow$ العمليات البنائية بدون أيّ نمط إرجاع (حتّى بدون \textenglish{void}) $\leftarrow$ استخدام \textenglish{this.} دائمًا مع صفات الكائن الحالي $\leftarrow$ عمليات \textenglish{Get} و \textenglish{Set} والعمليات الداخلية بدون الكلمة \textenglish{static}.
-    \item \textbf{انتبه لموقع الكود المطلوب في السؤال:} إذا طلب السؤال «أضف إلى الفئة عملية داخلية...» فاكتبها بدون \textenglish{static} واستعمل \textenglish{this.}؛ وإذا طلب «اكتب عملية خارجية...» فاكتبها \textenglish{public static} وتعامَل مع الكائنات الممرَّرة عبر عملياتها العامّة \textenglish{Get}/\textenglish{Set} حصرًا!
-    \item \textbf{الفرق بين ثلاث عبارات شائعة:} \textenglish{b = a;} (مؤشران لنفس الكائن)، \textenglish{b = new T(a);} (استنساخ كائن مستقلّ)، \textenglish{a.IsEqual(b)} (مقارنة قيم الصفات بدلاً من \textenglish{a == b} التي تقارن العناوين).
+    \item \textbf{انتبه لموقع الكود المطلوب في السؤال:} إذا طلب السؤال «أضف إلى الفئة عملية داخلية...» فاكتبها بدون \textenglish{static} واستعمل \textenglish{this.}؛ وإذا طلب «اكتب عملية خارجية...» فاكتبها \textenglish{public static} وتعامَل مع الكائنات الممرَّرة عبر عمليات واجهتها العامّة.
+    \item \textbf{الفرق بين ثلاث عبارات شائعة:} \textenglish{b = a;} (مؤشران لنفس الكائن)، \textenglish{b = new T(a);} (استنساخ كائن مستقلّ)، \textenglish{a.IsEqual(b)} (مقارنة قيم الصفات بدلاً من \textenglish{a == b} التي تقارن المؤشرات في فئاتنا).
 \end{itemize}
 \end{chapterSummary}
 
 \clearpage
 % =============================================================================
-\section{أسئلة تأسيسية — استخدام واجهة فئة، تتبّع مؤشرات، واكتشاف أخطاء}
+\section{أسئلة تأسيسية — استخدام واجهة فئة، تتبّع مؤشرات، واكتشاف أخطاء}\label{book:diagnose11}
 % =============================================================================
+
+افترض سلامة المعطيات في مجالاتها، وأنّ الأسماء غير فارغة وأنّ كلّ كائن يُمرَّر إلى عملية موجود فعلًا. انتبه إلى أسئلة تتبّع الكود واكتشاف الأخطاء التي تنصّ على خلاف ذلك. إذا وردت فئة بالاسم نفسه في سؤالين مستقلّين فاعتمد تعريفها في السؤال الذي تحلّه.
+\filbreak
 
 \begin{chapterExs}
 
@@ -544,7 +551,7 @@ Console.WriteLine("Total visitors = " + totalVisitors);
 
 \begin{enumerate}
     \item اكتب عملية خارجية \textenglish{TotalSeconds(StopWatch sw)} تتلقى كائن ساعة إيقاف وتعيد إجمالي زمنه بالثواني بالاعتماد على واجهة الفئة فقط.
-    \item اكتب في \textenglish{Main} مقطع برنامج ينشئ ساعتَي إيقاف لعدّاءين \textenglish{runner1} و \textenglish{runner2}، ويستقبل لكلّ عدّاء أزمنة $4$ لفّات بالثواني، ثمّ يطبع أيّ العدّاءين أنهى السباق في وقت أقصر (أسرع) والفرق المطلق بينهما بالثواني.
+    \item اكتب في \textenglish{Main} مقطع برنامج ينشئ ساعتَي إيقاف لعدّاءين \textenglish{runner1} و \textenglish{runner2}، ويستقبل لكلّ عدّاء أزمنة $4$ لفّات بالثواني، ثمّ يطبع أيّ العدّاءين أنهى السباق في وقت أقصر (أسرع) والفرق المطلق بينهما بالثواني. عند التعادل اطبع \textenglish{"Tie"} والفرق صفرًا.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -620,6 +627,7 @@ public class Crate
 \end{minted}
 \end{english}
 \end{boxCode}
+\bookkeepsols{36}
 
 \begin{boxCode}
 \begin{english}
@@ -737,7 +745,7 @@ public class Program
 \fi
 \filbreak
 
-\item معطى أنّ الفئة \textenglish{Voucher} تحوي الصفة \textenglish{private int value;}، وعملية بنائية \textenglish{public Voucher(int value)}، وعملية \textenglish{GetValue()}، وعملية داخلية \textenglish{public bool IsEqual(Voucher other)} تعيد \textenglish{true} إذا كان \textenglish{other != null} وتساوت قيمتا القسيمتين. ما القيمة البوليانية (\textenglish{true} أو \textenglish{false}) التي يطبعها كلّ أمر من الأوامر الخمسة في \textenglish{Main}؟
+\item {\emergencystretch=6em معطى أنّ الفئة \textenglish{Voucher} تحوي الصفة \textenglish{private int value;}، وعملية بنائية \textenglish{public Voucher(int value)}، وعملية \textenglish{GetValue()}، وعملية داخلية \textenglish{public bool IsEqual(Voucher other)} تعيد \textenglish{true} إذا تساوت قيمتا القسيمتين. ما القيمة البوليانية (\textenglish{True} أو \textenglish{False}) التي يطبعها كلّ أمر من الأوامر الخمسة في \textenglish{Main}؟\par}
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -770,7 +778,7 @@ Console.WriteLine(v4 != null && v4.GetValue() == 50);     // (5)
 
 \item كلّ مقطع من المقاطع الأربعة التالية يحوي \textbf{خطأ في التجميع}. اشرح سبب الخطأ بدقّة واكتب التصويب:
 \begin{enumerate}
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -786,7 +794,7 @@ l1.watts = 100;
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -801,7 +809,7 @@ Ticket t = new Ticket();
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -817,7 +825,7 @@ public class Sensor
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -841,7 +849,7 @@ public class Coin
     \item انتهاك التغليف: الصفة \textenglish{watts} معرَّفة بإذن الوصول \textenglish{private} فلا يجوز الوصول إليها مباشرةً من \textenglish{Main}. التصويب: إضافة عملية عامّة \textenglish{SetWatts(int watts)} للفئة واستدعاء \textenglish{l1.SetWatts(100);}.
     \item الفئة \textenglish{Ticket} تعرّف عملية بنائية بمعطيات ولا تعرّف عملية بنائية افتراضية، لذا ألغى المترجم العملية البنائية الافتراضية التلقائية. التصويب: تمرير مُعطى مثل \textenglish{new Ticket("A1")} أو إضافة \textenglish{public Ticket()} داخل الفئة.
     \item كُتبت الكلمة \textenglish{void} في تعريف العملية البنائية \textenglish{Sensor}، والمترجم يمنع أن تحمل العملية البنائية اسم الفئة مع نمط إرجاع. التصويب: حذف \textenglish{void} ليصبح التعريف \textenglish{public Sensor(double temp)}.
-    \item كُتبت الكلمة \textenglish{static} في تعريف العملية الداخلية \textenglish{GetYear}، ولا يجوز استخدام \textenglish{this} أو صفات الكائن داخل عملية \textenglish{static}. التصويب: حذف \textenglish{static} ليصبح التعريف \textenglish{public int GetYear()}.
+    \item كُتبت الكلمة \textenglish{static} في تعريف العملية الداخلية \textenglish{GetYear}، وفي عملية \textenglish{static} لا يوجد كائن حالي يشير إليه \textenglish{this}. التصويب: حذف \textenglish{static} ليصبح التعريف \textenglish{public int GetYear()}.
 \end{enumerate}
 \end{boxSolution}
 \fi
@@ -849,7 +857,7 @@ public class Coin
 
 \item كلّ مقطع من المقاطع الأربعة التالية يمرّ من المترجم دون خطأ تجميع، لكنّه يحوي \textbf{خطأ منطقيًّا أو خطأ وقت تشغيل}. اكتشف الخطأ وصحّحه:
 \begin{enumerate}
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -866,7 +874,7 @@ public class Speaker
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -879,7 +887,7 @@ if (s.GetVolume() > 50 || s == null)
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -894,7 +902,7 @@ if (s1 == s2)
 \end{english}
 \end{boxCode}
 \filbreak
-    \item
+    \item\besidebox
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -923,7 +931,7 @@ public void SetVolume(int volume)
 \fi
 \filbreak
 
-\item تمثّل الفئة \textenglish{Battery} بطّارية قابلة للشحن بسعة معيّنة ونسبة شحن مئوية محصورة دائمًا في المجال السليم $0..100$. أكمل الأسطر الأربعة الناقصة المرقّمة من \textenglish{(1)} إلى \textenglish{(4)} في الكود التالي:
+\item تمثّل الفئة \textenglish{Battery} بطّارية قابلة للشحن، نسبة شحنها بين $0$ و$100$ شاملًا الطرفين. افترض أنّ نسبة الشحن الابتدائية ضمن هذا المجال، وأنّ الزيادة موجبة. إذا تجاوزت الزيادة السعة توقّف الشحن عند $100$. نعدّ الشحن منخفضًا إذا كان \textbf{أقلّ من} $20$، أمّا $20$ بالضبط فليس منخفضًا. أكمل المواضع الأربعة المرقّمة من $(1)$ إلى $(4)$ في الكود التالي:
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
@@ -934,16 +942,12 @@ public class Battery
     public Battery(int capacityMah, int chargePercent)
     {
         this.capacityMah = capacityMah;
-        if (/* (1) Valid range condition */) { this.chargePercent = chargePercent; }
-        else { this.chargePercent = 100; }
+        /* (1) Store the initial charge percentage */
     }
 
     public void Charge(int extraPercent) // Cap at 100%
     {
-        if (extraPercent > 0)
-        {
-            /* (2) Update this.chargePercent safely capped at 100 */
-        }
+        /* (2) Update this.chargePercent safely capped at 100 */
     }
 
     public bool IsLow() { /* (3) Return boolean expression */ }
@@ -962,10 +966,10 @@ public class Battery
 \begin{english}
 \begin{minted}{csharp}
 // (1)
-chargePercent >= 0 && chargePercent <= 100
+this.chargePercent = chargePercent;
 
 // (2)
-this.chargePercent = Math.Min(100, this.chargePercent + extraPercent);
+this.chargePercent += Math.Min(extraPercent, 100 - this.chargePercent);
 
 // (3)
 return this.chargePercent < 20;
@@ -1163,7 +1167,7 @@ False
 \fi
 \filbreak
 
-\item نصنّف عمليات أيّ فئة إلى ثلاثة أصناف: \textbf{عملية بنائية}، و\textbf{عملية استعلام} (تعيد معلومة ولا تغيّر الكائن)، و\textbf{عملية تعديل} (قد تغيّر حالة الكائن). معطاة واجهة الفئة \textenglish{Scooter}:
+\item نصنّف عمليات الفئة الآتية بحسب أثرها إلى ثلاثة أصناف: \textbf{عملية بنائية}، و\textbf{عملية استعلام} (تعيد معلومة ولا تغيّر الكائن)، و\textbf{عملية تعديل} (قد تغيّر حالة الكائن). معطاة واجهة الفئة \textenglish{Scooter}:
 \tablekeep{12}
 {\renewcommand{\arraystretch}{1.3}
 \small
@@ -1282,13 +1286,13 @@ public Ticket(int price)
 \hline
 صفتان خاصّتان موجبتان: العرض والطول. & \textenglish{private double width;} \newline \textenglish{private double height;} \\
 \hline
-عملية بنائية تتلقى العرض والطول (كلّ قيمة $\le 0$ تُضبط تلقائيًّا إلى $1.0$). & \textenglish{public Rectangle(double width, double height)} \\
+عملية بنائية تتلقى العرض والطول الموجبين. & \textenglish{public Rectangle(double width, double height)} \\
 \hline
-عملية بنائية لمربّع تتلقى طول ضلع واحد وتضبط العرض والطول إليه (أو إلى $1.0$ إذا كان $\le 0$). & \textenglish{public Rectangle(double side)} \\
+عملية بنائية لمربّع تتلقى طول ضلع موجبًا وتضبط العرض والطول إليه. & \textenglish{public Rectangle(double side)} \\
 \hline
-عمليات \textenglish{Get} و \textenglish{Set} للعرض والطول (\textenglish{Set} ترفض أيّ قيمة $\le 0$ فلا تغيّر الصفة). & \textenglish{GetWidth(), GetHeight(), SetWidth(double w), SetHeight(double h)} \\
+عمليات \textenglish{Get} و \textenglish{Set} للعرض والطول، مع افتراض أنّ كلّ قيمة جديدة موجبة. & \textenglish{GetWidth(), GetHeight(), SetWidth(double w), SetHeight(double h)} \\
 \hline
-عمليات تعيد المساحة، والمحيط، وهل المستطيل مربّع، والتمثيل النصّي. & \textenglish{CalcArea(), CalcPerimeter(), IsSquare(), ToString()} \\
+عمليات تعيد المساحة، والمحيط، وهل المستطيل مربّع (نَعُدّ البعدين متساويين إذا كان الفرق المطلق بينهما أقلّ من $0.0001$)، والتمثيل النصّي. & \textenglish{CalcArea(), CalcPerimeter(), IsSquare(), ToString()} \\
 \hline
 \end{longtable}}
 
@@ -1304,34 +1308,14 @@ public class Rectangle
 
     public Rectangle(double width, double height)
     {
-        if (width > 0)
-        {
-            this.width = width;
-        }
-        else
-        {
-            this.width = 1.0;
-        }
-
-        if (height > 0)
-        {
-            this.height = height;
-        }
-        else
-        {
-            this.height = 1.0;
-        }
+        this.width = width;
+        this.height = height;
     }
 
     public Rectangle(double side)
     {
-        double validSide = 1.0;
-        if (side > 0)
-        {
-            validSide = side;
-        }
-        this.width = validSide;
-        this.height = validSide;
+        this.width = side;
+        this.height = side;
     }
 
     public double GetWidth() { return this.width; }
@@ -1339,18 +1323,12 @@ public class Rectangle
 
     public void SetWidth(double w)
     {
-        if (w > 0)
-        {
-            this.width = w;
-        }
+        this.width = w;
     }
 
     public void SetHeight(double h)
     {
-        if (h > 0)
-        {
-            this.height = h;
-        }
+        this.height = h;
     }
 
     public double CalcArea()
@@ -1389,11 +1367,11 @@ public class Rectangle
 \hline
 صفات خاصّة: رمز الباركود، اسم المنتج، سعر الوحدة ($> 0$)، وكمّية المخزون ($\ge 0$). & \textenglish{private string barcode;} \newline \textenglish{private string name;} \newline \textenglish{private double price;} \newline \textenglish{private int stock;} \\
 \hline
-عملية بنائية تتلقى الصفات الأربع (إذا كان السعر $\le 0$ يُضبط إلى $1.0$، وإذا كان المخزون $< 0$ يُضبط إلى $0$). & \textenglish{public Product(string barcode, string name, double price, int stock)} \\
+عملية بنائية تتلقى قيم الصفات الأربع. & \textenglish{public Product(string barcode, string name, double price, int stock)} \\
 \hline
-عملية بنائية ثانية تتلقى الباركود والاسم والسعر فقط، وتضبط المخزون إلى $0$. & \textenglish{public Product(string barcode, string name, double price)} \\
+عملية بنائية ثانية تتلقى الباركود والاسم والسعر فقط وتضبط المخزون إلى $0$. & \textenglish{public Product(string barcode, string name, double price)} \\
 \hline
-عمليات استعلام للأربع صفات، وعمليتا تعديل للسعر والمخزون مع فحص السلامة. & \textenglish{GetBarcode(), GetName(), GetPrice(), GetStock(), SetPrice(double p), SetStock(int s)} \\
+عمليات استعلام للصفات الأربع، وعمليتا تعديل للسعر والمخزون ضمن مجاليهما. & \textenglish{GetBarcode(), GetName(), GetPrice(), GetStock(), SetPrice(double p), SetStock(int s)} \\
 \hline
 عملية تعيد القيمة المالية الإجمالية للمخزون الحالي، وعملية \textenglish{ToString}. & \textenglish{InventoryValue(), ToString()} \\
 \hline
@@ -1415,37 +1393,15 @@ public class Product
     {
         this.barcode = barcode;
         this.name = name;
-        if (price > 0)
-        {
-            this.price = price;
-        }
-        else
-        {
-            this.price = 1.0;
-        }
-
-        if (stock >= 0)
-        {
-            this.stock = stock;
-        }
-        else
-        {
-            this.stock = 0;
-        }
+        this.price = price;
+        this.stock = stock;
     }
 
     public Product(string barcode, string name, double price)
     {
         this.barcode = barcode;
         this.name = name;
-        if (price > 0)
-        {
-            this.price = price;
-        }
-        else
-        {
-            this.price = 1.0;
-        }
+        this.price = price;
         this.stock = 0;
     }
 
@@ -1456,18 +1412,12 @@ public class Product
 
     public void SetPrice(double p)
     {
-        if (p > 0)
-        {
-            this.price = p;
-        }
+        this.price = p;
     }
 
     public void SetStock(int s)
     {
-        if (s >= 0)
-        {
-            this.stock = s;
-        }
+        this.stock = s;
     }
 
     public double InventoryValue()
@@ -1498,9 +1448,9 @@ public class Product
 \hline
 عملية بنائية افتراضية تهيّئ الشركة إلى \textenglish{"Standard"}، ومطفأ، والدرجة $24$، والوضعية \textenglish{'C'}. & \textenglish{public AirConditioner()} \\
 \hline
-عملية بنائية تتلقى الشركة والدرجة والوضعية (تضبط المكيّف مطفأً؛ وإذا خرجت الدرجة عن $16..30$ تُضبط إلى $24$، وإذا لم تكن الوضعية \textenglish{'C'} أو \textenglish{'H'} تُضبط إلى \textenglish{'C'}). & \textenglish{public AirConditioner(string brand, int temp, char mode)} \\
+عملية بنائية تتلقى الشركة والدرجة والوضعية وتضبط المكيّف مطفأً. & \textenglish{public AirConditioner(string brand, int temp, char mode)} \\
 \hline
-عمليات استعلام، وعمليات \textenglish{TurnOn()} و \textenglish{TurnOff()}، و \textenglish{SetTemp(int t)} و \textenglish{SetMode(char m)} (تحافظ على القيود السليمة)، و \textenglish{ToString()}. & \textenglish{GetBrand(), GetIsOn(), GetTemp(), GetMode(), TurnOn(), TurnOff(), SetTemp(int t), SetMode(char m), ToString()} \\
+عمليات استعلام، وعمليات \textenglish{TurnOn()} و \textenglish{TurnOff()}، و \textenglish{SetTemp(int t)} و \textenglish{SetMode(char m)}، و \textenglish{ToString()}. & \textenglish{GetBrand(), GetIsOn(), GetTemp(), GetMode(), TurnOn(), TurnOff(), SetTemp(int t), SetMode(char m), ToString()} \\
 \hline
 \end{longtable}}
 
@@ -1528,23 +1478,8 @@ public class AirConditioner
     {
         this.brand = brand;
         this.isOn = false;
-        if (temp >= 16 && temp <= 30)
-        {
-            this.temp = temp;
-        }
-        else
-        {
-            this.temp = 24;
-        }
-
-        if (mode == 'C' || mode == 'H')
-        {
-            this.mode = mode;
-        }
-        else
-        {
-            this.mode = 'C';
-        }
+        this.temp = temp;
+        this.mode = mode;
     }
 
     public string GetBrand() { return this.brand; }
@@ -1557,18 +1492,12 @@ public class AirConditioner
 
     public void SetTemp(int t)
     {
-        if (t >= 16 && t <= 30)
-        {
-            this.temp = t;
-        }
+        this.temp = t;
     }
 
     public void SetMode(char m)
     {
-        if (m == 'C' || m == 'H')
-        {
-            this.mode = m;
-        }
+        this.mode = m;
     }
 
     public override string ToString()
@@ -1597,11 +1526,11 @@ public class AirConditioner
 \hline
 صفتان خاصّتان باللترات: السعة القصوى ($> 0$)، والكمّية الحالية ($0 \le \text{current} \le \text{max}$). & \textenglish{private double maxCapacity;} \newline \textenglish{private double currentAmount;} \\
 \hline
-عملية بنائية تتلقى السعة القصوى فقط (إذا كانت $\le 0$ تُضبط إلى $1000.0$) وتبدأ الخزّان فارغًا ($0$). & \textenglish{public WaterTank(double maxCapacity)} \\
+عملية بنائية تتلقّى السعة القصوى الموجبة فقط، وتهيّئ الخزّان فارغًا. & \textenglish{public WaterTank(double maxCapacity)} \\
 \hline
-عملية بنائية تتلقى السعة القصوى والكمّية الابتدائية (تقصّ الكمّية الابتدائية إذا كانت سالبة إلى $0$، وإذا تجاوزت السعة القصوى تقصّها إلى السعة القصوى). & \textenglish{public WaterTank(double maxCapacity, double initialAmount)} \\
+عملية بنائية تتلقّى السعة القصوى الموجبة والكمّية الابتدائية الواقعة بين $0$ والسعة، بما في ذلك الطرفان. & \textenglish{public WaterTank(double maxCapacity, double initialAmount)} \\
 \hline
-عمليات استعلام، وعملية \textenglish{EmptySpace()} تعيد الحجم الفارغ المتبقّي، وعملية \textenglish{FillPercent()} تعيد نسبة الامتلاء المئوية، وعملية \textenglish{Fill(double liters)} تضيف ماءً دون تجاوز السعة وتعيد كمّية الماء الفائضة التي لم تتّسع في الخزّان. & \textenglish{GetMaxCapacity(), GetCurrentAmount(), EmptySpace(), FillPercent(), Fill(double liters)} \\
+عمليات استعلام، وعملية \textenglish{EmptySpace()} تعيد الحجم الفارغ المتبقّي، وعملية \textenglish{FillPercent()} تعيد نسبة الامتلاء المئوية، وعملية \textenglish{Fill(double liters)} تضيف كمّية موجبة من الماء دون تجاوز السعة وتعيد كمّية الماء الفائضة التي لم تتّسع في الخزّان. & \textenglish{GetMaxCapacity(), GetCurrentAmount(), EmptySpace(), FillPercent(), Fill(double liters)} \\
 \hline
 \end{longtable}}
 
@@ -1617,40 +1546,14 @@ public class WaterTank
 
     public WaterTank(double maxCapacity)
     {
-        if (maxCapacity > 0)
-        {
-            this.maxCapacity = maxCapacity;
-        }
-        else
-        {
-            this.maxCapacity = 1000.0;
-        }
+        this.maxCapacity = maxCapacity;
         this.currentAmount = 0;
     }
 
     public WaterTank(double maxCapacity, double initialAmount)
     {
-        if (maxCapacity > 0)
-        {
-            this.maxCapacity = maxCapacity;
-        }
-        else
-        {
-            this.maxCapacity = 1000.0;
-        }
-
-        if (initialAmount < 0)
-        {
-            this.currentAmount = 0;
-        }
-        else if (initialAmount > this.maxCapacity)
-        {
-            this.currentAmount = this.maxCapacity;
-        }
-        else
-        {
-            this.currentAmount = initialAmount;
-        }
+        this.maxCapacity = maxCapacity;
+        this.currentAmount = initialAmount;
     }
 
     public double GetMaxCapacity() { return this.maxCapacity; }
@@ -1668,10 +1571,6 @@ public class WaterTank
 
     public double Fill(double liters)
     {
-        if (liters <= 0)
-        {
-            return 0;
-        }
         double space = this.EmptySpace();
         if (liters <= space)
         {
@@ -1698,9 +1597,9 @@ public class WaterTank
 \hline
 صفات خاصّة: اسم الطالب، العلامة الأساسية ($0..100$)، ونقاط البونوس ($0..15$). & \textenglish{private string studentName;} \newline \textenglish{private int baseScore;} \newline \textenglish{private int bonus;} \\
 \hline
-عملية بنائية تتلقى الاسم والعلامة الأساسية والبونوس (تضبط أيّ قيمة خارج مجالها السليم إلى $0$). & \textenglish{public ExamGrade(string studentName, int baseScore, int bonus)} \\
+عملية بنائية تتلقّى الاسم والعلامة الأساسية والبونوس ضمن المجالين المعطيين. & \textenglish{public ExamGrade(string studentName, int baseScore, int bonus)} \\
 \hline
-عمليات \textenglish{Get}، وعمليتا \textenglish{SetBaseScore(int s)} و \textenglish{SetBonus(int b)} ترفضان القيم خارج المجال. & \textenglish{GetStudentName(), GetBaseScore(), GetBonus(), SetBaseScore(int s), SetBonus(int b)} \\
+عمليات \textenglish{Get}، وعمليتا \textenglish{SetBaseScore(int s)} و \textenglish{SetBonus(int b)} لتعديل القيم ضمن المجالين نفسيهما. & \textenglish{GetStudentName(), GetBaseScore(), GetBonus(), SetBaseScore(int s), SetBonus(int b)} \\
 \hline
 عملية \textenglish{FinalScore()} تعيد العلامة النهائية: يُمنح البونوس فقط إذا كانت العلامة الأساسية $50$ على الأقل، ولا تتجاوز العلامة النهائية سقف $100$ أبدًا؛ وعملية \textenglish{IsPassed()} تعيد \textenglish{true} إذا كانت العلامة النهائية $55$ فصاعدًا. & \textenglish{FinalScore(), IsPassed(), ToString()} \\
 \hline
@@ -1720,23 +1619,8 @@ public class ExamGrade
     public ExamGrade(string studentName, int baseScore, int bonus)
     {
         this.studentName = studentName;
-        if (baseScore >= 0 && baseScore <= 100)
-        {
-            this.baseScore = baseScore;
-        }
-        else
-        {
-            this.baseScore = 0;
-        }
-
-        if (bonus >= 0 && bonus <= 15)
-        {
-            this.bonus = bonus;
-        }
-        else
-        {
-            this.bonus = 0;
-        }
+        this.baseScore = baseScore;
+        this.bonus = bonus;
     }
 
     public string GetStudentName() { return this.studentName; }
@@ -1745,18 +1629,12 @@ public class ExamGrade
 
     public void SetBaseScore(int s)
     {
-        if (s >= 0 && s <= 100)
-        {
-            this.baseScore = s;
-        }
+        this.baseScore = s;
     }
 
     public void SetBonus(int b)
     {
-        if (b >= 0 && b <= 15)
-        {
-            this.bonus = b;
-        }
+        this.bonus = b;
     }
 
     public int FinalScore()
@@ -1803,9 +1681,9 @@ public class ExamGrade
 \hline
 عملية بنائية تتلقى الطابق الأدنى والأعلى والحمولة القصوى (تفترض $\text{minFloor} < \text{maxFloor}$ و $\text{maxLoad} > 0$)، وتضع المصعد في الطابق $0$ إذا كان ضمن المجال وإلّا في \textenglish{minFloor}، بحمولة حالية $0$. & \textenglish{public Elevator(int minFloor, int maxFloor, int maxLoad)} \\
 \hline
-عملية \textenglish{AddPassenger(int weight)} تضيف راكبًا إذا كان وزنه موجبًا ولا يسبّب تجاوز الحمولة القصوى وتعيد \textenglish{true}، وإلّا ترفض وتعيد \textenglish{false}؛ وعملية \textenglish{ClearPassengers()} تفرغ الركّاب. & \textenglish{AddPassenger(int weight), ClearPassengers()} \\
+عملية \textenglish{AddPassenger(int weight)} تضيف راكبًا وزنه موجب إذا لم تسبّب إضافته تجاوز الحمولة القصوى وتعيد \textenglish{true}، وإلّا ترفض وتعيد \textenglish{false}؛ وعملية \textenglish{ClearPassengers()} تفرغ الركّاب. & \textenglish{AddPassenger(int weight), ClearPassengers()} \\
 \hline
-عملية \textenglish{GoToFloor(int target)} تحرّك المصعد إلى الطابق \textenglish{target} فقط إذا كان ضمن مجال الطوابق وكانت الحمولة الحالية لا تتجاوز القصوى، وتعيد عدد الطوابق التي قطعها المصعد؛ وإذا تعذّر التحرّك تعيد $-1$. & \textenglish{GoToFloor(int target), GetCurrentFloor(), GetCurrentLoad()} \\
+عملية \textenglish{GoToFloor(int target)} تحرّك المصعد إلى الطابق \textenglish{target} فقط إذا كان ضمن مجال الطوابق التي يخدمها هذا المصعد، وتعيد عدد الطوابق التي قطعها المصعد؛ وإذا تعذّر التحرّك تعيد $-1$. & \textenglish{GoToFloor(int target), GetCurrentFloor(), GetCurrentLoad()} \\
 \hline
 \end{longtable}}
 
@@ -1849,7 +1727,7 @@ public class Elevator
 
     public bool AddPassenger(int weight)
     {
-        if (weight > 0 && this.currentLoad + weight <= this.maxLoad)
+        if (weight <= this.maxLoad - this.currentLoad)
         {
             this.currentLoad += weight;
             return true;
@@ -1864,7 +1742,7 @@ public class Elevator
 
     public int GoToFloor(int target)
     {
-        if (target < this.minFloor || target > this.maxFloor || this.currentLoad > this.maxLoad)
+        if (target < this.minFloor || target > this.maxFloor)
         {
             return -1;
         }
@@ -1889,7 +1767,7 @@ public class Elevator
 \hline
 صفتان خاصّتان: الساعة ($0..23$) والدقيقة ($0..59$). & \textenglish{private int hour;} \newline \textenglish{private int minute;} \\
 \hline
-عمليتان بنائيتان (بمعطيات مع التصفير عند الخطأ، وناسخة)، وعمليتا \textenglish{Get}. & \textenglish{DigitalClock(int hour, int minute), DigitalClock(DigitalClock other), GetHour(), GetMinute()} \\
+عمليتان بنائيتان (بمعطيات ضمن المجالين المذكورين، وناسخة)، وعمليتا \textenglish{Get}. & \textenglish{DigitalClock(int hour, int minute), DigitalClock(DigitalClock other), GetHour(), GetMinute()} \\
 \hline
 عملية مساعدة خاصّة تعيد عدد الدقائق منذ منتصف الليل. & \textenglish{private int ToTotalMinutes()} \\
 \hline
@@ -1909,16 +1787,8 @@ public class DigitalClock
 
     public DigitalClock(int hour, int minute)
     {
-        if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59)
-        {
-            this.hour = hour;
-            this.minute = minute;
-        }
-        else
-        {
-            this.hour = 0;
-            this.minute = 0;
-        }
+        this.hour = hour;
+        this.minute = minute;
     }
 
     public DigitalClock(DigitalClock other)
@@ -1937,12 +1807,9 @@ public class DigitalClock
 
     public void AdvanceMinutes(int mins)
     {
-        if (mins > 0)
-        {
-            int total = (this.ToTotalMinutes() + mins) % 1440;
-            this.hour = total / 60;
-            this.minute = total % 60;
-        }
+        int total = (this.ToTotalMinutes() + mins % 1440) % 1440;
+        this.hour = total / 60;
+        this.minute = total % 60;
     }
 
     public void AdvanceOneMinute()
@@ -1981,9 +1848,9 @@ public class DigitalClock
 \hline
 صفات خاصّة: رقم اللوحة، كمّية الوقود الحالية باللتر، عدد الكيلومترات لكلّ لتر وقود ($> 0$)، وإجمالي المسافة المقطوعة بالكيلومتر. & \textenglish{private string plateNum;} \newline \textenglish{private double fuelLiters, kmPerLiter, totalKm;} \\
 \hline
-عملية بنائية تتلقى رقم اللوحة والوقود الابتدائي والكيلومترات لكلّ لتر، وتضبط المسافة المقطوعة إلى $0$. & \textenglish{public CarTrip(string plateNum, double fuelLiters, double kmPerLiter)} \\
+عملية بنائية تتلقّى رقم اللوحة، وكمّية وقود ابتدائية غير سالبة، وعددًا موجبًا من الكيلومترات لكلّ لتر. تبدأ المسافة من $0$. & \textenglish{public CarTrip(string plateNum, double fuelLiters, double kmPerLiter)} \\
 \hline
-عملية \textenglish{MaxRange()} تعيد أقصى مسافة يمكن قطعها بالوقود الحالي؛ وعملية \textenglish{CanDrive(double km)} تستعين بـ \textenglish{MaxRange()} لتعيد \textenglish{true} إذا كانت $\text{km} > 0$ والوقود يكفي لقطعها. & \textenglish{MaxRange(), CanDrive(double km)} \\
+عملية \textenglish{MaxRange()} تعيد أقصى مسافة يمكن قطعها بالوقود الحالي؛ وعملية \textenglish{CanDrive(double km)} تستعين بـ \textenglish{MaxRange()} لتعيد \textenglish{true} إذا كفى الوقود لقطع المسافة الموجبة \textenglish{km}. & \textenglish{MaxRange(), CanDrive(double km)} \\
 \hline
 عملية \textenglish{Drive(double km)} تستعين بـ \textenglish{CanDrive(km)}، فإذا أمكن السير تخصم الوقود المستهلك وتزيد \textenglish{totalKm} وتعيد \textenglish{true}، وإلّا لا تغيّر شيئًا وتعيد \textenglish{false}؛ وعملية \textenglish{Refuel(double liters)} تضيف وقودًا موجبًا. & \textenglish{Drive(double km), Refuel(double liters), GetFuelLiters(), GetTotalKm()} \\
 \hline
@@ -2004,15 +1871,8 @@ public class CarTrip
     public CarTrip(string plateNum, double fuelLiters, double kmPerLiter)
     {
         this.plateNum = plateNum;
-        this.fuelLiters = Math.Max(0, fuelLiters);
-        if (kmPerLiter > 0)
-        {
-            this.kmPerLiter = kmPerLiter;
-        }
-        else
-        {
-            this.kmPerLiter = 10.0;
-        }
+        this.fuelLiters = fuelLiters;
+        this.kmPerLiter = kmPerLiter;
         this.totalKm = 0;
     }
 
@@ -2026,7 +1886,7 @@ public class CarTrip
 
     public bool CanDrive(double km)
     {
-        return km > 0 && km <= this.MaxRange();
+        return km <= this.MaxRange();
     }
 
     public bool Drive(double km)
@@ -2035,17 +1895,14 @@ public class CarTrip
         {
             return false;
         }
-        this.fuelLiters -= km / this.kmPerLiter;
+        this.fuelLiters = Math.Max(0, this.fuelLiters - km / this.kmPerLiter);
         this.totalKm += km;
         return true;
     }
 
     public void Refuel(double liters)
     {
-        if (liters > 0)
-        {
-            this.fuelLiters += liters;
-        }
+        this.fuelLiters += liters;
     }
 }
 \end{minted}
@@ -2064,9 +1921,9 @@ public class CarTrip
 \hline
 صفات خاصّة: رقم القاعة، إجمالي عدد المقاعد، عدد التذاكر العادية المباعة، عدد تذاكر الطلاب المباعة، وسعر التذكرة العادية. & \textenglish{private int hallNum, totalSeats, soldRegular, soldStudent;} \newline \textenglish{private double ticketPrice;} \\
 \hline
-عملية بنائية تتلقى رقم القاعة وعدد المقاعد وسعر التذكرة العادية، وتبدأ المبيعات بصفر. & \textenglish{public CinemaHall(int hallNum, int totalSeats, double ticketPrice)} \\
+عملية بنائية تتلقى رقم القاعة وعدد المقاعد وسعر التذكرة العادية (عدد المقاعد والسعر موجبان)، وتبدأ المبيعات بصفر. & \textenglish{public CinemaHall(int hallNum, int totalSeats, double ticketPrice)} \\
 \hline
-عملية \textenglish{AvailableSeats()} تعيد عدد المقاعد الشاغرة المتبقّية؛ وعملية \textenglish{SellTickets(int count, bool isStudent)} تستعين بـ \textenglish{AvailableSeats()} لبيع التذاكر إذا توفّرت المقاعد الكافية وتعيد المبلغ المطلوب دفعه (تذكرة الطالب تحصل على خصم $25\%$)، وإذا لم تتوفّر المقاعد لا تبيع شيئًا وتعيد $-1$. & \textenglish{AvailableSeats(), SellTickets(int count, bool isStudent)} \\
+عملية \textenglish{AvailableSeats()} تعيد عدد المقاعد الشاغرة المتبقّية؛ وعملية \textenglish{SellTickets(int count, bool isStudent)} تستعين بـ \textenglish{AvailableSeats()} لبيع عدد موجب من التذاكر إذا توفّرت المقاعد الكافية وتعيد المبلغ المطلوب دفعه (تذكرة الطالب تحصل على خصم $25\%$)، وإذا لم تتوفّر المقاعد لا تبيع شيئًا وتعيد $-1$. & \textenglish{AvailableSeats(), SellTickets(int count, bool isStudent)} \\
 \hline
 عملية \textenglish{TotalRevenue()} تعيد مجموع إيرادات القاعة، وعملية \textenglish{OccupancyRate()} تعيد نسبة إشغال المقاعد المئوية. & \textenglish{TotalRevenue(), OccupancyRate()} \\
 \hline
@@ -2101,7 +1958,7 @@ public class CinemaHall
 
     public double SellTickets(int count, bool isStudent)
     {
-        if (count <= 0 || count > this.AvailableSeats())
+        if (count > this.AvailableSeats())
         {
             return -1;
         }
@@ -2146,13 +2003,13 @@ public class CinemaHall
 \hline
 \multicolumn{2}{|c|}{\textbf{الفئة: \textenglish{GymPass}}} \\
 \hline
-صفات خاصّة: اسم المشترك، عدد الحصص المتبقّية، عدد الحصص التي حضرها فعليًّا، وهل الاشتراك مجمَّد حاليًّا. & \textenglish{private string memberName;} \newline \textenglish{private int remainingSessions, attendedSessions;} \newline \textenglish{private bool isFrozen;} \\
+صفات خاصّة: اسم المشترك، عدد الحصص المتبقّية، عدد الحصص التي حضرها منذ آخر مكافأة أو منذ الاشتراك، وهل الاشتراك مجمَّد حاليًّا. & \textenglish{private string memberName;} \newline \textenglish{private int remainingSessions, attendedSessions;} \newline \textenglish{private bool isFrozen;} \\
 \hline
-عملية بنائية تتلقى اسم المشترك وعدد الحصص الابتدائية (يبدأ الحضور الفعلي بـ $0$، وغير مجمَّد). & \textenglish{public GymPass(string memberName, int initialSessions)} \\
+عملية بنائية تتلقى اسم المشترك وعدد الحصص الابتدائية غير السالب (يبدأ عدّاد الحضور بـ $0$ والاشتراك غير مجمَّد). & \textenglish{public GymPass(string memberName, int initialSessions)} \\
 \hline
 عملية \textenglish{Freeze()} تجمّد الاشتراك وتعيد \textenglish{true} فقط إذا لم يكن مجمَّدًا وكان رصيد الحصص المتبقّية $3$ على الأقل؛ وعملية \textenglish{Unfreeze()} تلغي التجميد. & \textenglish{Freeze(), Unfreeze()} \\
 \hline
-عملية \textenglish{AttendSession()} تسجّل حضور حصّة (تنقص المتبقّية بـ $1$ وتزيد المحضورة بـ $1$) وتعيد \textenglish{true} فقط إذا لم يكن الاشتراك مجمَّدًا وكان الرصيد المتبقّي أكبر من $0$؛ وعملية \textenglish{ClaimLoyaltyBonus()} تضيف حصّتين مجانيتين وتعيد \textenglish{true} إذا حضر المشترك $10$ حصص على الأقل ولم يبقَ في رصيده سوى حصّة واحدة على الأكثر ولم يكن مجمَّدًا. & \textenglish{AttendSession(), ClaimLoyaltyBonus(), GetRemainingSessions()} \\
+عملية \textenglish{AttendSession()} تسجّل حضور حصّة (تنقص المتبقّية بـ $1$ وتزيد المحضورة بـ $1$) وتعيد \textenglish{true} فقط إذا لم يكن الاشتراك مجمَّدًا وكان الرصيد المتبقّي أكبر من $0$؛ وعملية \textenglish{ClaimLoyaltyBonus()} تضيف حصّتين مجانيتين وتعيد \textenglish{true} إذا حضر المشترك $10$ حصص على الأقلّ منذ آخر مكافأة أو منذ بدء الاشتراك، ولم يبقَ في رصيده سوى حصّة واحدة على الأكثر ولم يكن مجمَّدًا. يُصفّر عدّاد الحضور عند منح المكافأة. & \textenglish{AttendSession(), ClaimLoyaltyBonus(), GetRemainingSessions()} \\
 \hline
 \end{longtable}}
 
@@ -2171,7 +2028,7 @@ public class GymPass
     public GymPass(string memberName, int initialSessions)
     {
         this.memberName = memberName;
-        this.remainingSessions = Math.Max(0, initialSessions);
+        this.remainingSessions = initialSessions;
         this.attendedSessions = 0;
         this.isFrozen = false;
     }
@@ -2209,6 +2066,7 @@ public class GymPass
         if (!this.isFrozen && this.attendedSessions >= 10 && this.remainingSessions <= 1)
         {
             this.remainingSessions += 2;
+            this.attendedSessions = 0;
             return true;
         }
         return false;
@@ -2400,9 +2258,9 @@ public class SimpleDate
 \hline
 صفتان خاصّتان: البسط والمقام الموجب. & \textenglish{private int num;} \newline \textenglish{private int den;} \\
 \hline
-عملية بنائية تتلقى البسط والمقام (إذا كان المقام $\le 0$ يُضبط إلى $1$)، وعملية بنائية ثانية لعدد صحيح $n$ تمثّله ككسر $\frac{n}{1}$، وعملية بنائية ناسخة. & \textenglish{Fraction(int num, int den), Fraction(int n), Fraction(Fraction other)} \\
+عملية بنائية تتلقى البسط والمقام الموجب، وعملية بنائية ثانية لعدد صحيح $n$ تمثّله ككسر $\frac{n}{1}$، وعملية بنائية ناسخة. & \textenglish{Fraction(int num, int den), Fraction(int n), Fraction(Fraction other)} \\
 \hline
-عملية \textenglish{ToDouble()} تعيد القيمة العشرية الدقيقة للكسر؛ وعملية \textenglish{IsEqual(Fraction other)} تقارن الكسرين بدقّة تامّة عبر الضرب التبادلي ($\text{num}_1 \cdot \text{den}_2 == \text{num}_2 \cdot \text{den}_1$)؛ وعملية \textenglish{Multiply(Fraction other)} تعيد كائن \textenglish{Fraction} جديدًا يمثّل حاصل ضرب الكسرين. & \textenglish{ToDouble(), IsEqual(Fraction other), Multiply(Fraction other), ToString()} \\
+عملية \textenglish{ToDouble()} تعيد قيمة الكسر من نمط \textenglish{double} (قد تكون تقريبيّة)؛ وعملية \textenglish{IsEqual(Fraction other)} تقارن الكسرين بدقّة تامّة عبر الضرب التبادلي ($\text{num}_1 \cdot \text{den}_2 == \text{num}_2 \cdot \text{den}_1$)؛ وعملية \textenglish{Multiply(Fraction other)} تعيد كائن \textenglish{Fraction} جديدًا يمثّل حاصل ضرب الكسرين. افترض أنّ نواتج الضرب تقع في مجال النمط \textenglish{int}. & \textenglish{ToDouble(), IsEqual(Fraction other), Multiply(Fraction other), ToString()} \\
 \hline
 \end{longtable}}
 
@@ -2419,14 +2277,7 @@ public class Fraction
     public Fraction(int num, int den)
     {
         this.num = num;
-        if (den > 0)
-        {
-            this.den = den;
-        }
-        else
-        {
-            this.den = 1;
-        }
+        this.den = den;
     }
 
     public Fraction(int n)
@@ -2477,11 +2328,11 @@ public class Fraction
 \hline
 صفات خاصّة: اسم صاحب البطاقة، رمز العملة (مثل \textenglish{"ILS"} أو \textenglish{"USD"})، والرصيد غير السالب. & \textenglish{private string holder, currency;} \newline \textenglish{private double balance;} \\
 \hline
-عملية بنائية بمعطيات، وعملية بنائية ناسخة، وعمليات استعلام \textenglish{Get}. & \textenglish{PrepaidCard(string holder, string currency, double balance), PrepaidCard(PrepaidCard other), GetHolder(), GetCurrency(), GetBalance()} \\
+عملية بنائية بمعطيات تشمل رصيدًا غير سالب، وعملية بنائية ناسخة، وعمليات استعلام \textenglish{Get}. & \textenglish{PrepaidCard(string holder, string currency, double balance), PrepaidCard(PrepaidCard other), GetHolder(), GetCurrency(), GetBalance()} \\
 \hline
 عملية \textenglish{Load(double amount)} تشحن مبلغًا موجبًا؛ وعملية \textenglish{Pay(double amount)} تخصم مبلغًا موجبًا إذا كفى الرصيد وتعيد \textenglish{true} وإلّا \textenglish{false}. & \textenglish{Load(double amount), Pay(double amount)} \\
 \hline
-عملية \textenglish{TransferTo(PrepaidCard other, double amount)} تحوّل المبلغ من البطاقة الحالية إلى البطاقة \textenglish{other} بشرط ألّا تكون \textenglish{other} مساويةً لـ \textenglish{null}، وألّا تكون نفس البطاقة الحالية، وأن تتطابق العملتان، وأن ينجح الخصم من البطاقة الحالية، وتعيد \textenglish{true} عند النجاح. & \textenglish{TransferTo(PrepaidCard other, double amount)} \\
+عملية \textenglish{TransferTo(PrepaidCard other, double amount)} تحوّل المبلغ من البطاقة الحالية إلى البطاقة \textenglish{other} بشرط ألّا تكون نفس البطاقة الحالية، وأن تتطابق العملتان، وأن ينجح الخصم من البطاقة الحالية، وتعيد \textenglish{true} عند النجاح. & \textenglish{TransferTo(PrepaidCard other, double amount)} \\
 \hline
 \end{longtable}}
 
@@ -2500,7 +2351,7 @@ public class PrepaidCard
     {
         this.holder = holder;
         this.currency = currency;
-        this.balance = Math.Max(0, balance);
+        this.balance = balance;
     }
 
     public PrepaidCard(PrepaidCard other)
@@ -2516,15 +2367,12 @@ public class PrepaidCard
 
     public void Load(double amount)
     {
-        if (amount > 0)
-        {
-            this.balance += amount;
-        }
+        this.balance += amount;
     }
 
     public bool Pay(double amount)
     {
-        if (amount > 0 && this.balance >= amount)
+        if (this.balance >= amount)
         {
             this.balance -= amount;
             return true;
@@ -2534,7 +2382,7 @@ public class PrepaidCard
 
     public bool TransferTo(PrepaidCard other, double amount)
     {
-        if (other == null || this == other || this.currency != other.currency)
+        if (this == other || this.currency != other.currency)
         {
             return false;
         }
@@ -2564,9 +2412,9 @@ public class PrepaidCard
 \hline
 عملية بنائية بمعطيات (نفترض $0 \le \text{startMin} < \text{endMin} \le 1440$)، وعملية بنائية ناسخة، وعمليتا \textenglish{Get}. & \textenglish{TimeInterval(int startMin, int endMin), TimeInterval(TimeInterval other), GetStartMin(), GetEndMin()} \\
 \hline
-عملية \textenglish{Duration()} تعيد طول الفترة بالدقائق؛ وعملية \textenglish{Contains(int m)} تعيد \textenglish{true} إذا وقعت الدقيقة $m$ ضمن الفترة (شاملاً الطرفين). & \textenglish{Duration(), Contains(int m)} \\
+عملية \textenglish{Duration()} تعيد الوقت المنقضي بالدقائق، أي النهاية ناقص البداية؛ وعملية \textenglish{Contains(int m)} تعيد \textenglish{true} إذا وقعت الدقيقة $m$ ضمن الفترة (شاملاً الطرفين). & \textenglish{Duration(), Contains(int m)} \\
 \hline
-عملية \textenglish{OverlapsWith(TimeInterval other)} تعيد \textenglish{true} إذا تقاطعت الفترتان زمنيًّا (تشتركان في دقيقة واحدة على الأقل)؛ وعملية \textenglish{MergeWith(TimeInterval other)} تعيد كائن \textenglish{TimeInterval} جديدًا يمثّل اتحاد الفترتين إذا تقاطعتا، أو تعيد \textenglish{null} إذا كانتا منفصلتين. & \textenglish{OverlapsWith(TimeInterval other), MergeWith(TimeInterval other)} \\
+عملية \textenglish{OverlapsWith(TimeInterval other)} تعيد \textenglish{true} إذا تقاطعت الفترتان زمنيًّا (يكفي أن تلتقيا عند طرف، مثل $[60,90]$ و$[90,120]$)؛ وعملية \textenglish{MergeWith(TimeInterval other)} تعيد كائن \textenglish{TimeInterval} جديدًا يمثّل اتحاد الفترتين إذا تقاطعتا، أو تعيد \textenglish{null} إذا كانتا منفصلتين. & \textenglish{OverlapsWith(TimeInterval other), MergeWith(TimeInterval other)} \\
 \hline
 \end{longtable}}
 
@@ -2636,7 +2484,7 @@ public class TimeInterval
 
 \item بالاعتماد على واجهة الفئة \textenglish{Product} (من السؤال~\ref{q:ch11_product})، اكتب في الفئة \textenglish{Program} عمليتين خارجيتين (\textenglish{public static}):
 \begin{enumerate}
-    \item عملية \textenglish{BestAvailable(Product p1, Product p2)} تتلقى منتجين (غير \textenglish{null}) وتعيد مؤشر المنتج المتوفّر في المخزون ($\text{GetStock()} > 0$) صاحب السعر الأقلّ؛ وإذا كان أحدهما فقط متوفّرًا تعيده، وإذا نفد كلاهما تعيد \textenglish{null}.
+    \item عملية \textenglish{BestAvailable(Product p1, Product p2)} تتلقى منتجين (غير \textenglish{null}) وتعيد مؤشر المنتج المتوفّر في المخزون ($\text{GetStock()} > 0$) صاحب السعر الأقلّ؛ وإذا كان أحدهما فقط متوفّرًا تعيده، وإذا نفد كلاهما تعيد \textenglish{null}. عند توافرهما وتساوي السعرين أعد \textenglish{p1}.
     \item عملية \textenglish{ApplyOverstockSale(Product p, double discountPercent)} تخفّض سعر المنتج بالنسبة المئوية المعطاة ($0 < \text{discountPercent} < 100$) فقط إذا تجاوز مخزونه $20$ قطعة، وذلك عبر عمليات واجهة الفئة دون لمس صفاتها الخاصّة.
 \end{enumerate}
 \ifwithsols
@@ -2670,7 +2518,7 @@ public static Product BestAvailable(Product p1, Product p2)
 
 public static void ApplyOverstockSale(Product p, double discountPercent)
 {
-    if (p != null && p.GetStock() > 20 && discountPercent > 0 && discountPercent < 100)
+    if (p.GetStock() > 20)
     {
         double newPrice = p.GetPrice() * (1.0 - discountPercent / 100.0);
         p.SetPrice(newPrice);
@@ -2684,22 +2532,25 @@ public static void ApplyOverstockSale(Product p, double discountPercent)
 
 \item بالاعتماد على الفئة \textenglish{Point} (من السؤال~\ref{q:ch11_point})، اكتب في الفئة \textenglish{Program} عمليتين خارجيتين:
 \begin{enumerate}
-    \item عملية بوليانية \textenglish{IsEquilateral(Point a, Point b, Point c)} تتلقى ثلاث نقاط وتعيد \textenglish{true} إذا كانت تشكّل رؤوس مثلّث متساوي الأضلاع (جميع أطوال أضلاعه الثلاثة أكبر من $0$ والفرق المطلق بين كلّ ضلعين أقلّ من $0.0001$).
-    \item عملية \textenglish{ReadClosestToOrigin(int n)} تتلقى عددًا صحيحًا $n \ge 1$، وتستقبل من المستخدم إحداثيات $n$ نقاط واحدةً تلو الأخرى (بدون استخدام مصفوفة)، وتعيد كائن النقطة الأقرب إلى نقطة الأصل $(0, 0)$.
+    \item عملية بوليانية \textenglish{IsEquilateral(Point a, Point b, Point c)} تتلقى ثلاث نقاط. لأغراض هذا السؤال نعدّها رؤوس مثلّث متساوي الأضلاع إذا كانت أطوال الأضلاع الثلاثة موجبة، ومجموع طولَي أيّ ضلعين أكبر من طول الثالث، والفرق المطلق بين \textbf{كلّ} ضلعين أقلّ من $0.0001$. تعيد العملية \textenglish{true} إذا تحقّقت الشروط، وإلّا تعيد \textenglish{false}.
+    \item عملية \textenglish{ReadClosestToOrigin(int n)} تتلقى عددًا صحيحًا $n \ge 1$، وتستقبل من المستخدم إحداثيات $n$ نقاط واحدةً تلو الأخرى (بدون استخدام مصفوفة)، وتعيد كائن النقطة الأقرب إلى نقطة الأصل $(0, 0)$. عند التعادل أعد أوّل نقطة من بين الأقرب.
 \end{enumerate}
 \ifwithsols
 \filbreak
 \begin{boxSolution}
 \begin{english}
 \begin{minted}{csharp}
+// Compare all three pairs, including the first and last sides.
 public static bool IsEquilateral(Point a, Point b, Point c)
 {
     double d1 = a.Distance(b);
     double d2 = b.Distance(c);
     double d3 = c.Distance(a);
 
-    return d1 > 0.0001 &&
+    return d1 > 0 && d2 > 0 && d3 > 0 &&
+           d1 + d2 > d3 && d1 + d3 > d2 && d2 + d3 > d1 &&
            Math.Abs(d1 - d2) < 0.0001 &&
+           Math.Abs(d1 - d3) < 0.0001 &&
            Math.Abs(d2 - d3) < 0.0001;
 }
 
@@ -2730,7 +2581,7 @@ public static Point ReadClosestToOrigin(int n)
 \fi
 \filbreak
 
-\item بالاعتماد على الفئة \textenglish{DigitalClock} (من السؤال~\ref{q:ch11_digital_clock})، اكتب عملية خارجية \textenglish{PrintSchoolBell(DigitalClock firstBell, int lessonsCount, int lessonMins, int breakMins)} تطبع جدول أوقات بداية ونهاية كلّ حصّة من الحصص (من $1$ حتى \textenglish{lessonsCount})، بحيث تبدأ الحصّة الأولى عند \textenglish{firstBell} وتفصل استراحة مدّتها \textenglish{breakMins} دقيقة بين نهاية كلّ حصّة وبداية الحصّة التي تليها. \textbf{شرط إلزامي:} يُمنع تغيير الوقت المخزَّن في الكائن الأصلي \textenglish{firstBell} الذي مرّره المستدعي!
+\item {\emergencystretch=6em بالاعتماد على الفئة \textenglish{DigitalClock} (من السؤال~\ref{q:ch11_digital_clock})، اكتب عملية خارجية \textenglish{PrintSchoolBell(DigitalClock firstBell, int lessonsCount, int lessonMins, int breakMins)} تطبع جدول أوقات بداية ونهاية كلّ حصّة من الحصص (من $1$ حتى \textenglish{lessonsCount})، بحيث تبدأ الحصّة الأولى عند \textenglish{firstBell} وتفصل استراحة مدّتها \textenglish{breakMins} دقيقة بين نهاية كلّ حصّة وبداية الحصّة التي تليها. \textbf{شرط إلزامي:} يُمنع تغيير الوقت المخزَّن في الكائن الأصلي \textenglish{firstBell} الذي مرّره المستدعي!\par}
 \ifdetailed
 \begin{boxExample}
 إذا كان \textenglish{firstBell} يمثّل \textenglish{08:00}، وعدد الحصص $3$، ومدّة الحصّة $45$ دقيقة، والاستراحة $10$ دقائق، تطبع العملية:
@@ -2770,7 +2621,7 @@ public static void PrintSchoolBell(DigitalClock firstBell, int lessonsCount, int
 \fi
 \filbreak
 
-\item للفئة \textenglish{Parcel} صفتان: الوزن \textenglish{weight} والثمن \textenglish{price} (كلتاهما \textenglish{double})، وعمليتا \textenglish{GetWeight} و \textenglish{GetPrice}.
+\item للفئة \textenglish{Parcel} صفتان: الوزن \textenglish{weight} والثمن \textenglish{price} (كلتاهما \textenglish{double})، وعمليتا \textenglish{GetWeight} و \textenglish{GetPrice}. افترض أنّ الوزن موجب.
 أوّلًا، كُتبت في الفئة \textenglish{Program} العملية الخارجية التالية. اكتبها من جديد كعملية \textbf{داخلية} في الفئة \textenglish{Parcel}، واكتب سطر الاستدعاء الجديد بدل \mbox{\textenglish{IsHeavier(p1, p2)}}:
 
 \begin{boxCode}
@@ -2824,7 +2675,7 @@ public static double PricePerKilo(Parcel p)
 
 \clearpage
 % =============================================================================
-\section{أفكار عامّة وأسئلة بمستوى البجروت}
+\section{أفكار عامّة وأسئلة بمستوى البجروت}\label{book:apply11}
 % =============================================================================
 
 \begin{chapterExs}[resume]
@@ -2841,12 +2692,12 @@ public static double PricePerKilo(Parcel p)
 \hline
 عملية بنائية تتلقى قيمًا لجميع الصفات الأربع، وعملية بنائية ثانية تتلقى رمز الطلبية وسعر القطعة فقط. & \textenglish{DeliveryOrder(string orderCode, double unitPrice, int quantity, bool expressDelivery)} \newline \textenglish{DeliveryOrder(string orderCode, double unitPrice)} \\
 \hline
-عمليات استعلام للصفات، وعمليتا حساب تكلفة البضاعة والدفع النهائي. & \textenglish{GetOrderCode(), GetQuantity(), ItemsCost(), FinalPayment()} \\
+عمليتا استعلام عن رمز الطلبية والكمّية، وعمليتا حساب تكلفة البضاعة والدفع النهائي. & \textenglish{GetOrderCode(), GetQuantity(), ItemsCost(), FinalPayment()} \\
 \hline
 \end{longtable}}
 
 \begin{enumerate}
-    \item اكتب تعريف الفئة \textenglish{DeliveryOrder} مع صفاتها والعمليتين البنائيتين وعمليات \textenglish{Get}، بحيث تضبط العملية البنائية الثانية عدد القطع إلى $1$ والتوصيل السريع إلى \textenglish{true}.
+    \item اكتب تعريف الفئة \textenglish{DeliveryOrder} مع صفاتها والعمليتين البنائيتين وعمليتَي الاستعلام الواردتين في الجدول، بحيث تضبط العملية البنائية الثانية عدد القطع إلى $1$ والتوصيل السريع إلى \textenglish{true}.
     \item
     \begin{enumerate}
         \item اكتب العملية الداخلية \textenglish{ItemsCost()} التي تعيد ثمن البضاعة الأساسي، مع منح خصم قدره $10\%$ على البضاعة إذا كانت الكمّية المطلوبة $20$ قطعة فأكثر.
@@ -2954,14 +2805,14 @@ public static double CompareOrders(DeliveryOrder d1, DeliveryOrder d2)
 \hline
 صفات خاصّة: رمز الرحلة، اسم المسافر، سعر التذكرة الأساسي، وزن الحقيبة بالكغم، وهل المسافر بدرجة رجال الأعمال (\textenglish{isVIP}). & \textenglish{private string flightCode, passengerName;} \newline \textenglish{private double baseFare;} \newline \textenglish{private int bagWeight;} \newline \textenglish{private bool isVIP;} \\
 \hline
-عمليتان بنائيتان: كاملة لخمسة معطيات، ومختصرة تتلقى رمز الرحلة والاسم والسعر الأساسي فقط (تضبط وزن الحقيبة إلى $0$ و \textenglish{isVIP} إلى \textenglish{false}). & \textenglish{FlightTicket(string flightCode, string passengerName, double baseFare, int bagWeight, bool isVIP)} \newline \textenglish{FlightTicket(string flightCode, string passengerName, double baseFare)} \\
+عمليتان بنائيتان: كاملة لخمسة معطيات (وزن الحقيبة غير سالب)، ومختصرة تتلقى رمز الرحلة والاسم والسعر الأساسي فقط (تضبط وزن الحقيبة إلى $0$ و \textenglish{isVIP} إلى \textenglish{false}). & \textenglish{FlightTicket(string flightCode, string passengerName, double baseFare, int bagWeight, bool isVIP)} \newline \textenglish{FlightTicket(string flightCode, string passengerName, double baseFare)} \\
 \hline
 عمليات حساب رسوم الحقيبة، والتكلفة الكلّية، وإمكانية تبديل المقعد مع مسافر آخر. & \textenglish{BaggageFee(), TotalTicketCost(), CanSwapWith(FlightTicket other)} \\
 \hline
 \end{longtable}}
 
 \begin{enumerate}
-    \item اكتب تعريف الصفات والعمليتين البنائيتين وعمليات \textenglish{GetFlightCode()} و \textenglish{GetPassengerName()}.
+    \item {\emergencystretch=6em اكتب تعريف الصفات والعمليتين البنائيتين وعمليات \textenglish{GetFlightCode()} و \textenglish{GetPassengerName()}.\par}
     \item اكتب العملية الداخلية \textenglish{BaggageFee()}: يُعفى مسافر درجة رجال الأعمال (\textenglish{isVIP}) من الرسوم حتّى وزن $32$ كغم ويدفع $15$ شيكلاً عن كلّ كغم فوق $32$؛ أمّا المسافر العادي فيُعفى حتّى وزن $20$ كغم ويدفع $25$ شيكلاً عن كلّ كغم فوق $20$. ثمّ اكتب العملية الداخلية \textenglish{TotalTicketCost()} التي تستعين بـ \textenglish{BaggageFee()} لتعيد التكلفة الكلّية للتذكرة.
     \item اكتب العملية الداخلية البوليانية \textenglish{CanSwapWith(FlightTicket other)} التي تعيد \textenglish{true} إذا كانت التذكرتان على نفس رمز الرحلة، وكان الفرق المطلق بين تكلفتيهما الكلّيتين لا يتجاوز $100.0$ شيكل.
 \end{enumerate}
@@ -2983,7 +2834,7 @@ public class FlightTicket
         this.flightCode = flightCode;
         this.passengerName = passengerName;
         this.baseFare = baseFare;
-        this.bagWeight = Math.Max(0, bagWeight);
+        this.bagWeight = bagWeight;
         this.isVIP = isVIP;
     }
 
@@ -3023,7 +2874,7 @@ public class FlightTicket
 
     public bool CanSwapWith(FlightTicket other)
     {
-        if (other == null || this.flightCode != other.flightCode)
+        if (this.flightCode != other.flightCode)
         {
             return false;
         }
@@ -3056,7 +2907,7 @@ public class FlightTicket
 \begin{enumerate}
     \item اكتب تعريف الفئة \textenglish{SmartMeter} شاملاً الصفات، العملية البنائية، \textenglish{GetMeterId()}، والعملية \textenglish{AddUsage(double kwh, bool isNight)}.
     \item اكتب العملية الداخلية البوليانية \textenglish{IsEcoFriendly()} التي تعيد \textenglish{true} إذا كان مجموع الاستهلاكين أكبر تمامًا من $0$، وشكّل الاستهلاك الليلي $60\%$ على الأقل من مجموع الاستهلاكين النهاري والليلي. ثمّ اكتب العملية \textenglish{MonthlyBill()} التي تحسب ثمن الكهرباء (النهاري $\times$ تعرفته $+$ الليلي $\times$ تعرفته)، وتمنح خصمًا قدره $12\%$ على ثمن الكهرباء إذا تحقّق \textenglish{IsEcoFriendly()}، ثمّ تضيف رسوم اشتراك شهرية ثابتة قدرها $35.0$ شيكلاً وتعيد الإجمالي.
-    \item اكتب عملية رئيسية \textenglish{Main} تنشئ عدّادين (برقمين $101$ و $102$، تعرفة نهارية $0.65$ وليلية $0.40$)، وتستقبل لكلّ عدّاد $5$ قراءات (الكمّية وحرف \textenglish{'N'} لليلي أو \textenglish{'D'} للنهاري)، ثمّ تطبع رقم العدّاد صاحب الفاتورة الشهرية الأقلّ.
+    \item اكتب عملية رئيسية \textenglish{Main} تنشئ عدّادين (برقمين $101$ و $102$، تعرفة نهارية $0.65$ وليلية $0.40$)، وتستقبل لكلّ عدّاد $5$ قراءات (الكمّية وحرف \textenglish{'N'} لليلي أو \textenglish{'D'} للنهاري)، ثمّ تطبع رقم العدّاد صاحب الفاتورة الشهرية الأقلّ. عند تساوي الفاتورتين اطبع رقم العدّاد الأوّل.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -3084,16 +2935,13 @@ public class SmartMeter
 
     public void AddUsage(double kwh, bool isNight)
     {
-        if (kwh > 0)
+        if (isNight)
         {
-            if (isNight)
-            {
-                this.nightKwh += kwh;
-            }
-            else
-            {
-                this.dayKwh += kwh;
-            }
+            this.nightKwh += kwh;
+        }
+        else
+        {
+            this.dayKwh += kwh;
         }
     }
 
@@ -3173,7 +3021,7 @@ public static void Main(string[] args)
 
 \begin{enumerate}
     \item اكتب العملية البنائية، والعملية الداخلية \textenglish{GetFloor()} التي تعيد رقم الطابق، والعملية الداخلية \textenglish{UpgradeFloor(int newRoom)} التي تقبل تغيير رقم الغرفة إلى \textenglish{newRoom} (ثلاثي المنازل) فقط إذا كان في طابق أعلى تمامًا من الطابق الحالي وتعيد \textenglish{true}، وإلّا ترفض وتعيد \textenglish{false}.
-    \item اكتب العملية الداخلية \textenglish{TotalStayCost()}: لكلّ $7$ ليالٍ كاملة في الحجز يحصل النزيل على ليلة واحدة منها مجانًا (مثلاً: حجز $7$ ليالٍ يدفع ثمن $6$ ليالٍ للغرفة، وحجز $15$ ليلة يدفع ثمن $13$ ليلة للغرفة)، ويُضاف مبلغ $45.0$ شيكلاً عن \textbf{كلّ ليلة فعلية} (بما فيها الليالي المجانية) إذا كان الحجز يشمل وجبة إفطار.
+    \item اكتب العملية الداخلية \textenglish{TotalStayCost()}: لكلّ $7$ ليالٍ كاملة في الحجز يحصل النزيل على ليلة واحدة منها مجانًا (مثلاً: حجز $7$ ليالٍ يدفع ثمن $6$ ليالٍ للغرفة، وحجز $15$ ليلة يدفع ثمن $13$ ليلة للغرفة)، ويُضاف مبلغ $45.0$ شيكلاً للغرفة بصرف النظر عن عدد نزلائها، عن \textbf{كلّ ليلة فعلية} (بما فيها الليالي المجانية) إذا كان الحجز يشمل وجبة إفطار.
     \item اكتب عملية خارجية \textenglish{GroupRoomsCost(int totalGuests, double roomRate)} تحسب وتعيد التكلفة الإجمالية لإسكان مجموعة سياحية عدد أفرادها $\text{totalGuests} > 0$ في غرف مزدوجة (تتّسع كلّ غرفة لشخصين كحدّ أقصى) لمدّة $7$ ليالٍ شاملةً وجبة الإفطار، بالاعتماد على إنشاء كائن من \textenglish{RoomBooking} واستدعاء \textenglish{TotalStayCost()}.
 \end{enumerate}
 \ifwithsols
@@ -3205,7 +3053,7 @@ public class RoomBooking
 
     public bool UpgradeFloor(int newRoom)
     {
-        if (newRoom >= 100 && newRoom <= 999 && (newRoom / 100) > this.GetFloor())
+        if ((newRoom / 100) > this.GetFloor())
         {
             this.roomNumber = newRoom;
             return true;
@@ -3257,8 +3105,8 @@ public static double GroupRoomsCost(int totalGuests, double roomRate)
 \end{longtable}}
 
 \begin{enumerate}
-    \item اكتب تعريف الصفات والعمليات البنائية الثلاث.
-    \item اكتب العملية \textenglish{VolumeCm3()} التي تعيد الحجم بالسنتيمتر المكعّب، والعملية \textenglish{VolumetricWeight()} التي تستعين بها لتعيد الوزن الحجمي بالمعادلة $\dfrac{\text{VolumeCm3()}}{5000.0}$، والعملية \textenglish{BillableWeight()} التي تعيد الأكبر بين الوزن الفعلي والوزن الحجمي.
+    \item اكتب تعريف الصفات والعمليات البنائية الثلاث. افترض أنّ جميع الأبعاد والأوزان موجبة.
+    \item {\emergencystretch=6em اكتب العملية \textenglish{VolumeCm3()} التي تعيد الحجم بالسنتيمتر المكعّب، والعملية \textenglish{VolumetricWeight()} التي تستعين بها لتعيد الوزن الحجمي بالمعادلة $\dfrac{\text{VolumeCm3()}}{5000.0}$، والعملية \textenglish{BillableWeight()} التي تعيد الأكبر بين الوزن الفعلي والوزن الحجمي.\par}
     \item اكتب العملية الداخلية البوليانية \textenglish{FitsInside(ParcelBox outer)} التي تعيد \textenglish{true} إذا كان الصندوق الحالي يتّسع بالوضع المتوازي داخل الصندوق \textenglish{outer} مع خلوص أمان قدره $1.0$ سم على الأقل في كلّ بُعد (أي أنّ طوله أصغر من طول \textenglish{outer} بـ $1.0$ سم على الأقل، وكذلك عرضه وارتفاعه).
 \end{enumerate}
 \ifwithsols
@@ -3314,10 +3162,6 @@ public class ParcelBox
 
     public bool FitsInside(ParcelBox outer)
     {
-        if (outer == null)
-        {
-            return false;
-        }
         return this.length <= outer.length - 1.0 &&
                this.width <= outer.width - 1.0 &&
                this.height <= outer.height - 1.0;
@@ -3347,8 +3191,8 @@ public class ParcelBox
 
 \begin{enumerate}
     \item اكتب تعريف الفئة مع العملية البنائية وعمليتَي الاستعلام، والعملية \textenglish{EstimatedMinutes(double neededKwh)} التي تعيد الزمن اللازم بالدقائق لشحن الكمّية المطلوبة وفق المعادلة $\dfrac{\text{neededKwh}}{\text{powerKw}} \times 60.0$.
-    \item اكتب العملية \textenglish{StartCharging(double neededKwh)}: إذا كانت النقطة مشغولة أو كانت $\text{neededKwh} \le 0$ تعيد $-1$؛ وإلّا تحجز النقطة (\textenglish{isOccupied = true}) وتضيف الطاقة إلى \textenglish{totalDeliveredKwh} وتعيد تكلفة الجلسة بالشيكل. واكتب العملية \textenglish{StopCharging()} التي تحرّر النقطة.
-    \item اكتب عملية خارجية \textenglish{ChooseFasterPoint(ChargingPoint p1, ChargingPoint p2, double neededKwh)} تعيد مؤشر النقطة المتاحة (غير المشغولة) التي تشحن الكمّية المطلوبة في زمن أقصر؛ وإذا كانت إحداهما فقط متاحة تعيدها، وإذا كانت كلتاهما مشغولتين تعيد \textenglish{null}.
+    \item اكتب العملية \textenglish{StartCharging(double neededKwh)}: افترض أنّ كمّية الشحن موجبة. إذا كانت النقطة مشغولة تعيد $-1$؛ وإلّا تحجز النقطة (\textenglish{isOccupied = true}) وتضيف الطاقة إلى \textenglish{totalDeliveredKwh} وتعيد تكلفة الجلسة بالشيكل. واكتب العملية \textenglish{StopCharging()} التي تحرّر النقطة.
+    \item اكتب عملية خارجية \textenglish{ChooseFasterPoint(ChargingPoint p1, ChargingPoint p2, double neededKwh)} تعيد مؤشر النقطة المتاحة (غير المشغولة) التي تشحن الكمّية المطلوبة في زمن أقصر؛ وإذا كانت إحداهما فقط متاحة تعيدها، وإذا كانت كلتاهما مشغولتين تعيد \textenglish{null}. افترض أنّ كمّية الشحن موجبة، وعند التعادل أعد \textenglish{p1}.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -3382,7 +3226,7 @@ public class ChargingPoint
 
     public double StartCharging(double neededKwh)
     {
-        if (this.isOccupied || neededKwh <= 0)
+        if (this.isOccupied)
         {
             return -1;
         }
@@ -3427,7 +3271,7 @@ public static ChargingPoint ChooseFasterPoint(ChargingPoint p1, ChargingPoint p2
 \fi
 \filbreak
 
-\item \bagrutTag{بمستوى البجروت} في مختبر طبّي تُفحص عيّنات الدم بواسطة الفئة المعطاة \textenglish{BloodSample}. \textbf{تطبيق الفئة الداخلي غير معروف لك}، ومعطى لك فقط جدول واجهتها:
+\item {\emergencystretch=6em \bagrutTag{بمستوى البجروت} في محاكاة برمجيّة لمختبر تُفحص عيّنات الدم بواسطة الفئة المعطاة \textenglish{BloodSample}. \textbf{تطبيق الفئة الداخلي غير معروف لك}، ومعطى لك فقط جدول واجهتها:\par}
 
 {\renewcommand{\arraystretch}{1.25}
 \small
@@ -3448,8 +3292,8 @@ public static ChargingPoint ChooseFasterPoint(ChargingPoint p1, ChargingPoint p2
 اكتب في الفئة \textenglish{Program} العمليات الخارجية الثلاث التالية بالاعتماد على واجهة الفئة فقط:
 \begin{enumerate}
     \item عملية \textenglish{UrgencyLevel(BloodSample s)} تعيد $0$ إذا كان الفحصان (الحديد والسكّر) سليمين، وتعيد $1$ إذا كان واحد منهما فقط غير سليم، وتعيد $2$ إذا كان كلاهما غير سليم.
-    \item عملية \textenglish{MoreUrgent(BloodSample s1, BloodSample s2)} تستعين بالعملية \textenglish{UrgencyLevel} لتعيد مؤشر العيّنة الأكثر إلحاحًا (صاحبة درجة الإلحاح الأعلى؛ وإذا تساوتا في الدرجة تعيد العيّنة صاحبة مستوى السكّر الأعلى).
-    \item تبيّن وجود خطأ معايرة في الجهاز المختصّ بالعيّنات التي يبدأ رمزها النصّي بالحرف \textenglish{'L'}، حيث أنقص الجهاز قراءة الحديد فيها بمقدار $4.5$. اكتب عملية \textenglish{FixCalibration(BloodSample s)} تصحّح قراءة الحديد للعيّنة إذا كان رمزها يبدأ بالحرف \textenglish{'L'}، وتعيد \textenglish{true} إذا أصبحت قراءة الحديد في العيّنة سليمة بعد الفحص/التصحيح.
+    \item عملية \textenglish{MoreUrgent(BloodSample s1, BloodSample s2)} تستعين بالعملية \textenglish{UrgencyLevel} لتعيد مؤشر العيّنة الأكثر إلحاحًا (صاحبة درجة الإلحاح الأعلى؛ وإذا تساوتا في الدرجة تعيد العيّنة صاحبة مستوى السكّر الأعلى). وعند التساوي في المعيارين أعد \textenglish{s1}.
+    \item تبيّن وجود خطأ معايرة في الجهاز المختصّ بالعيّنات التي يبدأ رمزها النصّي بالحرف \textenglish{'L'}، حيث أنقص الجهاز قراءة الحديد فيها بمقدار $4.5$. اكتب عملية \textenglish{FixCalibration(BloodSample s)} تصحّح قراءة الحديد للعيّنة إذا كان رمزها يبدأ بالحرف \textenglish{'L'}، وتعيد \textenglish{true} إذا أصبحت قراءة الحديد في العيّنة سليمة بعد الفحص/التصحيح. افترض أنّ العملية تُستدعى مرّة واحدة على كلّ عيّنة.
 \end{enumerate}
 \ifwithsols
 \filbreak
@@ -3515,7 +3359,7 @@ public static bool FixCalibration(BloodSample s)
 \hline
 صفات خاصّة: رمز الخانة (مثل \textenglish{"A1"})، اسم المنتج، سعر القطعة بالشيكل الصحيح ($> 0$)، عدد القطع المتبقّية ($0..15$)، ومجموع النقود المحصَّلة في الخانة. & \textenglish{private string slotCode, itemName;} \newline \textenglish{private int itemPrice, quantity, collectedMoney;} \\
 \hline
-عملية بنائية تتلقى الرمز والاسم والسعر والكمّية الابتدائية (تقصّ الكمّية ضمن $0..15$ وتصفّر النقود المحصَّلة إلى $0$). & \textenglish{public VendingSlot(string slotCode, string itemName, int itemPrice, int quantity)} \\
+عملية بنائية تتلقى الرمز والاسم والسعر والكمّية الابتدائية ضمن $0..15$ وتصفّر النقود المحصَّلة. & \textenglish{public VendingSlot(string slotCode, string itemName, int itemPrice, int quantity)} \\
 \hline
 عمليات استعلام، وعملية \textenglish{Restock(int added)} لتزويد الخانة، وعملية \textenglish{BuyOne(int insertedMoney)} لشراء قطعة واحدة. & \textenglish{GetSlotCode(), GetQuantity(), GetCollectedMoney(), Restock(int added), BuyOne(int insertedMoney)} \\
 \hline
@@ -3544,18 +3388,7 @@ public class VendingSlot
         this.slotCode = slotCode;
         this.itemName = itemName;
         this.itemPrice = itemPrice;
-        if (quantity < 0)
-        {
-            this.quantity = 0;
-        }
-        else if (quantity > 15)
-        {
-            this.quantity = 15;
-        }
-        else
-        {
-            this.quantity = quantity;
-        }
+        this.quantity = quantity;
         this.collectedMoney = 0;
     }
 
@@ -3565,10 +3398,6 @@ public class VendingSlot
 
     public int Restock(int added)
     {
-        if (added <= 0)
-        {
-            return 0;
-        }
         int freeSpace = 15 - this.quantity;
         int actualAdded = Math.Min(added, freeSpace);
         this.quantity += actualAdded;
@@ -3663,7 +3492,7 @@ public static void RunMachine(VendingSlot s1, VendingSlot s2)
 \filbreak
 \begin{boxSolution}
 \begin{english}
-\begin{minted}{csharp}
+\begin{minted}[fontsize=\footnotesize]{csharp}
 public static int SumAndEmpty(NumberBag bag)
 {
     int sum = 0;
@@ -3703,4 +3532,4 @@ public static int CountPositive(NumberBag bag)
 \end{chapterExs}
 
 
-\ifdefined\isbookmaster\else\expandafter\end\expandafter{document}\fi
+\ifdefined\isbookmaster\else\expandafter\bookstandaloneend\fi
