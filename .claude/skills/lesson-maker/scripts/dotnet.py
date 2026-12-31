@@ -63,7 +63,7 @@ def _blank(code):
 
 
 TYPE_DEF = r"(?:\b(?:public|internal|abstract|static|sealed)\s+)*\b(?:class|interface)\s+\w+[^{;]*\{"
-METHOD_DEF = r"(?:\b(?:public|private|internal)\s+)*\bstatic\s+(?:(?:public|private|internal)\s+)*[\w\[\],]+\s+\w+\s*\([^)]*\)\s*\{"
+METHOD_DEF = r"(?:\b(?:public|private|internal)\s+)*\bstatic\s+(?:(?:public|private|internal)\s+)*[\w\[\],]+(?:<[\w\[\], <>]+>)?(?:\[,?\])*\s+\w+(?:<\w+>)?\s*\([^)]*\)\s*\{"
 
 
 def _take(code, pattern):
@@ -84,9 +84,23 @@ def _take(code, pattern):
     return found, rest + code[pos:]
 
 
+def _open_namespaces(code):
+    """namespace School { ... } -> its content: every program gets a namespace of its own."""
+    while m := re.search(r"\bnamespace\s+[\w.]+\s*([{;])", _blank(code)):
+        seen, depth, end = _blank(code), 0, None
+        for k in range(m.start(1), len(code)) if m.group(1) == "{" else ():
+            depth += {"{": 1, "}": -1}.get(seen[k], 0)
+            if depth == 0:
+                end = k
+                break
+        code = code[:m.start()] + (code[m.end():] if end is None else code[m.end():end] + code[end + 1:])
+    return code
+
+
 def _wrap(i, code):
     """Puts one program in its own namespace. Statements and methods outside a class go into a class of their own."""
-    code = re.sub(r"^\s*using [\w.]+;[ \t]*$", "", code, flags=re.M)
+    using = "".join(f"{u}\n" for u in sorted(set(re.findall(r"^\s*(using [\w.]+;)", code, re.M)) | {"using System;"}))
+    code = _open_namespaces(re.sub(r"^\s*using [\w.]+;[ \t]*$", "", code, flags=re.M))
     classes, rest = _take(code, TYPE_DEF)
     methods, rest = _take(rest, METHOD_DEF)
     seen = _blank(classes)
@@ -102,7 +116,7 @@ def _wrap(i, code):
     body = classes + loose
     args = "new string[0]" if re.search(r"\bMain\s*\(\s*string\s*\[\s*\]", _blank(body)) else ""
     body = re.sub(r"(?:\b(?:public|private|internal)\s+)?\bstatic\s+void\s+Main\s*\(", "public static void Main(", body)
-    return f"using System;\nnamespace N{i} {{\n{body}\npublic static class Entry_{i} {{ public static void Go() {{ {call}.Main({args}); }} }}\n}}\n"
+    return f"{using}namespace N{i} {{\n{body}\npublic static class Entry_{i} {{ public static void Go() {{ {call}.Main({args}); }} }}\n}}\n"
 
 
 def run_programs(progs):

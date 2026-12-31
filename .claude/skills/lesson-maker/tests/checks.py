@@ -104,6 +104,9 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("abstract classes before they are taught", swap("code/Instruments.cs", "public class Instrument", "public abstract class Instrument"), "uses abstract classes", "reuse", OOP),
     ("a loop without end, on purpose", swap(SL, "<h2>كن أنت الحاسوب</h2>", '<h2>كن أنت الحاسوب</h2>\n<pre run fails="Timeout">\nint x = 1;\nwhile (x > 0)\n{\n    Console.WriteLine(x);\n}\n</pre>'), "", "run"),
     ("signs of LaTeX in the plan", plan(lambda j, s: s[2].update(students="80% من الطلاب & C# a_b")), "", "plan"),
+    ("do on a line of its own", swap(WS, "            found = true;", "            do\n            {\n                found = true;\n            } while (!found);"), "'do'", "lint"),
+    ("else without braces beside a brace", swap(WS, "    return found;", "    if (found)\n    {\n        return true;\n    } else return false;"), "without braces", "lint"),
+    ("a stepped program without its number", lambda d: None if "data-step=\"2\"" in deck.pre(deck.PRE.search('<pre class="step" data-step="2">\nint x = 1;\n</pre>'), d) else 1 / 0, "", "plan"),
     ("the page is too wide", ex("last2", lambda x: x.update(title="W" * 90)), "too wide", "browser"),
 ]
 

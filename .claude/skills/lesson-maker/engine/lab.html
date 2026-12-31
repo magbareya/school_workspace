@@ -181,7 +181,7 @@ function toSim(code, input) { load({ id: 'mine', text: 'هذا الكود الذ
 // ---------- running a student's code on the tests of an exercise
 const full = (code, t) => (t.before ? t.before + '\n' : '') + code + (t.call ? '\nConsole.WriteLine(' + t.call + ');' : '') + (t.after ? '\n' + t.after : '');
 function grade(code, x) {
-  const clean = code.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '').replace(/"(?:\\.|[^"\\])*"/g, '""');
+  const clean = code.replace(/\/\/.*|\/\*[\s\S]*?\*\/|\$?"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'/g, m => m[0] === '/' ? ' ' : m[0] === "'" ? m : '""' + (m[0] === '$' ? (m.match(/\{[^{}]*\}/g) || []).join(' ') : ''));
   for (const w of x.forbid || []) if (new RegExp('(^|[^\\w])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)').test(clean)) return { ok: false, msg: rich(`في هذا التمرين لا نستعمل \`${w}\`.`) };
   const T = x.tests && x.tests.length ? x.tests : [{ output: '' }];
   for (const t of T) {

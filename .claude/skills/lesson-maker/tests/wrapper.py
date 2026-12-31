@@ -1,0 +1,22 @@
+"""Forms of a C# file that the simulator does not need but real C# accepts: they must also work in scripts/dotnet.py."""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+from dotnet import run_programs  # noqa: E402
+
+FILES = [  # code, output, exception
+    ("using System;\nusing System.Collections.Generic;\nclass Program { static void Main() { List<int> a = new List<int>(); a.Add(4); Console.WriteLine(a.Count); } }", "1", ""),
+    ("using System;\nnamespace School\n{\n    class Dog { public string Name() { return \"Rex\"; } }\n    class Program { static void Main(string[] args) { Console.WriteLine(new Dog().Name()); } }\n}", "Rex", ""),
+    ("using System;\nnamespace School;\nclass Program { static void Main() { Console.WriteLine(\"namespace X {\"); } }", "namespace X {", ""),
+    ("class Node<T> { public T Value; public Node(T v) { Value = v; } }\nstatic Node<int> Make(int x) { return new Node<int>(x); }\nConsole.WriteLine(Make(3).Value);", "3", ""),
+    ("int n = 1; while (n > 0) { Console.WriteLine(n); }", "", "Timeout"),
+    ("int n = 1; while (n > 0) { n = 2; }", "", "Timeout"),
+    ("static int F(int n) { return F(n + 1) + 1; } static void Main() { Console.WriteLine(F(0)); }", "", "StackOverflowException"),
+    ("Console.WriteLine(1.0 / 0); Console.WriteLine(2.5);", "\u221e\n2.5", ""),
+]
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    bad = [(c, r) for (c, out, err), r in zip(FILES, run_programs([{"code": c} for c, _, _ in FILES])) if r["compile"] or r["out"].strip() != out or r["error"] != err]
+    for c, r in bad:
+        print(c, "\n  ->", r)
+    print(f"{len(FILES)} files, {len(bad)} wrong")
+    sys.exit(bool(bad))

@@ -52,7 +52,7 @@
       "id": "stop", "type": "choice", "title": "أيّ أمر يوقف البرنامج؟", "goal": 1, "where": "class", "level": "guided",
       "text": "معطى: `string w = \"MOUSE\";`",
       "options": [
-        {"text": "`Console.WriteLine(w[4]);`", "say": "في الكلمة 5 رموز، فالمؤشر `4` هو المؤشر الأخير، وهو مسموح."},
+        {"text": "`Console.WriteLine(w[4]);`", "say": "في الكلمة $5$ رموز، فالمؤشر `4` هو المؤشر الأخير، وهو مسموح."},
         {"text": "`Console.WriteLine(w[5]);`", "correct": true, "say": "المؤشرات المسموحة من `0` حتّى `4`، لذلك يتوقّف البرنامج بخطأ في زمن التشغيل."},
         {"text": "`Console.WriteLine(w[w.Length - 5]);`", "say": "`w.Length - 5` يساوي `0`، وهو المؤشر الأوّل."},
         {"text": "`Console.WriteLine(w.Length);`", "say": "هذا يطبع عدد الرموز فقط، ولا يستعمل مؤشرًا."}

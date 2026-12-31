@@ -104,7 +104,7 @@ function parse(src) {
     const a = t();
     if (['int', 'double', 'string', 'char'].includes(a.k)) { p++; return node('lit', a, { ty: a.k, v: a.v }); }
     if (a.k === 'interp') { p++; const parts = a.v.map((x, i) => i % 2 ? sub(x, a.line) : x); return node('interp', a, { parts }); }
-    if (opt('(')) { const e = expr(); eat(')'); return node('paren', a, { x: e }); }
+    if (opt('(')) { const e = expr(); chain(); eat(')'); return node('paren', a, { x: e }); }
     if (is('new')) {
       p++;
       if (is('[')) { eat('['); eat(']'); return node('arrlit', a, { el: null, items: braces() }); }
@@ -177,21 +177,23 @@ function parse(src) {
   }
   function expr() { const e = bin(0); if (is('?')) cerr('unsupported', t().line, '? :'); if (is('=>')) cerr('unsupported', t().line, '=>'); return e; }
 
+  const chain = () => { if (is('=')) cerr('unsupported', t().line, 'a = b = 0'); };
   const condition = () => { eat('('); const c = expr(); if (is('=')) cerr('assignInCond', t().line); eat(')'); return c; };
   function simple() {   // declaration, assignment, call, new, ++ : without the semicolon
     const s = t(), fixed = !!opt('const'), r = typeAt(p);
     if (r && T[r.q].k === 'id' && !isAt(r.q, 'is') && !isAt(r.q, 'as')) { p = r.q; return node('decl', s, { ty: r.ty, vars: vars(r.ty, fixed, s), fixed }); }
     const x = expr();
-    for (const o of ['=', '+=', '-=', '*=', '/=', '%=']) if (is(o)) { p++; const v = expr(); return node('assign', s, { op: o, x, v }); }
+    for (const o of ['=', '+=', '-=', '*=', '/=', '%=']) if (is(o)) { p++; const v = expr(); chain(); return node('assign', s, { op: o, x, v }); }
     if (!['call', 'incdec', 'new', 'newrnd'].includes(x.type)) cerr('notStatement', s.line);
     return node('expr', s, { x });
   }
   function vars(ty, fixed, s) {
     const V = [];
-    do { const q = t(), name = ident(); let init = null; if (opt('=')) init = is('{') ? node('arrlit', q, { el: ty.replace(/\[.*/, ''), items: braces() }) : expr(); if (init && init.type === 'arrlit') init.e = prevEnd(); V.push({ name, init, line: q.line, s: q.s, e: prevEnd() }); } while (opt(','));
+    do { const q = t(), name = ident(); let init = null; if (opt('=')) init = is('{') ? node('arrlit', q, { el: ty.replace(/\[.*/, ''), items: braces() }) : expr(); chain(); if (init && init.type === 'arrlit') init.e = prevEnd(); V.push({ name, init, line: q.line, s: q.s, e: prevEnd() }); } while (opt(','));
     if (fixed && V.some(v => !v.init)) cerr('constValue', s.line);
     return V;
   }
+  const body = () => { const s = t(), b = stmt(); if (b.type === 'decl') cerr('declAlone', s.line); return b; };
   function several() { const s = t(), b = [simple()]; while (opt(',')) b.push(simple()); return b.length > 1 ? node('several', s, { b }) : b[0]; } // i++, j--
   function stmt() {
     const s = t();
@@ -199,14 +201,14 @@ function parse(src) {
     if (opt(';')) return node('empty', s, {});
     if (s.k === 'id' && BANNED.includes(s.v)) cerr('unsupported', s.line, s.v);
     if (is('if')) {
-      p++; const c = condition(); const a = stmt(); let b = null;
-      if (is('else')) { p++; b = stmt(); } return node('if', s, { c, a, b });
+      p++; const c = condition(); const a = body(); let b = null;
+      if (is('else')) { p++; b = body(); } return node('if', s, { c, a, b });
     }
     if (is('else')) cerr('elseAlone', s.line);
-    if (is('while')) { p++; const c = condition(), b = stmt(); return node('while', s, { c, b }); }
+    if (is('while')) { p++; const c = condition(), b = body(); return node('while', s, { c, b }); }
     if (is('for')) {
       p++; eat('('); const init = is(';') ? null : several(); eat(';'); const c = is(';') ? null : expr(); eat(';');
-      const inc = is(')') ? null : several(); eat(')'); const b = stmt(); return node('for', s, { init, c, inc, b });
+      const inc = is(')') ? null : several(); eat(')'); const b = body(); return node('for', s, { init, c, inc, b });
     }
     if (is('return')) { p++; const x = is(';') ? null : expr(); eat(';'); return node('return', s, { x }); }
     if (is('class') || is('interface') || s.k === 'id' && MODS.includes(s.v) && !is('new') && !is('const')) cerr('methodInside', s.line);
@@ -334,6 +336,15 @@ function checker(prog) {
   const find = n => { for (let i = scopes.length - 1; i >= 0; i--) if (n in scopes[i]) return scopes[i][n]; return null; };
   // C# also refuses a name that a block inside this one has already used, although that block is closed (CS0136)
   const USED = Symbol('used'), FIXED = Symbol('const');
+  // The value of an int expression that the compiler already knows, or undefined
+  const konst = e => {
+    if (e.type === 'lit') return e.ty === 'int' ? e.v : undefined; if (e.type === 'paren') return konst(e.x); if (e.type === 'bin') return e.k;
+    if (e.type === 'unary') { const v = e.op === '-' ? konst(e.x) : undefined; return v === undefined ? v : -v; }
+    if (e.field) return e.field.fixed && e.field.ty === 'int' && e.field.init && e.field.init.type === 'lit' ? e.field.init.v : undefined;
+    if (e.type === 'member') return Number.isInteger(e.constant) ? e.constant : undefined;
+    if (e.type === 'name') for (let i = scopes.length - 1; i >= 0; i--) if (e.name in scopes[i]) return scopes[i][e.name] === 'int' && scopes[i][FIXED] ? scopes[i][FIXED].get(e.name) : undefined;
+    return undefined;
+  };
   const isConst = n => { for (let i = scopes.length - 1; i >= 0; i--) if (n in scopes[i]) return !!(scopes[i][FIXED] && scopes[i][FIXED].has(n)); return false; };
   const declare = (n, ty, line) => { const q = scopes[scopes.length - 1][USED]; if (find(n) || q && q.has(n)) cerr('duplicate', line, n); scopes[scopes.length - 1][n] = ty; };
   const typeOk = (ty, line) => { const n = elOf(ty); if (!(PRIM.includes(n) || n === 'Random' || W.has(n))) cerr('unknownType', line, n); if (W.has(n) && K[n].static) cerr('staticType', line, n); };
@@ -398,7 +409,7 @@ function checker(prog) {
         if (c.builtin) cerr('unsupported', e.line, 'new ' + c.name + '()');
         e.ctor = ctorOf(c, e.args, e.line, 'new'); return c.name;
       }
-      case 'newarr': typeOk(e.el, e.line); e.dims.forEach(d => want(d, 'int')); return e.el + (e.dims.length === 2 ? '[,]' : '[]');
+      case 'newarr': typeOk(e.el, e.line); e.dims.forEach(d => { want(d, 'int'); if (konst(d) < 0) cerr('negConst', e.line); }); return e.el + (e.dims.length === 2 ? '[,]' : '[]');
       case 'arrlit': {
         const two = Array.isArray(e.items[0]); let el = e.el; const all = two ? e.items.flat() : e.items;
         if (!el) { const ts = [...new Set(all.map(ex))]; el = ts.find(q => ts.every(z => W.fits(z, q))); if (!el || el === 'null') cerr('arrayType', e.line); } typeOk(el, e.line);
@@ -417,7 +428,14 @@ function checker(prog) {
         if (!numLike(g)) cerr('badOp1', e.line, e.op, g); return g === 'char' ? 'int' : g;
       }
       case 'incdec': { const g = ex(e.x); target(e.x); if (!numLike(g)) cerr('badOp1', e.line, e.op, g); return g; }
-      case 'bin': return binTy(e.op, ex(e.a), ex(e.b), e.line);
+      case 'bin': {
+        const r = binTy(e.op, ex(e.a), ex(e.b), e.line); e.k = undefined;
+        if (r === 'int' && '+-*/%'.includes(e.op)) {
+          const x = konst(e.a), y = konst(e.b); if ('/%'.includes(e.op) && y === 0 && x !== undefined) cerr('divConst', e.line); // x / 0 with a variable is an error of run time
+          if (x !== undefined && y !== undefined) { e.k = { '+': x + y, '-': x - y, '*': x * y, '/': Math.trunc(x / y), '%': x % y }[e.op]; if (e.k > 2147483647 || e.k < -2147483648) cerr('overflowConst', e.line); }
+        }
+        return r;
+      }
       case 'index': {
         const g = ex(e.x); e.idx.forEach(i => { const q = ex(i); if (!W.fits(q, 'int')) cerr(q === 'double' ? 'doubleToInt' : 'cannotConvert', i.line, q, 'int'); });
         if (g === 'string' && e.idx.length === 1) return 'char';
@@ -513,7 +531,7 @@ function checker(prog) {
     switch (s.type) {
       case 'block': inner(() => s.b.forEach(st)); break;
       case 'several': s.b.forEach(st); break;
-      case 'decl': typeOk(s.ty, s.line); s.vars.forEach(v => { if (v.init) { if (find(v.name)) cerr('duplicate', v.line, v.name); want(v.init, s.ty, v.line); } declare(v.name, s.ty, v.line); if (s.fixed) { const q = scopes[scopes.length - 1]; (q[FIXED] = q[FIXED] || new Set()).add(v.name); } }); break;
+      case 'decl': typeOk(s.ty, s.line); s.vars.forEach(v => { if (v.init) { if (find(v.name)) cerr('duplicate', v.line, v.name); want(v.init, s.ty, v.line); } declare(v.name, s.ty, v.line); if (s.fixed) { const q = scopes[scopes.length - 1]; (q[FIXED] = q[FIXED] || new Map()).set(v.name, konst(v.init)); } }); break;
       case 'assign': {
         const g = ex(s.x); target(s.x);
         if (s.op === '=') { want(s.v, g, s.line); if (s.x.type === 'name' && s.v.type === 'name' && s.x.name === s.v.name) prog.warn.push({ code: 'selfAssign', line: s.line, args: [s.x.name, !!(me && me.name && s.x.local && W.chain(me.name).some(c => c.fields.some(q => q.name === s.x.name)))] }); }

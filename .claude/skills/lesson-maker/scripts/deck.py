@@ -90,10 +90,16 @@ def rich(s):
     return s
 
 
+def step(a, *names):
+    """The class (with "step" from either way of writing it) and the number of the step."""
+    c = " ".join([*names, *(a.get("class") or "").split()] + (["step"] if a.get("step") else []))
+    return f' class="{c}"' + (f' data-step="{a["data-step"]}"' if a.get("data-step") else "")
+
+
 def pre(m, d):
     a, code = attrs(m.group(1)), m.group(2).rstrip("\n")
     q = lambda v: html.escape(v, quote=True).replace("\n", "&#10;")  # noqa: E731
-    o = f' class="{(a.get("class") or "")}{" step" if a.get("step") else ""}{"" if chr(10) in code else " one"}" data-src="{q(code)}"'
+    o = f'{step(a, *([] if chr(10) in code else ["one"]))} data-src="{q(code)}"'
     if a.get("focus"):
         o += f' data-focus="{a["focus"]}"'
     if a.get("live"):
@@ -105,7 +111,7 @@ def cells(m):
     a, word = attrs(m.group(1)), html.unescape(m.group(2))
     var = f'<td class="var">{a["var"]}</td>' if a.get("var") else ""
     row = lambda c, x: f'<tr{c}>{x}</tr>'  # noqa: E731
-    return f'<div class="cells{" step" if a.get("step") else ""}"><table>' + row(' class="idx"', ("<td class=\"var\"></td>" if var else "") + "".join(f"<td>{i}</td>" for i in range(len(word)))) + row("", var + "".join(f"<td>{html.escape(c)}</td>" for c in word)) + "</table></div>"
+    return f'<div{step(a, "cells")}><table>' + row(' class="idx"', ("<td class=\"var\"></td>" if var else "") + "".join(f"<td>{i}</td>" for i in range(len(word)))) + row("", var + "".join(f"<td>{html.escape(c)}</td>" for c in word)) + "</table></div>"
 
 
 def vote(m):
@@ -116,7 +122,7 @@ def vote(m):
         x = next(n)
         return f'<li{" class=" + chr(34) + "right" + chr(34) if x == a.get("right") else ""}><b>{x}</b><span>'
     body = re.sub(r"<li>", li, m.group(2)).replace("</li>", "</span></li>")
-    return f'<ol class="{a["class"]}">{body}</ol>'
+    return f'<ol{step(a)}>{body}</ol>'
 
 
 def plain(s):

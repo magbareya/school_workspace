@@ -9,7 +9,7 @@
 
 Every message starts with ERROR (must be fixed) or WARN (look at it and decide)."""
 import concurrent.futures as cf
-import json, os, re, shutil, subprocess, sys, tempfile, zipfile
+import glob, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
@@ -26,7 +26,7 @@ AR = "\u0600-\u06ff"
 MARKS = re.compile("[\u064b-\u0652\u0640]")
 KINDS = {"open", "recall", "explain", "demo", "check", "solo", "pair", "lab", "exit"}
 PRACTICE, TEST = {"solo", "pair", "lab"}, {"check", "exit", "recall"}
-BANNED = re.compile(r"\b(break|continue|switch|do|goto|ref|out)\b(?=\s*[;({]|\s+\w)")
+BANNED = re.compile(r"\b(break|continue|switch|do|goto|ref|out)\b(?=\s*[;({]|\s+\w|\s*$)")
 
 
 class Report:
@@ -87,11 +87,19 @@ def lint_code(where, code, first, rep, lang="csharp"):
             rep.error(at, f"'{m.group(1)}' is not used in this course")
         if re.search(r"\?[^?.:]*:", bare):
             rep.error(at, "the ?: operator is not used in this course")
-        s = bare.strip()
-        if re.match(r"(else\s+)?if\s*\(|for\s*\(|while\s*\(|else\b", s) and "{" not in s:
-            nxt = next((x.strip() for x in lines[i + 1:] if x.strip() and not x.strip().startswith("//")), "")
-            if s.count("(") == s.count(")") and not nxt.startswith("{"):
-                rep.error(at, "if / else / for / while without braces")
+    if lang == "csharp":
+        seen = dotnet._blank(code)
+        for m in re.finditer(r"\b(if|for|while)\s*\(|\belse\b(?!\s+if\b)", seen):
+            end = m.end()
+            if m.group(1):
+                depth = 1
+                while depth and end < len(seen):
+                    depth += {"(": 1, ")": -1}.get(seen[end], 0)
+                    end += 1
+                if depth:  # only a part of the header is shown
+                    continue
+            if not seen[end:].lstrip().startswith("{"):
+                rep.error(f"{where}:{first + seen[:m.start()].count(chr(10))}", "if / else / for / while without braces")
     if len(lines) > 32:
         rep.warn(f"{where}:{first}", f"code block of {len(lines)} lines: split it, boxes do not break across pages")
 
@@ -444,6 +452,11 @@ def new(subject, name):
     if os.path.exists(d):
         raise SystemExit(f"{d} already exists")
     shutil.copytree(os.path.join(SKILL, "templates"), d)
+    scripts = os.path.relpath(os.path.join(ROOT, "scripts"), d).replace("\\", "/")  # a subject may be deeper: python/pythonA
+    for f in glob.glob(os.path.join(d, "*.tex")):
+        text = read(f).replace("../../../../scripts", scripts)
+        with open(f, "w", encoding="utf-8", newline="\n") as h:
+            h.write(text)
     log = os.path.join(os.path.dirname(d), "LOG.md")
     if not os.path.exists(log):
         shutil.copy(os.path.join(SKILL, "engine", "LOG.md"), log)

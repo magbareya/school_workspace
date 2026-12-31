@@ -106,7 +106,7 @@ $(foreach f,$(BOOK_PARTS_WITH_SOLS),$(eval $(call book_rule,$(patsubst src/%.tex
 # PDFs of a lesson can be built in parallel: make -j6 out/<subject>/lessons/<name>/{guide,worksheet,...}.pdf
 # The slides are HTML and are built by the skill (lesson.py), and lessons have no _printable version.
 LESSON_PREAMBLES := scripts/tex_preamble.tex
-LESSON_TEX := $(wildcard src/*/lessons/*/*.tex)
+LESSON_TEX := $(wildcard src/*/lessons/*/*.tex src/*/*/lessons/*/*.tex)
 $(foreach f,$(LESSON_TEX),$(eval $(call book_rule,$(patsubst src/%.tex,out/%.pdf,$(f)),$(f),true,false,$(LESSON_PREAMBLES))))
 $(foreach f,$(LESSON_TEX),$(eval $(call book_rule,$(patsubst src/%.tex,out/%_sols.pdf,$(f)),$(f),true,true,$(LESSON_PREAMBLES))))
 

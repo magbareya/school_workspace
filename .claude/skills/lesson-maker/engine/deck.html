@@ -37,7 +37,7 @@ table{border-collapse:collapse;background:#fff;margin:0 auto}td,th{border:2px so
 ol.vote{list-style:none;padding:0;grid-template-columns:1fr 1fr;gap:16px 28px}ol.vote.list{grid-template-columns:1fr}ol.vote li{display:flex;align-items:center;gap:20px;background:#fff;border:2px solid var(--soft);border-radius:12px;padding:12px 20px;min-height:72px}
 ol.vote li>b:first-child{flex:none;width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;text-align:center;font:700 30px/48px Calibri,Arial}
 @media screen{ol.vote.shown li.right{border-color:var(--ok);background:#e6f4f0}ol.vote.shown li.right>b:first-child{background:var(--ok)}ol.vote.shown li:not(.right){opacity:.5}}
-.step,.answer{visibility:hidden}.step.show,.answer.show{visibility:visible}
+.step,.answer{visibility:hidden}.step.show,.answer.show{visibility:visible}.step:not(.show)+.golive{visibility:hidden}
 .slide.first{background:var(--navy);color:#fff}.slide.first::before{background:var(--gold)}.slide.first .body{align-items:center;text-align:center;gap:26px}.slide.first .huge{color:#fff}.slide.first .rule{width:240px;height:5px;background:var(--gold)}.slide.first code{background:none}.slide.first .foot{color:#e4edf7}
 button{font:700 20px Calibri,"Segoe UI",Arial;color:var(--navy);background:#fff;border:2px solid var(--line);border-radius:8px;padding:4px 14px;min-height:40px;cursor:pointer}button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
 .timer{direction:rtl;font-size:24px}.timer.go{background:var(--navy);color:#fff}.timer.late{background:var(--no);color:#fff}
