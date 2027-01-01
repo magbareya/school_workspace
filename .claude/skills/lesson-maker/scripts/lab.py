@@ -55,8 +55,15 @@ def gives_away(x, said, own=False):
     own: the text is a hint of x itself; elsewhere a name alone, such as count, says nothing."""
     parts = re.findall(r"`([^`]+)`", said)
     whole = [x["solution"]["text"]] if x["type"] == "debug" else [v for v in x["solution"].values() if re.search(r"\W", tight(v))] if x["type"] == "fill" else []
-    def alone(p):  # as a whole expression: i < n - 1 does not give away i < n
-        return any(not re.search(r"[A-Za-z0-9_.]$|[+\-*/%]\s*$", said[:m.start()]) and not re.match(r"[A-Za-z0-9_\[(]|\.[A-Za-z]|\s*[+\-*/%]\s*[A-Za-z0-9_(]", said[m.end():]) for m in re.finditer(r"\s*".join(map(re.escape, tight(p))), said))
+    if x["type"] == "predict" and own:  # the whole output, in the right order
+        lines = [q.strip() for q in text(x["output"]).split("\n") if q.strip()]
+        if len(lines) > 1 and re.search(r"[^A-Za-z0-9\n]+".join(map(re.escape, lines)) + r"(?![A-Za-z0-9])", said):
+            return ", ".join(lines)
+    for p in list(whole):  # a = a + b may also be written as a += b
+        if m := re.fullmatch(r"\s*(\w+)\s*=\s*\1\s*([+\-*/])\s*([^+\-*/]+?);?\s*", p):
+            whole.append(f"{m.group(1)} {m.group(2)}= {m.group(3)}")
+    def alone(p):  # as a whole expression: i < n - 1 and i < n && ok do not give away i < n
+        return any(not re.search(r"[A-Za-z0-9_.]$|(?:[+\-*/%]|&&|\|\|)\s*$", said[:m.start()]) and not re.match(r"[A-Za-z0-9_\[(]|\.[A-Za-z]|\s*(?:[+\-*/%]|&&|\|\|)\s*[A-Za-z0-9_(!]", said[m.end():]) for m in re.finditer(r"\s*".join(map(re.escape, tight(p))), said))
     if plain := next((p for p in whole if len(tight(p)) > 4 and alone(p)), None):  # also without the ` signs
         return plain.strip()
     if x["type"] == "debug":  # a piece of the corrected line that is not in the code with the mistake
@@ -185,6 +192,10 @@ def load(d, goals, rep, lint_words, lint_code):
         for part, goals_now in zip(("exercises", "second"), rounds):
             if early := [i for i in r.get(part, []) if i in goal_of and goal_of[i] not in goals_now]:
                 rep.error("lab routes", f"the route '{name}' has {early[0]} (goal {goal_of[early[0]]}) in '{part}', but that round in lesson.json practises only {sorted(goals_now)}")
+            if gone := goals_now - {goal_of.get(i) for i in r.get(part, [])}:
+                rep.error("lab routes", f"lesson.json says that this round practises goal {min(gone)}, but the route '{name}' has no exercise for it in '{part}'")
+    if gone := set().union(*rounds) - in_class:
+        rep.error("lab", f"lesson.json says that goal {min(gone)} is practised in the lab, but no exercise for it has \"where\": \"class\"")
     home = {x["id"] for x in lab["exercises"] if x["where"] != "class"}
     for name, r in (lab.get("routes") or {}).items():
         if early := home & set(r["exercises"] + r.get("second", [])):

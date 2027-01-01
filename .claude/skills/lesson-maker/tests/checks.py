@@ -197,7 +197,7 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("Arabic in the starter of an exercise", ex("first", lambda x: x["starter"].insert(2, "// " + AR["first"])), "Arabic text inside code", "lab"),
     ("Arabic in code with a mistake", ex("lost", lambda x: x["code"].append("// " + AR["first"])), "Arabic text inside code", "lab"),
     ("Arabic in a line that is too much", ex("pin", lambda x: x["distractors"].append("// " + AR["first"])), "Arabic text inside code", "lab"),
-    ("the table of problems shows a solution", troubles("`res = res + s[i];`"), "gives away the solution of exercise lost", "lab"),
+    ("the table of problems shows a solution", troubles('`string res = "";`'), "gives away the solution of exercise lost", "lab"),
     ("the table of problems shows a part of a solution", troubles("`i < s.Length`"), "gives away the solution of exercise double", "lab"),
     ("a hint shows the corrected line", ex("double", lambda x: x["hints"].append(x["hints"].pop() + " `i < s.Length`")), "hint 3 contains the solution", "lab"),
     ("a route without one of the goals", swap(LAB, '"second": ["pin", "double"], "more": ["first"', '"second": ["pin"], "more": ["double", "first"'), "no exercise for goal 4", "warnings"),
@@ -205,7 +205,7 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("a solution of the worksheet on a slide, without run", solution_on_slide, "is the same code as in worksheet.tex", "reuse"),
     ("a goal that is checked only in an optional part", plan(lambda j, s: s[3].update(optional=True)), "goal 1 is checked only in an optional part", "plan"),
     ("a hint with the text of a blank", ex("capitals", lambda x: x["hints"].append(x["hints"].pop() + " `s[i]`")), "hint 3 contains the solution", "lab"),
-    ("a hint with the solution of another exercise", ex("double", lambda x: x["hints"].append(x["hints"].pop() + " `res = res + s[i];`")), "a hint of double gives away the solution of exercise lost", "lab"),
+    ("a hint with the solution of another exercise", ex("double", lambda x: x["hints"].append(x["hints"].pop() + ' `string res = "";`')), "a hint of double gives away the solution of exercise lost", "lab"),
     ("string methods in the tracing table", demo(lambda q: q["watch"].append("s.ToUpper()")), "", "lab"),
     ("a short solution of the worksheet with another name", swap("summary.tex", "%RUN", "\\begin{minted}{csharp}\npublic static bool Matches(string t)\n{\n    return t[0] == t[t.Length - 1];\n}\n\\end{minted}\n%RUN"), "'Matches' is the same code as in worksheet.tex", "reuse"),
     ("an empty line as input", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run in="" out="0">\nConsole.WriteLine(Console.ReadLine().Length);\n</pre>'), "", "run"),
@@ -243,7 +243,16 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("Arabic in the code before a live program", swap(SL, '<pre run out="04617"', '<pre run before="string q = \\"' + AR["solved"] + '\\";" out="04617"'), "Arabic text inside code", "lint"),
     ("a solution that returns a space too much", ex("stretch", lambda x: x.update(solution=[q.replace("return res;", 'return res + " ";') for q in x["solution"]])), "other spaces at its end", "run"),
     ("code that has no mistake in it", ex("double", lambda x: x.update(code=[q.replace("i <= s.Length;", "i <= s.Length - 1;") for q in x["code"]])), "there is no mistake to find", "browser"),
-    ("a hint with the corrected line, without signs of code", ex("lost", lambda x: x["hints"].append(x["hints"].pop() + " res = res + s[i];")), "hint 3 contains the solution", "lab"),
+    ("a hint with the corrected line, without signs of code", ex("lost", lambda x: x["hints"].append(x["hints"].pop() + ' string res = "";')), "hint 3 contains the solution", "lab"),
+    ("a hint with the solution in short form", ex("lost", lambda x: x.update(solution={"line": 8, "text": "            res = res + s[i];"}, hints=["a", "b", "`res += s[i];`"])), "hint 3 contains the solution", "lab"),
+    ("a hint with the whole output", ex("last2", lambda x: x["hints"].append("`L`, `O`, `6`")), "contains the solution", "lab"),
+    ("a hint that asks about a longer condition", ex("capitals", lambda x: x["hints"].append(x["hints"].pop() + " `i < s.Length && s[i] != ' '`?")), "", "lab"),
+    ("a round without one of its goals", swap(LAB, '"exercises": ["last2", "capitals"], "second": ["pin", "double"], "more": ["zoom", "stop"]', '"exercises": ["last2", "capitals"], "second": ["pin"], "more": ["zoom", "stop"]'), "practises goal 4, but the route", "lab"),
+    ("a goal of the lab that is only homework", ex("double", lambda x: x.update(where="home")), "no exercise for it has", "lab"),
+    ("the answer of a question in one expression", swap(SL, 'string w = "CLOUD";', 'string w = "CLOUD";\nbool same = w[0] == w[w.Length - 1];'), "the whole solution in worksheet.tex", "reuse"),
+    ("Remove of a class is not Remove of a string", swap(SL, 'string w = "CLOUD";', 'string w = "CLOUD";\nlist.Remove(w);'), "", "lint"),
+    ("numbers in braces", swap(SL, 'string w = "CLOUD";', 'string w = "CLOUD";\nConsole.WriteLine("Value: {0}", 7);'), "the old way with {0}", "lint"),
+    ("a string operation that is not allowed", swap(SL, 'string w = "CLOUD";', 'string w = "CLOUD";\nw = w.Replace("C", "c");'), "string operations of the Bagrut", "lint"),
     ("a route is missing", lambda d: without_route(d), "the route 'regular' is missing", "lab"),
     ("homework in a route of the class", swap(LAB, '"last2", "capitals"]', '"last2", "capitals", "first"]'), "but that is homework", "lab"),
     ("slides in another order than the parts", plan(lambda j, s: (s[4].update(slides="12"), s[10].update(slides="6"))), "comes before the slides of an earlier part", "plan"),
@@ -313,12 +322,12 @@ def run(i):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    failed = 0
+    failed, todo = 0, [i for i, c in enumerate(CASES) if not sys.argv[1:] or any(q in c[0] for q in sys.argv[1:])]  # checks.py "route" "hint": only the cases with these words
     with ProcessPoolExecutor(5) as pool:
         slow = ["all", "browser", "slides", "command", "run"]  # these start first, so nothing waits for them at the end
-        jobs = {i: pool.submit(run, i) for i in sorted(range(len(CASES)), key=lambda i: slow.index(CASES[i][3]) if CASES[i][3] in slow else 9)}
-        for name, good, errors in (jobs[i].result() for i in range(len(CASES))):
+        jobs = {i: pool.submit(run, i) for i in sorted(todo, key=lambda i: slow.index(CASES[i][3]) if CASES[i][3] in slow else 9)}
+        for name, good, errors in (jobs[i].result() for i in todo):
             failed += not good
             print("ok  " if good else "FAIL", name, "" if good else errors[:4])
-    print(f"{len(CASES) - failed} of {len(CASES)} as expected")
+    print(f"{len(todo) - failed} of {len(todo)} as expected")
     sys.exit(bool(failed))

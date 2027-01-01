@@ -76,6 +76,11 @@ if __name__ == "__main__":
     if lesson.tex("`3.14` `-5` `x`") != "$3.14$ $-5$ $x$":
         bad.append("numbers in the guide")
         print(bad[-1])
+    fields = lambda q: [n for _, n in lesson.without_this(lesson.dotnet._blank(q))]  # noqa: E731
+    good = "class A {\n private int count, sum;\n private static int all = 0;\n public A(int count) { this.count = count; sum = 0; }\n public int GetCount() { return count; }\n public int Twice(int sum) { int k = sum; return this.count * 2 + k; }\n public static int All() { return all; }\n public bool Same(A other) { return other.count == this.count; }\n}"
+    if fields(good) != ["sum", "count"]:
+        bad.append("fields without this")
+        print(bad[-1], fields(good))
     if "string" not in originality.concepts('string w = "a"; Console.WriteLine($"{{x}} {w.Length}");') or "string" in originality.concepts('Console.WriteLine($".Length {{.Length}}");'):
         bad.append("what an expression inside a text uses")
         print(bad[-1])

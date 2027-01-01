@@ -19,7 +19,7 @@
 
 \filbreak
 \subsection*{$1$. الرمز ومؤشره}
-\textbf{الفكرة:} رموز النصّ مرقّمة من $0$. عدد الرموز هو \textenglish{s.Length}، ولذلك المؤشر الأخير هو \textenglish{s.Length - 1}.
+\textbf{الفكرة:} رموز النصّ مرقّمة من $0$. عدد الرموز هو \textenglish{s.Length}، ولذلك المؤشر الأخير في نصّ غير فارغ هو \textenglish{s.Length - 1}. في النصّ الفارغ لا يوجد أيّ مؤشر مسموح.
 \begin{center}
 \begin{english}
 \begin{tabular}{c|c|c|c|c|c|c|c|}
@@ -106,7 +106,7 @@ public static string RemoveDashes(string phone)
 \begin{enumerate}[itemsep=0.5em]
 \item معطى \textenglish{string t = "HELLO";}. ما قيمة \textenglish{t[1]}؟ وما قيمة \textenglish{t[t.Length - 1]}؟
 \filbreak
-\item كم مرّة يُفحص شرط الحلقة عند مسح نصّ طوله $4$؟
+\item في قالب المسح من البند $2$، كم مرّة يُفحص شرط الحلقة عندما يكون طول النصّ $4$؟
 \filbreak
 \item في القالب من البند $2$، ماذا نغيّر كي نعدّ الرموز \textbf{المختلفة} عن $c$؟
 \filbreak

@@ -75,6 +75,26 @@ def lint_words(where, text, rep):
                 (rep.warn if t.get("warn") else rep.error)(f"{where}:{n}", f"'{m.group(0)}' -> use '{t['use']}'")
 
 
+def without_this(code):
+    """(place, name) of every field that a method of its class uses without 'this.'. The code comes without texts and comments."""
+    for c in re.finditer(r"\bclass\s+\w+[^{;]*\{", code):
+        inside, start = originality.body(code, c.end() - 1), c.end() - 1
+        flat, depth = "", 0  # the class without what is inside its methods, every symbol at its place
+        for ch in inside:
+            depth -= ch == "}"
+            flat += ch if depth <= 1 or ch == "\n" else " "
+            depth += ch == "{"
+        fields = {n.strip() for m in re.finditer(r"\b(?:private|protected|public)\s+(?!static|const|class|abstract|override|virtual)[\w\[\],]+\s+(\w+(?:\s*,\s*\w+)*)\s*(?:=[^;(]*)?;", flat) for n in m.group(1).split(",")}
+        for m in re.finditer(r"\b(?!new\b|return\b|else\b)[\w\[\],]+\s+\w+\s*\(([^()]*)\)[^{};]*\{|\b(?:public|private|protected)\s+\w+\s*\(([^()]*)\)[^{};]*\{", flat):
+            if re.search(r"\bstatic\b", flat[flat.rfind("\n", 0, m.start()) + 1:m.start() + 1]) or fields and re.search(r"\bstatic\b[^;{}]*$", flat[:m.start()]):
+                continue
+            block = originality.body(inside, m.end() - 1)
+            own = set(re.findall(r"(\w+)\s*(?:,|$)", m.group(1) or m.group(2) or "")) | set(re.findall(r"\b(?!return\b|new\b|else\b|is\b|as\b)[A-Za-z_]\w*(?:\[,?\])?\s+([A-Za-z_]\w*)\s*(?=[=;,]|\bin\b)", block))
+            for u in re.finditer(r"(?<![\w.])[A-Za-z_]\w*", block):
+                if u.group(0) in fields - own and not block[:u.start()].rstrip().endswith("."):
+                    yield start + m.end() - 1 + u.start(), u.group(0)
+
+
 def lint_code(where, code, first, rep, lang="csharp"):
     lines, real = code.split("\n"), dotnet._blank(code).split("\n")  # real: without comments and texts
     for i, line in enumerate(lines):
@@ -85,8 +105,16 @@ def lint_code(where, code, first, rep, lang="csharp"):
             continue
         for m in BANNED.finditer(real[i]):
             rep.error(at, f"'{m.group(1)}' is not used in this course")
+        for m in re.finditer(r"(\w*)\s*\.(Replace|Insert|Remove)\s*\(", real[i]):
+            if m.group(1) and not re.search(rf"\bstring\s+(?:\w+\s*(?:=[^;]*)?,\s*)*{m.group(1)}\b", code):
+                continue  # a method of another class may have this name
+            rep.error(at, f"'{m.group(2)}' is not one of the string operations of the Bagrut")
+        if re.search(r'\bConsole\s*\.\s*Write(?:Line)?\s*\(\s*"[^"]*\{\d+[^"{}]*\}', line) and "Console" in real[i]:
+            rep.error(at, "the old way with {0} is not used in this course: join the texts with +, or write $\"...{x}...\"")
     if lang == "csharp":
         seen = dotnet._blank(code)
+        for at, name in without_this(seen):
+            rep.warn(f"{where}:{first + seen[:at].count(chr(10))}", f"the field '{name}' is used without 'this.'")
         for m in re.finditer(r"(?<!\?)\?(?![.?\[])[^?:;{}]*:", seen):
             rep.error(f"{where}:{first + seen[:m.start()].count(chr(10))}", "the ?: operator is not used in this course")
         for m in re.finditer(r"\b(if|for|while)\s*\(|\belse\b(?!\s+if\b)", seen):

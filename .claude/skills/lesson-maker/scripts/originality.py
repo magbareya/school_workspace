@@ -120,8 +120,18 @@ def loops(code):
         i = end
 
 
+def results(code, shown=False):
+    """The shape of every expression that is the whole solution of a method (return ...;). shown: also of what an example prints or keeps."""
+    code = bare(code)
+    for m in re.finditer(r"\breturn\b([^;{}]+);" + (r"|\bWrite(?:Line)?\s*\(([^;{}]+)\)\s*;|(?<![=!<>+\-*/%])=(?!=)([^;{}]+);" if shown else ""), code):
+        if shown or re.search(r"\{\s*$", code[:m.start()]) and re.match(r"\s*\}", code[m.end():]):
+            s = tuple(shape(next(g for g in m.groups() if g)))
+            if len(s) >= 8:
+                yield s
+
+
 def check_reuse(programs, root, allow, rep, title=None):
-    names, shapes, exact, rounds = (collections.defaultdict(list) for _ in range(4))  # rounds: the loops of this worksheet
+    names, shapes, exact, rounds, short = (collections.defaultdict(list) for _ in range(5))  # of this worksheet: the loops, and the methods that only return an expression
     def read(p):  # a program without methods is compared as it is shown, without the code that only tests it
         found, whole = parts(p["code"], p.get("lang", "csharp"))
         mine = parts(p.get("own", p["code"]), p.get("lang", "csharp"))
@@ -144,6 +154,8 @@ def check_reuse(programs, root, allow, rep, title=None):
             learn(p["where"], *read(p))
             for s in loops(p["code"]) if p.get("lang") != "python" else []:
                 rounds[s].append(p["where"])
+            for s in results(p["code"]) if p.get("lang") != "python" else []:
+                short[s].append(p["where"])
     said = set()
 
     def warn(where, key, text):
@@ -163,6 +175,9 @@ def check_reuse(programs, root, allow, rep, title=None):
         for s in loops(p.get("own", p["code"])) if not mine and p.get("lang") != "python" else []:
             if s in rounds and not any(n in said for n, _ in found):
                 warn(p["where"], p["where"], f"the loop is the same as in {rounds[s][0]}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
+        for s in results(p.get("own", p["code"]), True) if not mine and p.get("lang") != "python" else []:
+            if s in short and not any(n in said for n, _ in found):
+                warn(p["where"], p["where"], f"the expression is the whole solution in {short[s][0]}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
         if whole and near(whole) and whole in shapes and at(shapes[whole]):
             warn(p["where"], p["where"], f"the same code is in {at(shapes[whole])}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
 

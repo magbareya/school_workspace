@@ -94,13 +94,13 @@
       "hints": ["شاهد الكود في المحاكي. ما قيمة `i` عندما يتوقّف البرنامج؟", "قارن هذه القيمة مع أكبر مؤشر مسموح في النصّ `\"ok\"`.", "شرط الحلقة يسمح بدورة زائدة واحدة."]
     },
     {
-      "id": "lost", "type": "debug", "title": "أين اختفت الرموز؟", "goal": 4, "where": "home", "level": "regular",
-      "text": "العملية يجب أن تعيد النصّ بدون الرمز `'.'`، مثلًا `NoDots(\"w.w.w\")` تعيد `\"www\"`. النتيجة قصيرة جدًّا. لماذا؟",
-      "code": ["public static string NoDots(string s)", "{", "    string res = \"\";", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] != '.')", "        {", "            res = \"\" + s[i];", "        }", "    }", "    return res;", "}"],
-      "tests": [{"call": "NoDots(\"w.w.w\")", "output": "www"}, {"call": "NoDots(\"a.b\")", "output": "ab"}, {"call": "NoDots(\"...\")", "output": ""}, {"call": "NoDots(\"a B.0-c\")", "output": "a B0-c"}],
-      "solution": {"line": 8, "text": "            res = res + s[i];"},
-      "bad": [{"line": 8, "text": "            res = s[i] + res;"}, {"line": 6, "text": "        if (s[i] == '.')"}],
-      "hints": ["في المحاكي، راقب طول النصّ `res`. لماذا لا يكبر عندما نقرأ الحرف الثاني؟", "ماذا يحدث لما جمعناه حتّى الآن عندما نُسند قيمة جديدة؟", "كي لا نفقد القديم، يجب أن يظهر `res` أيضًا على يمين علامة الإسناد، وفي المكان الصحيح."]
+      "id": "lost", "type": "debug", "title": "من أين جاء الرمز الزائد؟", "goal": 4, "where": "home", "level": "regular",
+      "text": "العملية يجب أن تعيد النصّ بدون الرمز `'.'`، مثلًا `NoDots(\"w.w.w\")` تعيد `\"www\"`. ولكنّ النتيجة أطول من المطلوب. لماذا؟",
+      "code": ["public static string NoDots(string s)", "{", "    string res = \"\" + s[0];", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] != '.')", "        {", "            res = res + s[i];", "        }", "    }", "    return res;", "}"],
+      "tests": [{"call": "NoDots(\"w.w.w\")", "output": "www"}, {"call": "NoDots(\"a.b\")", "output": "ab"}, {"call": "NoDots(\"...\")", "output": ""}, {"call": "NoDots(\"a B.0-c\")", "output": "a B0-c"}, {"call": "NoDots(\"\")", "output": "", "hidden": true}],
+      "solution": {"line": 3, "text": "    string res = \"\";"},
+      "bad": [{"line": 4, "text": "    for (int i = 1; i < s.Length; i++)"}, {"line": 8, "text": "            res = s[i] + res;"}, {"line": 3, "text": "    string res = \" \";"}],
+      "hints": ["في المحاكي، انظر إلى `res` قبل الدورة الأولى. ماذا يوجد فيه؟", "أيّ رمز يُضاف مرّتين: مرّة قبل الحلقة ومرّة داخلها؟", "العدّاد يبدأ من $0$ لأنّنا لم نعدّ شيئًا بعد. بماذا يبدأ نصّ لم نضف إليه أيّ رمز بعد؟"]
     },
     {
       "id": "first", "type": "write", "title": "كم رمزًا يشبه الأوّل؟", "goal": 2, "where": "home", "level": "regular",
@@ -116,7 +116,7 @@
       "id": "stretch", "type": "write", "title": "الكلمة المتمدّدة", "goal": 3, "where": "home", "level": "challenge",
       "text": "اكتب عملية خارجية `Stretch` تتلقّى نصًّا وتعيد نصًّا جديدًا يظهر فيه الرمز الأوّل مرّة واحدة، والثاني مرّتين، والثالث ثلاث مرّات وهكذا. مثلًا `Stretch(\"wow\")` تعيد `\"woowww\"`. قد يكون النصّ فارغًا، وعندها تعيد العملية نصًّا فارغًا.",
       "starter": ["public static string Stretch(string s)", "{", "    ", "}"],
-      "tests": [{"call": "Stretch(\"wow\")", "output": "woowww"}, {"call": "Stretch(\"abcd\")", "output": "abbcccdddd"}, {"call": "Stretch(\"A 0-\")", "output": "A  000----"}, {"call": "Stretch(\"\")", "output": "", "hidden": true}],
+      "tests": [{"call": "Stretch(\"wow\")", "output": "woowww"}, {"call": "Stretch(\"abcd\")", "output": "abbcccdddd"}, {"call": "Stretch(\"A 0-\")", "output": "A  000----"}, {"call": "Stretch(\"\")", "output": "", "hidden": true}, {"call": "Stretch(\"x\")", "output": "x", "hidden": true}, {"call": "Stretch(\"ab\")", "output": "abb", "hidden": true}],
       "solution": ["public static string Stretch(string s)", "{", "    string res = \"\";", "    for (int i = 0; i < s.Length; i++)", "    {", "        for (int k = 0; k <= i; k++)", "        {", "            res = res + s[i];", "        }", "    }", "    return res;", "}"],
       "bad": [["public static string Stretch(string s)", "{", "    string res = \"\";", "    for (int i = 0; i < s.Length; i++)", "    {", "        for (int k = 0; k < i; k++)", "        {", "            res = res + s[i];", "        }", "    }", "    return res;", "}"]],
       "hints": ["كم مرّة يظهر الرمز الموجود في المؤشر `i`؟ اكتب ذلك لأوّل ثلاثة مؤشرات.", "نحتاج إلى حلقة داخل حلقة: الخارجية تمسح النصّ، والداخلية تكرّر الرمز الحالي.", "عدد دورات الحلقة الداخلية هو `i + 1`، وفي كلّ دورة نضيف الرمز `s[i]` إلى نهاية النصّ الجديد."]
