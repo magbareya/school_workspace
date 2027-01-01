@@ -76,11 +76,11 @@ def simple(name):
     return name in COMMON or re.match(r"(Get|Set|Is|Has)[A-Z]|(get|set|is|has)_", name) or not re.match(r"[A-Z][a-z0-9]+[A-Z]|[a-z0-9]+_[a-z]", name)
 
 
-def questions(root):
+def questions(root, title=None):
     """(place, code, language) of every program that is a question or a solution. The explanations of the book do not count."""
     for p in glob.glob(os.path.join(root, "src", "**", "*.*"), recursive=True) + glob.glob(os.path.join(root, "bagrut_questions", "**", "*.tex"), recursive=True):
         q = os.path.relpath(p, root).replace("\\", "/")
-        if not p.endswith((".tex", ".cs", ".py")) or "/lessons/" in q or "/lessonNotes/" in q or "/topicPlans/" in q:
+        if not p.endswith((".tex", ".cs", ".py")) or "/lessons/" in q and not other_worksheet(p, title) or "/lessonNotes/" in q or "/topicPlans/" in q:
             continue
         with open(p, encoding="utf-8-sig", errors="replace") as f:
             t = f.read()
@@ -96,8 +96,32 @@ def questions(root):
                 yield f"{q}:{t[:a + m.start()].count(chr(10)) + 1}", m.group(1).replace("\\_", "_"), "name"
 
 
-def check_reuse(programs, root, allow, rep):
-    names, shapes = collections.defaultdict(list), collections.defaultdict(list)
+def other_worksheet(path, title):
+    """Is this the worksheet of another lesson than the one with this title?"""
+    plan = os.path.join(os.path.dirname(path), "lesson.json")
+    if not os.path.basename(path).startswith("worksheet") or not os.path.exists(plan):
+        return False
+    with open(plan, encoding="utf-8-sig") as f:
+        return json.load(f).get("title") != title
+
+
+def loops(code):
+    """The shape of every loop that is not inside another loop: a solution may be shown without its method."""
+    code, i = bare(code), 0
+    while m := re.compile(r"\b(?:for|while)\s*\(").search(code, i):
+        k, depth = m.end(), 1
+        while k < len(code) and depth:
+            depth += {"(": 1, ")": -1}.get(code[k], 0)
+            k += 1
+        block = re.compile(r"\s*\{").match(code, k)
+        end = block.end() - 1 + len(body(code, block.end() - 1)) if block else k
+        if block:
+            yield tuple(shape(code[m.start():end]))
+        i = end
+
+
+def check_reuse(programs, root, allow, rep, title=None):
+    names, shapes, exact, rounds = (collections.defaultdict(list) for _ in range(4))  # rounds: the loops of this worksheet
     def read(p):  # a program without methods is compared as it is shown, without the code that only tests it
         found, whole = parts(p["code"], p.get("lang", "csharp"))
         mine = parts(p.get("own", p["code"]), p.get("lang", "csharp"))
@@ -107,9 +131,10 @@ def check_reuse(programs, root, allow, rep):
         for n, s in found:
             names[n].append(at)
             shapes[s].append(at)
+            exact[n, s].append(at)
         if whole:
             shapes[whole].append(at)
-    for at, code, lang in questions(root):
+    for at, code, lang in questions(root, title):
         if lang == "name":
             names[code].append(at)
         else:
@@ -117,6 +142,8 @@ def check_reuse(programs, root, allow, rep):
     for p in programs:  # the questions of this lesson
         if p["where"].startswith("worksheet.tex"):
             learn(p["where"], *read(p))
+            for s in loops(p["code"]) if p.get("lang") != "python" else []:
+                rounds[s].append(p["where"])
     said = set()
 
     def warn(where, key, text):
@@ -129,10 +156,13 @@ def check_reuse(programs, root, allow, rep):
         at = lambda places: next((q for q in places if not (mine and q.startswith("worksheet.tex"))), None)  # noqa: E731,B023
         found, whole = read(p)
         for n, s in found:
-            if near(s) and s in shapes and at(shapes[s]):
+            if (near(s) or len(s) >= 12 and n not in COMMON and at(exact.get((n, s), []))) and s in shapes and at(shapes[s]):
                 warn(p["where"], n, f"'{n}' is the same code as in {at(shapes[s])}. Change the example, or add \"{n}\" to 'allow' in lesson.json")
             elif not simple(n) and n in names and at(names[n]):
                 warn(p["where"], n, f"the name '{n}' is used in {at(names[n])}: is it the same question? If not, add \"{n}\" to 'allow' in lesson.json")
+        for s in loops(p.get("own", p["code"])) if not mine and p.get("lang") != "python" else []:
+            if s in rounds and not any(n in said for n, _ in found):
+                warn(p["where"], p["where"], f"the loop is the same as in {rounds[s][0]}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
         if whole and near(whole) and whole in shapes and at(shapes[whole]):
             warn(p["where"], p["where"], f"the same code is in {at(shapes[whole])}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
 

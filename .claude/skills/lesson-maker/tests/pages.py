@@ -151,8 +151,15 @@ if __name__ == "__main__":
         check("the condition comes before the cell that it protects", head[:3] == ["i", "i < s.Length", "s[i]"])
         fill = lambda a, b: page.evaluate("([a, b]) => { const t = LAB.zoom; t.set(t.answers.map(v => v === '' ? '-' : v.split(a).join(b))); return t.click(); }", [a, b])  # noqa: E731
         check("a char is not a string", [fill("'", '"'), fill("'", "\u2019"), fill("'", "")] == ["fb no", "fb ok", "fb ok"])
+        plain = page.evaluate("() => { const t = LAB.zoom, f = g => { t.set(t.answers.map(v => v === '' ? '-' : g(v))); return t.click(); }; return [f(v => /^\\d+$/.test(v) ? '\"' + v + '\"' : v), f(v => /^(true|false)$/.test(v) ? '\"' + v + '\"' : v), f(v => /^(true|false)$/.test(v) ? v.toUpperCase() : v)]; }")
+        check("1 is not \"1\" and true is not \"true\"", plain == ["fb no", "fb no", "fb ok"])
         check("lines are counted in the code that is shown", page.locator("#x-lines table.trace tbody tr td:first-child").all_inner_texts() == ["1", "2"])
         check("a hidden call that does not compile stays hidden", grade("hid", "public static int F(char c)\n{\n    return 1;\n}") == "fb no" and "503" not in page.inner_text("#x-hid .fb"))
+        obj = "public static object F(int n)\n{\n    return n;\n}"
+        show(dict(LAB, id="t7", routes=None, exercises=[one("write", id="obj", starter="", solution=obj, bad=[], tests=[{"call": "F(5)", "output": "5"}, {"call": "F(503)", "output": "503", "hidden": True}]), one("write", id="far", starter="", solution="public static int G(int n)\n{\n    int c = 0;\n    for (int i = 0; i < n * n; i++)\n    {\n        c++;\n    }\n    return c;\n}", bad=[], tests=[{"call": "G(165)", "output": "27225"}])]))
+        check("the type of a value in an object", [grade("obj", obj.replace("return n;", q)) for q in ("return n;", "return n + 0.0;", 'return "" + n;')] == ["fb ok", "fb no", "fb no"])
+        check("a hidden call stays hidden when the type is wrong", grade("obj", obj.replace("return n;", 'if (n > 9)\n    {\n        return "" + n;\n    }\n    return n;')) == "fb no" and "503" not in page.inner_text("#x-obj .fb"))
+        check("a long run is graded like every other run", grade("far", "public static int G(int n)\n{\n    int c = 0;\n    for (int i = 0; i < n * n; i++)\n    {\n        c++;\n    }\n    return c;\n}") == "fb ok")
         cls = "public class Flute : Tool\n{\n    private int n;\n    public Flute(int n)\n    {\n        this.n = n;\n    }\n}"
         show(dict(LAB, id="t5", routes=None, exercises=[one("write", id="cls", starter=cls, solution=cls, bad=[], tests=[{"before": "public class Tool { }", "after": "Flute f = new Flute(3); Console.WriteLine(1);", "output": "1"}])]))
         check("the given class stays as it is", [grade("cls", q) for q in (cls + "\n// done", cls.replace("public class", "class"), cls.replace(" : Tool", ""), cls.replace("private int n", "public int n"), cls.replace("}\n}", "}\n    public int Get()\n    {\n        return this.n;\n    }\n}"))] == ["fb ok", "fb no", "fb no", "fb no", "fb ok"])

@@ -55,7 +55,9 @@ def gives_away(x, said, own=False):
     own: the text is a hint of x itself; elsewhere a name alone, such as count, says nothing."""
     parts = re.findall(r"`([^`]+)`", said)
     whole = [x["solution"]["text"]] if x["type"] == "debug" else [v for v in x["solution"].values() if re.search(r"\W", tight(v))] if x["type"] == "fill" else []
-    if plain := next((p for p in whole if len(tight(p)) > 4 and tight(p) in tight(said)), None):  # also without the ` signs
+    def alone(p):  # as a whole expression: i < n - 1 does not give away i < n
+        return any(not re.search(r"[A-Za-z0-9_.]$|[+\-*/%]\s*$", said[:m.start()]) and not re.match(r"[A-Za-z0-9_\[(]|\.[A-Za-z]|\s*[+\-*/%]\s*[A-Za-z0-9_(]", said[m.end():]) for m in re.finditer(r"\s*".join(map(re.escape, tight(p))), said))
+    if plain := next((p for p in whole if len(tight(p)) > 4 and alone(p)), None):  # also without the ` signs
         return plain.strip()
     if x["type"] == "debug":  # a piece of the corrected line that is not in the code with the mistake
         return next((p for p in parts if len(tight(p)) > 2 and tight(p) in tight(x["solution"]["text"]) and tight(p) not in tight(x["code"])), None)
@@ -80,11 +82,16 @@ def load(d, goals, rep, lint_words, lint_code):
     for m in re.findall(r"\$([^$\n\"]*\\[^$\n\"]*)\$", re.sub(r"`[^`\n]*`", "", raw)):
         rep.error("lab.json", f"the lab shows only simple maths such as $5$ or $i < n$, not ${m}$")
     seen = set()
+    for s in strings([lab.get("trouble", []), lab.get("routes") or {}, lab.get("goals", []), lab.get("subtitle", ""), [[q["title"], q.get("text", "")] for q in lab.get("demos", [])]]):
+        if part := next((q for q in re.findall(r"`([^`]*)`", s) if re.search("[\u0600-\u06ff]", q)), None):
+            rep.error("lab.json", f"Arabic text inside code: {part[:60]}")
     for q in lab.get("demos", []):
         q["code"] = text(q["code"])
         lint_code(f"lab demo '{q['title']}'", q["code"], 1, rep)
         if q.get("use"):
             q["code"] = used(d, q["use"]) + "\n\n" + q["code"]
+            if q.get("loop"):  # the line was counted in the code of lab.json
+                q["loop"] += used(d, q["use"]).count("\n") + 2
     for q in lab.get("demos", []) + lab["exercises"]:
         for c in re.findall(r"(\w+)\s*\(", " ".join(q.get("watch") or [])):
             if c not in ("GetLength", "Substring", "IndexOf", "Contains", "Equals", "CompareTo", "LastIndexOf", "StartsWith", "EndsWith", "ToUpper", "ToLower", "Trim", "Abs", "Max", "Min", "Pow", "Sqrt", "Round", "Floor", "Ceiling"):
@@ -108,6 +115,9 @@ def load(d, goals, rep, lint_words, lint_code):
                 x[k] = text(x[k])
         if x["type"] == "parsons":  # a piece of several lines is a list
             x["lines"], x["distractors"] = [text(q) for q in x["lines"]], [text(q) for q in x.get("distractors", [])]
+        for i, t in enumerate(x.get("tests", []), 1):  # students see this code in the simulator
+            for k in ("before", "after"):
+                lint_code(f"{w} test {i} {k}", t.get(k) or "", 1, rep)
         if x.get("use"):  # the classes are shown above the exercise and added to every program and test
             x["classes"] = used(d, x["use"])
             for t in x.get("tests", []):
@@ -168,6 +178,13 @@ def load(d, goals, rep, lint_words, lint_code):
     in_class = {x["goal"] for x in lab["exercises"] if x["where"] == "class"}
     if lab.get("routes") and (gone := [k for k in ROUTES if k not in lab["routes"]]):
         rep.error("lab routes", f"the route '{gone[0]}' is missing: the class chooses between {', '.join(ROUTES)}")
+    goal_of = {x["id"]: x["goal"] for x in lab["exercises"]}
+    plan = os.path.join(d, "lesson.json")
+    rounds = [set(s["goals"]) for ses in json.load(open(plan, encoding="utf-8-sig"))["sessions"] for s in ses["segments"] if s["kind"] == "lab"] if os.path.exists(plan) else []
+    for name, r in (lab.get("routes") or {}).items():
+        for part, goals_now in zip(("exercises", "second"), rounds):
+            if early := [i for i in r.get(part, []) if i in goal_of and goal_of[i] not in goals_now]:
+                rep.error("lab routes", f"the route '{name}' has {early[0]} (goal {goal_of[early[0]]}) in '{part}', but that round in lesson.json practises only {sorted(goals_now)}")
     home = {x["id"] for x in lab["exercises"] if x["where"] != "class"}
     for name, r in (lab.get("routes") or {}).items():
         if early := home & set(r["exercises"] + r.get("second", [])):
@@ -279,7 +296,7 @@ SOLVE = r"""([x, kind, value]) => {
 EMPTY = r"""([code, input, watch, loop, filled]) => { // what is wrong with a tracing table (filled: students complete it)
   let t, n = 0; try { const vm = CS.start(CS.compile(code), input); t = new Trace(code, watch, loop, vm.prog); for (const s of vm.steps) { t.see(vm, s); if (++n > 3000) break; } } catch (e) { if (!t) return []; }
   if (filled && n > 3000) return ['the program has more than 3000 steps, so its tracing table is not complete: make it shorter'];
-  if (filled && !t.rows.length) return ['the tracing table has no rows'];
+  if ((filled || loop) && !t.rows.length) return ['the tracing table has no rows' + (loop ? `: is there a loop in line ${loop}?` : '')];
   return t.rows.length ? watch.filter(w => t.rows.every(r => !r.v[w])).map(w => `the column ${w} of the tracing table is always empty: is it written correctly?`) : [];
 }"""
 CONTRAST = r"""() => {

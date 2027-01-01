@@ -36,8 +36,8 @@ function lex(src) {
     if (/\s/.test(c)) { i++; continue; }
     if (src.startsWith('//', i)) { while (i < src.length && src[i] !== '\n') i++; continue; }
     if (src.startsWith('/*', i)) { const j = src.indexOf('*/', i + 2), e = j + 2; if (j < 0) cerr('openComment', line); line += src.slice(i, e).split('\n').length - 1; i = e; continue; }
-    if (/[0-9]/.test(c)) {
-      const m = /^\d+(\.\d+)?([eE][+-]?\d+)?/.exec(src.slice(i)), real = m[1] || m[2]; i += m[0].length;
+    if (/[0-9]/.test(c) || c === '.' && /[0-9]/.test(src[i + 1] || '')) { // 5, 5.0, .5, 1e3 and 1d
+      const m = /^(?:\d+(\.\d+)?|(\.\d+))([eE][+-]?\d+)?([dD](?!\w))?/.exec(src.slice(i)), real = m[1] || m[2] || m[3] || m[4]; i += m[0].length; if (m[4]) m[0] = m[0].slice(0, -1);
       if (/[A-Za-z_]/.test(src[i] || '')) cerr('badNumber', line, m[0] + src[i]);
       push(real ? 'double' : 'int', Number(m[0]), s);
       if (!real && Number(m[0]) > 18446744073709551615) cerr('intRange', line, m[0]);
@@ -186,6 +186,7 @@ function parse(src) {
   function simple() {   // declaration, assignment, call, new, ++ : without the semicolon
     const s = t(), fixed = !!opt('const'), r = typeAt(p);
     if (r && T[r.q].k === 'id' && !isAt(r.q, 'is') && !isAt(r.q, 'as')) { p = r.q; return node('decl', s, { ty: r.ty, vars: vars(r.ty, fixed, s), fixed }); }
+    if (fixed) { const q = r ? T[r.q] : t(); cerr('needName', s.line, String(q.v)); }
     const x = expr();
     for (const o of ['=', '+=', '-=', '*=', '/=', '%=']) if (is(o)) { p++; const v = expr(); chain(); return node('assign', s, { op: o, x, v }); }
     if (!['call', 'incdec', 'new', 'newrnd'].includes(x.type)) cerr('notStatement', s.line);
@@ -725,8 +726,8 @@ const NET = { int: 'Int32', double: 'Double', bool: 'Boolean', char: 'Char', str
 const typeOf = v => v === null || v === undefined ? null : typeof v === 'string' ? 'string' : v.box || v.a ? v.ty : v.rnd ? 'Random' : v.cls.name; // the actual type of what a pointer points to
 const show = (v, ty) => v === null || v === undefined ? '' : v.box ? show(v.v, v.ty) : v.a ? (NET[elOf(v.ty)] ? 'System.' + NET[elOf(v.ty)] : elOf(v.ty)) + rankOf(v.ty) : v.rnd ? 'System.Random' : v.cls ? v.cls.name : ty === 'double' ? dbl(v) : ty === 'bool' ? (v ? 'True' : 'False') : ty === 'char' ? String.fromCharCode(v) : String(v);
 const lit = (v, ty, around = []) => v === undefined ? '' : v === null ? 'null' : v.box ? lit(v.v, v.ty, around) : v.a ? around.includes(v) ? '{ ... }' : '{ ' + v.a.map(x => lit(x, elOf(v.ty), [...around, v])).join(', ') + ' }' : v.rnd ? 'Random' : v.cls ? '#' + v.id : typeof v === 'string' ? '"' + v + '"' : ty === 'char' ? "'" + String.fromCharCode(v) + "'" : ty === 'bool' ? String(v) : show(v, ty);
-// A value as the lab compares it: null is not an empty text, and an array is its contents (s: what is printed)
-const whole = (v, ty, s, around = []) => v === null ? 'null' : typeof v === 'string' ? `"${v}"` : v.box ? whole(v.v, v.ty, s, around) : v.a ? around.includes(v) ? '{ ... }' : (v.d.length > 1 ? v.d.join(' x ') + ' ' : '') + '{ ' + v.a.map(x => whole(x, elOf(v.ty), null, [...around, v])).join(', ') + ' }' : s === null ? show(v, ty) : s;
+// A value as the lab compares it: null is not an empty text, 5, 5.0 and '5' in an object are different, and an array is its contents (s: what is printed)
+const whole = (v, ty, s, around = []) => v === null ? 'null' : typeof v === 'string' ? `"${v}"` : v.box ? (v.ty === 'char' ? lit(v.v, 'char') : v.ty === 'double' ? show(v.v, 'double').replace(/^(-?\d+)$/, '$1.0') : show(v.v, v.ty)) : v.a ? around.includes(v) ? '{ ... }' : (v.d.length > 1 ? v.d.join(' x ') + ' ' : '') + '{ ' + v.a.map(x => whole(x, elOf(v.ty), null, [...around, v])).join(', ') + ' }' : s === null ? show(v, ty) : s;
 const zero = ty => ty === 'bool' ? false : isVal(ty) ? 0 : null;
 function even(x) { const r = half(x); return r === 0 && x < 0 ? -0 : r; } // C# prints -0 for Math.Round(-0.3)
 function half(x) { const f = Math.floor(x), d = x - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : f % 2 === 0 ? f : f + 1; }

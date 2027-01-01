@@ -69,6 +69,13 @@ if __name__ == "__main__":
     if lesson.run_python([{"code": "while True:\n    print('x' * 1000)", "input": []}])[0]["error"] != "Timeout":
         bad.append("a Python program that prints without end")
         print(bad[-1])
+    slow = lesson.run_python([{"code": "while True:\n    pass", "input": ["x" * 1000] * 300}, {"code": "print(int(input()) + 1)\nprint(input() == '')", "input": [4, ""]}])
+    if slow[0]["error"] != "Timeout" or slow[1]["out"].split() != ["5", "True"]:
+        bad.append("the input of a Python program")
+        print(bad[-1], slow)
+    if lesson.tex("`3.14` `-5` `x`") != "$3.14$ $-5$ $x$":
+        bad.append("numbers in the guide")
+        print(bad[-1])
     if "string" not in originality.concepts('string w = "a"; Console.WriteLine($"{{x}} {w.Length}");') or "string" in originality.concepts('Console.WriteLine($".Length {{.Length}}");'):
         bad.append("what an expression inside a text uses")
         print(bad[-1])

@@ -193,7 +193,7 @@ function grade(code, x) {
   const T = x.tests && x.tests.length ? x.tests : [{ output: '' }];
   let other = null;
   for (const t of T) {
-    const r = CS.run(full(code, t), t.input || [], 60000);
+    const r = CS.run(full(code, t), t.input || []);
     const src = t.call ? `عند الاستدعاء \`${t.call}\`` : (t.input && t.input.length ? `للمُدخلات \`${t.input.join(' , ')}\`` : 'عند التشغيل');
     if (r.error) { // lines are counted in the student's code; an error in the code around it has no line number
       const skip = t.before ? t.before.split('\n').length : 0, line = r.error.line - skip, own = line >= 1 && line <= code.split('\n').length; r.error.line = own ? line : 0;
@@ -202,8 +202,8 @@ function grade(code, x) {
     }
     const want = Array.isArray(t.output) ? t.output.join('\n') : String(t.output);
     if (t.returns !== undefined && out1(r.out) === out1(want)) { // the returned value alone, without what the method or the test prints, and exact: "ab " is not "ab", and null is not ""
-      const got = t.after ? CS.run(full(code, Object.assign({}, t, { after: '' })), t.input || [], 60000).last : r.last, text = s => String(s).replace(/^"([^]*)"$/, '$1'), bare = s => text(s).trim();
-      if (got !== t.returns && text(got) === text(t.returns) && got !== 'null') other = { ok: false, msg: rich(`${src} القيمة تبدو صحيحة، ولكنّها من نمط آخر.`) }; // "5" and 5: the definition is compared below and says more
+      const got = t.after ? CS.run(full(code, Object.assign({}, t, { after: '' })), t.input || []).last : r.last, text = s => String(s).replace(/^(['"])([^]*)\1$/, '$2').replace(/^(-?\d+)\.0$/, '$1'), bare = s => text(s).trim();
+      if (got !== t.returns && text(got) === text(t.returns) && got !== 'null') other = t.hidden ? other || { ok: false, msg: SECRET } : { ok: false, msg: rich(`${src} القيمة تبدو صحيحة، ولكنّها من نمط آخر.`) }; // "5" and 5: the definition is compared below and says more
       else if (got !== t.returns && t.hidden) return { ok: false, msg: SECRET };
       else if (got !== t.returns) return { ok: false, t, msg: rich(/^\d* ?x? ?\d* ?\{/.test(t.returns) ? `${src} يجب أن تعيد العملية المصفوفة \`${t.returns}\`، ولكنّها أعادت \`${got}\`.` : got === 'null' ? `${src} تعيد العملية \`null\` ولا تعيد نصًّا.` : bare(got) === bare(t.returns) ? `${src} الرموز صحيحة، ولكن في القيمة المُعادة فراغ أو سطر زائد أو ناقص في النهاية.` : `${src} العملية تطبع النتيجة ولا تعيدها. المطلوب إعادتها بواسطة \`return\`.`) };
     }
@@ -217,7 +217,8 @@ function grade(code, x) {
 
 // ---------- exercise types. Each returns {check, get, set}: get/set save the student's work
 const straight = s => String(s).trim().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"'), quotes = (a, b) => /^['"]/.test(a) && /^['"]/.test(b) && a[0] !== b[0]; // 'a' is a char and "a" is a string; a phone writes curved quotes
-const norm = s => straight(s).replace(/^(['"])(.*)\1$/, '$2').replace(/^(true|false)$/i, q => q.toLowerCase()); // 'A' and 'a' are different symbols
+// Is this what belongs in the cell? The marks of a char or a string may be left out, but 1 is not "1" and true is not "true".
+const fits = (v, want) => { const a = straight(v), Q = /^(['"])([^]*)\1$/, w = Q.exec(want), g = Q.exec(a); if (want === '') return /^[-—–]$/.test(a); if (w) return g ? g[1] === w[1] && g[2] === w[2] : a === w[2].trim(); return /^(true|false)$/.test(want) ? a.toLowerCase() === want : a === want; };
 const whole = x => (x.classes ? x.classes + '\n\n' : '') + (x.code || ''); // with the classes of the lesson, which are shown once, above
 const TYPES = {
   predict(x, b) {
@@ -239,7 +240,7 @@ const TYPES = {
     b.innerHTML = `<pre>${codeHTML(x.code)}</pre>` + ((x.input || []).length ? `<p>المُدخلات: ${x.input.map(i => `<code>${esc(i)}</code>`).join('، ')}</p>` : '') + `<p>أكمل جدول المتابعة. في خانة لا قيمة لها اكتب <code>-</code>.</p><div class="scroll ltr" tabindex="0" role="region" aria-label="جدول المتابعة للإكمال">${T.html(cell)}</div>`;
     const I = [...b.querySelectorAll('input')];
     return { get: () => I.map(i => i.value), set: v => I.forEach((i, j) => { i.value = v[j] || ''; }), answers: ans, check() {
-      const e = I.filter(i => !i.value.trim()).length; const bad = I.findIndex((i, j) => i.value.trim() && (quotes(straight(i.value), ans[j]) || norm(i.value) !== norm(ans[j] === '' ? '-' : ans[j])) && !(ans[j] === '' && /^[-—–]$/.test(i.value.trim())));
+      const e = I.filter(i => !i.value.trim()).length; const bad = I.findIndex((i, j) => i.value.trim() && !fits(i.value, ans[j]));
       I.forEach((i, j) => i.setAttribute('aria-invalid', String(j === bad))); if (bad >= 0) { I[bad].focus(); return { ok: false, msg: `أوّل خانة غير صحيحة: ${I[bad].getAttribute('aria-label')}. كلّ ما قبلها صحيح.${quotes(straight(I[bad].value), ans[bad]) ? " الرمز يُكتب بين علامتين مفردتين مثل 'A'، والنصّ بين علامتين مزدوجتين مثل \"A\"." : ''}` }; }
       return e ? { ok: null, msg: e === I.length ? 'الجدول ما زال فارغًا.' : `كلّ ما كتبته صحيح. بقي ${e} من الخانات.` } : { ok: true };
     } };

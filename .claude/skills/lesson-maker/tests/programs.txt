@@ -361,3 +361,9 @@ string[] a = { "hello", { "x", "y" } }; Console.WriteLine(1);
 object[] a = { 1, { 2 } }; Console.WriteLine(1);
 ### cs=CS0846
 int[,] a = { { 1, 2 }, 3 }; Console.WriteLine(1);
+### cs=CS1001
+int a = 0; const a = 1; Console.WriteLine(a);
+### cs=CS1001
+int a = 0; const a++; Console.WriteLine(a);
+### in=
+double x = .5; double y = 1d / 2; Console.WriteLine(x + y); Console.WriteLine(2D); Console.WriteLine(-.25 * 2); Console.WriteLine(1.5d + 1e1d); const double Z = .1; Console.WriteLine(Z);

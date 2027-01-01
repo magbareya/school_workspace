@@ -26,7 +26,7 @@ TERMS = json.load(open(os.path.join(SKILL, "engine", "terms.json"), encoding="ut
 AR, COMMA = "\u0600-\u06ff", "\u060c "
 MARKS = re.compile("[\u064b-\u0652\u0640]")
 KINDS = {"open", "recall", "explain", "demo", "check", "solo", "pair", "lab", "exit"}
-PRACTICE, TEST = {"solo", "pair", "lab"}, {"check", "exit", "recall"}
+PRACTICE, TEST = {"solo", "pair", "lab"}, {"check", "exit"}  # a recall question belongs to an earlier lesson
 BANNED = re.compile(r"\b(break|continue|switch|do|goto|ref|out)\b(?=\s*[;({]|\s+\w|\s*$)")
 
 
@@ -210,6 +210,8 @@ def check_plan(d, rep):
         for n in map(int, re.findall(deck.WORDS["slide"] + r"\s*\$(\d+)\$", goals[i - 1].get("check", ""))) if has_slides else []:
             if n not in checks.get(i, set()):
                 rep.error("plan", f"goal {i} says that it is checked on slide {n}, but no check of this goal has that slide")
+        if TERMS["plan"]["exit_ticket"] in goals[i - 1].get("check", "") and not any(i in x["goals"] for ses in plan["sessions"] for x in ses["segments"] if x["kind"] == "exit"):
+            rep.error("plan", f"goal {i} says that the exit ticket checks it, but the exit part does not have this goal")
         if i not in practised:
             rep.error("plan", f"goal {i} is never practised by the students")
         elif i not in sure:
@@ -270,7 +272,7 @@ def tex(s):
             esc = part.replace("\\", "\\textbackslash ")
             for c in "{}#%&_$":
                 esc = esc.replace(c, "\\" + c)
-            keep.append(f"${part}$" if re.fullmatch(r"-?\d+|[a-zA-Z]", part) else f"\\textenglish{{{esc}}}")
+            keep.append(f"${part}$" if re.fullmatch(r"-?\d+(?:\.\d+)?|[a-zA-Z]", part) else f"\\textenglish{{{esc}}}")
         return f"\x03{len(keep) - 1}\x03"
     s = re.sub(r"`([^`]*)`|\$[^$\n]+\$", hold, s or "")
     s = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", re.sub(r"(?<!\\)([&%#_])", r"\\\1", s))
@@ -408,14 +410,11 @@ def run_python(P):
             path = os.path.join(tmp, "program.py")
             with open(path, "w", encoding="utf-8") as f:
                 f.write(p["code"])
+            with open(os.path.join(tmp, "in"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("".join(f"{q}\n" for q in p["input"]))
             o, e = (open(os.path.join(tmp, n), "w+", encoding="utf-8", errors="replace") for n in ("out", "err"))
-            with o, e:
-                r = subprocess.Popen([sys.executable, "-X", "utf8", "-I", path], stdin=subprocess.PIPE, stdout=o, stderr=e, text=True, encoding="utf-8", cwd=tmp)
-                try:
-                    r.stdin.write("".join(f"{q}\n" for q in p["input"]))
-                    r.stdin.close()
-                except OSError:  # the program ended before it read everything
-                    pass
+            with o, e, open(os.path.join(tmp, "in"), encoding="utf-8") as given:
+                r = subprocess.Popen([sys.executable, "-X", "utf8", "-I", path], stdin=given, stdout=o, stderr=e, cwd=tmp)
                 end = time.time() + 10
                 while r.poll() is None:  # a loop that never ends may also print without end
                     if time.time() > end or max(os.path.getsize(f.name) for f in (o, e)) > 2_000_000:
@@ -523,7 +522,7 @@ def build(d, plan, lab, rep):
             rep.warn(target, f"content is {max(over):.0f}pt too large somewhere: look at the pages")
         if undef:
             rep.error(target, "undefined reference")
-    student = [x for x, source in (("summary.pdf", "summary.tex"), ("worksheet.pdf", "worksheet.tex"), ("lab.html", "lab.json")) if os.path.exists(os.path.join(d, source))]  # not what an earlier build left there
+    student = [x for x, source in (("worksheet.pdf", "worksheet.tex"), ("lab.html", "lab.json")) if os.path.exists(os.path.join(d, source))]  # not what an earlier build left there, and not the summary: it explains the mistakes that the class will look for
     if os.path.exists(os.path.join(d, "slides.html")):
         targets.append(f"out/{rel}/slides.pdf")  # printed by deck.check_browser, only the review images are missing
     package = os.path.join(out, "student.zip")
@@ -636,7 +635,7 @@ def main():
             P = programs(d, plan, lab, rep)
             allow = set(plan.get("allow", []))
             seen = P + shown_code(d, lab)
-            originality.check_reuse(seen, ROOT, allow, rep)
+            originality.check_reuse(seen, ROOT, allow, rep, plan["title"])
             originality.check_stage(seen, plan.get("stage"), allow, rep)
             for p in P:  # the simulator runs in the lab and in the live programs of the slides
                 p["engine"] = p.get("engine", True) and (bool(lab) or p.get("live", False))

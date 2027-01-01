@@ -23,7 +23,7 @@ const errText = e => rich(MSG.error(e)), out1 = s => s.replace(/\r/g, '').split(
 class Trace {
   constructor(src, watch, loopLine, prog) { this.oop = !!(prog && prog.oop); this.watch = watch || []; this.rows = []; this.loop = null; this.loopLine = loopLine; this.cond = null; this.src = src; this.told = 0;
     // Is there a loop in Main, or (without objects) in a method that Main calls? Not in a comment, a text or a method that nobody calls.
-    const seen = new Set(), loop = x => Array.isArray(x) ? x.some(loop) : !!x && typeof x === 'object' && !!x.type && (x.type === 'while' || x.type === 'for' || x.type === 'decl' && x.vars.some(v => loop(v.init)) || Object.keys(x).some(k => !['cls', 'm', 'field', 'slot', 'up'].includes(k) && loop(x[k])) || !this.oop && !!x.m && !!x.m.body && !seen.has(x.m) && !!seen.add(x.m) && loop(x.m.body));
+    const seen = new Set(), loop = x => Array.isArray(x) ? x.some(loop) : !!x && typeof x === 'object' && !!x.type && (x.type === 'while' || x.type === 'for' || x.type === 'decl' && x.vars.some(v => loop(v.init)) || Object.keys(x).some(k => !['cls', 'm', 'ctor', 'field', 'slot', 'up'].includes(k) && loop(x[k])) || !this.oop && !!x.m && !!x.m.body && !seen.has(x.m) && !!seen.add(x.m) && loop(x.m.body));
     this.hasLoop = this.oop && !!loopLine || loop(prog.entry ? prog.entry.body : prog.main); }
   names(e) { return new Set((e.match(/[A-Za-z_]\w*/g) || [])); }
   see(vm, st) {

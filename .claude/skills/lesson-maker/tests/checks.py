@@ -106,6 +106,14 @@ def early_index(d):
         f.write('<section>\n<h2>x</h2>\n<pre run out="a">\nstring s = "abc";\nConsole.WriteLine(s[0]);\n</pre>\n</section>\n')
 
 
+def short_copy(d):
+    """A method of 29 tokens with a name that says little, as it is written in a worksheet."""
+    t = lesson.read(os.path.join(lesson.ROOT, "src", "basics", "exs", "ex08-functions.tex"))
+    a = t.index("public static bool IsAccepted")
+    code = t[a:t.index("\\end{minted}", a)].rstrip()
+    swap(SL, 'string w = "CLOUD";', 'string w = "CLOUD";\n</pre>\n<pre run>\n' + code.replace("\\", "\\\\") + "\n</pre>\n<pre run>\nint z = 1;")(d)
+
+
 def without_route(d):
     p = os.path.join(d, LAB)
     j = json.loads(lesson.read(p))
@@ -219,6 +227,14 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("outputs written as numbers", ex("capitals", lambda x: [t.update(output=int(t["output"])) for t in x["tests"]]), "", "run"),
     ("Arabic in the code of an option", ex("stop", lambda x: x["options"][0].update(text='`Console.WriteLine("' + AR["solved"] + '");`')), "Arabic text inside code", "lab"),
     ("a symbol of two places in a drawing", swap(SL, "</cells>", chr(0x1f600) + "</cells>"), "takes two places", "lint"),
+    ("exercises in the wrong round", swap(LAB, '"exercises": ["last2", "capitals"], "second": ["pin", "double"], "more": ["zoom", "stop"]', '"exercises": ["pin", "double"], "second": ["last2", "capitals"], "more": ["zoom", "stop"]'), "practises only [1, 2]", "lab"),
+    ("a new goal that only the recall question checks", plan(lambda j, s: (s[-1].update(goals=[4]), s[0].update(goals=[2]))), "the exit part does not have this goal", "plan"),
+    ("a solution without its method", swap(SL, 'string w = "CLOUD";', 'string w = "CLOUD";\n</pre>\n<pre run>\nstring word = "PLANET";\nstring all = "";\nfor (int k = 0; k < word.Length; k += 2)\n{\n    all = all + word[k];\n}\nConsole.WriteLine(all);'), "the loop is the same as in worksheet.tex", "reuse"),
+    ("a short solution of a worksheet", short_copy, "is the same code as in", "reuse"),
+    ("a hint that asks about a wrong condition", ex("capitals", lambda x: x["hints"].append(x["hints"].pop() + " `i < s.Length - 1`?")), "", "lab"),
+    ("inputs written as numbers", ex("last2", lambda x: x.update(input=[4, 7])), "", "run"),
+    ("a test without braces", ex("first", lambda x: x["tests"][0].update(after="for (int i = 0; i < 1; i++) Console.Write(1);")), "without braces", "lab"),
+    ("Arabic in the code of a demo text", swap(LAB, '"trouble": [', '"trouble": [ {"see": "`' + AR["solved"] + '()`", "why": "x", "do": "y"},'), "Arabic text inside code", "lab"),
     ("half a minute", plan(lambda j, s: s[7].update(min=3.5)), "needs a whole number of minutes", "plan"),
     ("a solution that students can see", swap(WS, "\\ifwithsols\n\\begin{boxSolution}", "\\iftrue\n\\begin{boxSolution}"), "a boxSolution is visible to students", "lint"),
     ("a gap number twice", ex("capitals", lambda x: x.update(code=x["code"] + ["// __1__"])), "the same gap number is used twice", "lab"),
@@ -268,10 +284,17 @@ def run(i):
                     lesson.sync_guide(d, p, rep)
                 if stage in ("reuse", "all"):
                     P = lesson.programs(d, p, lab, rep) + lesson.shown_code(d, lab)
-                    originality.check_reuse(P, lesson.ROOT, set(p.get("allow", [])), rep)
+                    originality.check_reuse(P, lesson.ROOT, set(p.get("allow", [])), rep, p["title"])
                     originality.check_stage(P, p.get("stage"), set(p.get("allow", [])), rep)
                 if stage in ("run", "all"):
                     lesson.check_programs(lesson.programs(d, p, lab, rep), rep)
+                if stage == "browser" and not source:  # only what was changed: "nothing" does the whole example
+                    with open(os.path.join(EXAMPLE, "lab.json"), encoding="utf-8") as f:
+                        known = {x["id"]: x for x in json.load(f)["exercises"]}
+                    with open(os.path.join(d, "lab.json"), encoding="utf-8") as f:
+                        changed = [x["id"] for x in json.load(f)["exercises"] if x != known.get(x["id"])]
+                    if changed:
+                        lab["exercises"], lab["routes"] = [x for x in lab["exercises"] if x["id"] in changed], None
                 if stage in ("browser", "all"):
                     labtool.write_html(lab, os.path.join(tmp, "x", "lab.html"))
                     html = lesson.read(os.path.join(tmp, "x", "lab.html"))
@@ -292,7 +315,9 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     failed = 0
     with ProcessPoolExecutor(5) as pool:
-        for name, good, errors in pool.map(run, range(len(CASES))):
+        slow = ["all", "browser", "slides", "command", "run"]  # these start first, so nothing waits for them at the end
+        jobs = {i: pool.submit(run, i) for i in sorted(range(len(CASES)), key=lambda i: slow.index(CASES[i][3]) if CASES[i][3] in slow else 9)}
+        for name, good, errors in (jobs[i].result() for i in range(len(CASES))):
             failed += not good
             print("ok  " if good else "FAIL", name, "" if good else errors[:4])
     print(f"{len(CASES) - failed} of {len(CASES)} as expected")

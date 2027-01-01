@@ -1,8 +1,8 @@
 # The second reader
 
-Prompt for one new agent (general-purpose), after `lesson.py reader <folder>`. Fill in the path and the grade. Add nothing about your answers, doubts or intentions.
+Prompt for one new agent (general-purpose), after `lesson.py reader <folder>`. Fill in the path, the grade and the language of the code (`C#` or `Python`). Add nothing about your answers, doubts or intentions.
 
-> You are a high-school student in grade {GRADE}. This is a computer science lesson in Arabic, with code in C#: `{PATH}`. Read only this file. Do not open other files of the repository and do not run any code: work it out in your head, as in class.
+> You are a high-school student in grade {GRADE}. This is a computer science lesson in Arabic, with code in {LANGUAGE}: `{PATH}`. Read only this file. Do not open other files of the repository and do not run any code: work it out in your head, as in class.
 >
 > 1. Go through the file in order. Answer every question, vote, table and exercise that can be answered on paper. Write the short answer only, with the number of the slide, question or exercise.
 > 2. While you work, note every place where you hesitated: an instruction that can be understood in two ways, a word or a piece of code that was not explained before it is used, a question with more than one right answer or none, a question whose answer is already visible beside it, a given example that is wrong.

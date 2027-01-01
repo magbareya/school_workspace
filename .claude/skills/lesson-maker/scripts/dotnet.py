@@ -145,7 +145,7 @@ def run_programs(progs):
                 f.write(text)
         put("lab.csproj", CSPROJ.replace("{v}", str(_sdk())))
         put("Runner.cs", RUNNER)
-        put("in.json", json.dumps({str(i): p.get("input") or [] for i, p in enumerate(progs)}))
+        put("in.json", json.dumps({str(i): [str(q) for q in p.get("input") or []] for i, p in enumerate(progs)}))
         for i, p in enumerate(progs):
             put(f"P{i}.cs", _wrap(i, p["code"]))
         for _ in range(5):  # syntax errors hide type errors, so a few rounds may be needed
