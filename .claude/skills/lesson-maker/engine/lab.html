@@ -185,7 +185,8 @@ function toSim(code, input) { $('#sim').hidden = false; load({ id: 'mine', text:
 const full = (code, t) => (t.before ? t.before + '\n' : '') + code + (t.call ? '\nConsole.WriteLine(' + t.call + ');' : '') + (t.after ? '\n' + t.after : '');
 // Is this word or operator in the code? A word must stand alone, but n%10 has the operator % in it.
 const has = (code, w) => new RegExp((/^\w/.test(w) ? '(^|[^\\w])' : '') + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(w) ? '(?!\\w)' : '')).test(code);
-const SECRET = 'الكود يعمل على الأمثلة، ولكنّه يفشل في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية.';
+const SECRET = 'الكود يعمل على الأمثلة، ولكنّه يفشل في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية. المحاكي يعرض مثالًا نجح: غيّر القيمة فيه وجرّب حالات أخرى.';
+const STOPS = 'الكود يعمل على الأمثلة، ولكنّه يتوقّف بخطأ في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية. المحاكي يعرض مثالًا نجح: غيّر القيمة فيه وجرّب حالات أخرى.';
 function grade(code, x) {
   const clean = code.replace(/\/\/.*|\/\*[\s\S]*?\*\/|\$?"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'/g, m => m[0] === '/' ? ' ' : m[0] === "'" ? m : '""' + (m[0] === '$' ? (m.match(/\{[^{}]*\}/g) || []).join(' ') : ''));
   for (const w of x.forbid || []) if (has(clean, w)) return { ok: false, msg: rich(`في هذا التمرين لا نستعمل \`${w}\`.`) };
@@ -194,6 +195,7 @@ function grade(code, x) {
   for (const t of T) {
     const r = CS.run(full(code, t), t.input || [], 60000);
     const src = t.call ? `عند الاستدعاء \`${t.call}\`` : (t.input && t.input.length ? `للمُدخلات \`${t.input.join(' , ')}\`` : 'عند التشغيل');
+    if (r.error && t.hidden && r.error.kind !== 'compile') return { ok: false, msg: STOPS };
     if (r.error) { // lines are counted in the student's code; an error in the code around it has no line number
       const skip = t.before ? t.before.split('\n').length : 0, line = r.error.line - skip, own = line >= 1 && line <= code.split('\n').length; r.error.line = own ? line : 0;
       return { ok: false, line: r.error.line, msg: (r.error.kind === 'compile' && own ? '' : rich(src) + ': ') + errText(r.error), t };
@@ -209,7 +211,7 @@ function grade(code, x) {
   }
   for (const w of x.require || []) if (!has(clean, w)) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ المطلوب استعمال \`${w}\`.`) };
   const given = x.type === 'write' && x.starter ? CS.headers(x.starter) : null, mine = given && CS.headers(code); // the definition that was given stays as it is
-  for (const k in given) if (!mine || mine[k] !== given[k]) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ تعريف العملية تغيّر. التعريف المعطى: \`${given[k]} ${k}\`.`) };
+  for (const k in given) if (!mine || mine[k] !== given[k]) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ التعريف المعطى تغيّر. يجب أن يبقى: \`${(given[k] + ' ' + k).trim()}\`.`) };
   return other || { ok: true };
 }
 

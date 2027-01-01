@@ -21,14 +21,14 @@ All: `id`, `type`, `title`, `goal`, `where` (`class`/`home`), `level` (`guided`/
 | :-- | :-- |
 | `predict` | `code`, `input`, `output`, `wrong[]` (`answer`, `say`): feedback for typical wrong outputs. If nothing is printed, the student writes `-` |
 | `trace` | `code`, `input`, `output`, `watch`, `given` (rows already filled in) |
-| `fill` | `code` with `__1__`, `sizes`, `tests`, `solution` {"1": ...}, `bad[]` |
+| `fill` | `code` with `__1__` (every gap its own number), `sizes`, `tests`, `solution` {"1": ...}, `bad[]` |
 | `parsons` | `lines` in the right order, `distractors[]`, `tests`. A list inside `lines` is one piece of several lines: keep a brace with its statement, and give at most about ten pieces, because each click moves a piece by one place |
 | `debug` | `code` with one wrong line, `tests`, `solution` {line, text}, `bad[]` |
 | `choice` | `options[]` (`text`, `correct`, `say` for **every** option), optional `code` |
 | `verdict` | `code`, `lines[]` (`text`, `answer`: `ok`, `compile` or the name of the exception, `output` of this line, `say`: a hint for a wrong decision). Each line is judged alone after `code` |
 | `write` | `starter`, `tests`, `solution`, `bad[]`, `require[]`/`forbid[]` (words of code) |
 
-`tests[]`: `call` (an expression whose value is compared) or `input[]`, always `output`; `before`/`after` add code; `hidden: true` does not show the expected value. Test the usual case, the empty or smallest case, and the first and last place, and ask of every test which wrong solution it stops (a count of the first symbol needs a text in which the last one appears a different number of times). The value of a `call` must be exact, also spaces at its end. A definition in `starter` must stay as it is.
+`tests[]`: `call` (an expression whose value is compared) or `input[]`, always `output`; `before`/`after` add code; `hidden: true` does not show the expected value. Test the usual case, the empty or smallest case, and the first and last place, and ask of every test which wrong solution it stops (a count of the first symbol needs a text in which the last one appears a different number of times). The value of a `call` must be exact, also spaces at its end. Every definition in `starter` (class, field, constructor, method) must stay as it is; what the students should change themselves belongs in `text`, not there. Give every method on texts one test with letters, a space, digits and signs together: it finds a loop that stops too early. The same for arrays with zero and negative numbers.
 
 `bad` holds typical wrong solutions. The script submits them in Chrome and prints the feedback. Read it.
 

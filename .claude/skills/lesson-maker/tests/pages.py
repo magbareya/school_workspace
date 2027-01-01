@@ -107,6 +107,7 @@ if __name__ == "__main__":
         check("null is not an empty text", grade("stretch", good["stretch"].replace('string res = "";', "string res = null;")) == "fb no" and "Stretch(" not in page.inner_text("#x-stretch .fb"))  # found by a hidden test, which is not shown
         check("another type in the given definition", grade("first", good["first"].replace("static int", "static string").replace("return count;", 'return "" + count;')) == "fb no" and "int CountLikeFirst(string)" in page.inner_text("#x-first .fb"))
         check("a pointer without an array", grade("first", good["first"].replace("int count = 0;", "int count = 0; int[] a = null; a[0]++;")) == "fb no" and "NullReferenceException" in page.inner_text("#x-first .fb"))
+        check("a hidden test that stops with an error stays hidden", grade("stretch", good["stretch"].replace('string res = "";', 'string res = "" + s[0]; res = "";')) == "fb no" and "Stretch(" not in page.inner_text("#x-stretch .fb") and "IndexOutOfRange" not in page.inner_text("#x-stretch .fb"))
         check("the correct answer", grade("first", good["first"]) == "fb ok" and page.evaluate("P.first.ok"))
         page.fill("#wfirst", good["first"] + " ")
         check("a changed answer is not solved any more", not page.evaluate("P.first.ok") and "ok" not in page.get_attribute("#x-first .fb", "class"))
@@ -145,6 +146,10 @@ if __name__ == "__main__":
         show(dict(LAB, id="t4", routes=None, exercises=[one("write", id="arr", starter="", solution=pair, bad=[], tests=[{"call": "F()", "output": "System.Int32[]"}]), one("write", id="after", starter="", solution='public static string G()\n{\n    return "a";\n}', bad=[], tests=[{"call": "G()", "after": 'Console.WriteLine("c");', "output": "a\nc"}])]))
         check("the contents of an array", [grade("arr", q) for q in (pair, pair.replace("1, 2", "3, 4"))] == ["fb ok", "fb no"] and "{ 3, 4 }" in page.inner_text("#x-arr .fb"))
         check("printing before other code of the test", [grade("after", q) for q in ('public static string G() { return "a"; }', 'public static string G() { Console.Write("a"); return ""; }')] == ["fb ok", "fb no"])
+        cls = "public class Flute : Tool\n{\n    private int n;\n    public Flute(int n)\n    {\n        this.n = n;\n    }\n}"
+        show(dict(LAB, id="t5", routes=None, exercises=[one("write", id="cls", starter=cls, solution=cls, bad=[], tests=[{"before": "public class Tool { }", "after": "Flute f = new Flute(3); Console.WriteLine(1);", "output": "1"}])]))
+        check("the given class stays as it is", [grade("cls", q) for q in (cls + "\n// done", cls.replace("public class", "class"), cls.replace(" : Tool", ""), cls.replace("private int n", "public int n"), cls.replace("}\n}", "}\n    public int Get()\n    {\n        return this.n;\n    }\n}"))] == ["fb ok", "fb no", "fb no", "fb no", "fb ok"])
+        show(dict(LAB, id="t4", routes=None))
         page.check("#guess")
         page.click("#round")
         rows = page.locator("#trace tbody tr").count()

@@ -106,6 +106,13 @@ def early_index(d):
         f.write('<section>\n<h2>x</h2>\n<pre run out="a">\nstring s = "abc";\nConsole.WriteLine(s[0]);\n</pre>\n</section>\n')
 
 
+def without_route(d):
+    p = os.path.join(d, LAB)
+    j = json.loads(lesson.read(p))
+    del j["routes"]["regular"]
+    open(p, "w", encoding="utf-8").write(json.dumps(j, ensure_ascii=False))
+
+
 def solution_on_slide(d):
     t = lesson.read(os.path.join(d, WS))
     block = t[t.index("public static", t.index("%RUN call=\"EvenPlaces")):]
@@ -201,9 +208,20 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("a column of the tracing table without values", ex("zoom", lambda x: x.update(watch=["s[j]" if w == "s[i]" else w for w in x["watch"]])), "is always empty", "browser"),
     ("a prediction that is really zzz", ex("last2", lambda x: x.update(code=['for (int i = 0; i < 3; i++)', '{', '    Console.Write("z");', '}'], output=["zzz"], wrong=[])), "", "browser"),
     ("a symbol of a string before strings are taught", lambda d: early_index(d), "uses the symbols and methods of a string", "reuse"),
-    ("a part with negative minutes", plan(lambda j, s: (s[7].update(min=21), s[8].update(min=-5))), "needs more than 0 minutes", "plan"),
+    ("a part with negative minutes", plan(lambda j, s: (s[7].update(min=21), s[8].update(min=-5))), "needs a whole number of minutes", "plan"),
+    ("half a minute", plan(lambda j, s: s[7].update(min=3.5)), "needs a whole number of minutes", "plan"),
+    ("a solution that students can see", swap(WS, "\\ifwithsols\n\\begin{boxSolution}", "\\iftrue\n\\begin{boxSolution}"), "a boxSolution is visible to students", "lint"),
+    ("a gap number twice", ex("capitals", lambda x: x.update(code=x["code"] + ["// __1__"])), "the same gap number is used twice", "lab"),
+    ("a tracing table that is too long", ex("zoom", lambda x: x.update(code=["string s = \"ab\";", "int count = 0;", "for (int i = 0; i < 2; i++)", "{", "    for (int k = 0; k < 900; k++)", "    {", "        count++;", "    }", "}"])), "more than 3000 steps", "browser"),
     ("a corrected line without braces", ex("double", lambda x: x.update(solution={"line": 4, "text": "    for (int k = 0; k < 1; k++) s = s + \"\"; for (int i = 0; i < s.Length; i++)"})), "without braces", "lab"),
     ("Arabic in the code before a live program", swap(SL, '<pre run out="04617"', '<pre run before="string q = \\"' + AR["solved"] + '\\";" out="04617"'), "Arabic text inside code", "lint"),
+    ("a solution that returns a space too much", ex("stretch", lambda x: x.update(solution=[q.replace("return res;", 'return res + " ";') for q in x["solution"]])), "other spaces at its end", "run"),
+    ("code that has no mistake in it", ex("double", lambda x: x.update(code=[q.replace("i <= s.Length;", "i <= s.Length - 1;") for q in x["code"]])), "there is no mistake to find", "browser"),
+    ("a hint with the corrected line, without signs of code", ex("lost", lambda x: x["hints"].append(x["hints"].pop() + " res = res + s[i];")), "hint 3 contains the solution", "lab"),
+    ("a route is missing", lambda d: without_route(d), "the route 'regular' is missing", "lab"),
+    ("homework in a route of the class", swap(LAB, '"last2", "capitals"]', '"last2", "capitals", "first"]'), "but that is homework", "lab"),
+    ("slides in another order than the parts", plan(lambda j, s: (s[4].update(slides="12"), s[10].update(slides="6"))), "comes before the slides of an earlier part", "plan"),
+    ("a check on a slide that has none", swap(PLAN, "$5$\"", "$9$\""), "says that it is checked on slide 9", "plan"),
     ("input that is missing is not an exception of C#", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run fails="ArgumentNullException">\nint x = int.Parse(Console.ReadLine());\n</pre>'), "simulator disagrees", "run"),
     ("an option of a vote that appears later", swap(SL, "<li>`res = res + s[i];`</li>", '<li class="step">`res = res + s[i];`</li>'), "", "slides"),
     ("words with the ending of the accusative", swap(G, AR["text"], AR["word4"]), AR["method"], "lint"),

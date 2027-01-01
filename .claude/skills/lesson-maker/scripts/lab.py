@@ -54,6 +54,9 @@ def gives_away(x, said, own=False):
     """Code in a text that students can read before they solve exercise x, and that is its solution. None if there is none.
     own: the text is a hint of x itself; elsewhere a name alone, such as count, says nothing."""
     parts = re.findall(r"`([^`]+)`", said)
+    whole = [x["solution"]["text"]] if x["type"] == "debug" else [v for v in x["solution"].values() if re.search(r"\W", tight(v))] if x["type"] == "fill" else []
+    if plain := next((p for p in whole if len(tight(p)) > 4 and tight(p) in tight(said)), None):  # also without the ` signs
+        return plain.strip()
     if x["type"] == "debug":  # a piece of the corrected line that is not in the code with the mistake
         return next((p for p in parts if len(tight(p)) > 2 and tight(p) in tight(x["solution"]["text"]) and tight(p) not in tight(x["code"])), None)
     if x["type"] == "fill":
@@ -81,7 +84,7 @@ def load(d, goals, rep, lint_words, lint_code):
             q["code"] = used(d, q["use"]) + "\n\n" + q["code"]
     for q in lab.get("demos", []) + lab["exercises"]:
         for c in re.findall(r"(\w+)\s*\(", " ".join(q.get("watch") or [])):
-            if c not in ("GetLength", "Substring", "IndexOf", "Contains", "LastIndexOf", "StartsWith", "EndsWith", "ToUpper", "ToLower", "Trim", "Abs", "Max", "Min", "Pow", "Sqrt", "Round", "Floor", "Ceiling"):
+            if c not in ("GetLength", "Substring", "IndexOf", "Contains", "Equals", "CompareTo", "LastIndexOf", "StartsWith", "EndsWith", "ToUpper", "ToLower", "Trim", "Abs", "Max", "Min", "Pow", "Sqrt", "Round", "Floor", "Ceiling"):
                 rep.error("lab.json", f"'watch' cannot call {c}: it might change the program")
     for x in lab["exercises"]:
         w = f"lab {x.get('id')}"
@@ -128,6 +131,9 @@ def load(d, goals, rep, lint_words, lint_code):
         for s in strings(shown):
             if re.search("[\u0600-\u06ff]", s):
                 rep.error(w, f"Arabic text inside code: {s.strip()[:60]}")
+        gaps = re.findall(r"__(\d+)__", x["code"]) if x["type"] == "fill" else []
+        if len(gaps) != len(set(gaps)):
+            rep.error(w, "the same gap number is used twice: every gap needs its own number")
         if x["type"] in ("write", "fill", "debug") and not x.get("bad"):
             rep.error(w, "'bad' (at least one typical wrong answer) is missing, so the feedback is not tested")
         if x["type"] == "parsons" and len(x["lines"] + x.get("distractors", [])) < 3:
@@ -152,7 +158,12 @@ def load(d, goals, rep, lint_words, lint_code):
         if not any(x["goal"] == g for x in lab["exercises"]):
             rep.warn("lab", f"no exercise for goal {g}")
     in_class = {x["goal"] for x in lab["exercises"] if x["where"] == "class"}
+    if lab.get("routes") and (gone := [k for k in ROUTES if k not in lab["routes"]]):
+        rep.error("lab routes", f"the route '{gone[0]}' is missing: the class chooses between {', '.join(ROUTES)}")
+    home = {x["id"] for x in lab["exercises"] if x["where"] != "class"}
     for name, r in (lab.get("routes") or {}).items():
+        if early := home & set(r["exercises"] + r.get("second", [])):
+            rep.error("lab routes", f"the route '{name}' needs {min(early)} in class, but that is homework (move it to 'more')")
         if name not in ROUTES:
             rep.error("lab routes", f"there is no route '{name}' (only {', '.join(ROUTES)})")
         way = r["exercises"] + r.get("second", [])  # the exercises for students who finish early do not count
@@ -186,18 +197,18 @@ def programs(lab):
         w = f"lab {x['id']}"
         whole = (x["classes"] + "\n\n" if x.get("classes") else "") + x.get("code", "")
         if x["type"] in ("predict", "trace"):
-            P.append({"where": w, "code": whole, "input": x.get("input", []), "expect": x.get("output"), "fails": None})
+            P.append({"where": w, "code": whole, "own": x["code"], "input": x.get("input", []), "expect": x.get("output"), "fails": None})
         elif x["type"] == "verdict":
             for i, q in enumerate(x["lines"], 1):
                 fails = None if q["answer"] == "ok" else q["answer"]
                 P.append({"where": f"{w} line {i}", "code": whole + '\nConsole.WriteLine("@@");\n' + q["text"], "input": x.get("input", []), "expect": None if fails else text(q.get("output", "")), "fails": fails, "after": "@@\n"})
         elif x["type"] == "choice" and x.get("code") and x.get("runs", True):
-            P.append({"where": w, "code": whole, "input": x.get("input", []), "expect": x.get("output"), "fails": x.get("fails")})
+            P.append({"where": w, "code": whole, "own": x["code"], "input": x.get("input", []), "expect": x.get("output"), "fails": x.get("fails")})
         elif x["type"] in ("write", "fill", "parsons", "debug"):
             code = solved(x, x["lines"] if x["type"] == "parsons" else x["solution"])
             for i, t in enumerate(x.get("tests", []), 1):
                 full = (t["before"] + "\n" if t.get("before") else "") + code + (f"\nConsole.WriteLine({t['call']});" if t.get("call") else "") + ("\n" + t["after"] if t.get("after") else "")
-                P.append({"where": f"{w} test {i}", "code": full, "input": t.get("input", []), "expect": text(t["output"]), "fails": None})
+                P.append({"where": f"{w} test {i}", "code": full, "own": code, "input": t.get("input", []), "expect": text(t["output"]), "fails": None, "exact": bool(t.get("call")) and not t.get("after")})
     return P
 
 
@@ -251,9 +262,11 @@ SOLVE = r"""([x, kind, value]) => {
   }
   return [a.click(), a.box.querySelector('.fb').textContent];
 }"""
-EMPTY = r"""([code, input, watch, loop]) => { // the columns of a tracing table that never have a value
-  let t; try { const vm = CS.start(CS.compile(code), input); t = new Trace(code, watch, loop, vm.prog); let n = 0; for (const s of vm.steps) { t.see(vm, s); if (++n > 3000) break; } } catch (e) { if (!t) return []; }
-  return t.rows.length ? watch.filter(w => t.rows.every(r => !r.v[w])) : [];
+EMPTY = r"""([code, input, watch, loop, filled]) => { // what is wrong with a tracing table (filled: students complete it)
+  let t, n = 0; try { const vm = CS.start(CS.compile(code), input); t = new Trace(code, watch, loop, vm.prog); for (const s of vm.steps) { t.see(vm, s); if (++n > 3000) break; } } catch (e) { if (!t) return []; }
+  if (filled && n > 3000) return ['the program has more than 3000 steps, so its tracing table is not complete: make it shorter'];
+  if (filled && !t.rows.length) return ['the tracing table has no rows'];
+  return t.rows.length ? watch.filter(w => t.rows.every(r => !r.v[w])).map(w => `the column ${w} of the tracing table is always empty: is it written correctly?`) : [];
 }"""
 CONTRAST = r"""() => {
   const lum = c => { const v = c.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
@@ -319,9 +332,10 @@ def check_width(lab, path, rep, name, width):
             while page.is_enabled("#step") and steps < 400:
                 page.click("#step") if steps < 3 else page.evaluate("document.querySelector('#step').click()")
                 steps += 1
+            if page.is_enabled("#step"):  # a long program: to the end, or to the limit of the page
+                page.click("#run")
             say = page.inner_text("#say")
-            endless = q.get("fails") in ("Timeout", "StackOverflowException") and page.is_enabled("#step")  # the page stops it much later
-            if ("\u2717" in say) != bool(q.get("fails")) and not endless:
+            if ("\u2717" in say) != bool(q.get("fails")):
                 rep.error(f"lab demo '{q['title']}'", f"ended with: {say}")
             page.click("#reset")  # and a picture from the middle of the run
             for _ in range(steps * 2 // 3):
@@ -346,8 +360,8 @@ def check_width(lab, path, rep, name, width):
                 page.evaluate("document.querySelector('#step').click()")
             page.uncheck("#guess")
         for q in lab.get("demos", []) + [x for x in lab["exercises"] if x["type"] == "trace"] if name == "computer" else []:
-            for c in page.evaluate(EMPTY, [(q["classes"] + "\n\n" if q.get("classes") else "") + q["code"], q.get("input", []), q.get("watch") or [], q.get("loop")]):
-                rep.error(f"lab {q.get('id') or q['title']}", f"the column {c} of the tracing table is always empty: is it written correctly?")
+            for c in page.evaluate(EMPTY, [(q["classes"] + "\n\n" if q.get("classes") else "") + q["code"], q.get("input", []), q.get("watch") or [], q.get("loop"), q.get("type") == "trace"]):
+                rep.error(f"lab {q.get('id') or q['title']}", c)
         for x in lab["exercises"]:
             w = f"lab {x['id']} ({name})"
             go = lambda kind, v=None: page.evaluate(SOLVE, [{"id": x["id"], "type": x["type"]}, kind, v])  # noqa: E731,B023
@@ -369,6 +383,8 @@ def check_width(lab, path, rep, name, width):
                 good, bad = x["lines"], [x["lines"][::-1]]
             else:
                 good, bad = x["solution"], x["bad"]
+                if x["type"] == "debug" and page.evaluate("id => { const x = L.exercises.find(q => q.id === id); return grade(x.code, x).ok; }", x["id"]):
+                    rep.error(w, "the code that is given passes all tests, so there is no mistake to find")
             for b in bad:
                 cls, msg = go("answer", b)
                 if cls != "fb no" or len(msg) < 15:

@@ -63,7 +63,7 @@ def _blank(code):
     return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'', keep, code, flags=re.S)
 
 
-TYPE_DEF = r"(?:\b(?:public|internal|abstract|static|sealed)\s+)*\b(?:class|interface)\s+\w+[^{;]*\{"
+TYPE_DEF = r"(?:\b(?:public|internal|private|protected|abstract|static|sealed)\s+)*\b(?:class|interface)\s+\w+[^{;]*\{"
 METHOD_DEF = r"(?:\b(?:public|private|internal)\s+)*\bstatic\s+(?:(?:public|private|internal)\s+)*[\w\[\],]+(?:<[\w\[\], <>]+>)?(?:\[,?\])*\s+\w+(?:<\w+>)?\s*\([^)]*\)\s*\{"
 
 

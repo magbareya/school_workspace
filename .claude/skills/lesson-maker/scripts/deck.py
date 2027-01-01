@@ -48,7 +48,7 @@ def programs(path, run=True):
     for m in PRE.finditer(t):
         a = attrs(m.group(1))
         if a.get("run"):
-            P.append({"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": full(a, m.group(2), os.path.dirname(path)), "input": bars(a["in"]) if "in" in a else [], "expect": bars(a["out"]) if "out" in a else None, "fails": a.get("fails"), "engine": True, "live": bool(a.get("live")), "lang": a.get("lang", "csharp")})
+            P.append({"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": full(a, m.group(2), os.path.dirname(path)), "own": m.group(2), "input": bars(a["in"]) if "in" in a else [], "expect": bars(a["out"]) if "out" in a else None, "fails": a.get("fails"), "engine": True, "live": bool(a.get("live")), "lang": a.get("lang", "csharp")})
     return P
 
 
@@ -249,18 +249,18 @@ def check_browser(path, expected, rep):
                 if page.evaluate("document.activeElement.tagName") == "BUTTON":
                     rep.error(f"slide {i + 1}", "the button keeps the focus, so Space presses it again")
                 n, tight = 0, False
-                while not page.evaluate("live.done") and n < 700:
+                while not page.evaluate("live.done") and n < 150:
                     page.keyboard.press("PageDown") if n < 4 else page.evaluate("live.step()")
                     n += 1
                     tight = tight or page.evaluate("!!live.tight")
                     if n == 24:
                         page.screenshot(path=os.path.join(shots, f"live-{i + 1}{f'-{j + 1}' if j else ''}.png"))
+                if not page.evaluate("live.done"):  # a long program: with the button, to the end or to the limit of the page
+                    page.evaluate("live.many(() => false)")
                 r = page.evaluate("({out: live.out.trimEnd(), fail: live.fail, wide: live.box.querySelector('.src').scrollWidth - live.box.querySelector('.src').clientWidth, tall: Math.max(live.box.querySelector('.left').scrollHeight - 588, live.box.querySelector('.trace') ? live.box.querySelector('.trace').offsetHeight - live.box.querySelector('.tr').clientHeight : 0)})")
                 if n < 24:
                     page.screenshot(path=os.path.join(shots, f"live-{i + 1}{f'-{j + 1}' if j else ''}.png"))
-                if want["fails"] in ("Timeout", "StackOverflowException") and not r["fail"]:
-                    pass  # a loop or a recursion without end is still running after 700 steps
-                elif r["fail"] != bool(want["fails"]) or (want["expect"] is not None and [q.rstrip() for q in r["out"].split("\n")] != [q.rstrip() for q in want["expect"]]):
+                if r["fail"] != bool(want["fails"]) or (want["fails"] not in ("Timeout", "StackOverflowException") and want["expect"] is not None and [q.rstrip() for q in r["out"].split("\n")] != [q.rstrip() for q in want["expect"]]):
                     rep.error(f"slide {i + 1}", f"the live run printed {r['out']!r}")
                 if r["wide"] > 2 or r["tall"] > 2 or tight:
                     rep.error(f"slide {i + 1}", "the live run does not fit on the slide")

@@ -7,7 +7,7 @@
   "routes": {
     "guided": {"text": "ابدأ من:", "exercises": ["print", "valid"]},
     "regular": {"text": "ابدأ من:", "exercises": ["print", "valid"]},
-    "challenge": {"text": "ابدأ من:", "exercises": ["valid", "flute"]}
+    "challenge": {"text": "ابدأ من:", "exercises": ["valid", "print"], "more": ["flute"]}
   },
   "demos": [
     {"title": "كائن ومؤشران", "text": "كم كائنًا يُنشأ؟", "use": "code/Instruments.cs", "code": ["Guitar g = new Guitar(\"Luna\", 6);", "Instrument x = g;", "Instrument y = new Drum(\"Taq\");", "Console.WriteLine(x.Sound());", "y = x;", "Console.WriteLine(y.Card());"]},

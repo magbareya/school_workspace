@@ -116,6 +116,8 @@ def lint_tex(path, rep):
             continue
         lang = (m.group(2) or "csharp").lower()
         lint_code(where, m.group(3).rstrip("\n"), raw[:m.start(3)].count("\n") + 1, rep, lang)  # text of the console: only Arabic is searched
+    if os.path.basename(path).startswith(("worksheet", "summary")) and "\\begin{boxSolution}" in notes.student_tex(raw):
+        rep.error(where, "a boxSolution is visible to students: put it inside \\ifwithsols ... \\fi")
     prose = CODE_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     lint_words(where, prose, rep)
     for n, line in enumerate(prose.split("\n"), 1):
@@ -142,12 +144,13 @@ def check_plan(d, rep):
     net, goals = plan["net"], plan["goals"]
     if not 2 <= len(goals) <= 4 * len(plan["sessions"]):
         rep.warn("plan", f"{len(goals)} goals: two to four per session are realistic")
+    checks = {}  # goal -> the slides on which it is checked
     practised, sure, tested, safe, shown = set(), set(), set(), set(), set()  # sure, safe: not only in a part that may be left out
     has_slides = os.path.exists(os.path.join(d, "slides.html"))
     for s, ses in enumerate(plan["sessions"], 1):
         for x in ses["segments"]:
-            if not isinstance(x.get("min"), (int, float)) or x["min"] <= 0:
-                raise SystemExit(f"plan, session {s}: '{x['title']}' needs more than 0 minutes ('min')")
+            if type(x.get("min")) is not int or x["min"] <= 0:
+                raise SystemExit(f"plan, session {s}: '{x['title']}' needs a whole number of minutes, more than 0 ('min')")
         seg, total = ses["segments"], sum(x["min"] for x in ses["segments"])
         where = f"plan, session {s}"
         print(f"      session {s}: {total} of {net} minutes")
@@ -174,7 +177,11 @@ def check_plan(d, rep):
                 rep.error(where, f"slide {min(own & shown)} belongs to two parts, and '{x['title']}' is the second: every part needs slides of its own, because they measure its time")
             elif not own and has_slides:
                 rep.error(where, f"'{x['title']}' has no slide of its own: join it with the part before it, or give it a slide")
+            elif own and shown and min(own) < max(shown):
+                rep.error(where, f"'{x['title']}' has slide {min(own)}, which comes before the slides of an earlier part")
             shown |= own
+            for g in x["goals"] if x["kind"] in TEST else []:
+                checks.setdefault(g, set()).update(own)
         if not any(x["kind"] == "pair" for x in seg):
             rep.error(where, "no pair work")
         if seg[-1]["kind"] != "exit":
@@ -190,6 +197,9 @@ def check_plan(d, rep):
         if not ses.get("stop") or not ses.get("extra"):
             rep.error(where, "'stop' (where to stop) and 'extra' (what if time is left) are missing")
     for i in range(1, len(goals) + 1):
+        for n in map(int, re.findall(deck.WORDS["slide"] + r"\s*\$(\d+)\$", goals[i - 1].get("check", ""))) if has_slides else []:
+            if n not in checks.get(i, set()):
+                rep.error("plan", f"goal {i} says that it is checked on slide {n}, but no check of this goal has that slide")
         if i not in practised:
             rep.error("plan", f"goal {i} is never practised by the students")
         elif i not in sure:
@@ -315,11 +325,10 @@ def sync_guide(d, plan, rep):
     new, n = re.subn(r"(?s)(%<plan>[^\n]*\n).*?(%</plan>)", lambda m: m.group(1) + "\n".join(L) + "\n" + m.group(2), t)
     if n != 1:
         raise SystemExit("guide.tex must contain one %<plan> ... %</plan> block")
-    if os.path.exists(os.path.join(d, "slides.html")):
-        text = notes.guide(os.path.join(d, "slides.html"), tex, rep)
-        new, n = re.subn(r"(?s)(%<notes>[^\n]*\n).*?(%</notes>)", lambda m: m.group(1) + text + "\n" + m.group(2), new)
-        if n != 1:
-            rep.error("guide.tex", "one block %<notes> ... %</notes> is needed: the notes of the slides are written there")
+    text = notes.guide(os.path.join(d, "slides.html"), tex, rep) if os.path.exists(os.path.join(d, "slides.html")) else ""  # no slides: no notes of earlier slides
+    new, n = re.subn(r"(?s)(%<notes>[^\n]*\n).*?(%</notes>)", lambda m: m.group(1) + text + "\n" + m.group(2), new)
+    if n != 1 and text:
+        rep.error("guide.tex", "one block %<notes> ... %</notes> is needed: the notes of the slides are written there")
     lab = json.loads(read(os.path.join(d, "lab.json"))) if os.path.exists(os.path.join(d, "lab.json")) else {}
     routes = routes_table(lab)
     new, n = re.subn(r"(?s)(%<routes>[^\n]*\n).*?(%</routes>)", lambda m: m.group(1) + routes + m.group(2), new)
@@ -354,7 +363,7 @@ def programs(d, plan, lab, rep):
             py = b.group(2) == "python"
             un = lambda s: s.replace('\\"', '"')  # noqa: E731
             code = labtool.used(d, o.get("use")) + "\n" + un(o.get("before", "")) + "\n" + b.group(3) + "".join((f"\nprint({un(c)})" if py else f"\nConsole.WriteLine({un(c)});") for c in deck.bars(o.get("call", "")) if c)
-            P.append({"where": at, "code": code, "input": deck.bars(un(o["in"])) if "in" in o else [], "expect": deck.bars(un(o["out"])) if "out" in o else None, "fails": o.get("fails"), "engine": True, "lang": "python" if py else "csharp"})
+            P.append({"where": at, "code": code, "own": b.group(3), "input": deck.bars(un(o["in"])) if "in" in o else [], "expect": deck.bars(un(o["out"])) if "out" in o else None, "fails": o.get("fails"), "engine": True, "lang": "python" if py else "csharp"})
     if os.path.exists(os.path.join(d, "slides.html")):
         P += deck.programs(os.path.join(d, "slides.html"))
     if lab:
@@ -429,6 +438,8 @@ def compare(p, r, rep):
         return rep.error(w, f"stops with {r['error']}")
     if p["expect"] is not None and norm(r["out"].split(p.get("after", "\0"))[-1]) != norm(text_of(p["expect"])):
         rep.error(w, f"prints {norm(r['out'].split(p.get('after', chr(0)))[-1])!r}, but the lesson says {norm(text_of(p['expect']))!r}")
+    elif p.get("exact") and r["out"][:-1].split("\n")[-1] != text_of(p["expect"]).split("\n")[-1]:  # the lab compares returned values exactly
+        rep.error(w, f"the solution returns a text with other spaces at its end than the lesson says: {r['out'][:-1]!r}")
 
 
 def check_programs(P, rep, simulator=True):

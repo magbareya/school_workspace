@@ -21,8 +21,10 @@ const errText = e => rich(MSG.error(e)), out1 = s => s.replace(/\r/g, '').split(
 
 // ---------- trace table: one row per check of the main loop's condition (or per step when there is no loop)
 class Trace {
-  constructor(src, watch, loopLine, prog) { this.oop = !!(prog && prog.oop); this.watch = watch || []; this.rows = []; this.loop = null; this.loopLine = loopLine; this.cond = null; this.hasLoop = /\b(for|while)\s*\(/.test(src); this.src = src;
-    if (this.oop) { const b = prog.entry ? prog.entry.body.b : prog.main; this.hasLoop = !!loopLine || (b.length > 0 && /\b(for|while)\s*\(/.test(src.slice(b[0].s, b[b.length - 1].e))); } }
+  constructor(src, watch, loopLine, prog) { this.oop = !!(prog && prog.oop); this.watch = watch || []; this.rows = []; this.loop = null; this.loopLine = loopLine; this.cond = null; this.src = src; this.told = 0;
+    // Is there a loop in Main, or (without objects) in a method that Main calls? Not in a comment, a text or a method that nobody calls.
+    const seen = new Set(), loop = x => Array.isArray(x) ? x.some(loop) : !!x && typeof x === 'object' && !!x.type && (x.type === 'while' || x.type === 'for' || Object.keys(x).some(k => !['cls', 'm', 'field', 'slot', 'up'].includes(k) && loop(x[k])) || !this.oop && !!x.m && !!x.m.body && !seen.has(x.m) && !!seen.add(x.m) && loop(x.m.body));
+    this.hasLoop = this.oop && !!loopLine || loop(prog.entry ? prog.entry.body : prog.main); }
   names(e) { return new Set((e.match(/[A-Za-z_]\w*/g) || [])); }
   see(vm, st) {
     if (this.oop && (!this.watch.length || (!this.loopLine && vm.frames.length > 1))) return; // with objects: only what the lesson asks for, one row for each step of Main
@@ -34,7 +36,7 @@ class Trace {
       }
       const row = this.rows[this.rows.length - 1]; if (!row) return; if (row.cond === 'true') row.out = vm.out.slice(row.mark);
       if (vm.frames.length === this.frame && row.cond === 'true') this.watch.forEach(w => { if (!row.lock[w]) { const x = val(w); if (x !== '') row.v[w] = x; } });
-    } else if (st.kind !== 'call' && st.kind !== 'return') { const row = { line: st.line, v: {}, out: st.printed || '', cond: st.kind === 'cond' ? String(st.value) : '' }; this.watch.forEach(w => { row.v[w] = val(w); }); this.rows.push(row); }
+    } else if (st.kind !== 'call' && st.kind !== 'return') { const row = { line: st.line, v: {}, out: vm.out.slice(this.told), cond: st.kind === 'cond' ? String(st.value) : '' }; this.told = vm.out.length; /* what an earlier row shows is not shown again */ this.watch.forEach(w => { row.v[w] = val(w); }); this.rows.push(row); }
   }
   read(w, reads) { // the last row: did the condition read every cell in w? In i < n && a[i] > 0 the cell a[i] is read only if i < n
     const s = w.replace(/\s/g, ''); return !s.includes('[') || reads.has(s) || (s.match(/\w+\[[^\[\]]*\]/g) || [s]).every(q => reads.has(q));

@@ -385,3 +385,54 @@ class Program { static void Main() { new A().F(); } }
 ### in=
 class A { private int x = 3; public void F() { Console.WriteLine(this.x); int x = 1; Console.WriteLine(x); } public void G() { Console.WriteLine(x); if (x > 2) { int y = x; Console.WriteLine(y); } } }
 class Program { static void Main() { A a = new A(); a.F(); a.G(); } }
+### cs=CS0106
+class A { public virtual int score; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0504
+class A { public static const int LIMIT = 10; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0106
+class A { public virtual A() { } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0106
+class A { private override int x; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0418
+static abstract class A { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS1527
+private class A { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0106
+abstract interface I { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0737
+class A : IComparable { internal int CompareTo(object o) { return 0; } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0507
+class A { internal virtual void F() { } } class B : A { public override void F() { } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0507
+class A { protected internal virtual void F() { } } class B : A { protected override void F() { } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0134
+class C { public const object N = 5; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0134
+class C { public const object N = "a"; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0534
+class A { public virtual int F() { return 1; } } abstract class B : A { public abstract override int F(); } class C : B { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0513
+class A { public virtual int F() { return 1; } } class B : A { public abstract override int F(); }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0534
+abstract class B { public abstract override string ToString(); } class C : B { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### in=
+class A { public virtual int F() { return 1; } } abstract class B : A { public abstract override int F(); public abstract override string ToString(); } class C : B { public override int F() { return 3; } public override string ToString() { return "C" + this.F(); } }
+class Program { static void Main() { A a = new C(); Console.WriteLine(a.F()); Console.WriteLine(a); a = new A(); Console.WriteLine(a.F()); } }
+### in=
+class A { internal virtual int F() { return 1; } protected internal virtual int G() { return 2; } } class B : A { internal override int F() { return 3; } protected internal override int G() { return 4; } } class C { public const object N = null; public const string S = null; }
+class Program { static void Main() { A a = new B(); Console.WriteLine(a.F() + a.G()); Console.WriteLine(C.N == null && C.S == null); } }

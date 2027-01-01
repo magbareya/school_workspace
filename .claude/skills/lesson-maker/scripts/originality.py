@@ -98,21 +98,25 @@ def questions(root):
 
 def check_reuse(programs, root, allow, rep):
     names, shapes = collections.defaultdict(list), collections.defaultdict(list)
-    def learn(at, code, lang):
-        found, whole = parts(code, lang)
+    def read(p):  # a program without methods is compared as it is shown, without the code that only tests it
+        found, whole = parts(p["code"], p.get("lang", "csharp"))
+        mine = parts(p.get("own", p["code"]), p.get("lang", "csharp"))
+        return found, mine[1] if not mine[0] else None
+
+    def learn(at, found, whole):
         for n, s in found:
             names[n].append(at)
             shapes[s].append(at)
-        if not found:
+        if whole:
             shapes[whole].append(at)
     for at, code, lang in questions(root):
         if lang == "name":
             names[code].append(at)
         else:
-            learn(at, code, lang)
+            learn(at, *read({"code": code, "lang": lang}))
     for p in programs:  # the questions of this lesson
         if p["where"].startswith("worksheet.tex"):
-            learn(p["where"], p["code"], p.get("lang", "csharp"))
+            learn(p["where"], *read(p))
     said = set()
 
     def warn(where, key, text):
@@ -123,13 +127,13 @@ def check_reuse(programs, root, allow, rep):
         mine = p["where"].startswith("worksheet.tex")  # a question is not compared with itself
         near = lambda s: len(s) >= 30 or len(s) >= 12 and any(q.startswith("worksheet.tex") for q in shapes.get(s, []))  # noqa: E731  a short method may look like another one by chance, but not in the same lesson
         at = lambda places: next((q for q in places if not (mine and q.startswith("worksheet.tex"))), None)  # noqa: E731,B023
-        found, whole = parts(p.get("own", p["code"]), p.get("lang", "csharp"))
+        found, whole = read(p)
         for n, s in found:
             if near(s) and s in shapes and at(shapes[s]):
                 warn(p["where"], n, f"'{n}' is the same code as in {at(shapes[s])}. Change the example, or add \"{n}\" to 'allow' in lesson.json")
             elif not simple(n) and n in names and at(names[n]):
                 warn(p["where"], n, f"the name '{n}' is used in {at(names[n])}: is it the same question? If not, add \"{n}\" to 'allow' in lesson.json")
-        if not found and near(whole) and whole in shapes and at(shapes[whole]):
+        if whole and near(whole) and whole in shapes and at(shapes[whole]):
             warn(p["where"], p["where"], f"the same code is in {at(shapes[whole])}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
 
 
@@ -178,7 +182,7 @@ def check_stage(programs, stage, allow, rep):
     seen = {}
     for p in programs:
         if p.get("fails") != "compile":
-            for i in concepts(p.get("own", p["code"])) & set(late):
+            for i in concepts(p["code"]) & set(late):
                 seen.setdefault(i, []).append(p["where"])
     for i, places in seen.items():
         rep.warn(places[0], f"uses {late[i]['name']}, taught in {late[i]['from']}, but the lesson is at {stage}" + (f" (and {len(places) - 1} more places)" if len(places) > 1 else "") + f". Change it, or add \"{i}\" to 'allow' in lesson.json")
