@@ -10,9 +10,9 @@
     "تكتشف خطأً في حدود المؤشر أو في بناء النصّ وتصلحه."
   ],
   "routes": {
-    "guided": {"text": "شغّل المثال الأوّل في المحاكي حتّى النهاية، ثمّ انتقل إلى التمارين التالية. التلميح الأوّل فيها مفتوح:", "exercises": ["last2", "stop", "zoom"]},
-    "regular": {"text": "ابدأ من:", "exercises": ["last2", "zoom", "capitals"]},
-    "challenge": {"text": "إن كان مسح النصّ واضحًا لك، فابدأ من:", "exercises": ["capitals", "first", "stretch"]}
+    "guided": {"text": "شغّل المثال الأوّل في المحاكي حتّى النهاية، ثمّ انتقل إلى التمارين التالية. التلميح الأوّل فيها مفتوح:", "exercises": ["last2", "capitals"], "second": ["pin", "double"], "more": ["zoom", "stop"]},
+    "regular": {"text": "ابدأ من:", "exercises": ["last2", "capitals"], "second": ["pin", "double"], "more": ["zoom"]},
+    "challenge": {"text": "إن كان مسح النصّ واضحًا لك، فابدأ من:", "exercises": ["stop", "capitals"], "second": ["pin", "double"], "more": ["first", "stretch"]}
   },
   "demos": [
     {
@@ -71,61 +71,63 @@
       "text": "العملية تتلقّى نصًّا وتعيد عدد الحروف الإنجليزية الكبيرة فيه. أكمل الفراغات.",
       "code": ["public static int CountCapitals(string s)", "{", "    int count = 0;", "    for (int i = 0; __1__; i++)", "    {", "        if (__2__ >= 'A' && __3__ <= 'Z')", "        {", "            count++;", "        }", "    }", "    return __4__;", "}"],
       "sizes": {"1": 14, "2": 6, "3": 6, "4": 7},
-      "tests": [{"call": "CountCapitals(\"HeLLo\")", "output": "3"}, {"call": "CountCapitals(\"2026\")", "output": "0"}, {"call": "CountCapitals(\"xyZ\")", "output": "1"}],
+      "tests": [{"call": "CountCapitals(\"HeLLo\")", "output": "3"}, {"call": "CountCapitals(\"2026\")", "output": "0"}, {"call": "CountCapitals(\"xyZ\")", "output": "1"}, {"call": "CountCapitals(\"0A b-C.D\")", "output": "3"}],
       "solution": {"1": "i < s.Length", "2": "s[i]", "3": "s[i]", "4": "count"},
-      "bad": [{"1": "i <= s.Length", "2": "s[i]", "3": "s[i]", "4": "count"}, {"1": "i < s.Length", "2": "i", "3": "i", "4": "count"}, {"1": "i < s.Length - 1", "2": "s[i]", "3": "s[i]", "4": "count"}, {"1": "i < s.length", "2": "s[i]", "3": "s[i]", "4": "count"}],
+      "bad": [{"1": "i < s.Length && s[i] != ' '", "2": "s[i]", "3": "s[i]", "4": "count"}, {"1": "i <= s.Length", "2": "s[i]", "3": "s[i]", "4": "count"}, {"1": "i < s.Length", "2": "i", "3": "i", "4": "count"}, {"1": "i < s.Length - 1", "2": "s[i]", "3": "s[i]", "4": "count"}, {"1": "i < s.length", "2": "s[i]", "3": "s[i]", "4": "count"}],
       "hints": ["الفراغ الأوّل هو شرط الحلقة. ما أكبر مؤشر مسموح؟", "في الشرط نقارن الرمز نفسه، وليس المؤشر. كيف نكتب «الرمز الموجود في المؤشر `i`»؟", "الفراغان الثاني والثالث متطابقان. وفي النهاية نعيد المتغيّر الذي جمعنا فيه العدد."]
     },
     {
       "id": "pin", "type": "parsons", "title": "إخفاء كلمة السرّ", "goal": 3, "where": "class", "level": "regular",
-      "text": "العملية تتلقّى كلمة سرّ وتعيد نصًّا بنفس الطول: نجمة مكان كلّ رمز، ما عدا الرمزين الأخيرين. مثلًا `HidePin(\"482917\")` تعيد `\"****17\"`. رتّب الأسطر. انتبه: يوجد سطر زائد.",
-      "lines": ["public static string HidePin(string pin)", "{", "string res = \"\";", "for (int i = 0; i < pin.Length; i++)", "{", "if (i < pin.Length - 2)", "{", "res = res + '*';", "}", "else", "{", "res = res + pin[i];", "}", "}", "return res;", "}"],
+      "text": "العملية تتلقّى كلمة سرّ وتعيد نصًّا بنفس الطول: نجمة مكان كلّ رمز، ما عدا الرمزين الأخيرين. مثلًا `HidePin(\"482917\")` تعيد `\"****17\"`. رتّب القطع. انتبه: توجد قطعة زائدة.",
+      "lines": [["public static string HidePin(string pin)", "{"], "string res = \"\";", ["for (int i = 0; i < pin.Length; i++)", "{"], ["if (i < pin.Length - 2)", "{", "res = res + '*';", "}"], ["else", "{", "res = res + pin[i];", "}"], "}", "return res;", "}"],
       "distractors": ["pin[i] = '*';"],
       "tests": [{"call": "HidePin(\"482917\")", "output": "****17"}, {"call": "HidePin(\"5030\")", "output": "**30"}, {"call": "HidePin(\"71\")", "output": "71"}],
-      "hints": ["ابدأ بتعريف العملية، واترك `return` إلى النهاية.", "النصّ الجديد يبدأ فارغًا قبل الحلقة، ويكبر داخلها.", "سطر واحد يحاول تغيير النصّ الأصلي في مكانه، وهذا ممنوع، فأخرجه. داخل الحلقة `if` ثمّ `else`، ولكلّ منهما قوسان."]
+      "hints": ["ابدأ بتعريف العملية، واترك `return` إلى النهاية.", "النصّ الجديد يبدأ فارغًا قبل الحلقة، ويكبر داخلها.", "قطعة واحدة تحاول تغيير النصّ الأصلي في مكانه، وهذا ممنوع، فأخرِجها. داخل الحلقة `if` ثمّ `else`، وبعدهما يُغلق قوس الحلقة."]
     },
     {
       "id": "double", "type": "debug", "title": "رمز مضاعف", "goal": 4, "where": "class", "level": "regular",
-      "text": "العملية يجب أن تكتب كلّ رمز مرّتين: `Twice(\"ok\")` تعيد `\"ookk\"`. ولكنّ البرنامج يتوقّف بخطأ.",
+      "text": "العملية يجب أن تكتب كلّ رمز مرّتين: `Twice(\"ok\")` تعيد `\"ookk\"`. ولكنّ البرنامج يتوقّف بخطأ.", "fails": "IndexOutOfRangeException",
       "code": ["public static string Twice(string s)", "{", "    string res = \"\";", "    for (int i = 0; i <= s.Length; i++)", "    {", "        res = res + s[i] + s[i];", "    }", "    return res;", "}"],
-      "tests": [{"call": "Twice(\"ok\")", "output": "ookk"}, {"call": "Twice(\"a\")", "output": "aa"}],
+      "tests": [{"call": "Twice(\"ok\")", "output": "ookk"}, {"call": "Twice(\"abc\")", "output": "aabbcc"}, {"call": "Twice(\"a b-0\")", "output": "aa  bb--00"}],
       "solution": {"line": 4, "text": "    for (int i = 0; i < s.Length; i++)"},
-      "bad": [{"line": 6, "text": "        res = res + s[i - 1] + s[i - 1];"}, {"line": 4, "text": "    for (int i = 1; i <= s.Length; i++)"}],
+      "bad": [{"line": 6, "text": "        res = res + s[i - 1] + s[i - 1];"}, {"line": 4, "text": "    for (int i = 1; i <= s.Length; i++)"}, {"line": 4, "text": "    for (int i = 0; i <= s.Length / 2; i++)"}],
       "hints": ["شاهد الكود في المحاكي. ما قيمة `i` عندما يتوقّف البرنامج؟", "قارن هذه القيمة مع أكبر مؤشر مسموح في النصّ `\"ok\"`.", "شرط الحلقة يسمح بدورة زائدة واحدة."]
     },
     {
-      "id": "lost", "type": "debug", "title": "أين اختفت الرموز؟", "goal": 4, "where": "home", "level": "regular",
-      "text": "العملية يجب أن تعيد النصّ بدون الرمز `'.'`، مثلًا `NoDots(\"w.w.w\")` تعيد `\"www\"`. النتيجة قصيرة جدًّا. لماذا؟",
-      "code": ["public static string NoDots(string s)", "{", "    string res = \"\";", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] != '.')", "        {", "            res = \"\" + s[i];", "        }", "    }", "    return res;", "}"],
-      "tests": [{"call": "NoDots(\"w.w.w\")", "output": "www"}, {"call": "NoDots(\"a.b\")", "output": "ab"}, {"call": "NoDots(\"...\")", "output": ""}],
-      "solution": {"line": 8, "text": "            res = res + s[i];"},
-      "bad": [{"line": 8, "text": "            res = s[i] + res;"}, {"line": 6, "text": "        if (s[i] == '.')"}],
-      "hints": ["في المحاكي، راقب المتغيّر `res` في كلّ دورة. متى يصغر؟", "ماذا يحدث لما جمعناه حتّى الآن عندما نُسند قيمة جديدة؟", "كي لا نفقد القديم، يجب أن يظهر `res` أيضًا على يمين علامة الإسناد، وفي المكان الصحيح."]
+      "id": "lost", "type": "debug", "title": "من أين جاء الرمز الزائد؟", "goal": 4, "where": "home", "level": "regular",
+      "text": "العملية يجب أن تعيد النصّ بدون الرمز `'.'`، مثلًا `NoDots(\"w.w.w\")` تعيد `\"www\"`. ولكنّ النتيجة أطول من المطلوب. لماذا؟",
+      "code": ["public static string NoDots(string s)", "{", "    string res = \"\" + s[0];", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] != '.')", "        {", "            res = res + s[i];", "        }", "    }", "    return res;", "}"],
+      "tests": [{"call": "NoDots(\"w.w.w\")", "output": "www"}, {"call": "NoDots(\"a.b\")", "output": "ab"}, {"call": "NoDots(\"...\")", "output": ""}, {"call": "NoDots(\"a B.0-c\")", "output": "a B0-c"}, {"call": "NoDots(\"\")", "output": "", "hidden": true}],
+      "solution": {"line": 3, "text": "    string res = \"\";"},
+      "bad": [{"line": 4, "text": "    for (int i = 1; i < s.Length; i++)"}, {"line": 8, "text": "            res = s[i] + res;"}, {"line": 3, "text": "    string res = \" \";"}],
+      "hints": ["في المحاكي، انظر إلى `res` قبل الدورة الأولى. ماذا يوجد فيه؟", "أيّ رمز يُضاف مرّتين: مرّة قبل الحلقة ومرّة داخلها؟", "العدّاد يبدأ من $0$ لأنّنا لم نعدّ شيئًا بعد. بماذا يبدأ نصّ لم نضف إليه أيّ رمز بعد؟"]
     },
     {
       "id": "first", "type": "write", "title": "كم رمزًا يشبه الأوّل؟", "goal": 2, "where": "home", "level": "regular",
       "text": "اكتب عملية خارجية `CountLikeFirst` تتلقّى نصًّا غير فارغ وتعيد عدد الرموز المساوية للرمز الأوّل، بما يشمل الرمز الأوّل نفسه. مثلًا `CountLikeFirst(\"abracadabra\")` تعيد `5`.",
       "starter": ["public static int CountLikeFirst(string s)", "{", "    ", "}"],
-      "tests": [{"call": "CountLikeFirst(\"abracadabra\")", "output": "5"}, {"call": "CountLikeFirst(\"moon\")", "output": "1"}, {"call": "CountLikeFirst(\"111\")", "output": "3", "hidden": true}, {"call": "CountLikeFirst(\"x\")", "output": "1", "hidden": true}],
+      "tests": [{"call": "CountLikeFirst(\"abracadabra\")", "output": "5"}, {"call": "CountLikeFirst(\"moon\")", "output": "1"}, {"call": "CountLikeFirst(\"banana\")", "output": "1"}, {"call": "CountLikeFirst(\"AAa\")", "output": "2"}, {"call": "CountLikeFirst(\" a \")", "output": "2"}, {"call": "CountLikeFirst(\"a A0-a.a\")", "output": "3"}, {"call": "CountLikeFirst(\"111\")", "output": "3", "hidden": true}, {"call": "CountLikeFirst(\"x\")", "output": "1", "hidden": true}],
       "solution": ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"],
-      "bad": [["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 1; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "        return count;", "    }", "}"]],
+      "bad": [["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] != ' ' && s[i] == s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s.ToLower()[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    s = s.ToLower();", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] <= s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[s.Length - 1])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 1; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "        return count;", "    }", "}"]],
       "forbid": ["break"],
       "hints": ["هذا هو قالب العدّ نفسه. ما الذي يتغيّر في الشرط؟", "الرمز الأوّل موجود دائمًا في المؤشر `0`.", "عدّاد قبل الحلقة، مسح من المؤشر `0`، مقارنة الرمز الحالي بالرمز الأوّل، و `return` بعد الحلقة."]
     },
     {
       "id": "stretch", "type": "write", "title": "الكلمة المتمدّدة", "goal": 3, "where": "home", "level": "challenge",
-      "text": "اكتب عملية خارجية `Stretch` تتلقّى نصًّا وتعيد نصًّا جديدًا يظهر فيه الرمز الأوّل مرّة واحدة، والثاني مرّتين، والثالث ثلاث مرّات وهكذا. مثلًا `Stretch(\"wow\")` تعيد `\"woowww\"`.",
+      "text": "اكتب عملية خارجية `Stretch` تتلقّى نصًّا وتعيد نصًّا جديدًا يظهر فيه الرمز الأوّل مرّة واحدة، والثاني مرّتين، والثالث ثلاث مرّات وهكذا. مثلًا `Stretch(\"wow\")` تعيد `\"woowww\"`. قد يكون النصّ فارغًا، وعندها تعيد العملية نصًّا فارغًا.",
       "starter": ["public static string Stretch(string s)", "{", "    ", "}"],
-      "tests": [{"call": "Stretch(\"wow\")", "output": "woowww"}, {"call": "Stretch(\"abcd\")", "output": "abbcccdddd"}, {"call": "Stretch(\"\")", "output": "", "hidden": true}],
+      "tests": [{"call": "Stretch(\"wow\")", "output": "woowww"}, {"call": "Stretch(\"abcd\")", "output": "abbcccdddd"}, {"call": "Stretch(\"A 0-\")", "output": "A  000----"}, {"call": "Stretch(\"\")", "output": "", "hidden": true}, {"call": "Stretch(\"x\")", "output": "x", "hidden": true}, {"call": "Stretch(\"ab\")", "output": "abb", "hidden": true}],
       "solution": ["public static string Stretch(string s)", "{", "    string res = \"\";", "    for (int i = 0; i < s.Length; i++)", "    {", "        for (int k = 0; k <= i; k++)", "        {", "            res = res + s[i];", "        }", "    }", "    return res;", "}"],
       "bad": [["public static string Stretch(string s)", "{", "    string res = \"\";", "    for (int i = 0; i < s.Length; i++)", "    {", "        for (int k = 0; k < i; k++)", "        {", "            res = res + s[i];", "        }", "    }", "    return res;", "}"]],
       "hints": ["كم مرّة يظهر الرمز الموجود في المؤشر `i`؟ اكتب ذلك لأوّل ثلاثة مؤشرات.", "نحتاج إلى حلقة داخل حلقة: الخارجية تمسح النصّ، والداخلية تكرّر الرمز الحالي.", "عدد دورات الحلقة الداخلية هو `i + 1`، وفي كلّ دورة نضيف الرمز `s[i]` إلى نهاية النصّ الجديد."]
     }
   ],
   "trouble": [
-    {"see": "`IndexOutOfRangeException`", "why": "المؤشر وصل إلى `s.Length` أو صار سالبًا.", "do": "افحص شرط الحلقة: `i < s.Length` وليس `<=`."},
-    {"see": "النتيجة رمز واحد فقط", "why": "الإسناد داخل الحلقة يمسح ما جمعناه.", "do": "اكتب `res = res + s[i];`"},
-    {"see": "العدّاد دائمًا `0` أو `1`", "why": "العدّاد معرّف داخل الحلقة، أو `return` داخلها.", "do": "عرّف العدّاد قبل الحلقة، وضع `return` بعدها."},
+    {"see": "`IndexOutOfRangeException`", "why": "المؤشر وصل إلى `s.Length` أو صار سالبًا.", "do": "انظر في المحاكي: ما قيمة المؤشر عندما توقّف البرنامج، وما أكبر مؤشر مسموح؟ ثمّ افحص شرط الحلقة وحساب المؤشر."},
+    {"see": "النتيجة رمز واحد فقط", "why": "النصّ الجديد لا يكبر من دورة إلى دورة.", "do": "قارن سطر الإسناد مع المثال «بناء نصّ جديد» في المحاكي: ماذا يحدث هناك للقيمة القديمة؟"},
+    {"see": "العدّاد دائمًا `0` أو `1`", "why": "العدّاد يعود إلى `0` في بداية كلّ دورة.", "do": "أعطِ العدّاد القيمة `0` مرّة واحدة فقط، قبل الحلقة."},
+    {"see": "خطأ في التجميع عند `return count;`", "why": "العدّاد معرّف داخل الحلقة، ولذلك لا وجود له بعدها.", "do": "عرّف العدّاد قبل الحلقة."},
+    {"see": "خطأ في التجميع: لا تعيد العملية قيمة في كلّ الحالات", "why": "`return` موجود داخل الحلقة فقط، والحلقة قد لا تتنفّذ أبدًا.", "do": "ضع `return` بعد الحلقة."},
     {"see": "خطأ في التجميع عند `s[i] == \"a\"`", "why": "`s[i]` من نمط `char`، و `\"a\"` من نمط `string`.", "do": "اكتب `'a'` بعلامتين مفردتين."},
     {"see": "خطأ في التجميع عند `s[i] = 'x'`", "why": "رموز النصّ للقراءة فقط.", "do": "ابنِ نصًّا جديدًا في متغيّر آخر."}
   ]

@@ -54,11 +54,11 @@ button{font:700 20px Calibri,"Segoe UI",Arial;color:var(--navy);background:#fff;
 #live.oop{grid-template-columns:minmax(0,1fr) 544px;gap:12px 20px}#live.oop .src{min-width:0;max-width:none;width:544px;max-height:452px;overflow:hidden;position:relative}#live.oop .say{white-space:pre-line;font-size:24px;line-height:1.35}#live.oop .src .ln{white-space:pre-wrap;padding:0 4px 0 46px;text-indent:-42px}#live.oop .src .ln::before{margin-right:.5em}#live.oop .in{display:inline-block;width:2ch;height:1em;overflow:hidden;vertical-align:top;text-indent:0}#live .mem{font-size:22px;gap:2.2em;padding-right:2.2em;width:100%}#live .mem .lvs{gap:2.2em}
 #bar{position:fixed;inset:auto 0 0 0;height:5px;direction:rtl}#bar i{display:block;height:100%;background:var(--gold);width:0}
 #menu{position:fixed;left:8px;bottom:8px;display:flex;gap:6px;direction:rtl;opacity:0;transition:opacity .2s}#menu button{font-size:16px;min-height:34px;padding:2px 10px}#menu:hover,#menu:focus-within{opacity:1}
-body.blank #stage,body.blank #bar{visibility:hidden}
+body.blank #stage,body.blank #bar{opacity:0} /* not visibility: a part that is already shown would stay on the screen */
 body.over{overflow:auto}body.over #stage{position:static;transform:none!important;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:16px;padding:20px;direction:rtl;justify-content:center}body.over .slide{display:block;zoom:.24;cursor:pointer}body.over .slide.on{outline:20px solid var(--gold)}body.over .step{visibility:visible}body.over #live{display:none}
 #help{position:fixed;inset:0;margin:auto;width:640px;height:max-content;background:#fff;color:var(--ink);border-radius:14px;padding:22px 34px;font:22px/1.7 Calibri,"Segoe UI",Arial;direction:rtl;box-shadow:0 10px 60px #0008}#help kbd{font:700 18px Consolas,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 8px;direction:ltr;unicode-bidi:isolate}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{@page{size:1280px 720px;margin:0}html,body{height:auto;overflow:visible;background:none}#stage{position:static;transform:none!important}.slide{display:block;break-after:page}.step{visibility:visible}.answer,.timer,.golive,#live,#bar,#menu,#help{display:none!important}pre.focus .ln{opacity:1!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:1280px 720px;margin:0}html,body{height:auto;overflow:visible;background:none}#stage{position:static;transform:none!important}.slide{display:block;break-after:page}.step{visibility:visible}.answer,.timer,.golive,#live,#bar,#menu,#help{display:none!important}pre .ln.on{background:none!important}pre.focus .ln{opacity:1!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -80,8 +80,8 @@ document.querySelectorAll('pre[data-src]').forEach(p => { p.innerHTML = codeHTML
 
 // ---------- steps: .step and .answer appear one by one; focus="2|4-6" on a program marks lines in the same steps
 const last = slides.map(s => {
-  let n = 0; s.querySelectorAll('.step,.answer').forEach(e => { n = +e.dataset.step || n + 1; e.dataset.step = n; });
-  s.querySelectorAll('pre[data-focus]').forEach(p => { n = Math.max(n, p.dataset.focus.split('|').length); });
+  let n = 0; const all = [...s.querySelectorAll('.step,.answer')], late = all.filter(e => e.matches('.answer') && !e.dataset.step); all.filter(e => !late.includes(e)).forEach(e => { n = +e.dataset.step || n + 1; e.dataset.step = n; });
+  n = Math.max(0, n, ...all.map(e => +e.dataset.step || 0), ...[...s.querySelectorAll('pre[data-focus]')].map(p => p.dataset.focus.split('|').length)); late.forEach(e => { e.dataset.step = ++n; }); // an answer comes after everything else
   return Math.max(n, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step), 0);
 });
 function draw() {
@@ -140,7 +140,7 @@ function teacher() {
 function pace() { // early, on time or late; when late, where the plan says to stop
   if (!tw || tw.closed) return; const q = x => tw.document.getElementById(x), p = D.plan[cur + 1], t = Math.floor(spent() / 60e3), late = p ? t - p.to : 0, early = p ? p.from - t : 0; if (!q('time')) return;
   q('time').textContent = mmss(Math.floor(spent() / 1000)); q('pace').textContent = !p || !R ? '' : late > 0 ? `متأخّرون ${late} د.` : early > 2 ? `متقدّمون ${early} د.` : 'في الوقت.'; q('pace').className = late > 0 ? 'late' : 'ok';
-  const stop = p && late >= 3 ? D.sessions[p.session].stop : ''; q('cut').hidden = !stop; q('cut').textContent = stop ? 'إذا لم يتّسع الوقت، نتوقّف هنا: ' + stop : '';
+  const S = p && late >= 3 ? D.sessions[p.session] : {}; q('cut').hidden = !(S.late || S.stop); q('cut').textContent = S.late ? 'ماذا نختصر؟ ' + S.late : S.stop ? 'إذا لم يتّسع الوقت، نتوقّف هنا: ' + S.stop : '';
 }
 
 // ---------- running the program of the slide with the simulator of the lab; before each condition the class is asked first
@@ -159,14 +159,16 @@ function startLive(pre) {
   function advance() { try { const r = it.next(); if (r.done) { finish('انتهى البرنامج.' + (tr.hasLoop ? ' كم مرّة فُحص شرط الحلقة، وكم مرّة تنفّذ جسمها؟' : ''), 'ok'); return null; } if (++n > 3000) throw CS.endless(vm, r.value.line); tr.see(vm, r.value); return r.value; } catch (e) { error(e); return null; } }
   V.step = () => {
     if (V.done) return; if (pend) { const p = pend; pend = null; paint(p.st, p.old); say(rich(explain(p.st, vm, src))); return; }
-    const old = snapVars(vm), st = advance(); if (!st) return;
+    const old = snapVars(vm), st = advance(); if (st) show(st, old);
+  };
+  function show(st, old) { // first the question, and with the next step the answer
     const ask = question(st, src); if (ask && ask.call) { code.innerHTML = codeHTML(src, ask.at); follow(code); pend = { st, old }; say(rich('ما رأيكم: ' + ask.text) + ' ' + ask.options.map(o => o.html).join(' أم '), 'ask'); return; }
     if (st.kind === 'cond') { const row = tr.rows[tr.rows.length - 1], isRow = st.loop && row && tr.loop === st.loop; if (isRow) tr.rows.pop(); paint(st, old); if (isRow) tr.rows.push(row); pend = { st, old }; say(rich(`ما رأيكم: هل الشرط \`${src.slice(st.s, st.e)}\` متحقّق الآن؟`), 'ask'); return; }
     paint(st, old); say(rich(explain(st, vm, src)));
-  };
-  V.many = stop => { pend = null; const old = snapVars(vm); let st, l = null; do { st = advance(); if (st) l = st; } while (st && !stop(st)); if (l) { const v = code.innerHTML; paint(l, old); if (V.fail) { code.innerHTML = v; follow(code); } } if (st) say(rich(explain(st, vm, src))); };
+  }
+  V.many = stop => { pend = null; const old = snapVars(vm); let st, l = null; do { st = advance(); if (st) l = st; } while (st && !stop(st)); if (st) return show(st, old); if (l) { const v = code.innerHTML; paint(l, old); if (V.fail) { code.innerHTML = v; follow(code); } } };
   V.again = () => { V.done = V.fail = false; pend = null; n = 0; try { vm = CS.start(CS.compile(src), JSON.parse(pre.dataset.in || '[]')); vm.draw = pre.dataset.memory === 'objects'; it = vm.steps; tr = new Trace(src, pre.dataset.watch ? pre.dataset.watch.split('|') : hasOop(vm) ? [] : autoWatch(src), 0, vm.prog); box.classList.toggle('oop', hasOop(vm)); q('[data-a=cond]').textContent = vm.prog.oop ? 'تنفيذ الأمر كلّه' : 'حتّى الشرط التالي'; code.style.fontSize = hasOop(vm) ? Math.max(19, Math.min(23, Math.floor(500 / (Math.max(...src.split('\n').map(t => t.length)) * .55 + 3)), 99)) + 'px' : code.style.fontSize; box.querySelector('.vars').innerHTML = q('.mem0').innerHTML = q('.out').textContent = q('.tr').innerHTML = ''; box.querySelectorAll('button').forEach(b => { b.disabled = false; }); code.innerHTML = codeHTML(src); code.scrollTop = 0; say(vm.prog.warn.map(w => '⚠ ' + rich(MSG.warn(w)) + '<br>').join('') + 'اضغطوا «التالي». ماذا سيحدث في الخطوة الأولى؟'); } catch (e) { error(e); } };
-  box.onclick = e => { e.stopPropagation(); const a = e.target.dataset.a; if (a === 'step') next(); if (a === 'cond') { const d = vm.frames.length; V.many(vm.prog.oop ? s => s.kind !== 'call' && vm.frames.length <= d : s => s.kind === 'cond'); } if (a === 'end') V.many(() => false); if (a === 'again') V.again(); if (a === 'close') stopLive(); };
+  box.onclick = e => { e.stopPropagation(); const a = e.target.dataset.a; if (a === 'step') next(); if (a === 'cond' && pend) V.step(); else if (a === 'cond') { const d = vm.frames.length; V.many(vm.prog.oop ? s => s.kind !== 'call' && vm.frames.length <= d : s => s.kind === 'cond'); } if (a === 'end') V.many(() => false); if (a === 'again') V.again(); if (a === 'close') stopLive(); };
   live = V; V.again(); return V;
 }
 document.querySelectorAll('.golive').forEach(b => { b.onclick = () => startLive(b.previousElementSibling); });

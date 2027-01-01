@@ -27,7 +27,9 @@ const rerr = (code, line, ...args) => { throw new CsError('runtime', code, line,
 // ---------------------------------------------------------------- lexer
 const OPS = ['&&', '||', '==', '!=', '<=', '>=', '++', '--', '+=', '-=', '*=', '/=', '%=', '=>'];
 const ESC = { n: '\n', t: '\t', '\\': '\\', '"': '"', "'": "'", 0: '\0', r: '\r' };
+const QUOTED = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])+'/g; // a text or a character inside code
 function lex(src) {
+  const hole = a => { for (let j = a, q; j < src.length && src[j] !== '\n'; j++) { QUOTED.lastIndex = j; if (src[j] === '}') return j; if (/["']/.test(src[j]) && (q = QUOTED.exec(src)) && q.index === j) j += q[0].length - 1; } return -1; }; // the } that closes {...} in $"..."
   const T = []; let i = 0, line = 1;
   const push = (k, v, s) => T.push({ k, v, line, s, e: i });
   while (i < src.length) {
@@ -36,8 +38,8 @@ function lex(src) {
     if (/\s/.test(c)) { i++; continue; }
     if (src.startsWith('//', i)) { while (i < src.length && src[i] !== '\n') i++; continue; }
     if (src.startsWith('/*', i)) { const j = src.indexOf('*/', i + 2), e = j + 2; if (j < 0) cerr('openComment', line); line += src.slice(i, e).split('\n').length - 1; i = e; continue; }
-    if (/[0-9]/.test(c)) {
-      const m = /^\d+(\.\d+)?([eE][+-]?\d+)?/.exec(src.slice(i)), real = m[1] || m[2]; i += m[0].length;
+    if (/[0-9]/.test(c) || c === '.' && /[0-9]/.test(src[i + 1] || '')) { // 5, 5.0, .5, 1e3 and 1d
+      const m = /^(?:\d+(\.\d+)?|(\.\d+))([eE][+-]?\d+)?([dD](?!\w))?/.exec(src.slice(i)), real = m[1] || m[2] || m[3] || m[4]; i += m[0].length; if (m[4]) m[0] = m[0].slice(0, -1);
       if (/[A-Za-z_]/.test(src[i] || '')) cerr('badNumber', line, m[0] + src[i]);
       push(real ? 'double' : 'int', Number(m[0]), s);
       if (!real && Number(m[0]) > 18446744073709551615) cerr('intRange', line, m[0]);
@@ -52,9 +54,10 @@ function lex(src) {
         if (d === '"') { i++; break; }
         if (d === '\\') { if (!(src[i + 1] in ESC)) cerr('badEscape', line, '\\' + src[i + 1]); buf += ESC[src[i + 1]]; i += 2; continue; }
         if (interp && d === '{' && src[i + 1] !== '{') {
-          const j = src.indexOf('}', i); if (j < 0) cerr('openString', line);
+          const j = hole(i + 1); if (j < 0) cerr('openString', line);
           parts.push(buf, { code: src.slice(i + 1, j), at: i + 1 }); buf = ''; i = j + 1; continue;
         }
+        if (interp && d === '}' && src[i + 1] !== '}') cerr('loneBrace', line);
         if (interp && (d === '{' || d === '}')) { buf += d; i += 2; continue; }
         buf += d; i++;
       }
@@ -78,7 +81,8 @@ function lex(src) {
 
 // ---------------------------------------------------------------- parser
 const PRIM = ['int', 'double', 'bool', 'char', 'string'], VALUE = ['int', 'double', 'bool', 'char'];
-const BANNED = ['break', 'continue', 'switch', 'do', 'goto', 'foreach', 'ref', 'out', 'try', 'throw', 'var', 'long', 'float', 'decimal', 'typeof', 'enum', 'struct', 'params', 'sealed', 'readonly'];
+const BANNED = ['break', 'continue', 'switch', 'do', 'goto', 'foreach', 'ref', 'out', 'try', 'throw', 'var', 'long', 'float', 'decimal', 'typeof', 'enum', 'struct', 'params', 'sealed', 'readonly',
+  'byte', 'sbyte', 'short', 'ushort', 'uint', 'ulong', 'checked', 'unchecked', 'delegate', 'event', 'explicit', 'implicit', 'extern', 'catch', 'finally', 'fixed', 'lock', 'operator', 'sizeof', 'stackalloc', 'unsafe', 'volatile'];
 const MODS = ['public', 'private', 'protected', 'internal', 'static', 'abstract', 'virtual', 'override', 'new', 'const', 'sealed', 'readonly'];
 const WORDS = new Set([...PRIM, ...BANNED, ...MODS, 'object', 'void', 'class', 'interface', 'if', 'else', 'while', 'for', 'return', 'true', 'false', 'null', 'this', 'base', 'is', 'as', 'using', 'namespace', 'case', 'default', 'in']);
 const ALIAS = dict({ String: 'string', Object: 'object' });
@@ -133,7 +137,7 @@ function parse(src) {
     cerr(a.k === 'eof' ? 'unexpectedEnd' : 'unexpected', a.line, String(a.v));
   }
   function sub(part, line) { // an expression inside $"{...}"
-    if (/:/.test(part.code)) cerr('unsupported', line, '{' + part.code + '}');
+    if (/:/.test(part.code.replace(QUOTED, ''))) cerr('unsupported', line, '{' + part.code + '}');
     const saveT = T.splice(0), saveP = p; const L = lex(part.code); L.forEach(x => { x.line = line; x.s += part.at; x.e += part.at; }); T.push(...L); p = 0;
     const e = expr(); if (t().k !== 'eof') cerr('unexpected', line, String(t().v));
     T.length = 0; T.push(...saveT); p = saveP; return e;
@@ -184,6 +188,7 @@ function parse(src) {
   function simple() {   // declaration, assignment, call, new, ++ : without the semicolon
     const s = t(), fixed = !!opt('const'), r = typeAt(p);
     if (r && T[r.q].k === 'id' && !isAt(r.q, 'is') && !isAt(r.q, 'as')) { p = r.q; return node('decl', s, { ty: r.ty, vars: vars(r.ty, fixed, s), fixed }); }
+    if (fixed) { const q = r ? T[r.q] : t(); cerr('needName', s.line, String(q.v)); }
     const x = expr();
     for (const o of ['=', '+=', '-=', '*=', '/=', '%=']) if (is(o)) { p++; const v = expr(); chain(); return node('assign', s, { op: o, x, v }); }
     if (!['call', 'incdec', 'new', 'newrnd'].includes(x.type)) cerr('notStatement', s.line);
@@ -196,7 +201,7 @@ function parse(src) {
     return V;
   }
   const body = () => { const s = t(), b = stmt(); if (b.type === 'decl') cerr('declAlone', s.line); return b; };
-  function several() { const s = t(), b = [simple()]; while (opt(',')) b.push(simple()); return b.length > 1 ? node('several', s, { b }) : b[0]; } // i++, j--
+  function several(step) { const s = t(), b = [simple()]; while (opt(',')) b.push(simple()); if (b.some((x, i) => x.type === 'decl' && (step || i || b.length > 1))) cerr('declInStep', s.line); return b.length > 1 ? node('several', s, { b }) : b[0]; } // i++, j--
   function stmt() {
     const s = t();
     if (is('{')) return block();
@@ -210,7 +215,7 @@ function parse(src) {
     if (is('while')) { p++; const c = condition(), b = body(); return node('while', s, { c, b }); }
     if (is('for')) {
       p++; eat('('); const init = is(';') ? null : several(); eat(';'); const c = is(';') ? null : expr(); eat(';');
-      const inc = is(')') ? null : several(); eat(')'); const b = body(); return node('for', s, { init, c, inc, b });
+      const inc = is(')') ? null : several(true); eat(')'); const b = body(); return node('for', s, { init, c, inc, b });
     }
     if (is('return')) { p++; const x = is(';') ? null : expr(); eat(';'); return node('return', s, { x }); }
     if (is('class') || is('interface') || s.k === 'id' && MODS.includes(s.v) && !is('new') && !is('const')) cerr('methodInside', s.line);
@@ -221,30 +226,33 @@ function parse(src) {
   // ---- classes, interfaces and their members
   const classes = [], loose = { name: '', kind: 'class', loose: true, bases: [], fields: [], methods: [], ctors: [], line: 1 }, main = [];
   function mods() {
-    const m = {}; while (t().k === 'id' && MODS.includes(t().v)) { if (t().v === 'sealed' || t().v === 'readonly') cerr('unsupported', t().line, t().v); m[t().v] = true; p++; }
-    m.acc = m.public ? 'public' : m.protected ? 'protected' : m.internal && !m.private ? 'public' : 'private'; return m; // one program: internal is as open as public
+    const m = {}; while (t().k === 'id' && MODS.includes(t().v)) { if (t().v === 'sealed' || t().v === 'readonly') cerr('unsupported', t().line, t().v); if (m[t().v]) cerr('twoWords', t().line, t().v + ' ' + t().v); m[t().v] = true; p++; }
+    const open = ['public', 'private', 'protected', 'internal'].filter(w => m[w]); if (open.length > 2 || open.length === 2 && !(m.protected && !m.public)) cerr('twoWords', t().line, open.join(' ')); m.said = open.join(' ');
+    m.acc = m.public || m.internal && !m.private ? 'public' : m.protected ? 'protected' : 'private'; // one program: internal is as open as public, but not for override and interfaces
+    m.decl = m.public ? 'public' : m.protected && m.internal ? 'protected internal' : m.private && m.protected ? 'private protected' : m.internal ? 'internal' : m.acc; m.line = t().line; return m;
   }
+  const only = (m, what, ...bad) => { const w = bad.find(q => m[q]); if (w) cerr('badModifier', m.line, w, what); };
   const params = () => { eat('('); const ps = []; if (!is(')')) do { const ty = parseType(); ps.push({ ty, name: ident() }); if (is('=')) cerr('unsupported', t().line, `(${ty} ${ps[ps.length - 1].name} = ...)`); } while (opt(',')); eat(')'); return ps; };
   function method(s, m, ret, cls) {
-    const name = ident(), ps = params(); let body = null;
+    only(m, 'method', 'const'); const name = ident(), ps = params(); let body = null; if (cls.kind === 'interface') only(m, 'interface', 'static', 'virtual', 'override', 'private');
     if (is('=>')) cerr('unsupported', t().line, '=>');
     const he = prevEnd(); if (!opt(';')) body = block();
-    cls.methods.push(node('method', s, { ret, name, ps, body, cls, he, acc: m.acc, static: !!m.static, virt: !!m.virtual, ovr: !!m.override, abs: !!m.abstract, hide: !!m.new }));
+    cls.methods.push(node('method', s, { ret, name, ps, body, cls, he, acc: m.acc, decl: m.decl, said: m.said, static: !!m.static, virt: !!m.virtual, ovr: !!m.override, abs: !!m.abstract, hide: !!m.new }));
   }
   function classDecl(m, s) {
-    const kind = T[p++].v, name = ident(); if (is('<')) cerr('unsupported', t().line, name + '<...>');
+    const kind = T[p++].v, name = ident(); only(m, kind, 'virtual', 'override', 'const', 'new', 'private', 'protected', ...(kind === 'interface' ? ['abstract', 'static'] : m.static ? ['abstract'] : [])); if (is('<')) cerr('unsupported', t().line, name + '<...>');
     const cls = { name, kind, line: s.line, s: s.s, abs: !!m.abstract, static: !!m.static, open: !!m.public, bases: [], fields: [], methods: [], ctors: [] };
     if (opt(':')) do { const q = t(); if (q.k !== 'id') cerr('needName', q.line, String(q.v)); if (WORDS.has(q.v) && q.v !== 'object') cerr(PRIM.includes(q.v) ? 'badBase' : 'needName', q.line, String(q.v)); p++; if (is('<')) cerr('unsupported', q.line, q.v + '<...>'); cls.bases.push({ name: ALIAS[q.v] || q.v, line: q.line }); } while (opt(','));
     cls.e = prevEnd(); eat('{'); while (!is('}')) { if (t().k === 'eof') cerr('needBrace', t().line); member(cls); } eat('}'); classes.push(cls);
   }
   function member(cls) {
-    const s = t(), m = mods(); if (opt(';')) return;
+    const s = t(), m = mods(); if (is(';')) cerr('strayMember', t().line);
     if (is('class') || is('interface')) cerr('unsupported', s.line, 'class { class { } }');
     if (t().k === 'id' && isAt(p + 1, '(') && !WORDS.has(t().v)) {
-      const name = t().v; if (name !== cls.name) cerr(s === t() ? 'codeOutside' : 'ctorName', s.line, name, cls.name); p++;
+      const name = t().v; if (name !== cls.name) cerr(s === t() ? 'codeOutside' : 'ctorName', s.line, name, cls.name); p++; only(m, 'ctor', 'virtual', 'override', 'abstract', 'new', 'const');
       const ps = params(); let init = null;
       if (opt(':')) { const q = t(); if (!is('base') && !is('this')) cerr('expected', q.line, 'base', String(q.v)); p++; init = node('init', q, { to: q.v, args: list() }); init.e = prevEnd(); }
-      const he = prevEnd(), body = block(); cls.ctors.push(node('ctor', s, { name, ps, init, body, cls, he, acc: m.acc, static: !!m.static })); return;
+      const he = prevEnd(), body = block(); cls.ctors.push(node('ctor', s, { name, ps, init, body, cls, he, acc: m.acc, decl: m.decl, said: m.said, static: !!m.static })); return;
     }
     const inside = ['if', 'for', 'while', 'return', 'else'].includes(t().v) && t().k === 'id'; if (inside || t().k !== 'id') cerr('codeOutside', t().line);
     const ret = is('void') ? (p++, 'void') : parseType();
@@ -252,7 +260,8 @@ function parse(src) {
     if (isAt(p + 1, '(')) return method(s, m, ret, cls);
     if (isAt(p + 1, '{') || isAt(p + 1, '=>')) cerr('unsupported', t().line, `${ret} ${t().v} { get; set; }`);
     if (cls.kind === 'interface') cerr('fieldInInterface', s.line, t().v);
-    vars(ret, m.const, s).forEach(v => cls.fields.push(Object.assign(v, { ty: ret, cls, acc: m.acc, static: !!(m.static || m.const), fixed: !!m.const }))); eat(';');
+    only(m, 'field', 'virtual', 'override', 'abstract', ...(m.const ? ['static'] : []));
+    vars(ret, m.const, s).forEach(v => cls.fields.push(Object.assign(v, { ty: ret, cls, acc: m.acc, decl: m.decl, said: m.said, static: !!(m.static || m.const), fixed: !!m.const }))); eat(';');
   }
   const atMethod = () => { let q = p, m = false; while (T[q].k === 'id' && MODS.includes(T[q].v) && T[q].v !== 'new' && T[q].v !== 'const') { q++; m = true; } if (m || isAt(q, 'void')) return true; const r = typeAt(q); return !!r && T[r.q].k === 'id' && isAt(r.q + 1, '('); };
   function top(inSpace) {
@@ -341,7 +350,7 @@ class World {
   // The method that fulfils a method of an interface
   fulfil(n, im) {
     const C = this.chain(n), from = Math.max(0, C.findIndex(c => c.ifaces.some(i => i === im.cls.name || this.ifaces(i).has(im.cls.name))));
-    return C.slice(from).flatMap(c => c.methods).find(m => m.name === im.name && same(m.ps, im.ps) && m.ret === im.ret && !m.static && m.acc === 'public') || null;
+    return C.slice(from).flatMap(c => c.methods).find(m => m.name === im.name && same(m.ps, im.ps) && m.ret === im.ret && !m.static && (m.decl || m.acc) === 'public') || null;
   }
 }
 
@@ -350,7 +359,9 @@ function checker(prog) {
   const W = prog.world, K = W.K; let scopes, ret, me, inStatic, free = false;
   const find = n => { for (let i = scopes.length - 1; i >= 0; i--) if (n in scopes[i]) return scopes[i][n]; return null; };
   // C# also refuses a name that a block inside this one has already used, although that block is closed (CS0136)
-  const USED = Symbol('used'), FIXED = Symbol('const');
+  const USED = Symbol('used'), FIXED = Symbol('const'), LATER = Symbol('later');
+  // In the whole block a name means the variable of the block, also in the lines before its definition
+  const all = list => { scopes[scopes.length - 1][LATER] = new Set(list.flatMap(s => s.type === 'decl' ? s.vars.map(v => v.name) : [])); list.forEach(st); };
   // The value of an expression that the compiler already knows, or undefined. Called after the types of the expression are known.
   function fold(e) {
     switch (e.type) {
@@ -384,9 +395,9 @@ function checker(prog) {
     if (f.busy) cerr('constCircle', f.line, f.name); if (f.k !== undefined) return f.k;
     const old = [me, inStatic, scopes]; f.busy = true; me = f.cls; inStatic = true; scopes = [dict()]; f.k = constant(f, f.ty); [me, inStatic, scopes] = old; f.busy = false; return f.k;
   }
-  function constant(v, ty) { want(v.init, ty, v.line); if (v.init.k === undefined) cerr('notConst', v.line, v.name); return v.init.k; }
+  function constant(v, ty) { want(v.init, ty, v.line); if (v.init.k === undefined) cerr('notConst', v.line, v.name); if (v.init.k !== null && !isVal(ty) && ty !== 'string') cerr('constObject', v.line, v.name, ty); return v.init.k; }
   const isConst = n => { for (let i = scopes.length - 1; i >= 0; i--) if (n in scopes[i]) return !!(scopes[i][FIXED] && scopes[i][FIXED].has(n)); return false; };
-  const declare = (n, ty, line) => { const q = scopes[scopes.length - 1][USED]; if (find(n) || q && q.has(n)) cerr('duplicate', line, n); scopes[scopes.length - 1][n] = ty; };
+  const declare = (n, ty, line) => { const q = scopes[scopes.length - 1][USED]; if (find(n) || q && q.has(n)) cerr('duplicate', line, n); scopes[scopes.length - 1][n] = ty; const w = scopes[scopes.length - 1][LATER]; if (w) w.delete(n); };
   const typeOk = (ty, line) => { const n = elOf(ty); if (!(PRIM.includes(n) || n === 'Random' || W.has(n))) cerr('unknownType', line, n); if (W.has(n) && K[n].static) cerr('staticType', line, n); };
   function convert(e, g, ty, line) { // checks that an expression of type g may stand where ty is needed
     if (!W.fits(g, ty)) {
@@ -442,19 +453,24 @@ function checker(prog) {
       case 'base': if (inStatic || !me.name) cerr('thisStatic', e.line); return me.base;
       case 'name': {
         const ty = find(e.name); if (ty) { e.local = true; return ty; }
+        if (scopes.some(q => q[LATER] && q[LATER].has(e.name))) cerr('tooEarly', e.line, e.name);
         if (me && me.name) { const f = field(me.name, e.name, e.line, null); if (f) { needThis(f, e.line); e.field = f; return f.ty; } }
         if (W.has(e.name)) cerr('typeAsValue', e.line, e.name);
         const own = me && (me.name ? W.chain(me.name) : [me]); if (own && own.some(c => c.methods.some(m => m.name === e.name))) cerr('needParens', e.line, e.name); return cerr('unknownName', e.line, e.name);
       }
       case 'newrnd': return 'Random';
       case 'new': {
+        if (e.cls === 'string') {
+          const q = e.args.map(ex), good = q.length === 1 ? q[0] === 'char[]' : q.length === 2 && q[0] === 'char' && W.fits(q[1], 'int');
+          if (!good) cerr('unsupported', e.line, `new string(${q.join(', ')})`); return 'string';
+        }
         typeOk(e.cls, e.line); const c = K[e.cls]; if (!c) cerr('unsupported', e.line, 'new ' + e.cls + '(...)'); if (c.kind === 'interface' || c.abs) cerr('newAbstract', e.line, c.name, c.kind);
         if (c.builtin) cerr('unsupported', e.line, 'new ' + c.name + '()');
         e.ctor = ctorOf(c, e.args, e.line, 'new'); return c.name;
       }
       case 'newarr': typeOk(e.el, e.line); e.dims.forEach(d => { want(d, 'int'); if (d.k < 0) cerr('negConst', e.line); }); return e.el + (e.dims.length === 2 ? '[,]' : '[]');
       case 'arrlit': {
-        const two = e.items.length ? Array.isArray(e.items[0]) : e.rank === 2; if (e.rank && two !== (e.rank === 2)) cerr('arrayRank', e.line); let el = e.el; const all = two ? e.items.flat() : e.items;
+        const two = e.items.length ? Array.isArray(e.items[0]) : e.rank === 2; if (e.rank && two !== (e.rank === 2) || e.items.some(r => Array.isArray(r) !== two || two && r.some(Array.isArray))) cerr('arrayRank', e.line); let el = e.el; const all = two ? e.items.flat() : e.items;
         if (!el) { const ts = [...new Set(all.map(ex))]; el = ts.find(q => ts.every(z => W.fits(z, q))); if (!el || el === 'null') cerr('arrayType', e.line); } typeOk(el, e.line);
         all.forEach(x => want(x, el)); if (two && e.items.some(r => r.length !== e.items[0].length)) cerr('raggedArray', e.line);
         (e.dims || []).forEach((d, i) => { want(d, 'int'); if (d.k === undefined) cerr('constSize', e.line); const n = i ? (e.items[0] || []).length : e.items.length; if (d.k !== n) cerr('arraySize', e.line, d.k, n); });
@@ -486,7 +502,7 @@ function checker(prog) {
       case 'member': {
         const r = typeName(e.x);
         if (r) {
-          const c = CONST[r + '.' + e.name]; if (c) { e.constant = c[1]; return c[0]; } if (!W.has(r)) cerr(isReal(r, e.name) ? 'unsupported' : LIB[r + '.' + e.name] || /^Console\.Write(Line)?$/.test(r + '.' + e.name) ? 'needParens' : 'noMember', e.line, isReal(r, e.name) ? r + '.' + e.name : e.name, r);
+          const c = CONST[r + '.' + e.name]; if (c) { e.constant = c[1]; return c[0]; } if (r === 'string' && e.name === 'Length') cerr('viaClass', e.line, e.name, r); if (!W.has(r)) cerr(isReal(r, e.name) ? 'unsupported' : LIB[r + '.' + e.name] || /^Console\.Write(Line)?$/.test(r + '.' + e.name) ? 'needParens' : 'noMember', e.line, isReal(r, e.name) ? r + '.' + e.name : e.name, r);
           const f = field(r, e.name, e.line, null); if (!f) { if (W.chain(r).some(q => q.methods.some(m => m.name === e.name))) cerr('needParens', e.line, e.name); missing(e, r, false); }
           if (!f.static) cerr('viaClass', e.line, e.name, r); e.field = f; return f.ty;
         }
@@ -546,6 +562,7 @@ function checker(prog) {
         e.lib = name; if (e.args.length > 1) cerr('unsupported', e.line, name + '(..., ...)'); if (!e.args.length && f.name === 'Write') cerr('argCount', e.line, name);
         if (args()[0] === 'null') cerr('ambiguous', e.line, name, 'null'); e.pt = e.args.map(a => a.ty); return 'void';
       }
+      if (r === 'object' && f.name === 'Equals' && e.args.length === 2) { const tys = args(); e.lib = 'object.Equals'; e.pt = ['object', 'object']; e.args.forEach((a, i) => convert(a, tys[i], 'object', a.line)); return 'bool'; }
       if ((r === 'Convert' || r === 'Array') && !W.has(r) || isReal(r, f.name) && !W.has(r)) cerr('unsupported', e.line, name);
       if (LIB[name]) { list = LIB[name]; e.lib = name; }
       else if (W.has(r)) { const m = methodOf(r, f.name, args(), e.line, null); if (!m) missing(Object.assign({}, f, { line: e.line }), r, true); if (!m.static) cerr('viaClass', e.line, f.name, r); return user(m, e.args.map(a => a.ty)); }
@@ -568,9 +585,9 @@ function checker(prog) {
   const inner = fn => { scopes.push(dict()); fn(); const q = scopes.pop(), up = scopes[scopes.length - 1]; up[USED] = new Set([...up[USED] || [], ...q[USED] || [], ...Object.keys(q)]); };
   function st(s) {
     switch (s.type) {
-      case 'block': inner(() => s.b.forEach(st)); break;
+      case 'block': inner(() => all(s.b)); break;
       case 'several': s.b.forEach(st); break;
-      case 'decl': typeOk(s.ty, s.line); s.vars.forEach(v => { if (v.init) { if (find(v.name)) cerr('duplicate', v.line, v.name); s.fixed ? constant(v, s.ty) : want(v.init, s.ty, v.line); } declare(v.name, s.ty, v.line); if (s.fixed) { const q = scopes[scopes.length - 1]; (q[FIXED] = q[FIXED] || new Map()).set(v.name, v.init.k); } }); break;
+      case 'decl': typeOk(s.ty, s.line); s.vars.forEach(v => { declare(v.name, s.ty, v.line); if (v.init) s.fixed ? constant(v, s.ty) : want(v.init, s.ty, v.line); /* the name already means the new variable: int x = x; */ if (s.fixed) { const q = scopes[scopes.length - 1]; (q[FIXED] = q[FIXED] || new Map()).set(v.name, v.init.k); } }); break;
       case 'assign': {
         const g = ex(s.x); target(s.x);
         if (s.op === '=') { want(s.v, g, s.line); if (s.x.type === 'name' && s.v.type === 'name' && s.x.name === s.v.name) prog.warn.push({ code: 'selfAssign', line: s.line, args: [s.x.name, !!(me && me.name && s.x.local && W.chain(me.name).some(c => c.fields.some(q => q.name === s.x.name)))] }); }
@@ -582,7 +599,7 @@ function checker(prog) {
       case 'while': cond(s.c); inner(() => st(s.b)); break;
       case 'for': inner(() => { if (s.init) st(s.init); if (s.c) cond(s.c); if (s.inc) st(s.inc); inner(() => st(s.b)); }); break;
       case 'return':
-        if (ret === 'void') { if (s.x) cerr('returnInVoid', s.line); } else { if (!s.x) cerr('returnNeedsValue', s.line, ret); want(s.x, ret, s.line); } break;
+        if (ret === 'void') { if (s.x) cerr('returnInVoid', s.line); } else { if (!s.x) cerr('returnNeedsValue', s.line, ret); want(s.x, ret, s.line); } s.ty = ret; break;
     }
   }
   // Can the program go on after this statement? As in C#, only constant conditions are taken into account.
@@ -609,16 +626,18 @@ function checker(prog) {
     if (e.type === 'bin' && e.op === '&&') { const [a, b] = fc(e.a, S), [c, d] = fc(e.b, a); return [c, join(b, d)]; } if (e.type === 'bin' && e.op === '||') { const [a, b] = fc(e.a, S), [c, d] = fc(e.b, b); return [join(a, c), d]; }
     const s = fe(e, S); return [s, s];
   }
+  // A name ends with its block: after for (int i = ...) { } another i has no value yet
+  const names = b => b.flatMap(x => x.type === 'decl' ? x.vars.map(v => v.name) : []), leave = (S, b) => { const q = names(b); return S === ALL || !q.length ? S : new Set([...S].filter(n => !q.includes(n))); };
   function fs(s, S) {
     switch (s.type) {
-      case 'block': return s.b.reduce((q, x) => fs(x, q), S);
+      case 'block': return leave(s.b.reduce((q, x) => fs(x, q), S), s.b);
       case 'decl': return s.vars.reduce((q, v) => v.init ? plus(fe(v.init, q), v.name) : minus(q, v.name), S);
       case 'assign': { let x = s.x; while (x.type === 'paren') x = x.x; if (s.op === '=' && x.type === 'name') return x.local ? plus(fe(s.v, S), x.name) : fe(s.v, S); return fe(s.v, fe(x, S)); }
       case 'expr': return fe(s.x, S);
       case 'if': { const [a, b] = fc(s.c, S); return join(fs(s.a, a), s.b ? fs(s.b, b) : b); }
       case 'while': { const [a, b] = fc(s.c, S); fs(s.b, a); return b; }
       case 'several': return s.b.reduce((q, x) => fs(x, q), S);
-      case 'for': { const q = s.init ? fs(s.init, S) : S, [a, b] = s.c ? fc(s.c, q) : [q, ALL], z = fs(s.b, a); if (s.inc) fs(s.inc, z); return b; }
+      case 'for': { const q = s.init ? fs(s.init, S) : S, [a, b] = s.c ? fc(s.c, q) : [q, ALL], z = fs(s.b, a); if (s.inc) fs(s.inc, z); return s.init ? leave(b, [s.init]) : b; }
       case 'return': fe(s.x, S); return ALL;
       default: return S;
     }
@@ -631,26 +650,27 @@ function checker(prog) {
       c.base = c.kind === 'class' ? 'object' : null; c.ifaces = [];
       c.bases.forEach((b, i) => {
         if (!W.has(b.name)) cerr('unknownType', b.line, b.name); const B = K[b.name];
-        if (B.kind === 'interface') { if (c.ifaces.includes(b.name)) cerr('duplicateClass', b.line, b.name); c.ifaces.push(b.name); } else if (c.kind === 'interface') cerr('interfaceBase', b.line, c.name, b.name); else if (c.static) cerr('badBase', b.line, b.name); else if (i) cerr(K[c.bases[0].name].kind === 'interface' ? 'baseFirst' : 'twoBases', b.line, c.name, b.name); else c.base = b.name;
+        if (B.kind === 'interface') { if (c.ifaces.includes(b.name)) cerr('duplicateClass', b.line, b.name); c.ifaces.push(b.name); } else if (c.kind === 'interface') cerr('interfaceBase', b.line, c.name, b.name); else if (c.static) cerr('badBase', b.line, b.name); else if (B.static) cerr('staticBase', b.line, b.name); else if (i) cerr(K[c.bases[0].name].kind === 'interface' ? 'baseFirst' : 'twoBases', b.line, c.name, b.name); else c.base = b.name;
       });
     });
     W.list.forEach(c => { const seen = new Set(); const go = n => { if (seen.has(n)) return; seen.add(n); [K[n].base, ...K[n].ifaces].filter(Boolean).forEach(q => { if (q === c.name) cerr('circular', c.line, c.name); go(q); }); }; go(c.name); });
   }
   const opens = (ty, c, line, what) => { const n = elOf(ty); if (W.has(n) && !K[n].open) cerr('lessOpen', line, n, c.name, what || ''); };
+  const outside = m => ['public', 'protected', 'protected internal'].includes(m.decl); // other programs may use it
   function members(c) {
     const names = new Map();
-    c.fields.forEach(f => { f.key = c.name + '.' + f.name; if (f.ty === 'void') cerr('unknownType', f.line, 'void'); typeOk(f.ty, f.line); if (f.name === c.name) cerr('nameOfClass', f.line, f.name); if (names.has(f.name)) cerr('duplicateField', f.line, f.name); names.set(f.name, f); if (c.static && !f.static) cerr('inStaticClass', f.line, f.name); if (c.open && f.acc !== 'private') opens(f.ty, c, f.line); });
+    c.fields.forEach(f => { f.key = c.name + '.' + f.name; if (f.ty === 'void') cerr('unknownType', f.line, 'void'); typeOk(f.ty, f.line); if (f.name === c.name) cerr('nameOfClass', f.line, f.name); if (names.has(f.name)) cerr('duplicateField', f.line, f.name); names.set(f.name, f); if (c.static && !f.static) cerr('inStaticClass', f.line, f.name); if (c.open && outside(f)) opens(f.ty, c, f.line); });
     c.methods.forEach(m => {
-      if (c.kind === 'interface') { if (m.body) cerr('interfaceBody', m.line, m.name); m.acc = 'public'; m.abs = true; }
+      if (c.kind === 'interface') { if (m.body) cerr('interfaceBody', m.line, m.name); m.acc = m.decl = 'public'; m.abs = true; }
       if (m.ret !== 'void') typeOk(m.ret, m.line); m.ps.forEach(q => typeOk(q.ty, m.line)); if (m.name === c.name) cerr('nameOfClass', m.line, m.name); if (names.has(m.name)) cerr('duplicateField', m.line, m.name);
       if (c.methods.some(q => q !== m && q.name === m.name && same(q.ps, m.ps))) cerr('duplicateMethod', m.line, m.name);
-      if (c.static && !m.static) cerr('inStaticClass', m.line, m.name); if (c.open && m.acc !== 'private') [m.ret, ...m.ps.map(q => q.ty)].forEach(q => opens(q, c, m.line, m.name));
+      if (c.static && !m.static) cerr('inStaticClass', m.line, m.name); if (c.open && outside(m)) [m.ret, ...m.ps.map(q => q.ty)].forEach(q => opens(q, c, m.line, m.name));
       if (c.kind === 'interface') return;
-      if (m.static && (m.virt || m.ovr || m.abs)) cerr('staticVirtual', m.line, m.name); if (m.virt && m.ovr || m.abs && (m.virt || m.ovr) || m.ovr && m.hide) cerr('modifiers', m.line, m.name);
+      if (m.static && (m.virt || m.ovr || m.abs)) cerr('staticVirtual', m.line, m.name); if (m.virt && m.ovr || m.abs && m.virt || m.ovr && m.hide) cerr('modifiers', m.line, m.name);
       if ((m.virt || m.abs) && m.acc === 'private') cerr('privateVirtual', m.line, m.name); if (m.abs && !c.abs) cerr('abstractInConcrete', m.line, m.name, c.name);
       if (m.abs && m.body) cerr('abstractBody', m.line, m.name); if (!m.abs && !m.body) cerr('noBody', m.line, m.name);
     });
-    c.ctors.forEach(m => { if (m.static) cerr('unsupported', m.line, 'static ' + c.name + '()'); m.ps.forEach(q => typeOk(q.ty, m.line)); if (c.static || c.kind === 'interface') cerr('inStaticClass', m.line, c.name); if (c.ctors.some(q => q !== m && same(q.ps, m.ps))) cerr('duplicateMethod', m.line, m.name); if (c.open && m.acc !== 'private') m.ps.forEach(q => opens(q.ty, c, m.line, m.name)); });
+    c.ctors.forEach(m => { if (m.static) cerr('unsupported', m.line, 'static ' + c.name + '()'); m.ps.forEach(q => typeOk(q.ty, m.line)); if (c.static || c.kind === 'interface') cerr('inStaticClass', m.line, c.name); if (c.ctors.some(q => q !== m && same(q.ps, m.ps))) cerr('duplicateMethod', m.line, m.name); if (c.open && outside(m)) m.ps.forEach(q => opens(q.ty, c, m.line, m.name)); });
   }
   function family(c) { // override, abstract and interfaces against the base classes
     if (c.kind === 'interface') return; const up = W.chain(c.base);
@@ -659,15 +679,15 @@ function checker(prog) {
       const old = up.flatMap(q => q.methods).filter(q => q.name === m.name && !q.ovr && same(q.ps, m.ps) && q.acc !== 'private')[0];
       if (m.ovr) {
         if (!old) { const near = up.flatMap(q => q.methods).find(q => q.name === m.name && !q.ovr); cerr('nothingToOverride', m.line, sigOf(m), near ? sigOf(near) : '', near ? near.cls.name : ''); }
-        if (!old.virt && !old.abs) cerr('notVirtual', m.line, m.name, old.cls.name); if (old.acc !== m.acc) cerr('overrideAccess', m.line, m.name, old.acc);
+        if (!old.virt && !old.abs) cerr('notVirtual', m.line, m.name, old.cls.name); if ((old.decl || old.acc) !== m.decl) cerr('overrideAccess', m.line, m.name, old.decl || old.acc);
         const last = W.impl(c.base, old); if (last.ret !== m.ret && !(!isVal(m.ret) && m.ret !== 'void' && last.ret !== 'void' && !isVal(last.ret) && W.sub(m.ret, last.ret))) cerr('overrideReturn', m.line, m.name, last.ret); m.slot = old;
-      } else if (old && !m.hide) { if (old.abs && W.impl(c.base, old).abs) cerr(c.abs ? 'hidesAbstract' : 'forgotOverride', m.line, m.name, old.cls.name); prog.warn.push({ code: 'hides', line: m.line, args: [m.name, old.cls.name, c.name, old.virt || old.abs] }); }
+      } else if (old && !m.hide) { if (W.impl(c.base, old).abs) cerr(c.abs ? 'hidesAbstract' : 'forgotOverride', m.line, m.name, old.cls.name); prog.warn.push({ code: 'hides', line: m.line, args: [m.name, old.cls.name, c.name, old.virt || old.abs] }); }
     });
     c.fields.forEach(f => { const o = up.flatMap(q => q.fields).find(q => q.name === f.name && q.acc !== 'private'); if (o) prog.warn.push({ code: 'hidesField', line: f.line, args: [f.name, o.cls.name, c.name] }); });
-    if (!c.abs) up.flatMap(q => q.methods).filter(m => m.abs && m.cls.kind === 'class').forEach(m => { if (W.impl(c.name, m).abs) cerr('mustOverride', c.line, c.name, sigOf(m), m.cls.name); });
+    if (!c.abs) up.flatMap(q => q.methods).filter(m => m.abs && m.cls.kind === 'class').forEach(m => { if (W.impl(c.name, m.slot || m).abs) cerr('mustOverride', c.line, c.name, sigOf(m), m.cls.name); });
     W.ifaces(c.name).forEach(i => { if (![...c.ifaces].some(q => q === i || W.ifaces(q).has(i))) return; K[i].methods.forEach(im => {
       if (W.fulfil(c.name, im)) return; const all = W.chain(c.name).flatMap(q => q.methods).filter(q => q.name === im.name), near = all.find(q => same(q.ps, im.ps)) || all[0], twin = near && same(near.ps, im.ps);
-      if (twin && near.acc === 'public' && !near.static && near.ret !== im.ret) cerr('interfaceReturn', near.line, near.name, im.ret, i); cerr(twin && near.acc !== 'public' ? 'interfaceAccess' : 'mustImplement', c.line, c.name, sigOf(im), i, near ? sigOf(near) : '');
+      if (twin && (near.decl || near.acc) === 'public' && !near.static && near.ret !== im.ret) cerr('interfaceReturn', near.line, near.name, im.ret, i); cerr(twin && (near.decl || near.acc) !== 'public' ? 'interfaceAccess' : 'mustImplement', c.line, c.name, sigOf(im), i, near ? sigOf(near) : '');
     }); });
   }
   function bodyOf(m, c, isStatic) {
@@ -676,10 +696,11 @@ function checker(prog) {
       const B = K[c.base]; if (m.init) { inStatic = true; const to = m.init.to === 'this' ? c : B; m.init.ctor = to.builtin ? (m.init.args.length ? cerr('ctorArgs', m.init.line, to.name, '0', m.init.args.length) : null) : ctorOf(to, m.init.args, m.init.line, m.init.to); if (m.init.ctor === m) cerr('circular', m.init.line, c.name); m.init.args.forEach(a => { S = fe(a, S); }); inStatic = isStatic; }
       else m.up = B.builtin ? null : ctorOf(B, [], m.line, 'implicit');
     }
-    m.body.b.forEach(st); if (m.type !== 'ctor' && m.ret !== 'void' && goesOn(m.body)) cerr('notAllPaths', m.line, m.name); m.body.b.reduce((q, x) => fs(x, q), S);
+    all(m.body.b); if (m.type !== 'ctor' && m.ret !== 'void' && goesOn(m.body)) cerr('notAllPaths', m.line, m.name); m.body.b.reduce((q, x) => fs(x, q), S);
   }
   function program() {
-    hierarchy(); W.list.forEach(members); prog.loose.base = null; prog.loose.ifaces = []; W.list.forEach(family);
+    hierarchy(); W.list.forEach(members); prog.loose.base = null; prog.loose.ifaces = []; const deep = c => W.chain(c.name).length;
+    [...W.list].sort((a, b) => deep(a) - deep(b)).forEach(family); prog.warn.sort((a, b) => a.line - b.line); // a base class first, also when it is written later: its overrides must be known
     prog.loose.methods.forEach(m => { if (m.ret !== 'void') typeOk(m.ret, m.line); m.ps.forEach(q => typeOk(q.ty, m.line)); if (!m.body) cerr('noBody', m.line, m.name); if (prog.loose.methods.some(q => q !== m && q.name === m.name && same(q.ps, m.ps))) cerr('duplicateMethod', m.line, m.name); });
     [...W.list, prog.loose].forEach(c => {
       c.fields.forEach(f => { if (f.fixed) constOf(f); else if (f.init) { me = c; inStatic = true; scopes = [dict()]; want(f.init, f.ty, f.line); } });
@@ -687,8 +708,8 @@ function checker(prog) {
       c.ctors.forEach(m => bodyOf(m, c, false)); c.methods.forEach(m => { if (m.body) bodyOf(m, c, m.static); });
     });
     W.list.forEach(c => c.ctors.forEach(m => { const seen = [m]; for (let q = m; q.init && q.init.to === 'this' && q.init.ctor; ) { q = q.init.ctor; if (seen.includes(q)) cerr('circular', m.init.line, c.name); seen.push(q); } }));
-    me = prog.loose; inStatic = true; scopes = [dict()]; ret = 'void'; prog.main.forEach(st); prog.main.reduce((q, x) => fs(x, q), new Set());
-    const mains = [...prog.loose.methods, ...W.list.flatMap(c => c.methods)].filter(m => m.name === 'Main' && m.static); if (!prog.main.length && mains.length > 1) cerr('twoMains', mains[1].line);
+    me = prog.loose; inStatic = true; scopes = [dict()]; ret = 'void'; all(prog.main); prog.main.reduce((q, x) => fs(x, q), new Set());
+    const mains = [...prog.loose.methods, ...W.list.flatMap(c => c.methods)].filter(m => m.name === 'Main' && m.static && ['void', 'int'].includes(m.ret) && (!m.ps.length || m.ps.length === 1 && m.ps[0].ty === 'string[]')); if (!prog.main.length && mains.length > 1) cerr('twoMains', mains[1].line);
     prog.entry = prog.main.length ? null : mains[0] || null;
     prog.oop = W.list.some(c => c.kind === 'interface' || c.ctors.length || c.fields.some(f => !f.static) || c.methods.some(m => !m.static) || c.base !== 'object');
     return prog;
@@ -710,7 +731,9 @@ function dbl(v) {
 const NET = { int: 'Int32', double: 'Double', bool: 'Boolean', char: 'Char', string: 'String', object: 'Object' };
 const typeOf = v => v === null || v === undefined ? null : typeof v === 'string' ? 'string' : v.box || v.a ? v.ty : v.rnd ? 'Random' : v.cls.name; // the actual type of what a pointer points to
 const show = (v, ty) => v === null || v === undefined ? '' : v.box ? show(v.v, v.ty) : v.a ? (NET[elOf(v.ty)] ? 'System.' + NET[elOf(v.ty)] : elOf(v.ty)) + rankOf(v.ty) : v.rnd ? 'System.Random' : v.cls ? v.cls.name : ty === 'double' ? dbl(v) : ty === 'bool' ? (v ? 'True' : 'False') : ty === 'char' ? String.fromCharCode(v) : String(v);
-const lit = (v, ty) => v === undefined ? '' : v === null ? 'null' : v.box ? lit(v.v, v.ty) : v.a ? '{ ' + v.a.map(x => lit(x, elOf(v.ty))).join(', ') + ' }' : v.rnd ? 'Random' : v.cls ? '#' + v.id : typeof v === 'string' ? '"' + v + '"' : ty === 'char' ? "'" + String.fromCharCode(v) + "'" : ty === 'bool' ? String(v) : show(v, ty);
+const lit = (v, ty, around = []) => v === undefined ? '' : v === null ? 'null' : v.box ? lit(v.v, v.ty, around) : v.a ? around.includes(v) ? '{ ... }' : '{ ' + v.a.map(x => lit(x, elOf(v.ty), [...around, v])).join(', ') + ' }' : v.rnd ? 'Random' : v.cls ? '#' + v.id : typeof v === 'string' ? '"' + v + '"' : ty === 'char' ? "'" + String.fromCharCode(v) + "'" : ty === 'bool' ? String(v) : show(v, ty);
+// A value as the lab compares it: null is not an empty text, 5, 5.0 and '5' in an object are different, and an array is its contents (s: what is printed)
+const whole = (v, ty, s, around = []) => v === null ? 'null' : typeof v === 'string' ? `"${around.length ? v.replace(/[\\"]/g, '\\$&') : v}"` : v.box ? (v.ty === 'char' ? lit(v.v, 'char') : v.ty === 'double' ? show(v.v, 'double').replace(/^(-?\d+)$/, '$1.0') : show(v.v, v.ty)) : v.a ? around.includes(v) ? '{ ... }' : (v.d.length > 1 ? v.d.join(' x ') + ' ' : '') + '{ ' + v.a.map(x => whole(x, elOf(v.ty), null, [...around, v])).join(', ') + ' }' : ty === 'char' ? lit(v, ty) : s === null ? show(v, ty) : s;
 const zero = ty => ty === 'bool' ? false : isVal(ty) ? 0 : null;
 function even(x) { const r = half(x); return r === 0 && x < 0 ? -0 : r; } // C# prints -0 for Math.Round(-0.3)
 function half(x) { const f = Math.floor(x), d = x - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : f % 2 === 0 ? f : f + 1; }
@@ -722,7 +745,7 @@ function start(prog, inputs) {
   const top = () => vm.frames[vm.frames.length - 1];
   const look = n => { const s = top().scopes; for (let i = s.length - 1; i >= 0; i--) if (n in s[i]) return s[i][n]; return null; };
   const need = (c, code, line, ...a) => { if (!c) rerr(code, line, ...a); };
-  const text = x => prog.src.slice(x.s, x.e), short = (s, line) => { need(s.length <= LONG, 'tooBig', line); return s; }, write = (s, line) => { vm.out += s; need(vm.out.length <= 2 * LONG, 'tooLong', line); };
+  const text = x => prog.src.slice(x.s, x.e), short = (s, line) => { need(s.length <= LONG, 'tooBig', line); return s; }, write = (s, line) => { vm.out += s; vm.wrote = s; need(vm.out.length <= 2 * LONG, 'tooLong', line); };
   const arr = (ty, d, a) => ({ id: ++vm.ids, ty, d, a });
   function arith(op, a, b, ty, line) {
     if (ty === 'double') return op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? a / b : a % b;
@@ -743,7 +766,7 @@ function start(prog, inputs) {
       return { get: () => { nothing(o, at, x.line); return o.f[f.key]; }, set: v => { nothing(o, at, x.line); o.f[f.key] = v; } };
     }
     const A = yield ev(x.x), idx = []; for (const i of x.idx) idx.push(yield ev(i));
-    return { get: () => A.a[slot(A, idx, x)], set: v => { const k = slot(A, idx, x); if (v !== null && !isVal(elOf(A.ty)) && !isA(v, elOf(A.ty))) rerr('arrayStore', x.line, typeOf(v), elOf(A.ty)); A.a[k] = v; } };
+    return { get: () => { const k = slot(A, idx, x); return A.a[k]; }, set: v => { const k = slot(A, idx, x); if (v !== null && !isVal(elOf(A.ty)) && !isA(v, elOf(A.ty))) rerr('arrayStore', x.line, typeOf(v), elOf(A.ty)); A.a[k] = v; } };
   }
   function slot(A, idx, x) {
     nothing(A, x.x, x.line); idx.forEach((i, d) => need(i >= 0 && i < A.d[d], 'arrayRange', x.line, i, A.d[d] - 1));
@@ -759,7 +782,7 @@ function start(prog, inputs) {
       case 'interp': { let s = ''; for (let i = 0; i < e.parts.length; i++) s += i % 2 ? yield str(yield ev(e.parts[i]), e.parts[i]) : e.parts[i]; return s; }
       case 'name': { if (e.field) return e.field.static ? yield fixed(e.field) : top().self.f[e.field.key]; const c = look(e.name); if (c.v === undefined) throw new CsError('compile', 'unassigned', e.line, [e.name]); return c.v; }
       case 'newrnd': return { rnd: true };
-      case 'new': { const a = []; for (const x of e.args) a.push(yield ev(x)); return yield create(W.K[e.cls], e.ctor, a, e); }
+      case 'new': { const a = []; for (const x of e.args) a.push(yield ev(x)); if (e.cls === 'string') { if (a.length === 1) return a[0] === null ? '' : String.fromCharCode(...a[0].a); need(a[1] >= 0, 'repeatRange', e.line, a[1]); need(a[1] <= LONG, 'tooBig', e.line); return String.fromCharCode(a[0]).repeat(a[1]); } return yield create(W.K[e.cls], e.ctor, a, e); }
       case 'newarr': { const d = []; for (const x of e.dims) d.push(yield ev(x)); need(d.every(n => n >= 0), 'negativeSize', e.line); need(d.reduce((a, b) => a * b, 1) <= 10 * LONG, 'tooBig', e.line); return arr(e.ty, d, new Array(d.reduce((a, b) => a * b, 1)).fill(zero(e.el))); }
       case 'arrlit': { const two = Array.isArray(e.items[0]), all = two ? e.items.flat() : e.items, a = []; for (const x of all) a.push(yield ev(x)); return arr(e.ty, e.ty.endsWith('[,]') ? [e.items.length, two ? e.items[0].length : 0] : [a.length], a); }
       case 'cast': {
@@ -781,8 +804,8 @@ function start(prog, inputs) {
       }
       case 'index': {
         const x = yield ev(e.x), idx = []; for (const i of e.idx) idx.push(yield ev(i));
-        if (e.x.ty === 'string') { nothing(x, e.x, e.line); need(idx[0] >= 0 && idx[0] < x.length, 'stringRange', e.line, idx[0], x.length - 1); return x.charCodeAt(idx[0]); }
-        return x === null ? nothing(x, e.x, e.line) : x.a[slot(x, idx, e)];
+        if (e.x.ty === 'string') { nothing(x, e.x, e.line); need(idx[0] >= 0 && idx[0] < x.length, 'stringRange', e.line, idx[0], x.length - 1); seen(e); return x.charCodeAt(idx[0]); }
+        if (x === null) nothing(x, e.x, e.line); const k = slot(x, idx, e); seen(e); return x.a[k];
       }
       case 'member': {
         if (e.constant !== undefined) return e.constant; if (e.field && e.field.static) return yield fixed(e.field);
@@ -861,8 +884,9 @@ function start(prog, inputs) {
     }
     const bad = ty => rerr('format', e.line, a[0], ty); if (/Parse$/.test(e.lib) && a[0] === null) rerr('argumentNull', e.line, e.lib);
     switch (e.lib) {
-      case 'Console.WriteLine': { const s = a.length ? yield printed(a[0], e.args[0]) : ''; write(s + '\n', e.line); return; }
+      case 'Console.WriteLine': { const s = a.length ? yield printed(a[0], e.args[0]) : ''; write(s + '\n', e.line); vm.last = a.length ? whole(a[0], e.args[0].ty, s) : ''; return; }
       case 'Console.Write': { const s = yield printed(a[0], e.args[0]); write(s, e.line); return; }
+      case 'object.Equals': return a[0] === a[1] || a[0] !== null && a[1] !== null && (yield send(a[0], W.K.object.methods[1], [a[1]], e, {}));
       case 'Console.ReadLine': if (vm.used >= vm.inputs.length) rerr('noInput', e.line); return vm.inputs[vm.used++];
       case 'int.Parse': { const s = a[0].trim(); if (!/^[+-]?\d+$/.test(s)) bad('int'); const n = Number(s); need(n >= -2147483648 && n <= 2147483647, 'overflow', e.line, s); return n; }
       case 'double.Parse': { const s = a[0].trim(); if (!/^[+-]?(\d[\d,]*(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s)) bad('double'); return Number(s.replace(/,/g, '')); } // 1,234.5: C# reads the comma as a separator of thousands
@@ -876,7 +900,8 @@ function start(prog, inputs) {
   const step = (kind, n, f) => Object.assign({ kind, line: n.line, s: n.s, e: n.e, node: n }, f);
   function* scoped(fn) { const f = top(); f.scopes.push(dict()); const r = yield fn(); f.scopes.pop(); return r; }
   function* seq(b) { for (const s of b) { const r = yield st(s); if (r) return r; } return null; }
-  function* cond(c, loop) { const v = yield ev(c); yield step('cond', c, { value: v, loop }); return v; }
+  function* cond(c, loop) { const around = vm.reads, reads = new Set(); reads.depth = vm.frames.length; vm.reads = reads; const before = loop && vm.peek ? vm.peek(text(c)) : null, v = yield ev(c); vm.reads = around; yield step('cond', c, { value: v, loop, reads, before }); return v; }
+  function seen(e) { if (vm.reads && vm.reads.depth === vm.frames.length) vm.reads.add(text(e).replace(/\s/g, '')); } // the cells that a condition really read, for the tracing table
   function* st(s) {
     switch (s.type) {
       case 'empty': return null;
@@ -888,7 +913,7 @@ function start(prog, inputs) {
         else { const old = q.get(); if (old === undefined) throw new CsError('compile', 'unassigned', s.line, [s.x.name]); const v = yield ev(s.v); if (s.rt === 'string') { const l = yield str(old, s.x); q.set(short(l + (yield str(v, s.v)), s.line)); } else q.set(number(arith(s.op[0], old, v, s.rt, s.line), s.rt, s.x.ty)); }
         let now; try { now = q.get(); } catch (e) { now = undefined; } yield step('assign', s, { target: s.x, was, now, ty: s.x.ty }); return null;
       }
-      case 'expr': { const was = vm.out.length, v = yield ev(s.x); yield step('expr', s, { printed: vm.out.slice(was), value: v }); return null; }
+      case 'expr': { const v = yield ev(s.x); yield step('expr', s, { printed: /^Console\.Write/.test(s.x.lib || '') ? vm.wrote : '', value: v }); return null; } // without what the methods inside it printed
       case 'if': if (yield cond(s.c, null)) return yield scoped(() => st(s.a)); return s.b ? yield scoped(() => st(s.b)) : null;
       case 'while': while (yield cond(s.c, s)) { const r = yield scoped(() => st(s.b)); if (r) return r; } return null;
       case 'several': for (const q of s.b) yield st(q); return null;
@@ -897,18 +922,26 @@ function start(prog, inputs) {
         for (let n = 0; s.c ? yield cond(s.c, s) : true;) { if (!s.c && ++n > 100000) throw endless(vm, s.line); const r = yield scoped(() => st(s.b)); if (r) return r; if (s.inc) yield st(s.inc); }
         return null;
       });
-      case 'return': { const v = s.x ? yield ev(s.x) : undefined; yield step('return', s, { value: v, ty: s.x ? s.x.ty : 'void' }); return { v }; }
+      case 'return': { const v = s.x ? yield ev(s.x) : undefined; yield step('return', s, { value: v, ty: s.ty }); return { v }; }
     }
   }
-  // The static fields of a class get their values when the class is used for the first time (not shown as steps)
+  // The static fields of a class get their values when one of them is used for the first time, as in C# (not shown as steps).
+  // Where nobody can see the difference (only written values), this happens before the program starts, so the drawing shows them.
+  const written = e => ['lit', 'null', 'newrnd'].includes(e.type) || !!e.field && !!e.field.fixed || (e.type === 'paren' || e.type === 'unary' || e.type === 'cast' && e.mode === 'number') && written(e.x)
+    || e.type === 'bin' && !['/', '%'].includes(e.op) && written(e.a) && written(e.b) || e.type === 'newarr' && e.dims.every(d => d.type === 'lit' && d.v <= 1000) || e.type === 'arrlit' && e.items.flat().every(written);
   function* warm(c) {
     if (!vm.cold.delete(c)) return; vm.frames.push({ name: c.name, scopes: [dict()], self: null, cls: c, static: true });
-    for (const f of c.fields) if (f.static && f.init) vm.statics[f.key].v = f.fixed ? f.k : yield ev(f.init); vm.frames.pop();
+    for (const f of c.fields) if (f.static && f.init && !f.fixed) vm.statics[f.key].v = yield ev(f.init); vm.frames.pop();
   }
-  function* fixed(f) { if (vm.cold && vm.cold.has(f.cls)) yield warm(f.cls); return vm.statics[f.key].v; }
+  function first(c) {
+    const g = drive(warm(c)); let n = 0;
+    try { while (!g.next().done) need(++n < 100000, 'tooLong', c.line); }
+    catch (e) { if (!(e instanceof CsError) || e.kind !== 'runtime' || ['tooLong', 'stackOverflow', 'noInput', 'stringPointers', 'tooBig', 'typeInit'].includes(e.code)) throw e; throw new CsError('runtime', 'typeInit', e.line, [c.name, e.code, ...e.args]); }
+  }
+  function* fixed(f) { if (!f.fixed && vm.cold && vm.cold.has(f.cls)) first(f.cls); return vm.statics[f.key].v; }
   function* main() {
-    const all = W.list.flatMap(c => c.fields).filter(f => f.static); all.forEach(f => { vm.statics[f.key] = { ty: f.ty, v: zero(f.ty), field: f }; });
-    let n = 0; vm.cold = new Set(W.list); for (const c of W.list) { const g = drive(warm(c)); while (!g.next().done) need(++n < 100000, 'tooLong', c.line); }
+    const all = W.list.flatMap(c => c.fields).filter(f => f.static); all.forEach(f => { vm.statics[f.key] = { ty: f.ty, v: f.fixed ? f.k : zero(f.ty), field: f }; });
+    vm.cold = new Set(W.list); W.list.filter(c => c.fields.every(f => !f.static || !f.init || written(f.init))).forEach(first);
     const m = prog.entry; vm.frames.push({ name: 'Main', scopes: [dict()], self: null, cls: m ? m.cls : prog.loose, static: true, at: m ? [m.s, m.body.e] : prog.main.length ? [prog.main[0].s, prog.main[prog.main.length - 1].e] : [0, 0] });
     if (m) { m.ps.forEach(q => { vm.frames[0].scopes[0][q.name] = { ty: q.ty, v: arr('string[]', [0], []), hide: true }; }); yield seq(m.body.b); }
     else if (prog.main.length) yield seq(prog.main);
@@ -935,7 +968,7 @@ function run(src, inputs, limit) {
   try {
     vm = start(typeof src === 'string' ? compile(src) : src, inputs);
     for (const s of vm.steps) if (++n > (limit || 100000)) throw endless(vm, s.line);
-    return { out: vm.out, error: null, steps: n, used: vm.used };
+    return { out: vm.out, error: null, steps: n, used: vm.used, last: vm.last }; // last: the value of the last WriteLine; null is not an empty text there
   } catch (e) { if (!(e instanceof CsError)) { if (e instanceof RangeError) e = new CsError('runtime', 'stackOverflow', 1, ['']); else throw e; } return { out: vm ? vm.out : '', error: e, steps: n }; }
 }
 // Evaluates an expression in the current method; used by the tracing table and the drawing of the memory.
@@ -953,5 +986,18 @@ function watch(vm, src) {
     return { ok: true, v: r.value, ty, text: lit(r.value, ty) };
   } catch (err) { if (!(err instanceof CsError) && !(err instanceof RangeError)) throw err; return { ok: false, text: '' }; }
 }
-root.CS = { endless, compile, start, run, watch, show, lit, typeOf, label, CsError };
+// What a code defines: classes, fields, constructors and methods, each with the words before it. null if it cannot be read.
+function headers(src) {
+  const H = {}, put = (k, ...w) => { H[k] = w.filter(Boolean).join(' '); }, ps = m => `(${m.ps.map(q => q.ty).join(', ')})`, said = m => m.said !== 'private' && m.said;
+  try {
+    const p = parse(src);
+    [p.loose, ...p.classes].forEach(c => {
+      const at = c.name ? c.name + '.' : ''; if (c.name) put(`${c.kind} ${c.name}${c.bases.length ? ' : ' + c.bases.map(q => q.name).join(', ') : ''}`, c.open && 'public', c.static && 'static', c.abs && 'abstract');
+      c.fields.forEach(f => put(at + f.name, said(f), f.fixed ? 'const' : f.static && 'static', f.ty)); c.ctors.forEach(m => put(at + m.name + ps(m), said(m)));
+      c.methods.forEach(m => put(at + m.name + ps(m), said(m), m.static && 'static', m.virt && 'virtual', m.ovr && 'override', m.abs && 'abstract', m.ret));
+    });
+    return H;
+  } catch (e) { if (!(e instanceof CsError)) throw e; return null; }
+}
+root.CS = { headers, endless, compile, start, run, watch, show, lit, typeOf, label, CsError };
 })(typeof window !== 'undefined' ? window : module.exports);

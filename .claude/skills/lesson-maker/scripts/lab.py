@@ -1,16 +1,19 @@
 """The interactive lab: reads lab.json, lists its programs, writes one offline HTML file and tests it in Chrome."""
-import json, os, random, re, tempfile
+import json, os, random, re, shutil, tempfile
 from html import escape
 from concurrent.futures import ThreadPoolExecutor
+
+import dotnet
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.path.join(HERE, "..", "engine")
 TYPES = {"predict", "trace", "fill", "parsons", "debug", "choice", "write", "verdict"}
-SECRET = ("solution", "bad", "distractors", "correct_order")  # never copied into the student's file
+ROUTES = ("guided", "regular", "challenge")
+SECRET = ("solution", "bad", "distractors", "output", "fails")  # never copied into the student's file; the page finds the output by running the code
 
 
 def text(v):
-    return "\n".join(v) if isinstance(v, list) else (v or "")
+    return "\n".join(map(str, v)) if isinstance(v, list) else "" if v is None else str(v)  # an output may be written as a number
 
 
 def used(d, names):
@@ -38,6 +41,43 @@ def page(name, marks):
     return out
 
 
+def strings(v):
+    """All texts inside a value of lab.json."""
+    return [v] if isinstance(v, str) else [s for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else []) for s in strings(x)]
+
+
+def tight(s):
+    return re.sub(r"\s+", "", s).strip(";")
+
+
+def gives_away(x, said, own=False):
+    """Code in a text that students can read before they solve exercise x, and that is its solution. None if there is none.
+    own: the text is a hint of x itself; elsewhere a name alone, such as count, says nothing."""
+    parts = re.findall(r"`([^`]+)`", said)
+    whole = [x["solution"]["text"]] if x["type"] == "debug" else [v for v in x["solution"].values() if re.search(r"\W", tight(v))] if x["type"] == "fill" else []
+    if x["type"] == "predict" and own:  # the whole output, in the right order
+        lines = [q.strip() for q in text(x["output"]).split("\n") if q.strip()]
+        if len(lines) > 1 and re.search(r"[^A-Za-z0-9\n]+".join(map(re.escape, lines)) + r"(?![A-Za-z0-9])", said):
+            return ", ".join(lines)
+    for p in list(whole):  # a = a + b may also be written as a += b
+        if m := re.fullmatch(r"\s*(\w+)\s*=\s*\1\s*([+\-*/])\s*([^+\-*/]+?);?\s*", p):
+            whole.append(f"{m.group(1)} {m.group(2)}= {m.group(3)}")
+    def alone(p):  # as a whole expression: i < n - 1 and i < n && ok do not give away i < n
+        return any(not re.search(r"[A-Za-z0-9_.]$|(?:[+\-*/%]|&&|\|\|)\s*$", said[:m.start()]) and not re.match(r"[A-Za-z0-9_\[(]|\.[A-Za-z]|\s*(?:[+\-*/%]|&&|\|\|)\s*[A-Za-z0-9_(!]", said[m.end():]) for m in re.finditer(r"\s*".join(map(re.escape, tight(p))), said))
+    if plain := next((p for p in whole if len(tight(p)) > 4 and alone(p)), None):  # also without the ` signs
+        return plain.strip()
+    if x["type"] == "debug":  # a piece of the corrected line that is not in the code with the mistake
+        return next((p for p in parts if len(tight(p)) > 2 and tight(p) in tight(x["solution"]["text"]) and tight(p) not in tight(x["code"])), None)
+    if x["type"] == "fill":
+        return next((p for p in parts if len(tight(p)) > (2 if own else 4) and (own or re.search(r"\W", tight(p))) and tight(p) in map(tight, x["solution"].values())), None)
+    if x["type"] == "write":
+        body = [q for q in map(tight, x["solution"].split("\n")[1:]) if len(q) > 1]
+        if len(body) > 2 and sum(q in tight(said) for q in body) >= len(body) - 1:  # the lines of the method, also with one line written in another way
+            return said
+        return next((p for p in [said] if len(tight(x["solution"])) > 20 and tight(x["solution"]) in tight(p)), None)
+    return None
+
+
 def load(d, goals, rep, lint_words, lint_code):
     path = os.path.join(d, "lab.json")
     if not os.path.exists(path):
@@ -49,14 +89,19 @@ def load(d, goals, rep, lint_words, lint_code):
     for m in re.findall(r"\$([^$\n\"]*\\[^$\n\"]*)\$", re.sub(r"`[^`\n]*`", "", raw)):
         rep.error("lab.json", f"the lab shows only simple maths such as $5$ or $i < n$, not ${m}$")
     seen = set()
+    for s in strings([lab.get("trouble", []), lab.get("routes") or {}, lab.get("goals", []), lab.get("subtitle", ""), [[q["title"], q.get("text", "")] for q in lab.get("demos", [])]]):
+        if part := next((q for q in re.findall(r"`([^`]*)`", s) if re.search("[\u0600-\u06ff]", q)), None):
+            rep.error("lab.json", f"Arabic text inside code: {part[:60]}")
     for q in lab.get("demos", []):
         q["code"] = text(q["code"])
         lint_code(f"lab demo '{q['title']}'", q["code"], 1, rep)
         if q.get("use"):
             q["code"] = used(d, q["use"]) + "\n\n" + q["code"]
+            if q.get("loop"):  # the line was counted in the code of lab.json
+                q["loop"] += used(d, q["use"]).count("\n") + 2
     for q in lab.get("demos", []) + lab["exercises"]:
         for c in re.findall(r"(\w+)\s*\(", " ".join(q.get("watch") or [])):
-            if c not in ("GetLength", "Substring", "IndexOf", "Contains", "Abs", "Max", "Min", "Pow", "Sqrt", "Round"):
+            if c not in ("GetLength", "Substring", "IndexOf", "Contains", "Equals", "CompareTo", "LastIndexOf", "StartsWith", "EndsWith", "ToUpper", "ToLower", "Trim", "Abs", "Max", "Min", "Pow", "Sqrt", "Round", "Floor", "Ceiling"):
                 rep.error("lab.json", f"'watch' cannot call {c}: it might change the program")
     for x in lab["exercises"]:
         w = f"lab {x.get('id')}"
@@ -75,6 +120,11 @@ def load(d, goals, rep, lint_words, lint_code):
         for k in ("code", "starter"):
             if k in x:
                 x[k] = text(x[k])
+        if x["type"] == "parsons":  # a piece of several lines is a list
+            x["lines"], x["distractors"] = [text(q) for q in x["lines"]], [text(q) for q in x.get("distractors", [])]
+        for i, t in enumerate(x.get("tests", []), 1):  # students see this code in the simulator
+            for k in ("before", "after"):
+                lint_code(f"{w} test {i} {k}", t.get(k) or "", 1, rep)
         if x.get("use"):  # the classes are shown above the exercise and added to every program and test
             x["classes"] = used(d, x["use"])
             for t in x.get("tests", []):
@@ -88,8 +138,24 @@ def load(d, goals, rep, lint_words, lint_code):
             x["solution"] = text(x["solution"])
             x["bad"] = [text(b) for b in x.get("bad", [])]
             lint_code(w + " solution", x["solution"], 1, rep)
-        elif "code" in x and x["type"] != "debug":
+            lint_code(w + " starter", x.get("starter", ""), 1, rep)
+        elif "code" in x and x["type"] != "debug":  # there the code has a mistake on purpose
             lint_code(w, x["code"], 1, rep)
+        if x["type"] == "parsons":
+            lint_code(w, "\n".join(x["lines"]), 1, rep)
+        for t in x.get("tests", []):
+            t["output"] = text(t.get("output"))
+        if x["type"] in ("debug", "fill") and "solution" in x:
+            lint_code(w + " solution", solved(x, x["solution"]), 1, rep)
+        shown = [x[k] for k in ("code", "starter", "lines", "distractors", "solution", "tests", "watch", "output") if k in x and not (k == "lines" and x["type"] == "verdict")]
+        if x["type"] == "verdict":
+            shown.append([[q.get("text"), q.get("output")] for q in x.get("lines", [])])
+        for s in strings(shown):
+            if re.search("[\u0600-\u06ff]", s):
+                rep.error(w, f"Arabic text inside code: {s.strip()[:60]}")
+        gaps = re.findall(r"__(\d+)__", x["code"]) if x["type"] == "fill" else []
+        if len(gaps) != len(set(gaps)):
+            rep.error(w, "the same gap number is used twice: every gap needs its own number")
         if x["type"] in ("write", "fill", "debug") and not x.get("bad"):
             rep.error(w, "'bad' (at least one typical wrong answer) is missing, so the feedback is not tested")
         if x["type"] == "parsons" and len(x["lines"] + x.get("distractors", [])) < 3:
@@ -101,21 +167,51 @@ def load(d, goals, rep, lint_words, lint_code):
                 rep.error(w, "exactly one correct option is needed")
             if any(not o.get("say") for o in x["options"]):
                 rep.error(w, "every option needs 'say' (feedback)")
-        if x["type"] in ("write", "fill"):
-            answer = re.sub(r"\s+", "", x["solution"] if x["type"] == "write" else "")
-            for i, h in enumerate(x["hints"], 1):
-                for part in re.findall(r"`([^`]+)`", h):
-                    if x["type"] == "fill" and part.strip() in x["solution"].values() and len(part) > 4:
-                        rep.warn(w, f"hint {i} contains the answer {part}")
-                if answer and len(answer) > 20 and answer in re.sub(r"\s+", "", h):
-                    rep.error(w, f"hint {i} is the full solution")
+        for s in strings(x):
+            if part := next((q for q in re.findall(r"`([^`]*)`", s) if re.search("[\u0600-\u06ff]", q)), None):
+                rep.error(w, f"Arabic text inside code: {part[:60]}")
+        for i, h in enumerate(x["hints"], 1):
+            if part := gives_away(x, h, own=True):
+                rep.error(w, f"hint {i} contains the solution: {part[:80]}")
+    said = [("trouble", " ".join(strings(t))) for t in lab.get("trouble", [])] + [(f"demo '{q['title']}'", q.get("text", "")) for q in lab.get("demos", [])] + [(f"route {k}", r["text"]) for k, r in (lab.get("routes") or {}).items()] + [(f"the text of {x['id']}", x["text"]) for x in lab["exercises"]]
+    said += [(f"a hint of {x['id']}", " ".join(x["hints"])) for x in lab["exercises"]]
+    for at, s in said:  # students read these before they solve anything
+        for x in lab["exercises"]:
+            if (part := gives_away(x, s)) and at != f"a hint of {x['id']}":
+                rep.error("lab", f"{at} gives away the solution of exercise {x['id']}: {part[:80]}")
     for g in range(1, goals + 1):
         if not any(x["goal"] == g for x in lab["exercises"]):
             rep.warn("lab", f"no exercise for goal {g}")
-    for r in lab.get("routes", {}).values():
-        for i in r["exercises"]:
+    in_class = {x["goal"] for x in lab["exercises"] if x["where"] == "class"}
+    if lab.get("routes") and (gone := [k for k in ROUTES if k not in lab["routes"]]):
+        rep.error("lab routes", f"the route '{gone[0]}' is missing: the class chooses between {', '.join(ROUTES)}")
+    goal_of = {x["id"]: x["goal"] for x in lab["exercises"]}
+    plan = os.path.join(d, "lesson.json")
+    rounds = [set(s["goals"]) for ses in json.load(open(plan, encoding="utf-8-sig"))["sessions"] for s in ses["segments"] if s["kind"] == "lab"] if os.path.exists(plan) else []
+    if rounds and not lab.get("routes"):
+        rep.error("lab routes", f"'routes' is missing: {', '.join(ROUTES)}, with the exercises of every round")
+    if len(rounds) == 1 and (two := [k for k, r in (lab.get("routes") or {}).items() if r.get("second")]):
+        rep.error("lab routes", f"the route '{two[0]}' has a second round, but lesson.json has only one lab part")
+    for name, r in (lab.get("routes") or {}).items():
+        for part, goals_now in zip(("exercises", "second"), rounds):
+            if early := [i for i in r.get(part, []) if i in goal_of and goal_of[i] not in goals_now]:
+                rep.error("lab routes", f"the route '{name}' has {early[0]} (goal {goal_of[early[0]]}) in '{part}', but that round in lesson.json practises only {sorted(goals_now)}")
+            if gone := goals_now - {goal_of.get(i) for i in r.get(part, [])}:
+                rep.error("lab routes", f"lesson.json says that this round practises goal {min(gone)}, but the route '{name}' has no exercise for it in '{part}'")
+    if gone := set().union(*rounds) - in_class:
+        rep.error("lab", f"lesson.json says that goal {min(gone)} is practised in the lab, but no exercise for it has \"where\": \"class\"")
+    home = {x["id"] for x in lab["exercises"] if x["where"] != "class"}
+    for name, r in (lab.get("routes") or {}).items():
+        if early := home & set(r["exercises"] + r.get("second", [])):
+            rep.error("lab routes", f"the route '{name}' needs {min(early)} in class, but that is homework (move it to 'more')")
+        if name not in ROUTES:
+            rep.error("lab routes", f"there is no route '{name}' (only {', '.join(ROUTES)})")
+        way = r["exercises"] + r.get("second", [])  # the exercises for students who finish early do not count
+        for i in way + r.get("more", []):
             if i not in seen:
                 rep.error("lab routes", f"exercise {i} does not exist")
+        for g in sorted(in_class - {x["goal"] for x in lab["exercises"] if x["id"] in way}):
+            rep.warn("lab routes", f"the route '{name}' has no exercise for goal {g}, which other students practise in class")
     return lab
 
 
@@ -141,23 +237,44 @@ def programs(lab):
         w = f"lab {x['id']}"
         whole = (x["classes"] + "\n\n" if x.get("classes") else "") + x.get("code", "")
         if x["type"] in ("predict", "trace"):
-            P.append({"where": w, "code": whole, "input": x.get("input", []), "expect": x.get("output"), "fails": None})
+            P.append({"where": w, "code": whole, "own": x["code"], "input": x.get("input", []), "expect": x.get("output"), "fails": None})
         elif x["type"] == "verdict":
             for i, q in enumerate(x["lines"], 1):
                 fails = None if q["answer"] == "ok" else q["answer"]
                 P.append({"where": f"{w} line {i}", "code": whole + '\nConsole.WriteLine("@@");\n' + q["text"], "input": x.get("input", []), "expect": None if fails else text(q.get("output", "")), "fails": fails, "after": "@@\n"})
         elif x["type"] == "choice" and x.get("code") and x.get("runs", True):
-            P.append({"where": w, "code": whole, "input": x.get("input", []), "expect": x.get("output"), "fails": x.get("fails")})
+            P.append({"where": w, "code": whole, "own": x["code"], "input": x.get("input", []), "expect": x.get("output"), "fails": x.get("fails")})
         elif x["type"] in ("write", "fill", "parsons", "debug"):
             code = solved(x, x["lines"] if x["type"] == "parsons" else x["solution"])
+            if x["type"] == "debug" and x.get("tests"):  # the code with the mistake must fail in the way that the lesson says
+                t = x["tests"][0]
+                P.append({"where": f"{w} (the given code)", "code": (t["before"] + "\n" if t.get("before") else "") + x["code"] + (f"\nConsole.WriteLine({t['call']});" if t.get("call") else "") + ("\n" + t["after"] if t.get("after") else ""), "own": x["code"], "input": t.get("input", []), "expect": None, "fails": x.get("fails")})
             for i, t in enumerate(x.get("tests", []), 1):
                 full = (t["before"] + "\n" if t.get("before") else "") + code + (f"\nConsole.WriteLine({t['call']});" if t.get("call") else "") + ("\n" + t["after"] if t.get("after") else "")
-                P.append({"where": f"{w} test {i}", "code": full, "input": t.get("input", []), "expect": text(t["output"]), "fails": None})
+                P.append({"where": f"{w} test {i}", "code": full, "own": code, "input": t.get("input", []), "expect": text(t["output"]), "fails": None, "exact": bool(t.get("call")) and not t.get("after")})
     return P
 
 
-def write_html(lab, path):
+def returned(lab, rep=None):
+    """The output of a test does not say what the method returns (it may print something itself, and null prints nothing), so the page also gets the value."""
+    T = [(x, t, (t["before"] + "\n" if t.get("before") else "") + solved(x, x["lines"] if x["type"] == "parsons" else x["solution"]) + f"\nConsole.WriteLine({t['call']});")
+         for x in lab["exercises"] if x["type"] in ("write", "fill", "parsons", "debug") for t in x.get("tests", []) if t.get("call")]
+    if not shutil.which("node"):
+        return  # check_programs reports it
+    for (x, t, code), r in zip(T, dotnet.run_engine([{"code": code, "input": t.get("input", [])} for _, t, code in T])):
+        if not r["kind"]:
+            t["returns"] = r.get("last")
+            said, got = text(t.get("output")).split("\n"), r["out"][:-1].split("\n")  # with 'after' the output goes on, but the value is compared exactly here too
+            if rep and t.get("after") and len(said) >= len(got) and got[-1] != said[len(got) - 1] and got[-1].rstrip() == said[len(got) - 1].rstrip():
+                rep.error(f"lab {x['id']}", f"{t['call']} returns {got[-1]!r}, with other spaces at its end than the lesson says")
+            inside = {q.strip() for q in re.split(r"[{},]", re.sub(r'"[^"]*"', "", t["returns"] or ""))}
+            if rep and not t.get("after") and inside & set(re.findall(r"\bclass\s+(\w+)", code)):
+                rep.error(f"lab {x['id']}", f"{t['call']} gives objects, and the lab compares only their class: print what is in them in 'after', or call a method of the object")
+
+
+def write_html(lab, path, rep=None):
     lesson = json.loads(json.dumps(lab))
+    returned(lesson, rep)
     for x in lesson["exercises"]:
         if x["type"] == "parsons":
             all_lines = x["lines"] + x.get("distractors", [])
@@ -166,7 +283,7 @@ def write_html(lab, path):
             while len(order) > 1 and (order == sorted(order) or order[0] == 0):
                 rnd.shuffle(order)
             x["extra"] = len(x.get("distractors", []))
-            x["lines"] = [all_lines[i].strip() for i in order]
+            x["lines"] = ["\n".join(s.strip() for s in all_lines[i].split("\n")) for i in order]
         for k in SECRET:
             x.pop(k, None)
         for q in x["lines"] if x["type"] == "verdict" else []:
@@ -189,10 +306,16 @@ SOLVE = r"""([x, kind, value]) => {
   if (x.type === 'trace') a.set(value === null ? a.answers.map(v => v === '' ? '-' : v) : a.answers.map((v, i) => i === value ? (/^'?[a-z]'?$/i.test(v) ? (v === v.toLowerCase() ? v.toUpperCase() : v.toLowerCase()) : '999') : v));
   if (x.type === 'parsons') {
     const left = a.get().map(q => q[0]), page = a.x.lines, r = [];
-    value.forEach(t => { const i = left.findIndex(j => page[j] === t.trim()); r.push([left[i], false]); left.splice(i, 1); });
+    value.forEach(t => { const i = left.findIndex(j => page[j] === t.split('\n').map(s => s.trim()).join('\n')); r.push([left[i], false]); left.splice(i, 1); });
     a.order(r.concat(left.map(i => [i, true])));
   }
   return [a.click(), a.box.querySelector('.fb').textContent];
+}"""
+EMPTY = r"""([code, input, watch, loop, filled]) => { // what is wrong with a tracing table (filled: students complete it)
+  let t, n = 0; try { const vm = CS.start(CS.compile(code), input); t = new Trace(code, watch, loop, vm.prog); for (const s of vm.steps) { t.see(vm, s); if (++n > 3000) break; } } catch (e) { if (!t) return []; }
+  if (filled && n > 3000) return ['the program has more than 3000 steps, so its tracing table is not complete: make it shorter'];
+  if ((filled || loop) && !t.rows.length) return ['the tracing table has no rows' + (loop ? `: is there a loop in line ${loop}?` : '')];
+  return t.rows.length ? watch.filter(w => t.rows.every(r => !r.v[w])).map(w => `the column ${w} of the tracing table is always empty: is it written correctly?`) : [];
 }"""
 CONTRAST = r"""() => {
   const lum = c => { const v = c.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
@@ -258,9 +381,10 @@ def check_width(lab, path, rep, name, width):
             while page.is_enabled("#step") and steps < 400:
                 page.click("#step") if steps < 3 else page.evaluate("document.querySelector('#step').click()")
                 steps += 1
+            if page.is_enabled("#step"):  # a long program: to the end, or to the limit of the page
+                page.click("#run")
             say = page.inner_text("#say")
-            endless = q.get("fails") in ("Timeout", "StackOverflowException") and page.is_enabled("#step")  # the page stops it much later
-            if ("\u2717" in say) != bool(q.get("fails")) and not endless:
+            if ("\u2717" in say) != bool(q.get("fails")):
                 rep.error(f"lab demo '{q['title']}'", f"ended with: {say}")
             page.click("#reset")  # and a picture from the middle of the run
             for _ in range(steps * 2 // 3):
@@ -284,6 +408,9 @@ def check_width(lab, path, rep, name, width):
                     break
                 page.evaluate("document.querySelector('#step').click()")
             page.uncheck("#guess")
+        for q in lab.get("demos", []) + [x for x in lab["exercises"] if x["type"] == "trace"] if name == "computer" else []:
+            for c in page.evaluate(EMPTY, [(q["classes"] + "\n\n" if q.get("classes") else "") + q["code"], q.get("input", []), q.get("watch") or [], q["loop"] + (q["classes"].count("\n") + 2 if q.get("classes") else 0) if q.get("loop") else None, q.get("type") == "trace"]):
+                rep.error(f"lab {q.get('id') or q['title']}", c)
         for x in lab["exercises"]:
             w = f"lab {x['id']} ({name})"
             go = lambda kind, v=None: page.evaluate(SOLVE, [{"id": x["id"], "type": x["type"]}, kind, v])  # noqa: E731,B023
@@ -296,7 +423,7 @@ def check_width(lab, path, rep, name, width):
             elif x["type"] == "predict":
                 good = page.evaluate("([c, i]) => CS.run(c, i).out", [(x["classes"] + "\n\n" if x.get("classes") else "") + x["code"], x.get("input", [])])
                 good = good if good.strip() else "-"
-                bad = [text(b["answer"]) for b in x.get("wrong", [])] + ["zzz"]
+                bad = [text(b["answer"]) for b in x.get("wrong", [])] + ["zzz" if good.strip() != "zzz" else "yyy"]
             elif x["type"] == "verdict":
                 good, bad = None, list(range(len(x["lines"])))
             elif x["type"] == "trace":
@@ -305,6 +432,10 @@ def check_width(lab, path, rep, name, width):
                 good, bad = x["lines"], [x["lines"][::-1]]
             else:
                 good, bad = x["solution"], x["bad"]
+                if x["type"] == "debug" and page.evaluate("id => { const x = L.exercises.find(q => q.id === id); return grade(x.code, Object.assign({}, x, { tests: x.tests.slice(0, 1) })).ok; }", x["id"]):
+                    rep.error(w, "the code that is given passes the first test, so there is no mistake to find in it")
+            if x["type"] == "write" and x.get("starter") and page.evaluate("s => !(CS.headers(s) || CS.headers(s + '\\n{\\n}'))", text(x["starter"])):
+                rep.error(w, "the code in 'starter' has a mistake, so the lab cannot check that the definition stays as it is")
             for b in bad:
                 cls, msg = go("answer", b)
                 if cls != "fb no" or len(msg) < 15:

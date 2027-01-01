@@ -125,11 +125,12 @@ function fullTrace(src, input, watch, loopLine) { const vm = CS.start(CS.compile
 
 // ---------- simulator
 const S = { vm: null, src: '', demo: null, good: 0, all: 0, pend: null };
-const inputs = t => { const a = t.replace(/\r/g, '').split('\n'); while (a.length && a[a.length - 1] === '') a.pop(); return a; };
+// One input in each line. The end of the last line may be written or not; an empty line before it is an empty input.
+const inputs = t => { const a = t.replace(/\r/g, '').split('\n'); if (a[a.length - 1] === '') a.pop(); return a; }, lines = a => a.join('\n') + (a.length && a[a.length - 1] === '' ? '\n' : '');
 function say(h, c) { const f = $('#say'); f.className = 'fb' + (c ? ' ' + c : ''); f.innerHTML = h; }
 function load(d, keep) {
   S.demo = d; document.querySelectorAll('#demos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === d.id)));
-  $('#demoText').innerHTML = rich(d.text || ''); if (!keep) { $('#src').value = d.code; $('#inp').value = (d.input || []).join('\n'); } editing(false); restart();
+  $('#demoText').innerHTML = rich(d.text || ''); if (!keep) { $('#src').value = d.code; $('#inp').value = lines(d.input || []); } editing(false); restart();
 }
 function editing(on) { $('#editor').hidden = !on; $('#view').hidden = on; $('#edit').setAttribute('aria-pressed', String(on)); $('#edit').textContent = on ? 'انتهيت من التعديل' : 'تعديل الكود'; if (on) { S.pend = null; $('#ask').hidden = true; btns(false); $('#src').focus(); } }
 function btns(done) { ['#step', '#round', '#run'].forEach(b => { $(b).disabled = done && $('#editor').hidden; }); }
@@ -161,16 +162,17 @@ function advance() { // runs one step and returns it, or null at the end
 const END = 'انتهى البرنامج. انظر إلى جدول المتابعة: كم مرّة فُحص الشرط، وكم مرّة تنفّذ جسم الحلقة؟';
 function step() {
   const old = S.vm ? snap() : null; const st = advance(); if (st === undefined) return; if (!st) { say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); return; }
-  const ask = $('#guess').checked && question(st, S.src);
-  if (ask) {
-    S.pend = { st, old, ask }; const hidden = S.tr.rows[S.tr.rows.length - 1], isRow = st.loop && hidden && S.tr.loop === st.loop; if (isRow) S.tr.rows.pop(); if (ask.call) { $('#view').innerHTML = codeHTML(S.src, ask.at); follow($('#view')); } else paint(st, old); if (isRow) S.tr.rows.push(hidden);
-    btns(true); $('#ask').hidden = false; $('#askText').innerHTML = rich(ask.text); $('#askBtns').innerHTML = ''; ask.options.forEach(o => { const b = el('button', {}, o.html); b.onclick = () => answer(o.right); $('#askBtns').append(b); }); say('قرّر أنت، ثمّ نكشف النتيجة.'); $('#ask button').focus(); return;
-  }
+  if (asked(st, old)) return;
   paint(st, old); say(rich(explain(st, S.vm, S.src)));
 }
+function asked(st, old) { // in prediction mode: shows the question of this step and hides its result
+  const ask = $('#guess').checked && question(st, S.src); if (!ask) return false;
+    S.pend = { st, old, ask }; const hidden = S.tr.rows[S.tr.rows.length - 1], isRow = st.loop && hidden && S.tr.loop === st.loop; if (isRow) S.tr.rows.pop(); if (ask.call) { $('#view').innerHTML = codeHTML(S.src, ask.at); follow($('#view')); } else paint(st, old); if (isRow) S.tr.rows.push(hidden);
+    btns(true); $('#ask').hidden = false; $('#askText').innerHTML = rich(ask.text); $('#askBtns').innerHTML = ''; ask.options.forEach(o => { const b = el('button', {}, o.html); b.onclick = () => answer(o.right); $('#askBtns').append(b); }); say('قرّر أنت، ثمّ نكشف النتيجة.'); $('#ask button').focus(); return true;
+}
 function answer(hit) { const { st, old } = S.pend; S.pend = null; S.all++; if (hit) S.good++; $('#ask').hidden = true; btns(false); paint(st, old); say((hit ? '✓ توقّع صحيح. ' : '✗ ليس هذه المرّة. ') + rich(explain(st, S.vm, S.src)), hit ? 'ok' : 'no'); $('#score').textContent = `توقّعات صحيحة: ${S.good} من ${S.all}`; $('#step').focus(); }
-function many(stop) { let st, last = null, n = 0; const old = S.vm ? snap() : null; do { st = advance(); if (st === undefined) { if (last) { const v = $('#view').innerHTML; paint(last, old); $('#view').innerHTML = v; follow($('#view')); } return; } if (st) last = st; n++; } while (st && !stop(st)); if (last && S.vm) paint(last, old); if (!st) say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); else say(rich(explain(st, S.vm, S.src))); }
-$('#step').onclick = () => { if (ready()) step(); }; $('#round').onclick = () => { if (!ready()) return; const d = S.vm.frames.length; many(S.vm.prog.oop ? s => s.kind !== 'call' && S.vm.frames.length <= d : s => s.kind === 'cond'); }; $('#run').onclick = () => { if (ready()) many(() => false); }; $('#reset').onclick = () => { editing(false); restart(); };
+function many(stop, ask) { let st, last = null, n = 0; const old = S.vm ? snap() : null; do { st = advance(); if (st === undefined) { if (last) { const v = $('#view').innerHTML; paint(last, old); $('#view').innerHTML = v; follow($('#view')); } return; } if (st && ask && asked(st, old)) return; if (st) last = st; n++; } while (st && !stop(st)); if (last && S.vm) paint(last, old); if (!st) say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); else say(rich(explain(st, S.vm, S.src))); }
+$('#step').onclick = () => { if (ready()) step(); }; $('#round').onclick = () => { if (!ready()) return; const d = S.vm.frames.length; many(S.vm.prog.oop ? s => s.kind !== 'call' && S.vm.frames.length <= d : s => s.kind === 'cond', true); }; $('#run').onclick = () => { if (ready()) many(() => false); }; $('#reset').onclick = () => { editing(false); restart(); };
 $('#edit').onclick = () => { const on = $('#editor').hidden; editing(on); if (!on) restart(); }; $('#inp').onchange = restart;
 function tabs(t) { t.addEventListener('keydown', e => { // Tab indents; Escape then Tab leaves the editor
   if (e.key === 'Escape') { t.dataset.free = '1'; return; } if (e.key === 'Tab' && !e.shiftKey && !t.dataset.free) { e.preventDefault(); t.setRangeText('    ', t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
@@ -183,47 +185,63 @@ function toSim(code, input) { $('#sim').hidden = false; load({ id: 'mine', text:
 const full = (code, t) => (t.before ? t.before + '\n' : '') + code + (t.call ? '\nConsole.WriteLine(' + t.call + ');' : '') + (t.after ? '\n' + t.after : '');
 // Is this word or operator in the code? A word must stand alone, but n%10 has the operator % in it.
 const has = (code, w) => new RegExp((/^\w/.test(w) ? '(^|[^\\w])' : '') + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(w) ? '(?!\\w)' : '')).test(code);
+const SECRET = 'الكود يعمل على الأمثلة، ولكنّه يفشل في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية. المحاكي يعرض مثالًا نجح: غيّر القيمة فيه وجرّب حالات أخرى.';
+const STOPS = 'الكود يعمل على الأمثلة، ولكنّه يتوقّف بخطأ في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية. المحاكي يعرض مثالًا نجح: غيّر القيمة فيه وجرّب حالات أخرى.';
 function grade(code, x) {
   const clean = code.replace(/\/\/.*|\/\*[\s\S]*?\*\/|\$?"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'/g, m => m[0] === '/' ? ' ' : m[0] === "'" ? m : '""' + (m[0] === '$' ? (m.match(/\{[^{}]*\}/g) || []).join(' ') : ''));
   for (const w of x.forbid || []) if (has(clean, w)) return { ok: false, msg: rich(`في هذا التمرين لا نستعمل \`${w}\`.`) };
   const T = x.tests && x.tests.length ? x.tests : [{ output: '' }];
+  let other = null;
   for (const t of T) {
-    const r = CS.run(full(code, t), t.input || [], 60000);
+    const r = CS.run(full(code, t), t.input || []);
     const src = t.call ? `عند الاستدعاء \`${t.call}\`` : (t.input && t.input.length ? `للمُدخلات \`${t.input.join(' , ')}\`` : 'عند التشغيل');
     if (r.error) { // lines are counted in the student's code; an error in the code around it has no line number
       const skip = t.before ? t.before.split('\n').length : 0, line = r.error.line - skip, own = line >= 1 && line <= code.split('\n').length; r.error.line = own ? line : 0;
+      if (t.hidden) return r.error.kind === 'compile' && own ? { ok: false, line, msg: errText(r.error) } : { ok: false, msg: STOPS }; // the call itself stays hidden
       return { ok: false, line: r.error.line, msg: (r.error.kind === 'compile' && own ? '' : rich(src) + ': ') + errText(r.error), t };
     }
     const want = Array.isArray(t.output) ? t.output.join('\n') : String(t.output);
-    if (out1(r.out) !== out1(want)) { if (t.hidden) return { ok: false, msg: 'الكود يعمل على الأمثلة، ولكنّه يفشل في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية.' }; return { ok: false, t, msg: rich(`${src} ${t.call ? 'يجب أن تكون النتيجة' : 'يجب أن يُطبع'}:\n\`${out1(want).replace(/\n/g, '`\n`') || ' '}\`\n${t.call ? 'ولكنّ النتيجة هي' : 'ولكن طُبع'}:\n\`${out1(r.out).replace(/\n/g, '`\n`') || '(لا شيء)'}\``) }; }
+    if (t.returns !== undefined && out1(r.out) === out1(want)) { // the returned value alone, without what the method or the test prints, and exact: "ab " is not "ab", and null is not ""
+      const got = t.after ? CS.run(full(code, Object.assign({}, t, { after: '' })), t.input || []).last : r.last, text = s => String(s).replace(/^(['"])([^]*)\1$/, '$2').replace(/^(-?\d+)\.0$/, '$1'), bare = s => text(s).trim();
+      if (got !== t.returns && text(got) === text(t.returns) && got !== 'null') other = t.hidden ? other || { ok: false, msg: SECRET } : { ok: false, msg: rich(`${src} القيمة تبدو صحيحة، ولكنّها من نمط آخر.`) }; // "5" and 5: the definition is compared below and says more
+      else if (got !== t.returns && t.hidden) return { ok: false, msg: SECRET };
+      else if (got !== t.returns) return { ok: false, t, msg: rich(/^\d* ?x? ?\d* ?\{/.test(t.returns) ? `${src} يجب أن تعيد العملية المصفوفة \`${t.returns}\`، ولكنّها أعادت \`${got}\`.` : got === 'null' ? `${src} تعيد العملية \`null\` ولا تعيد نصًّا.` : bare(got) === bare(t.returns) ? `${src} الرموز صحيحة، ولكن في القيمة المُعادة فراغ أو سطر زائد أو ناقص في النهاية.` : `${src} العملية تطبع النتيجة ولا تعيدها. المطلوب إعادتها بواسطة \`return\`.`) };
+    }
+    if (out1(r.out) !== out1(want)) { if (t.hidden) return { ok: false, msg: SECRET }; return { ok: false, t, msg: rich(`${src} ${t.call ? 'يجب أن تكون النتيجة' : 'يجب أن يُطبع'}:\n\`${out1(want).replace(/\n/g, '`\n`') || ' '}\`\n${t.call ? 'ولكنّ النتيجة هي' : 'ولكن طُبع'}:\n\`${out1(r.out).replace(/\n/g, '`\n`') || '(لا شيء)'}\``) }; }
   }
   for (const w of x.require || []) if (!has(clean, w)) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ المطلوب استعمال \`${w}\`.`) };
-  return { ok: true };
+  const given = x.type === 'write' && x.starter ? CS.headers(x.starter) || CS.headers(x.starter + '\n{\n}') : null, mine = given && CS.headers(code); // the definition that was given stays as it is
+  for (const k in given) if (!mine || mine[k] !== given[k]) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ التعريف المعطى تغيّر. يجب أن يبقى: \`${(given[k] + ' ' + k).trim()}\`.`) };
+  return other || { ok: true };
 }
 
 // ---------- exercise types. Each returns {check, get, set}: get/set save the student's work
-const norm = s => String(s).trim().replace(/^(['"])(.*)\1$/, '$2').replace(/^(true|false)$/i, q => q.toLowerCase()); // 'A' and 'a' are different symbols
+const straight = s => String(s).trim().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"'), quotes = (a, b) => /^['"]/.test(a) && /^['"]/.test(b) && a[0] !== b[0]; // 'a' is a char and "a" is a string; a phone writes curved quotes
+// Is this what belongs in the cell? The marks of a char or a string may be left out, but 1 is not "1" and true is not "true".
+const fits = (v, want) => { const a = straight(v), Q = /^(['"])([^]*)\1$/, w = Q.exec(want), g = Q.exec(a); if (want === '') return /^[-—–]$/.test(a); if (w) return g ? g[1] === w[1] && g[2] === w[2] : a === w[2].trim(); return /^(true|false)$/.test(want) ? a.toLowerCase() === want : a === want; };
 const whole = x => (x.classes ? x.classes + '\n\n' : '') + (x.code || ''); // with the classes of the lesson, which are shown once, above
 const TYPES = {
   predict(x, b) {
     b.innerHTML = `<pre>${codeHTML(x.code)}</pre>` + ((x.input || []).length ? `<p>المُدخلات: ${x.input.map(i => `<code>${esc(i)}</code>`).join('، ')}</p>` : '') + `<label for="p${x.id}">ماذا يُطبع؟ اكتب كلّ سطر في سطر. إن لم يُطبع شيء اكتب -</label><textarea class="code" id="p${x.id}" rows="${x.rows || 4}" spellcheck="false" autocapitalize="off"></textarea>`;
     const t = b.querySelector('textarea');
     return { get: () => t.value, set: v => { t.value = v; }, check() {
-      const a = out1(t.value).split('\n').map(q => q.trim()); if (a.join('') === '') return { ok: null, msg: 'لم تكتب شيئًا بعد.' };
-      const r = CS.run(whole(x), x.input || []), w = out1(r.out).split('\n').map(q => q.trim()); if (a.join('\n') === (w.join('\n') || '-')) return { ok: true }; if (/^[-—–]$/.test(a.join('\n'))) return { ok: false, msg: 'البرنامج يطبع شيئًا. تابع الكود خطوة بخطوة.' };
+      const a = out1(t.value).split('\n'); if (a.length === 1) a[0] = a[0].replace(/^\s*([-—–])$/, '$1'); if (a.join('').trim() === '') return { ok: null, msg: 'لم تكتب شيئًا بعد.' };
+      const r = CS.run(whole(x), x.input || []), w = out1(r.out).split('\n'), bare = q => q.map(s => s.trim()).join('\n'); if (a.join('\n') === (w.join('\n') || '-')) return { ok: true }; if (/^[-—–]$/.test(a.join('\n'))) return { ok: false, msg: 'البرنامج يطبع شيئًا. تابع الكود خطوة بخطوة.' };
       const k = (x.wrong || []).find(q => out1([].concat(q.answer).join('\n')) === a.join('\n')); if (k) return { ok: false, msg: rich(k.say) };
+      if (bare(a) === bare(w)) return { ok: false, msg: 'الرموز صحيحة، ولكنّ عدد الفراغات في بداية أحد الأسطر غير صحيح.' };
       const i = a.findIndex((q, j) => q !== w[j]); if (i < 0) return { ok: false, msg: 'ما كتبته صحيح حتّى الآن، ولكنّ البرنامج يطبع أسطرًا أخرى.' };
       return { ok: false, msg: i >= w.length ? `كتبت أسطرًا أكثر ممّا يطبعه البرنامج.` : `السطر ${i + 1} غير صحيح${i ? '، وما قبله صحيح' : ''}. تابع الكود خطوة بخطوة.` };
     } };
   },
   trace(x, b) {
-    const T = fullTrace(whole(x), x.input || [], x.watch, x.loop); let q = 0; const ans = [];
+    const before = whole(x).split('\n').length - x.code.split('\n').length, T = fullTrace(whole(x), x.input || [], x.watch, x.loop ? x.loop + before : x.loop); T.rows.forEach(r => { if (r.line) r.line -= before; }); // lines are counted in the code that is shown
+    let q = 0; const ans = [];
     const cell = (r, i, w, v) => { if (i < (x.given === undefined ? 1 : x.given)) return esc(v === '' ? '—' : v); ans.push(v); return `<input id="t${x.id}_${q++}" aria-label="${esc((w === '?' ? 'الشرط' : w) + '، سطر ' + (i + 1))}" autocapitalize="off" autocomplete="off" spellcheck="false">`; };
     b.innerHTML = `<pre>${codeHTML(x.code)}</pre>` + ((x.input || []).length ? `<p>المُدخلات: ${x.input.map(i => `<code>${esc(i)}</code>`).join('، ')}</p>` : '') + `<p>أكمل جدول المتابعة. في خانة لا قيمة لها اكتب <code>-</code>.</p><div class="scroll ltr" tabindex="0" role="region" aria-label="جدول المتابعة للإكمال">${T.html(cell)}</div>`;
     const I = [...b.querySelectorAll('input')];
     return { get: () => I.map(i => i.value), set: v => I.forEach((i, j) => { i.value = v[j] || ''; }), answers: ans, check() {
-      const e = I.filter(i => !i.value.trim()).length; const bad = I.findIndex((i, j) => i.value.trim() && norm(i.value) !== norm(ans[j] === '' ? '-' : ans[j]) && !(ans[j] === '' && /^[-—–]$/.test(i.value.trim())));
-      I.forEach((i, j) => i.setAttribute('aria-invalid', String(j === bad))); if (bad >= 0) { I[bad].focus(); return { ok: false, msg: `أوّل خانة غير صحيحة: ${I[bad].getAttribute('aria-label')}. كلّ ما قبلها صحيح.` }; }
+      const e = I.filter(i => !i.value.trim()).length; const bad = I.findIndex((i, j) => i.value.trim() && !fits(i.value, ans[j]));
+      I.forEach((i, j) => i.setAttribute('aria-invalid', String(j === bad))); if (bad >= 0) { I[bad].focus(); return { ok: false, msg: `أوّل خانة غير صحيحة: ${I[bad].getAttribute('aria-label')}. كلّ ما قبلها صحيح.${quotes(straight(I[bad].value), ans[bad]) ? " الرمز يُكتب بين علامتين مفردتين مثل 'A'، والنصّ بين علامتين مزدوجتين مثل \"A\"." : ''}` }; }
       return e ? { ok: null, msg: e === I.length ? 'الجدول ما زال فارغًا.' : `كلّ ما كتبته صحيح. بقي ${e} من الخانات.` } : { ok: true };
     } };
   },
@@ -235,7 +253,7 @@ const TYPES = {
   parsons(x, b) {
     let O = x.lines.map((t, i) => ({ t, i, off: false })); const first = JSON.stringify(O);
     const u = el('ol', { class: 'pars', 'aria-label': 'أسطر الكود بالترتيب' }); b.append(u); if (x.extra) b.prepend(el('p', {}, `انتبه: يوجد ${x.extra === 1 ? 'سطر زائد واحد' : x.extra + ' أسطر زائدة'}. أخرِج السطر الزائد بالزرّ ✕.`));
-    const text = () => { let d = 0; return O.filter(o => !o.off).map(o => { const s = o.t.trim(); if (s.startsWith('}')) d = Math.max(0, d - 1); const r = '    '.repeat(d) + s; if (s.endsWith('{')) d++; return r; }); };
+    const text = () => { let d = 0; return O.filter(o => !o.off).map(o => o.t.split('\n').map(q => { const s = q.trim(); if (s.startsWith('}')) d = Math.max(0, d - 1); const r = '    '.repeat(d) + s; if (s.endsWith('{')) d++; return r; }).join('\n')); }; // one piece may have several lines
     const live = el('p', { role: 'status', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)' }); b.append(live);
     function draw(fp, fb) {
       u.innerHTML = ''; const T = text(); let k = 0;
@@ -286,14 +304,17 @@ L.exercises.forEach((x, n) => {
   if (x.classes) box.append(el('details', L.exercises.slice(0, n).some(q => q.classes === x.classes) ? {} : { open: '' }, `<summary>الفئات المعطاة</summary><pre>${codeHTML(x.classes)}</pre>`));
   const b = el('div'), fb = el('p', { class: 'fb', role: 'status' }), hs = el('div', { 'aria-live': 'polite' }), row = el('div', { class: 'row' }), chk = el('button', { class: 'main' }, 'افحص'), hb = el('button');
   box.append(b, row, fb, hs); $('#ex').append(box); const w = TYPES[x.type](x, b), st = P[x.id] = Object.assign({ ok: false, hints: 0, tries: 0 }, P[x.id]);
-  const now = x.type === 'write' || x.type === 'predict' ? '' : shape([x.classes, x.code, x.input, x.lines, x.options, x.watch, x.loop, x.given]); if (st.shape !== undefined && st.shape !== now) { delete st.v; st.ok = false; } st.shape = now; // the teacher changed the exercise, so the saved places mean something else
-  row.append(chk, hb); if (w.code) { const s = el('button', {}, 'شاهده في المحاكي'); s.onclick = () => { const t = (x.tests || [{}])[0]; toSim(full(w.code(), t), t.input); }; row.append(s); }
+  const now = x.type === 'write' || x.type === 'predict' ? '' : shape([x.classes, x.code, x.input, x.lines, x.options, x.watch, x.loop, x.given]); if (st.shape !== undefined && st.shape !== now) delete st.v; st.shape = now; // the teacher changed the exercise, so the saved places mean something else
+  // Solved means: the answer that is here now passed the check, with the tests that the exercise has now.
+  const rules = shape([x.classes, x.code, x.input, x.lines, x.options, x.watch, x.loop, x.given, x.tests, x.starter, x.require, x.forbid]), solved = () => st.good !== undefined && st.rules === rules && st.good === JSON.stringify(st.v);
+  let failed = null; // the test that the last check failed on
+  row.append(chk, hb); if (w.code) { const s = el('button', {}, 'شاهده في المحاكي'); s.onclick = () => { const t = failed || (x.tests || []).find(q => !q.hidden) || {}; toSim(full(w.code(), t), t.input); }; row.append(s); }
   const mark = () => { box.classList.toggle('solved', !!st.ok); progress(); }, hints = () => { hs.innerHTML = x.hints.slice(0, st.hints).map((h, i) => `<p class="hint"><b>تلميح ${i + 1}:</b> ${rich(h)}</p>`).join(''); hb.textContent = st.hints < x.hints.length ? `تلميح ${st.hints + 1} من ${x.hints.length}` : 'لا مزيد من التلميحات'; hb.disabled = st.hints >= x.hints.length; };
-  const keep = () => { st.v = w.get(); save(); }; if (w.onedit) w.onedit(keep); b.addEventListener('input', keep); if (st.v !== undefined) try { w.set(st.v); } catch (e) { delete st.v; }
-  hb.onclick = () => { st.hints++; hints(); save(); }; chk.onclick = () => { const r = w.check(); if (r.ok !== null) st.tries++; if (r.ok) st.ok = true; fb.className = 'fb' + (r.ok === null ? '' : r.ok ? ' ok' : ' no'); fb.innerHTML = r.ok === null ? r.msg : r.ok ? '✓ صحيح. ' + rich(x.done || '') + (r.msg ? ' ' + r.msg : '') : '✗ ليس بعد. ' + (r.msg || ''); keep(); mark(); };
+  const keep = () => { st.v = w.get(); const was = st.ok; st.ok = solved(); if (st.ok !== was) { fb.className = 'fb'; fb.textContent = was ? 'تغيّرت الإجابة بعد الحلّ. افحص مرّة أخرى.' : ''; mark(); } save(); }; if (w.onedit) w.onedit(keep); b.addEventListener('input', keep); if (st.v !== undefined) try { w.set(st.v); } catch (e) { delete st.v; } st.ok = solved();
+  hb.onclick = () => { st.hints++; hints(); save(); }; chk.onclick = () => { const r = w.check(); if (r.ok !== null) st.tries++; failed = r.ok ? null : r.ok === false ? r.t || null : failed; if (r.ok) { st.v = w.get(); st.good = JSON.stringify(st.v); st.rules = rules; st.ok = true; } keep(); fb.className = 'fb' + (r.ok === null ? '' : r.ok ? ' ok' : ' no'); fb.innerHTML = r.ok === null ? r.msg : r.ok ? '✓ صحيح. ' + rich(x.done || '') + (r.msg ? ' ' + r.msg : '') : '✗ ليس بعد. ' + (r.msg || ''); mark(); };
   API[x.id] = Object.assign({ x, box, click: () => { chk.click(); return fb.className; } }, w); hints(); mark();
 });
-document.querySelectorAll('#routes button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.onclick = () => { document.querySelectorAll('#routes button').forEach(q => q.setAttribute('aria-pressed', String(q === b))); const r = L.routes[b.dataset.r]; $('#routeText').innerHTML = rich(r.text) + ' ' + r.exercises.map(i => { const k = L.exercises.findIndex(x => x.id === i); return `<a href="#x-${i}">تمرين ${k + 1}</a>`; }).join('، ') + '. يمكنك تغيير المسار في كلّ لحظة.'; if (b.dataset.r === 'guided') r.exercises.forEach(i => { const q = API[i].box.querySelectorAll('.hint').length; if (!q) [...API[i].box.querySelectorAll('button')].find(z => /^تلميح 1/.test(z.textContent)).click(); }); }; });
+document.querySelectorAll('#routes button').forEach(b => { b.hidden = !(L.routes || {})[b.dataset.r]; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { document.querySelectorAll('#routes button').forEach(q => q.setAttribute('aria-pressed', String(q === b))); const r = L.routes[b.dataset.r], links = a => a.map(i => { const k = L.exercises.findIndex(x => x.id === i); return `<a href="#x-${i}">تمرين ${k + 1}</a>`; }).join('، '); $('#routeText').innerHTML = rich(r.text) + ' ' + links(r.exercises) + '. ' + (r.second ? 'في الجولة الثانية: ' + links(r.second) + '. ' : '') + (r.more ? 'من أنهى مبكّرًا: ' + links(r.more) + '. ' : '') + 'يمكنك تغيير المسار في كلّ لحظة.'; if (b.dataset.r === 'guided') [...r.exercises, ...(r.second || []), ...(r.more || [])].forEach(i => { const q = API[i].box.querySelectorAll('.hint').length; if (!q) [...API[i].box.querySelectorAll('button')].find(z => /^تلميح 1/.test(z.textContent)).click(); }); }; });
 if (!L.routes) $('#routes').hidden = true;
 $('#trb').innerHTML = (L.trouble || []).map(t => `<tr><td data-l="ماذا أرى؟">${rich(t.see)}</td><td data-l="لماذا؟">${rich(t.why)}</td><td data-l="ماذا أفعل؟">${rich(t.do)}</td></tr>`).join(''); if (!(L.trouble || []).length) $('#ts').hidden = true;
 $('#copy').onclick = async () => { const T = [L.title.replace(/`/g, '')]; L.exercises.forEach((x, i) => { const s = P[x.id]; T.push(`${i + 1}. ${x.title.replace(/`/g, '')}: ${s.ok ? 'حُلّ' : s.tries ? 'محاولات بلا حلّ بعد' : s.v !== undefined ? 'بدأ ولم يفحص بعد' : 'لم يبدأ'} (محاولات: ${s.tries}، تلميحات: ${s.hints})`); if (['write', 'fill', 'debug', 'parsons'].includes(x.type) && (s.tries || s.v !== undefined)) T.push(API[x.id].code()); }); const t = $('#report'); t.hidden = false; t.value = T.join('\n'); t.select(); try { await navigator.clipboard.writeText(t.value); $('#copied').textContent = 'نُسخ.'; } catch (e) { $('#copied').textContent = 'انسخ النصّ من المربّع.'; } };

@@ -40,12 +40,15 @@ def full(a, code, d):
     return (used(d, a["use"]) + "\n\n" if a.get("use") else "") + (a["before"] + "\n" if a.get("before") else "") + code.rstrip("\n") + "".join(show.format(c) for c in bars(a.get("call", "")) if c)
 
 
-def programs(path):
+def programs(path, run=True):
+    """The programs that run, or (run=False) the code that is only shown."""
     t, P = read(path), []
+    if not run:
+        return [{"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": m.group(2), "lang": a.get("lang", "csharp")} for m in PRE.finditer(t) for a in [attrs(m.group(1))] if not a.get("run") and a.get("lang", "csharp") in ("csharp", "python")]
     for m in PRE.finditer(t):
         a = attrs(m.group(1))
         if a.get("run"):
-            P.append({"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": full(a, m.group(2), os.path.dirname(path)), "input": bars(a["in"]) if a.get("in") else [], "expect": bars(a["out"]) if "out" in a else None, "fails": a.get("fails"), "engine": True, "lang": a.get("lang", "csharp")})
+            P.append({"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": full(a, m.group(2), os.path.dirname(path)), "own": m.group(2), "input": bars(a["in"]) if "in" in a else [], "expect": bars(a["out"]) if "out" in a else None, "fails": a.get("fails"), "engine": True, "live": bool(a.get("live")), "lang": a.get("lang", "csharp")})
     return P
 
 
@@ -55,13 +58,20 @@ def lint(path, rep, lint_words, lint_code):
     for m in PRE.finditer(t):
         a = attrs(m.group(1))
         lint_code("slides.html", m.group(2).rstrip("\n"), line(m.start(2)), rep, a.get("lang", "csharp"))
+        for k in ("before", "call"):  # a live run shows them too
+            lint_code("slides.html", str(a.get(k) or ""), line(m.start()), rep, a.get("lang", "csharp"))
         if a.get("live") and (not a.get("run") or a.get("lang") == "python"):
             rep.error(f"slides.html:{line(m.start())}", "'live' needs 'run' and C#")
+    for m in re.finditer(r"<cells\b[^>]*>(.*?)</cells>", t, re.S):
+        if any(ord(c) > 0xffff for c in html.unescape(m.group(1))):
+            rep.error(f"slides.html:{line(m.start())}", "a symbol in <cells> takes two places in a C# string, so the indexes of the drawing would be wrong")
     if len(re.findall(r"<pre\b", t)) != len(PRE.findall(t)):
         rep.error("slides.html", "a <pre> has attributes that cannot be read (write them as name=\"value\", with \\\" for a quote inside)")
     prose = PRE.sub(lambda m: "\n" * m.group(0).count("\n"), t)
     lint_words("slides.html", prose, rep)
     for n, s in enumerate(prose.split("\n"), 1):
+        if part := next((q for q in re.findall(r"`([^`]*)`", s) if re.search("[\u0600-\u06ff]", q)), None):
+            rep.error(f"slides.html:{n}", f"Arabic text inside code: {part[:60]}")
         s = re.sub(r"`[^`]*`|\$[^$]*\$|<[^<>]*>", " \\\\ ", s)
         for m in re.finditer(r"(?<![\w.])(\d+)(?![\w.])", s):
             if re.search("[\u0600-\u06ff]", s):
@@ -114,7 +124,7 @@ def pre(m, d):
     if a.get("focus"):
         o += f' data-focus="{a["focus"]}"'
     if a.get("live"):
-        o += f' data-full="{q(full(a, code, d))}" data-in="{q(json.dumps(bars(a["in"]) if a.get("in") else []))}"' + (f' data-watch="{q(a["watch"])}"' if a.get("watch") else "") + (f' data-memory="{a["memory"]}"' if a.get("memory") else "")
+        o += f' data-full="{q(full(a, code, d))}" data-in="{q(json.dumps(bars(a["in"]) if "in" in a else []))}"' + (f' data-watch="{q(a["watch"])}"' if a.get("watch") else "") + (f' data-memory="{a["memory"]}"' if a.get("memory") else "")
     return f"<pre{o}></pre>" + (f'<button class="golive">{WORDS["live"]}</button>' if a.get("live") else "")
 
 
@@ -148,7 +158,7 @@ def write_html(d, plan, path):
     times, timer, parts, sessions = {}, {}, [], []
     for ses in plan["sessions"]:
         at = 0
-        sessions.append({"title": plain(ses["title"]), "stop": plain(ses.get("stop", ""))})
+        sessions.append({"title": plain(ses["title"]), "stop": plain(ses.get("stop", "")), "late": plain(ses.get("late", ""))})
         for i, x in enumerate(ses["segments"]):
             for a, b in re.findall(r"(\d+)(?:-(\d+))?", str(x.get("slides") or "")):
                 for s in range(int(a), int(b or a) + 1):
@@ -197,7 +207,12 @@ SIZE = r"""() => slides.map((s, i) => {
 })"""
 
 
-LEAK = r"""() => [...document.querySelectorAll('.answer,.notes')].some(e => e.offsetParent) || [...document.querySelectorAll('ol.vote')].some(v => new Set([...v.children].map(e => { const c = getComputedStyle(e), b = getComputedStyle(e.firstChild); return [c.backgroundColor, c.borderTopColor, c.opacity, b.backgroundColor].join(); })).size > 1)"""
+LEAK = r"""() => [...document.querySelectorAll('pre .ln.on')].some(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)') || [...document.querySelectorAll('.answer,.notes')].some(e => e.offsetParent) || [...document.querySelectorAll('ol.vote')].some(v => new Set([...v.children].map(e => { const c = getComputedStyle(e), b = getComputedStyle(e.firstChild); return [c.backgroundColor, c.borderTopColor, c.opacity, b.backgroundColor].join(); })).size > 1)"""
+
+
+def same(s):
+    """An output as it is compared: without spaces at the end of a line and empty lines at the end."""
+    return "\n".join(q.rstrip() for q in s.split("\n")).rstrip("\n")
 
 
 def check_browser(path, expected, rep):
@@ -244,18 +259,18 @@ def check_browser(path, expected, rep):
                 if page.evaluate("document.activeElement.tagName") == "BUTTON":
                     rep.error(f"slide {i + 1}", "the button keeps the focus, so Space presses it again")
                 n, tight = 0, False
-                while not page.evaluate("live.done") and n < 700:
+                while not page.evaluate("live.done") and n < 150:
                     page.keyboard.press("PageDown") if n < 4 else page.evaluate("live.step()")
                     n += 1
                     tight = tight or page.evaluate("!!live.tight")
                     if n == 24:
                         page.screenshot(path=os.path.join(shots, f"live-{i + 1}{f'-{j + 1}' if j else ''}.png"))
-                r = page.evaluate("({out: live.out.trimEnd(), fail: live.fail, wide: live.box.querySelector('.src').scrollWidth - live.box.querySelector('.src').clientWidth, tall: Math.max(live.box.querySelector('.left').scrollHeight - 588, live.box.querySelector('.trace') ? live.box.querySelector('.trace').offsetHeight - live.box.querySelector('.tr').clientHeight : 0)})")
+                if not page.evaluate("live.done"):  # a long program: with the button, to the end or to the limit of the page
+                    page.evaluate("live.many(() => false)")
+                r = page.evaluate("({out: live.out, fail: live.fail, wide: live.box.querySelector('.src').scrollWidth - live.box.querySelector('.src').clientWidth, tall: Math.max(live.box.querySelector('.left').scrollHeight - 588, live.box.querySelector('.trace') ? live.box.querySelector('.trace').offsetHeight - live.box.querySelector('.tr').clientHeight : 0)})")
                 if n < 24:
                     page.screenshot(path=os.path.join(shots, f"live-{i + 1}{f'-{j + 1}' if j else ''}.png"))
-                if want["fails"] in ("Timeout", "StackOverflowException") and not r["fail"]:
-                    pass  # a loop or a recursion without end is still running after 700 steps
-                elif r["fail"] != bool(want["fails"]) or (want["expect"] is not None and [q.rstrip() for q in r["out"].split("\n")] != [q.rstrip() for q in want["expect"]]):
+                if r["fail"] != bool(want["fails"]) or (want["fails"] not in ("Timeout", "StackOverflowException") and want["expect"] is not None and same(r["out"]) != same("\n".join(map(str, want["expect"])))):
                     rep.error(f"slide {i + 1}", f"the live run printed {r['out']!r}")
                 if r["wide"] > 2 or r["tall"] > 2 or tight:
                     rep.error(f"slide {i + 1}", "the live run does not fit on the slide")
@@ -278,19 +293,19 @@ def check_browser(path, expected, rep):
         if not pop.value.inner_text("#t").startswith("2."):
             rep.error("slides", "the teacher's window does not follow the slides")
         # a lesson of known length: two parts, one of them late, and then the line for LOG.md
-        line = page.evaluate("""() => { R = null; const M = 60e3, now = Date.now(); go(1); R.start = now - 40 * M; R.last = now - 7 * M; go(2); R.last = Date.now() - 33 * M; real(); clock();
+        line = page.evaluate("""() => { R = null; const M = 60e3, now = Date.now(); go(1); R.start = now - ((D.plan[3] || { to: 33 }).to + 7) * M; /* seven minutes late, in every plan */ R.last = now - 7 * M; go(2); R.last = Date.now() - 33 * M; real(); clock();
           const late = tw.document.getElementById('pace').textContent; endLesson(); tw.document.getElementById('hard').value = 'a|b'; tw.document.getElementById('hard').oninput(); const out = [late, tw.document.getElementById('line').value, ...[2, 3].map(i => `${D.parts[D.plan[i].part].kind} ${D.parts[D.plan[i].part].min}←`)]; localStorage.removeItem(RKEY); R = null; return out; }""")
         want = [line[2] + "7", line[3] + "33"] if line[2] != line[3] or page.evaluate("D.plan[2].part !== D.plan[3].part") else [line[2] + "40"]
-        if any(w not in line[1] for w in want) or "a/b" not in line[1] or line[1].count("|") != 6 or not re.search(r"\d", line[0]):
+        if any(w not in line[1] for w in want) or "a/b" not in line[1] or line[1].count("|") != 6 or "7" not in line[0]:
             rep.error("slides", f"the time of the lesson is not measured correctly: {line}")
         pop.value.close()
         # the PDF goes to students: the answers must not be in it, also when they were just shown on the screen
         page.evaluate("slides.forEach((s, i) => go(i, 'end'))")
         page.evaluate("slides.forEach(s => s.querySelectorAll('.answer').forEach(e => e.classList.add('show')))")
-        page.evaluate("document.querySelectorAll('ol.vote').forEach(v => v.classList.add('shown'))")
+        page.evaluate("document.querySelectorAll('ol.vote').forEach(v => v.classList.add('shown')); document.querySelectorAll('pre[data-focus] .ln').forEach(e => e.classList.add('on'))")
         page.emulate_media(media="print")
         if page.evaluate(LEAK):
-            rep.error("slides.pdf", "an answer or a teacher's note can be seen in the PDF")
+            rep.error("slides.pdf", "an answer, a marked line or a teacher's note can be seen in the PDF")
         page.emulate_media(media="null")  # not "screen": then only one slide would be printed
         page.evaluate("go(0)")
         pdf = os.path.splitext(path)[0] + ".pdf"

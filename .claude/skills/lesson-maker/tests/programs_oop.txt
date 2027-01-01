@@ -320,3 +320,131 @@ class A { public const int X = Y; public const int Y = X; }
 class Program { static void Main() { Console.WriteLine(1); } }
 ### cs=CS1031
 class A : 
+### in=
+class C : B { }
+class B : A { public override int F() { return 1; } }
+abstract class A { public abstract int F(); }
+class Program { static void Main() { C c = new C(); Console.WriteLine(c.F()); A a = c; Console.WriteLine(a.F()); } }
+### in=
+class D : C { public override string Name() { return "D" + base.Name(); } }
+class C : B { }
+class B : A { public override string Name() { return "B"; } }
+class A { public virtual string Name() { return "A"; } }
+class Program { static void Main() { A a = new D(); Console.WriteLine(a.Name()); A b = new C(); Console.WriteLine(b.Name()); } }
+### cs=CS0534
+class C : B { }
+abstract class B : A { }
+abstract class A { public abstract int F(); }
+class Program { static void Main() { Console.WriteLine(1); } }
+### in=
+class U { public static int x = int.Parse("bad"); public static int F() { return 3; } }
+class Program { static void Main() { Console.WriteLine(10); Console.WriteLine(U.F()); U u = new U(); } }
+### in= err=TypeInitializationException
+class U { public static int x = int.Parse("bad"); }
+class Program { static void Main() { Console.WriteLine(10); Console.WriteLine(U.x); } }
+### in=5|7
+class U { public static int x = int.Parse(Console.ReadLine()); }
+class Program { static void Main() { Console.WriteLine(Console.ReadLine()); Console.WriteLine(U.x); } }
+### in=
+class U { public static int x = Say(4); public const int K = 9; public static int Say(int n) { Console.WriteLine("init"); return n; } }
+class Program { static void Main() { Console.WriteLine("start"); Console.WriteLine(U.K); Console.WriteLine(U.x); U.x = 8; Console.WriteLine(U.x); } }
+### in=
+class Program { static int k = Ask(); static int Ask() { Console.WriteLine("init"); return 1; } static void Main() { Console.WriteLine("start"); Console.WriteLine(k); } }
+### in=
+class U { public static int n = 5; public static int[] a = new int[3]; public static int b = Two(); static int Two() { return n * 2; } public int id; public U() { n++; this.id = n; } }
+class Program { static void Main() { U u = new U(); Console.WriteLine(u.id); Console.WriteLine(U.b); Console.WriteLine(U.a.Length); } }
+### cs=CS0165
+class A { private int x = 3; public int F() { int x = x; return x; } }
+class Program { static void Main() { Console.WriteLine(new A().F()); } }
+### in=
+class A { private int x = 3; public int F() { int x = this.x + 1; return x; } }
+class Program { static void Main() { Console.WriteLine(new A().F()); } }
+### cs=CS0107
+class Program { public private static string F() { return "a"; } static void Main() { Console.WriteLine(F()); } }
+### cs=CS1004
+class Program { static static string F() { return "a"; } static void Main() { Console.WriteLine(F()); } }
+### in=
+class A { protected internal int x = 4; internal int F() { return this.x; } }
+class Program { static void Main() { A a = new A(); Console.WriteLine(a.x + a.F()); } }
+### in=
+class Program { static int Main() { Console.WriteLine("ok"); return 0; } }
+### in=
+class Program { static public int Main(string[] args) { Console.WriteLine(args.Length); return 1; } }
+### in=
+class Program { static void Main(int n) { Console.WriteLine(n); } static void Main() { Console.WriteLine("start"); Main(5); } }
+### in=
+class Program { static void Main() { Console.WriteLine("static void Main()"); } }
+### in=
+class Program { static void Main() { object[] a = new object[1]; a[0] = a; Console.WriteLine(a.Length); } }
+### cs=CS0709
+static class A { } class B : A { }
+class Program { static void Main() { B b = new B(); Console.WriteLine(1); } }
+### cs=CS0844
+class A { private int x = 3; public void F() { Console.WriteLine(x); int x = 1; } }
+class Program { static void Main() { new A().F(); } }
+### in=
+class A { private int x = 3; public void F() { Console.WriteLine(this.x); int x = 1; Console.WriteLine(x); } public void G() { Console.WriteLine(x); if (x > 2) { int y = x; Console.WriteLine(y); } } }
+class Program { static void Main() { A a = new A(); a.F(); a.G(); } }
+### cs=CS0106
+class A { public virtual int score; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0504
+class A { public static const int LIMIT = 10; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0106
+class A { public virtual A() { } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0106
+class A { private override int x; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0418
+static abstract class A { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS1527
+private class A { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0106
+abstract interface I { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0737
+class A : IComparable { internal int CompareTo(object o) { return 0; } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0507
+class A { internal virtual void F() { } } class B : A { public override void F() { } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0507
+class A { protected internal virtual void F() { } } class B : A { protected override void F() { } }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0134
+class C { public const object N = 5; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0134
+class C { public const object N = "a"; }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0534
+class A { public virtual int F() { return 1; } } abstract class B : A { public abstract override int F(); } class C : B { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0513
+class A { public virtual int F() { return 1; } } class B : A { public abstract override int F(); }
+class Program { static void Main() { Console.WriteLine(1); } }
+### cs=CS0534
+abstract class B { public abstract override string ToString(); } class C : B { }
+class Program { static void Main() { Console.WriteLine(1); } }
+### in=
+class A { public virtual int F() { return 1; } } abstract class B : A { public abstract override int F(); public abstract override string ToString(); } class C : B { public override int F() { return 3; } public override string ToString() { return "C" + this.F(); } }
+class Program { static void Main() { A a = new C(); Console.WriteLine(a.F()); Console.WriteLine(a); a = new A(); Console.WriteLine(a.F()); } }
+### in=
+class A { internal virtual int F() { return 1; } protected internal virtual int G() { return 2; } } class B : A { internal override int F() { return 3; } protected internal override int G() { return 4; } } class C { public const object N = null; public const string S = null; }
+class Program { static void Main() { A a = new B(); Console.WriteLine(a.F() + a.G()); Console.WriteLine(C.N == null && C.S == null); } }
+### in=
+class P { private int x; public P(int x) { this.x = x; } public override bool Equals(object o) { return o is P && ((P)o).x == this.x; } }
+class Program { static void Main() { P a = new P(1), b = new P(1); Console.WriteLine(object.Equals(null, null)); Console.WriteLine(object.Equals(a, null)); Console.WriteLine(Object.Equals(null, a)); Console.WriteLine(object.Equals(a, b)); Console.WriteLine(object.Equals(3, 3)); Console.WriteLine(object.Equals("a", "a")); Console.WriteLine(object.Equals(3, 3.0)); } }
+### cs=CS1597
+class A { public int F() { return 1; }; }
+class P { static void Main() { Console.WriteLine(new A().F()); } }
+### cs=CS1519
+class A { ; public int F() { return 1; } }
+class P { static void Main() { Console.WriteLine(new A().F()); } }
+### in=
+class A { public int F() { return 1; } };
+class P { static void Main() { Console.WriteLine(new A().F()); } }

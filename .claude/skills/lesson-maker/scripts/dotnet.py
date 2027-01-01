@@ -57,13 +57,16 @@ def _sdk():
     return max(int(x) for x in re.findall(r"^(\d+)\.", out, re.M))
 
 
-def _blank(code):
-    """The code with comments and texts blanked out (same length), so that searches find only real code."""
+def _blank(code, holes=False):
+    """The code with comments and texts blanked out (same length), so that searches find only real code. holes: {x} in $"..." is code too."""
+    if holes:
+        inside = lambda m: re.sub(r"\{\{|\}\}|\{([^{}]*)\}|[^\n]", lambda q: f" {q.group(1)} " if q.group(1) is not None else " " * len(q.group(0)), m.group(0))  # noqa: E731
+        code = re.sub(r'//[^\n]*|/\*.*?\*/|\$"(?:\\.|[^"\\\n])*"|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'', lambda m: inside(m) if m.group(0)[0] == "$" else m.group(0), code, flags=re.S)
     keep = lambda m: re.sub(r"[^\n]", " ", m.group(0))  # noqa: E731
     return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'', keep, code, flags=re.S)
 
 
-TYPE_DEF = r"(?:\b(?:public|internal|abstract|static|sealed)\s+)*\b(?:class|interface)\s+\w+[^{;]*\{"
+TYPE_DEF = r"(?:\b(?:public|internal|private|protected|abstract|static|sealed)\s+)*\b(?:class|interface)\s+\w+[^{;]*\{"
 METHOD_DEF = r"(?:\b(?:public|private|internal)\s+)*\bstatic\s+(?:(?:public|private|internal)\s+)*[\w\[\],]+(?:<[\w\[\], <>]+>)?(?:\[,?\])*\s+\w+(?:<\w+>)?\s*\([^)]*\)\s*\{"
 
 
@@ -98,6 +101,14 @@ def _open_namespaces(code):
     return code
 
 
+MAIN = re.compile(r"\b((?:(?:public|private|protected|internal|static)\s+)+)(void|int)\s+Main\s*\(\s*(string\s*\[\s*\]\s*\w+\s*)?\)")
+
+
+def _main(code):
+    """The first method that C# accepts as the start of a program, or None."""
+    return next((m for m in MAIN.finditer(_blank(code)) if "static" in m.group(1).split()), None)
+
+
 def _wrap(i, code):
     """Puts one program in its own namespace. Statements and methods outside a class go into a class of their own."""
     lines = {"using System;"}
@@ -109,18 +120,20 @@ def _wrap(i, code):
     classes, rest = _take(code, TYPE_DEF)
     methods, rest = _take(rest, METHOD_DEF)
     seen = _blank(classes)
-    main = re.search(r"static\s+void\s+Main\s*\(", seen)
+    main = _main(classes)
     if main and not _blank(rest).strip():
         call = re.findall(r"\bclass\s+(\w+)", seen[: main.start()])[-1]
     else:
         call = "Top__"
     loose = ""
     if methods or _blank(rest).strip() or not main:
-        body = "" if re.search(r"static\s+void\s+Main\s*\(", _blank(methods)) and not _blank(rest).strip() else "public static void Main() {\n" + rest + "\n}"
+        body = "" if _main(methods) and not _blank(rest).strip() else "public static void Main() {\n" + rest + "\n}"
         loose = "static class Top__ {\n" + methods + body + "\n}\n"
     body = classes + loose
-    args = "new string[0]" if re.search(r"\bMain\s*\(\s*string\s*\[\s*\]", _blank(body)) else ""
-    body = re.sub(r"(?:\b(?:public|private|internal)\s+)?\bstatic\s+void\s+Main\s*\(", "public static void Main(", body)
+    main = _main(body) if call != "Top__" else _main(loose)
+    args = "new string[0]" if main.group(3) else ""
+    for m in reversed([m for m in MAIN.finditer(_blank(body)) if "static" in m.group(1).split()]):  # the runner must reach it
+        body = body[:m.start(1)] + "public static " + body[m.end(1):]
     return f"{using}namespace Lab__{i} {{\n{body}\npublic static class Entry_{i} {{ public static void Go() {{ {call}.Main({args}); }} }}\n}}\n"
 
 
@@ -135,7 +148,7 @@ def run_programs(progs):
                 f.write(text)
         put("lab.csproj", CSPROJ.replace("{v}", str(_sdk())))
         put("Runner.cs", RUNNER)
-        put("in.json", json.dumps({str(i): p.get("input") or [] for i, p in enumerate(progs)}))
+        put("in.json", json.dumps({str(i): [str(q) for q in p.get("input") or []] for i, p in enumerate(progs)}))
         for i, p in enumerate(progs):
             put(f"P{i}.cs", _wrap(i, p["code"]))
         for _ in range(5):  # syntax errors hide type errors, so a few rounds may be needed
@@ -173,7 +186,7 @@ def run_engine(progs):
         return []
     js = ("const {CS}=require(process.argv[1]);const P=JSON.parse(require('fs').readFileSync(0,'utf8'));"
           "console.log(JSON.stringify(P.map(p=>{const r=CS.run(p.code,p.input||[]);"
-          "return {out:r.out,kind:r.error&&r.error.kind,code:r.error&&r.error.code,line:r.error&&r.error.line,args:r.error&&r.error.args}})))")
+          "return {out:r.out,last:r.last,kind:r.error&&r.error.kind,code:r.error&&r.error.code,line:r.error&&r.error.line,args:r.error&&r.error.args}})))")
     r = subprocess.run(["node", "-e", js, os.path.abspath(ENGINE)], input=json.dumps(progs), capture_output=True, text=True, encoding="utf-8")
     if r.returncode:
         raise RuntimeError(r.stderr)

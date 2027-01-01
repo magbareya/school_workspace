@@ -34,6 +34,10 @@ if __name__ == "__main__":
     if lesson.place(os.path.join(os.path.dirname(os.path.abspath(__file__)), "oop_lesson")) != os.path.join("samples", "oop_lesson") or lesson.place(os.path.join(lesson.ROOT, "src", "a", "lessons", "x")) != os.path.join("a", "lessons", "x"):
         bad.append("the pages of a lesson would go to a wrong folder")
         print(bad[-1])
+    told = notes.student_text(lesson.ROOT + "/src/basics/lessons/07-strings_scan", {}, {"demos": [{"title": "Demo", "code": "int demo = 1;"}]})
+    if "RemoveDashes" not in told or "int demo = 1;" not in told or "0 '" not in told or "s[i] != c" in told.split("# Summary")[1]:
+        bad.append("the second reader does not get everything, or gets answers")
+        print(bad[-1])
     slide = '<h2>x</h2><ol right="B" class="vote"><li>1</li></ol><div class="card answer">one <div>two</div> three</div><table class="answer"><tr><td>four</td></tr></table>'
     if notes.answer(slide) != ("B", "one <div>two</div> three") or [q[2] for q in notes.of_class(slide, "answer")][1:] != ["<tr><td>four</td></tr>"]:
         bad.append("the answers of a slide are not found")
@@ -58,6 +62,36 @@ if __name__ == "__main__":
         print(bad[-1])
     if lesson.run_python([{"code": "raise SystemExit(1)", "input": []}])[0]["error"] != "exit code 1":
         bad.append("a Python program that fails without a message")
+        print(bad[-1])
+    if lesson.run_python([{"code": "print(input())", "input": []}])[0]["error"] != "EOFError" or lesson.run_python([{"code": "print(len(input()))", "input": [""]}])[0]["out"].strip() != "0":
+        bad.append("the input of a Python program")
+        print(bad[-1])
+    if lesson.run_python([{"code": "while True:\n    print('x' * 1000)", "input": []}])[0]["error"] != "Timeout":
+        bad.append("a Python program that prints without end")
+        print(bad[-1])
+    slow = lesson.run_python([{"code": "while True:\n    pass", "input": ["x" * 1000] * 300}, {"code": "print(int(input()) + 1)\nprint(input() == '')", "input": [4, ""]}])
+    if slow[0]["error"] != "Timeout" or slow[1]["out"].split() != ["5", "True"]:
+        bad.append("the input of a Python program")
+        print(bad[-1], slow)
+    if lesson.tex("`3.14` `-5` `x`") != "$3.14$ $-5$ $x$":
+        bad.append("numbers in the guide")
+        print(bad[-1])
+    fields = lambda q: [n for _, n in lesson.without_this(lesson.dotnet._blank(q))]  # noqa: E731
+    good = "class A {\n private int count, sum;\n private static int all = 0;\n public A(int count) { this.count = count; sum = 0; }\n public int GetCount() { return count; }\n public int Twice(int sum) { int k = sum; return this.count * 2 + k; }\n public static int All() { return all; }\n public bool Same(A other) { return other.count == this.count; }\n}"
+    if [n for _, n in lesson.without_this(lesson.dotnet._blank('class A {\n private string name;\n public string F() { return $"{name} {{name}} name"; }\n}', holes=True))] != ["name"]:
+        bad.append("a field in an interpolated text")
+        print(bad[-1])
+    if fields(good) != ["sum", "count"]:
+        bad.append("fields without this")
+        print(bad[-1], fields(good))
+    if "string" not in originality.concepts('string w = "a"; Console.WriteLine($"{{x}} {w.Length}");') or "string" in originality.concepts('Console.WriteLine($".Length {{.Length}}");'):
+        bad.append("what an expression inside a text uses")
+        print(bad[-1])
+    one = originality.parts("def sum_even(n):\n    s = 0\n    for i in range(n):\n        if i % 2 == 0:\n            s += i  # add\n    return s\n", "python")
+    two = originality.parts("x = 1\ndef other(k):\n  t = 0\n  for j in range(k):\n\n    if j % 2 == 0:\n      t += j\n  return t\nprint(other(4))", "python")
+    flat = originality.parts("def other(k):\n    t = 0\n    for j in range(k):\n        if j % 2 == 0:\n            t += j\n        return t\n", "python")
+    if one[0][0][1] != two[0][0][1] or one[0][0][1] == flat[0][0][1]:
+        bad.append("the same Python method with other names")
         print(bad[-1])
     print(f"{len(FILES)} files, {len(bad)} wrong")
     sys.exit(bool(bad))

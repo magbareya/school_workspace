@@ -21,26 +21,33 @@ const errText = e => rich(MSG.error(e)), out1 = s => s.replace(/\r/g, '').split(
 
 // ---------- trace table: one row per check of the main loop's condition (or per step when there is no loop)
 class Trace {
-  constructor(src, watch, loopLine, prog) { this.oop = !!(prog && prog.oop); this.watch = watch || []; this.rows = []; this.loop = null; this.loopLine = loopLine; this.cond = null; this.hasLoop = /\b(for|while)\s*\(/.test(src); this.src = src;
-    if (this.oop) { const b = prog.entry ? prog.entry.body.b : prog.main; this.hasLoop = !!loopLine || (b.length > 0 && /\b(for|while)\s*\(/.test(src.slice(b[0].s, b[b.length - 1].e))); } }
+  constructor(src, watch, loopLine, prog) { this.oop = !!(prog && prog.oop); this.watch = watch || []; this.rows = []; this.loop = null; this.loopLine = loopLine; this.cond = null; this.src = src; this.told = 0;
+    // Is there a loop in Main, or (without objects) in a method that Main calls? Not in a comment, a text or a method that nobody calls.
+    const seen = new Set(), loop = x => Array.isArray(x) ? x.some(loop) : !!x && typeof x === 'object' && !!x.type && (x.type === 'while' || x.type === 'for' || x.type === 'decl' && x.vars.some(v => loop(v.init)) || Object.keys(x).some(k => !['cls', 'm', 'ctor', 'field', 'slot', 'up'].includes(k) && loop(x[k])) || !this.oop && !!x.m && !!x.m.body && !seen.has(x.m) && !!seen.add(x.m) && loop(x.m.body));
+    this.hasLoop = this.oop && !!loopLine || loop(prog.entry ? prog.entry.body : prog.main); }
   names(e) { return new Set((e.match(/[A-Za-z_]\w*/g) || [])); }
   see(vm, st) {
     if (this.oop && (!this.watch.length || (!this.loopLine && vm.frames.length > 1))) return; // with objects: only what the lesson asks for, one row for each step of Main
     const val = w => { const r = CS.watch(vm, w); return r.ok ? r.text : ''; };
+    vm.peek = c => { const q = {}; this.watch.forEach(w => { if ([...this.names(w)].some(n => new RegExp('\\b' + n + '\\s*(\\+\\+|--)').test(c))) q[w] = val(w); }); return q; }; // while (i++ < 3) compares the value of i before it grows
     if (this.hasLoop) {
       if (st.kind === 'cond' && st.loop && (!this.loop || st.loop === this.loop) && (this.loopLine ? st.loop.line === this.loopLine : true)) {
         this.loop = st.loop; this.cond = this.src.slice(st.s, st.e); this.frame = vm.frames.length; const cn = this.names(this.cond), row = { cond: String(st.value), v: {}, lock: {}, out: '', mark: vm.out.length };
-        this.watch.forEach(w => { const own = this.names(w), dep = [...own].some(n => cn.has(n) && this.changes(n)); row.v[w] = !st.value && w.includes('[') && dep ? '' : val(w); if (dep) row.lock[w] = true; }); this.rows.push(row); return;
+        this.watch.forEach(w => { const own = this.names(w), dep = [...own].some(n => cn.has(n) && this.changes(n)); row.v[w] = !st.value && dep && !this.read(w, st.reads) ? '' : st.before && w in st.before ? st.before[w] : val(w); if (dep) row.lock[w] = true; }); this.rows.push(row); return;
       }
       const row = this.rows[this.rows.length - 1]; if (!row) return; if (row.cond === 'true') row.out = vm.out.slice(row.mark);
       if (vm.frames.length === this.frame && row.cond === 'true') this.watch.forEach(w => { if (!row.lock[w]) { const x = val(w); if (x !== '') row.v[w] = x; } });
-    } else if (st.kind !== 'call' && st.kind !== 'return') { const row = { line: st.line, v: {}, out: st.printed || '', cond: st.kind === 'cond' ? String(st.value) : '' }; this.watch.forEach(w => { row.v[w] = val(w); }); this.rows.push(row); }
+    } else if (st.kind !== 'call' && st.kind !== 'return') { const row = { line: st.line, v: {}, out: vm.out.slice(this.told), cond: st.kind === 'cond' ? String(st.value) : '' }; this.told = vm.out.length; /* what an earlier row shows is not shown again */ this.watch.forEach(w => { row.v[w] = val(w); }); this.rows.push(row); }
+  }
+  read(w, reads) { // the last row: did the condition read every cell in w? In i < n && a[i] > 0 the cell a[i] is read only if i < n
+    const s = w.replace(/\s/g, ''); return !s.includes('[') || reads.has(s) || (s.match(/\w+\[[^\[\]]*\]/g) || [s]).every(q => reads.has(q));
   }
   changes(n) { return new RegExp('\\b' + n + '\\s*(\\+\\+|--|[-+*/%]?=(?!=))|(\\+\\+|--)\\s*' + n + '\\b').test(this.src.replace(/\b(int|double|char|string|bool)\s+\w+\s*=/g, '')); }
   html(cell) {
     const showOut = this.rows.some(r => r.out), H = this.hasLoop ? `<th class="g">${esc(this.cond || '')}</th>` : '<th class="g">line</th>';
     const c = cell || ((r, i, w, v) => esc(v === '' ? '—' : v));
-    const first = this.hasLoop ? this.watch.filter(w => this.rows[0] && this.rows[0].lock[w]) : [], rest = this.watch.filter(w => !first.includes(w));
+    const flat = w => w.replace(/\s/g, ''), early = w => !w.includes('[') || flat(this.cond || '').includes(flat(w)); // a cell that the condition does not read comes after the condition that protects it
+    const first = this.hasLoop ? this.watch.filter(w => this.rows[0] && this.rows[0].lock[w] && early(w)) : [], rest = this.watch.filter(w => !first.includes(w));
     return `<table class="trace"><thead><tr class="mono">${first.map(w => `<th class="g">${esc(w)}</th>`).join('')}${H}${rest.map(w => `<th class="o">${esc(w)}</th>`).join('')}${showOut ? '<th class="o">output</th>' : ''}</tr></thead><tbody>` + this.rows.map((r, i) => `<tr class="mono">${first.map(w => `<td class="g">${c(r, i, w, r.v[w])}</td>`).join('')}<td class="g">${this.hasLoop ? c(r, i, '?', r.cond) : r.line}</td>${rest.map(w => `<td class="o">${c(r, i, w, r.v[w])}</td>`).join('')}${showOut ? `<td class="o">${esc(r.out.trimEnd().replace(/\n/g, ' ')) || '—'}</td>` : ''}</tr>`).join('') + '</tbody></table>';
   }
 }

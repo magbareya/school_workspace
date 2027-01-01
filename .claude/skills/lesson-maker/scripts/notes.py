@@ -133,7 +133,7 @@ def guide(path, tex, rep):
         if T.bad:
             rep.error(f"slide {n}", f"the notes may use p, br, b, ul, ol, li and table, not <{T.bad[0]}>")
         L += [f"\\setcounter{{enumi}}{{{n - 1}}}", f"\\item \\textbf{{{head}}}\\par", body, "\\filbreak"]
-    return "\n".join(L + ["\\end{enumerate}"])
+    return "\n".join(L + ["\\end{enumerate}"]) if len(L) > 1 else ""  # a list without items is an error in LaTeX
 
 
 # ------------------------------------------------------------------ the second reader
@@ -156,13 +156,25 @@ def student_tex(t):
         elif all(v for _, v in stack):
             out.append(part)
     t = "".join(out)
+    while (a := t.find("\\rotatebox{180}")) >= 0:  # answers that are printed upside down
+        k, depth = a + len("\\rotatebox{180}"), 0
+        while k < len(t):
+            depth += {"{": 1, "}": -1}.get(t[k], 0) if t[k - 1] != "\\" else 0
+            k += 1
+            if depth == 0:
+                break
+        t = t[:a] + "(the answers are printed here upside down)" + t[k:]
     m = re.search(r"\\begin\{document\}(.*)\\end\{document\}", t, re.S)
     t = re.sub(r"\n{3,}", "\n\n", m.group(1) if m else t).strip()
     return re.sub("\x02(\\d+)\x02", lambda m: code[int(m.group(1))], t)
 
 
+def texts(v):
+    return [v] if isinstance(v, str) else [s for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else []) for s in texts(x)]
+
+
 def student_text(d, plan, lab):
-    """Everything a student gets, without answers, outputs, hints or notes."""
+    """Everything a student gets, without answers, outputs or notes. The hints of the lab are at the end, to be read after the work."""
     L = ["# Slides"]
     for n, s in enumerate(deck.SECTION.findall(deck.read(os.path.join(d, "slides.html"))), 2) if os.path.exists(os.path.join(d, "slides.html")) else []:
         s = deck.NOTES.sub("", s)
@@ -173,14 +185,17 @@ def student_text(d, plan, lab):
         def pre(m):
             a = deck.attrs(m.group(1))
             use = f"(uses {a['use']})\n" if a.get("use") else ""
-            blocks.append("\n```\n" + use + (a["before"] + "\n" if a.get("before") else "") + m.group(2).strip("\n") + "".join(f"\nprint({c})" if a.get("lang") == "python" else f"\nConsole.WriteLine({c});" for c in deck.bars(a.get("call") or "") if c) + "\n```\n")
+            more = [a["before"]] if a.get("before") else []  # students do not see it in the listing, so the reader must not think that they do
+            more += [f"Console.WriteLine({c});" for c in deck.bars(a.get("call") or "") if c]
+            blocks.append("\n```\n" + use + m.group(2).strip("\n") + "\n```\n" + ("(Not on the slide. Students see it only if the teacher runs the program step by step: " + " ".join(more) + ")\n" if more and a.get("live") else ""))
             return f"\x01{len(blocks) - 1}\x01"
+        s = re.sub(r"<cells\b([^>]*)>(.*?)</cells>", lambda m: f"\n(drawing of {deck.attrs(m.group(1)).get('var') or 'a string'}: " + ", ".join(f"{i} '{c}'" for i, c in enumerate(html.unescape(m.group(2)))) + ")\n", s, flags=re.S)
         letters = iter("ABCDEFGH")
         s = re.sub(r"<ol\b[^>]*class=\"[^\">]*\bvote\b.*?</ol>", lambda m: re.sub(r"<li\b[^>]*>", lambda _: f"\n{next(letters)}. ", m.group(0)), deck.PRE.sub(pre, s), flags=re.S)
         s = html.unescape(re.sub(r"</?[a-z][a-z0-9]*\b[^<>]*>", " ", re.sub(r"</?(?:p|li|tr|h2|div|br)\b[^<>]*>", "\n", s)))
         s = re.sub(r"\n\s*\n+", "\n", re.sub("\x01(\\d+)\x01", lambda m: blocks[int(m.group(1))], s)).strip()
         L.append(f"\n## Slide {n}\n{s}")
-    for f, name in (("worksheet.tex", "Worksheet"),):
+    for f, name in (("worksheet.tex", "Worksheet"), ("summary.tex", "Summary")):
         if os.path.exists(os.path.join(d, f)):
             L.append(f"\n# {name}\n" + student_tex(open(os.path.join(d, f), encoding="utf-8-sig").read()))
     code = os.path.join(d, "code")
@@ -189,6 +204,8 @@ def student_text(d, plan, lab):
         given |= {f for m in deck.PRE.finditer(deck.read(os.path.join(d, "slides.html"))) for f in str(deck.attrs(m.group(1)).get("use", "")).split("|")}
     for f in sorted(q for q in os.listdir(code) if f"code/{q}" in given) if os.path.isdir(code) else []:  # the others may be solutions
         L.append(f"\n# File code/{f}\n```\n{open(os.path.join(code, f), encoding='utf-8-sig').read().strip()}\n```")
+    for i, q in enumerate((lab or {}).get("demos", []), 1):
+        L.append(f"\n# Lab, program {i} of the simulator: {q['title']}\n{q.get('text', '')}\n```\n{q['code'].strip()}\n```" + (f"\ninput: {json.dumps(q['input'], ensure_ascii=False)}" if q.get("input") else ""))
     for i, x in enumerate((lab or {}).get("exercises", []), 1):
         y = {k: v for k, v in x.items() if k in ("text", "code", "starter", "input", "lines", "options", "watch")}
         if x["type"] == "parsons":
@@ -198,4 +215,8 @@ def student_text(d, plan, lab):
         if x["type"] == "choice":
             y["options"] = [q["text"] for q in x["options"]]
         L.append(f"\n# Lab exercise {i}: {x['title']} ({x['type']})\n" + "\n".join(f"{k}: " + (v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)) for k, v in y.items()))
+    if lab:
+        L.append("\n# PART 2: hints of the lab. Read this only after you have answered everything above")
+        L += [f"\nLab exercise {i}: " + " / ".join(f"{k}. {h}" for k, h in enumerate(x["hints"], 1)) for i, x in enumerate(lab.get("exercises", []), 1)]
+        L += ["\n" + " ".join(texts(t)) for t in lab.get("trouble", [])]
     return "\n".join(L) + "\n"

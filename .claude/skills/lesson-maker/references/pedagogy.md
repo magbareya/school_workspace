@@ -6,13 +6,15 @@
 - Rough values: recall question 4, new idea with one example 5-7, vote with discussion 4, tracing table with four rows 6-8, filling blanks in one method 3, writing one easy method 7-10, finding one bug 4, pair activity at least 8, exit ticket 4.
 - A single lesson carries **one** new idea. A double lesson carries two that build on each other.
 - After at most 15 minutes of listening (`open`, `explain`, `demo`), students must do something.
+- Add up the work of students without a computer with the same values: it must fit into the same minutes. They practise every goal too, also when the part that can be left out is left out.
+- Add up what stands before the stopping point and the shortened exit ticket: for half of a double lesson they fit into 40 minutes.
 - Always write where to stop when time runs out and what to do when time is left.
 
 ## Order of a session
 1. **Recall** (`recall`): a short question on something from an earlier lesson that today needs. Written, alone, no notes.
 2. **Problem** (`open`): a situation in which today's idea is needed, before its syntax. One slide.
 3. **Idea** (`explain`, `demo`): one example, traced aloud. Predict first, then run, then change: "What will be printed? What if `<` becomes `<=`?"
-4. **Check** (`check`): a vote whose wrong answers come from real misconceptions. Alone, then with the neighbour, then again. A third to two thirds correct is the best moment for discussion.
+4. **Check** (`check`): a vote whose wrong answers come from real misconceptions. Alone, then with the neighbour, then again. A third to two thirds correct is the best moment for discussion. When the goal is to write or build something, a vote alone does not check it: let everyone write the lines first.
 5. **Practice** (`solo`, `pair`, `lab`), from much help to little: trace, fill in, order lines, repair, write.
 6. **Exit ticket** (`exit`): two short questions for the most important goals. The guide says what the teacher does with the answers.
 

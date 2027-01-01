@@ -322,3 +322,58 @@ int x = 3000000000;
 int x = 2147483648;
 ### cs=CS1525
 int[] a = {,};
+### in= err=NullReferenceException
+int[] a = null; Console.WriteLine("x"); a[0]++;
+### in= err=NullReferenceException
+double[] a = null; a[0] += 1;
+### in= err=NullReferenceException
+int[,] m = null; m[0, 0]--;
+### in= err=IndexOutOfRangeException
+int[] a = new int[2]; a[2] += 1;
+### cs=CS0165
+int x = x + 1; Console.WriteLine(x);
+### in=
+public static int Code(char c) { return c; }
+Console.WriteLine(Code('A'));
+### cs=CS8086
+Console.WriteLine($"a}b");
+### in=
+int n = 3; Console.WriteLine($"{{{n}}} }}");
+### cs=CS1525
+int i = 0; for (; i < 3; int q = 1) { i++; }
+### cs=CS0841
+Console.WriteLine(x); int x = 1;
+### in=
+for (int i = 0; i < 2; i++) { int t = i; Console.WriteLine(t); } int k = 5; Console.WriteLine(k);
+### cs=CS
+int checked = 0; Console.WriteLine(1);
+### cs=CS
+int lock = 0; lock++; Console.WriteLine(1);
+### cs=CS0165
+for (int i = 0; i < 5; i++) { } for (int i = i; i < 10; i++) { }
+### cs=CS0165
+if (1 < 2) { int k = 3; Console.WriteLine(k); } { int k; Console.WriteLine(k); }
+### in=
+int n; for (int i = 0; i < 2; i++) { int t = i; } for (int i = 0; i < 2; i++) { int t = i * 2; Console.WriteLine(t); } if (1 < 2) { n = 4; } else { n = 5; } Console.WriteLine(n);
+### cs=CS0623
+string[] a = { "hello", { "x", "y" } }; Console.WriteLine(1);
+### cs=CS0623
+object[] a = { 1, { 2 } }; Console.WriteLine(1);
+### cs=CS0846
+int[,] a = { { 1, 2 }, 3 }; Console.WriteLine(1);
+### cs=CS1001
+int a = 0; const a = 1; Console.WriteLine(a);
+### cs=CS1001
+int a = 0; const a++; Console.WriteLine(a);
+### in=
+double x = .5; double y = 1d / 2; Console.WriteLine(x + y); Console.WriteLine(2D); Console.WriteLine(-.25 * 2); Console.WriteLine(1.5d + 1e1d); const double Z = .1; Console.WriteLine(Z);
+### in=
+string s = "a}b:c"; Console.WriteLine($"{s.IndexOf('}')} and {s.IndexOf(':')} {{x}}"); Console.WriteLine($"{s.IndexOf("}")}");
+### in=
+char[] chars = { 'a', 'b', 'c' }; string t = new string(chars); Console.WriteLine(t + t.Length); Console.WriteLine(new string('x', 3)); char[] no = null; Console.WriteLine(new string(no) + "|"); Console.WriteLine(new string('x', 0) + "|");
+### in= err=ArgumentOutOfRangeException
+Console.WriteLine(new string('x', -1));
+### in=
+int i = 0; while (i++ < 3) { Console.WriteLine(i); }
+### cs=CS0120
+Console.WriteLine(string.Length);
