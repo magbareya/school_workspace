@@ -38,6 +38,28 @@ def page(name, marks):
     return out
 
 
+def strings(v):
+    """All texts inside a value of lab.json."""
+    return [v] if isinstance(v, str) else [s for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else []) for s in strings(x)]
+
+
+def tight(s):
+    return re.sub(r"\s+", "", s).strip(";")
+
+
+def gives_away(x, said, own=False):
+    """Code in a text that students can read before they solve exercise x, and that is its solution. None if there is none.
+    own: the text is a hint of x itself; elsewhere a name alone, such as count, says nothing."""
+    parts = re.findall(r"`([^`]+)`", said)
+    if x["type"] == "debug":  # a piece of the corrected line that is not in the code with the mistake
+        return next((p for p in parts if len(tight(p)) > 2 and tight(p) in tight(x["solution"]["text"]) and tight(p) not in tight(x["code"])), None)
+    if x["type"] == "fill":
+        return next((p for p in parts if len(tight(p)) > 4 and (own or re.search(r"\W", tight(p))) and tight(p) in map(tight, x["solution"].values())), None)
+    if x["type"] == "write":
+        return next((p for p in [said] if len(tight(x["solution"])) > 20 and tight(x["solution"]) in tight(p)), None)
+    return None
+
+
 def load(d, goals, rep, lint_words, lint_code):
     path = os.path.join(d, "lab.json")
     if not os.path.exists(path):
@@ -88,8 +110,17 @@ def load(d, goals, rep, lint_words, lint_code):
             x["solution"] = text(x["solution"])
             x["bad"] = [text(b) for b in x.get("bad", [])]
             lint_code(w + " solution", x["solution"], 1, rep)
-        elif "code" in x and x["type"] != "debug":
+            lint_code(w + " starter", x.get("starter", ""), 1, rep)
+        elif "code" in x and x["type"] != "debug":  # there the code has a mistake on purpose
             lint_code(w, x["code"], 1, rep)
+        if x["type"] == "parsons":
+            lint_code(w, "\n".join(x["lines"]), 1, rep)
+        shown = [x[k] for k in ("code", "starter", "lines", "distractors", "solution", "tests", "watch", "output") if k in x and not (k == "lines" and x["type"] == "verdict")]
+        if x["type"] == "verdict":
+            shown.append([[q.get("text"), q.get("output")] for q in x.get("lines", [])])
+        for s in strings(shown):
+            if re.search("[\u0600-\u06ff]", s):
+                rep.error(w, f"Arabic text inside code: {s.strip()[:60]}")
         if x["type"] in ("write", "fill", "debug") and not x.get("bad"):
             rep.error(w, "'bad' (at least one typical wrong answer) is missing, so the feedback is not tested")
         if x["type"] == "parsons" and len(x["lines"] + x.get("distractors", [])) < 3:
@@ -101,21 +132,25 @@ def load(d, goals, rep, lint_words, lint_code):
                 rep.error(w, "exactly one correct option is needed")
             if any(not o.get("say") for o in x["options"]):
                 rep.error(w, "every option needs 'say' (feedback)")
-        if x["type"] in ("write", "fill"):
-            answer = re.sub(r"\s+", "", x["solution"] if x["type"] == "write" else "")
-            for i, h in enumerate(x["hints"], 1):
-                for part in re.findall(r"`([^`]+)`", h):
-                    if x["type"] == "fill" and part.strip() in x["solution"].values() and len(part) > 4:
-                        rep.warn(w, f"hint {i} contains the answer {part}")
-                if answer and len(answer) > 20 and answer in re.sub(r"\s+", "", h):
-                    rep.error(w, f"hint {i} is the full solution")
+        for i, h in enumerate(x["hints"], 1):
+            if part := gives_away(x, h, own=True):
+                rep.error(w, f"hint {i} contains the solution: {part[:80]}")
+    said = [("trouble", " ".join(strings(t))) for t in lab.get("trouble", [])] + [(f"demo '{q['title']}'", q.get("text", "")) for q in lab.get("demos", [])] + [(f"route {k}", r["text"]) for k, r in (lab.get("routes") or {}).items()] + [(f"the text of {x['id']}", x["text"]) for x in lab["exercises"]]
+    for at, s in said:  # students read these before they solve anything
+        for x in lab["exercises"]:
+            if part := gives_away(x, s):
+                rep.error("lab", f"{at} gives away the solution of exercise {x['id']}: {part[:80]}")
     for g in range(1, goals + 1):
         if not any(x["goal"] == g for x in lab["exercises"]):
             rep.warn("lab", f"no exercise for goal {g}")
-    for r in lab.get("routes", {}).values():
-        for i in r["exercises"]:
+    in_class = {x["goal"] for x in lab["exercises"] if x["where"] == "class"}
+    for name, r in (lab.get("routes") or {}).items():
+        way = r["exercises"] + r.get("second", [])
+        for i in way:
             if i not in seen:
                 rep.error("lab routes", f"exercise {i} does not exist")
+        for g in sorted(in_class - {x["goal"] for x in lab["exercises"] if x["id"] in way}):
+            rep.warn("lab routes", f"the route '{name}' has no exercise for goal {g}, which other students practise in class")
     return lab
 
 

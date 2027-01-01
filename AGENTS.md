@@ -94,7 +94,7 @@ Before finishing any task, verify that every item below holds. Each item links t
   For the basics textbook use `make basics_book` (Section 9.2).
 
   Example: `make out/oop/exs/ex02-Company.pdf`, then `make sclean` to remove temporary files. Bulk targets: `make tex`, `make pdf`, `make printable`, `make sols`, `make wb`, `make wbsols`, `make all`.
-- **If a file contains `\ifwithsols` or `\ifdetailed` blocks, also build the `_sols` / `_printable` variant** to make sure both branches compile.
+- **If a file contains `\ifwithsols` or `\ifdetailed` blocks, also build the `_sols` / `_printable` variant** to make sure both branches compile. The only exception is a lesson (`src/<subject>/lessons/<name>/`): it has no `_printable` version, so only `_sols` is built.
 - **A build that hangs is a LaTeX error:** `xelatex` is not run in non-stop mode, so on an error it waits for input. Stop it and read the end of `out/<path>/<name>.log` (look for lines starting with `!`).
 
 ### 2.3. Conditional Compilation Flags

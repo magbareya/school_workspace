@@ -173,7 +173,9 @@ def student_text(d, plan, lab):
         def pre(m):
             a = deck.attrs(m.group(1))
             use = f"(uses {a['use']})\n" if a.get("use") else ""
-            blocks.append("\n```\n" + use + (a["before"] + "\n" if a.get("before") else "") + m.group(2).strip("\n") + "".join(f"\nprint({c})" if a.get("lang") == "python" else f"\nConsole.WriteLine({c});" for c in deck.bars(a.get("call") or "") if c) + "\n```\n")
+            more = [a["before"]] if a.get("before") else []  # students do not see it in the listing, so the reader must not think that they do
+            more += [f"Console.WriteLine({c});" for c in deck.bars(a.get("call") or "") if c]
+            blocks.append("\n```\n" + use + m.group(2).strip("\n") + "\n```\n" + ("(Not on the slide. Students see it only if the teacher runs the program step by step: " + " ".join(more) + ")\n" if more and a.get("live") else ""))
             return f"\x01{len(blocks) - 1}\x01"
         letters = iter("ABCDEFGH")
         s = re.sub(r"<ol\b[^>]*class=\"[^\">]*\bvote\b.*?</ol>", lambda m: re.sub(r"<li\b[^>]*>", lambda _: f"\n{next(letters)}. ", m.group(0)), deck.PRE.sub(pre, s), flags=re.S)

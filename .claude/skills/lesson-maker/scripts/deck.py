@@ -40,8 +40,11 @@ def full(a, code, d):
     return (used(d, a["use"]) + "\n\n" if a.get("use") else "") + (a["before"] + "\n" if a.get("before") else "") + code.rstrip("\n") + "".join(show.format(c) for c in bars(a.get("call", "")) if c)
 
 
-def programs(path):
+def programs(path, run=True):
+    """The programs that run, or (run=False) the C# that is only shown."""
     t, P = read(path), []
+    if not run:
+        return [{"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": m.group(2)} for m in PRE.finditer(t) for a in [attrs(m.group(1))] if not a.get("run") and a.get("lang", "csharp") == "csharp"]
     for m in PRE.finditer(t):
         a = attrs(m.group(1))
         if a.get("run"):

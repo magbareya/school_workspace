@@ -58,11 +58,26 @@ def log(d):
     open(os.path.join(os.path.dirname(d), "LOG.md"), "w", encoding="utf-8").write(lesson.read(os.path.join(lesson.SKILL, "engine", "LOG.md")) + row * 3)
 
 
-def solution_in_summary(d):
+def troubles(text):
+    def f(d):
+        p = os.path.join(d, LAB)
+        j = json.loads(lesson.read(p))
+        j["trouble"][0]["do"] += " " + text
+        open(p, "w", encoding="utf-8").write(json.dumps(j, ensure_ascii=False))
+    return f
+
+
+def solution_on_slide(d):
+    t = lesson.read(os.path.join(d, WS))
+    block = t[t.index("public static", t.index("%RUN call=\"EvenPlaces")):]
+    swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + "</h2>\n<pre>\n" + block[:block.index("\\end{minted}")] + "</pre>")(d)
+
+
+def solution_in_summary(d, run="%RUN"):
     t = lesson.read(os.path.join(d, "worksheet.tex"))
     block = t[t.index("\\begin{minted}", t.index("%RUN call=\"EvenPlaces")):]
     with open(os.path.join(d, "summary.tex"), "a", encoding="utf-8") as f:
-        f.write("\n%RUN\n" + block[:block.index("\\end{minted}")] + "\\end{minted}\n")
+        f.write("\n" + run + "\n" + block[:block.index("\\end{minted}")] + "\\end{minted}\n")
 
 
 CASES = [  # what is broken, how, a part of the expected message ("" = no error at all), stage
@@ -122,7 +137,19 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("random numbers are different in every run", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + "</h2>\n<pre run>\nRandom r = new Random();\nConsole.WriteLine(r.Next(1, 1000000));\n</pre>"), "", "run"),
     ("an exercise without hints", ex("pin", lambda x: x.pop("hints")), "'hints' is missing", "lab"),
     ("live without run does not stop the browser check", swap(SL, '<pre run out="3" live>', "<pre live>"), "", "slides"),
-    ("two parts with one slide", plan(lambda j, s: s[3].update(slides="4")), "has no slide of its own", "plan"),
+    ("two parts with one slide", plan(lambda j, s: s[3].update(slides="4")), "slide 4 belongs to two parts", "plan"),
+    ("two parts that share one of their slides", plan(lambda j, s: s[3].update(slides="4-5")), "slide 4 belongs to two parts", "plan"),
+    ("a part without a slide", plan(lambda j, s: (s[2].update(slides="4-5"), s[3].update(slides=""))), "has no slide of its own", "plan"),
+    ("Arabic in the starter of an exercise", ex("first", lambda x: x["starter"].insert(2, "// " + AR["first"])), "Arabic text inside code", "lab"),
+    ("Arabic in code with a mistake", ex("lost", lambda x: x["code"].append("// " + AR["first"])), "Arabic text inside code", "lab"),
+    ("Arabic in a line that is too much", ex("pin", lambda x: x["distractors"].append("// " + AR["first"])), "Arabic text inside code", "lab"),
+    ("the table of problems shows a solution", troubles("`res = res + s[i];`"), "gives away the solution of exercise lost", "lab"),
+    ("the table of problems shows a part of a solution", troubles("`i < s.Length`"), "gives away the solution of exercise double", "lab"),
+    ("a hint shows the corrected line", ex("double", lambda x: x["hints"].append(x["hints"].pop() + " `i < s.Length`")), "hint 3 contains the solution", "lab"),
+    ("a route without one of the goals", swap(LAB, '"second": ["double", "stretch"]', '"second": ["stretch"]'), "no exercise for goal 4", "warnings"),
+    ("a solution of the worksheet in the summary, without %RUN", lambda d: solution_in_summary(d, ""), "is the same code as in worksheet.tex", "reuse"),
+    ("a solution of the worksheet on a slide, without run", solution_on_slide, "is the same code as in worksheet.tex", "reuse"),
+    ("input that is missing is not an exception of C#", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run fails="ArgumentNullException">\nint x = int.Parse(Console.ReadLine());\n</pre>'), "simulator disagrees", "run"),
     ("an option of a vote that appears later", swap(SL, "<li>`res = res + s[i];`</li>", '<li class="step">`res = res + s[i];`</li>'), "", "slides"),
     ("words with the ending of the accusative", swap(G, AR["text"], AR["word4"]), AR["method"], "lint"),
     ("a solution of the worksheet in the summary", solution_in_summary, "is the same code as in worksheet.tex", "reuse"),
@@ -154,7 +181,7 @@ def run(i):
                 if stage in ("guide", "all"):
                     lesson.sync_guide(d, p, rep)
                 if stage in ("reuse", "all"):
-                    P = lesson.programs(d, p, lab, rep)
+                    P = lesson.programs(d, p, lab, rep) + lesson.shown_code(d, lab)
                     originality.check_reuse(P, lesson.ROOT, set(p.get("allow", [])), rep)
                     originality.check_stage(P, p.get("stage"), set(p.get("allow", [])), rep)
                 if stage in ("run", "all"):
@@ -170,7 +197,7 @@ def run(i):
                     deck.check_browser(os.path.join(tmp, f"deck{i}", "slides.html"), deck.programs(os.path.join(d, SL)), rep)
         except SystemExit as e:  # the script refuses to go on
             stop = str(e)
-        errors = [f"ERROR {stop}"] if stop else [q for q in out.getvalue().split("\n") if q.startswith("ERROR") or stage in ("reuse", "all", "plan") and q.startswith("WARN")]
+        errors = [f"ERROR {stop}"] if stop else [q for q in out.getvalue().split("\n") if q.startswith("ERROR") or stage in ("reuse", "all", "plan", "warnings") and q.startswith("WARN")]
         good = any(want in q for q in errors) if want else not errors
         return name, good, errors
 

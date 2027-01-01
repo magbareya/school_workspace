@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(SKILL, "..", "..", ".."))
 sys.path.insert(0, HERE)
+import codes  # noqa: E402
 import deck  # noqa: E402
 import dotnet  # noqa: E402
 import lab as labtool  # noqa: E402
@@ -143,6 +144,7 @@ def check_plan(d, rep):
     if not 2 <= len(goals) <= 4 * len(plan["sessions"]):
         rep.warn("plan", f"{len(goals)} goals: two to four per session are realistic")
     practised, sure, tested, shown = set(), set(), set(), set()
+    has_slides = os.path.exists(os.path.join(d, "slides.html"))
     for s, ses in enumerate(plan["sessions"], 1):
         seg, total = ses["segments"], sum(x["min"] for x in ses["segments"])
         where = f"plan, session {s}"
@@ -165,7 +167,9 @@ def check_plan(d, rep):
             if x["kind"] == "pair" and x["min"] < 8:
                 rep.error(where, f"'{x['title']}': pair work needs at least 8 minutes")
             own = frames(x.get("slides"))
-            if own and own <= shown:  # the slides measure the time of every part
+            if own & shown:  # the slides measure the time of every part
+                rep.error(where, f"slide {min(own & shown)} belongs to two parts, and '{x['title']}' is the second: every part needs slides of its own, because they measure its time")
+            elif not own and has_slides:
                 rep.error(where, f"'{x['title']}' has no slide of its own: join it with the part before it, or give it a slide")
             shown |= own
         if not any(x["kind"] == "pair" for x in seg):
@@ -248,8 +252,25 @@ def tex(s):
     return re.sub("\x03(\\d+)\x03", lambda m: keep[int(m.group(1))], s)
 
 
+def routes_table(lab):
+    """The exercises of each route of lab.json, with the numbers that students see in the lab."""
+    R, T = lab.get("routes") or {}, TERMS["plan"]
+    if not R:
+        return ""
+    number = {x.get("id"): i for i, x in enumerate(lab["exercises"], 1)}
+    two = any(r.get("second") for r in R.values())
+    cell = "o{%s\\textwidth}|" % ("0.3" if two else "0.6")
+    L = ["{\\renewcommand{\\arraystretch}{1.25}\\small\\tablekeep{6}", "\\begin{longtable}{|g{0.3\\textwidth}I " + cell * (2 if two else 1) + "}", "\\hline",
+         " & ".join([f"\\inHead{{{T['routes_head'][0]}}}"] + [f"\\outHead{{{h}}}" for h in T["routes_head"][1:3 if two else 2]]) + " \\\\ \\hline\\endhead"]
+    for key, name in T["routes"].items():
+        if key in R:
+            cells = [COMMA.join(f"${number[i]}$" for i in R[key].get(k, []) if i in number) or "—" for k in ("exercises", "second")]
+            L.append(" & ".join([name, *cells[:2 if two else 1]]) + " \\\\ \\hline")
+    return "\n".join(L + ["\\end{longtable}}", ""])
+
+
 def sync_guide(d, plan, rep):
-    """Writes the goal and time tables, and the notes of the slides, into guide.tex between the marks %<plan> and %<notes>."""
+    """Writes the goal and time tables, the notes of the slides and the routes of the lab into guide.tex, between the marks %<plan>, %<notes> and %<routes>."""
     path = os.path.join(d, "guide.tex")
     if not os.path.exists(path):
         return
@@ -294,6 +315,11 @@ def sync_guide(d, plan, rep):
         new, n = re.subn(r"(?s)(%<notes>[^\n]*\n).*?(%</notes>)", lambda m: m.group(1) + text + "\n" + m.group(2), new)
         if n != 1:
             rep.error("guide.tex", "one block %<notes> ... %</notes> is needed: the notes of the slides are written there")
+    lab = json.loads(read(os.path.join(d, "lab.json"))) if os.path.exists(os.path.join(d, "lab.json")) else {}
+    routes = routes_table(lab)
+    new, n = re.subn(r"(?s)(%<routes>[^\n]*\n).*?(%</routes>)", lambda m: m.group(1) + routes + m.group(2), new)
+    if n != 1 and routes:
+        rep.error("guide.tex", "one block %<routes> ... %</routes> is needed: the routes of lab.json are written there")
     if new != t:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(new)
@@ -329,6 +355,25 @@ def programs(d, plan, lab, rep):
     if lab:
         P += labtool.programs(lab)
     return P
+
+
+def shown_code(d, lab):
+    """The C# that students see and that is not in programs(): blocks without %RUN or 'run', and code with a mistake in the lab.
+    It does not run, but it must not be a solution of a worksheet either, or use something that was not taught yet."""
+    P = []
+    for name in ("summary.tex", "worksheet.tex", "guide.tex"):
+        path = os.path.join(d, name)
+        if not os.path.exists(path):
+            continue
+        t = read(path)
+        runs = {b.start() for b in (CODE_RE.search(t, m.end()) for m in RUN_RE.finditer(t)) if b}
+        for b in CODE_RE.finditer(t):
+            hidden = t[t.rfind("\n", 0, b.start()) + 1:b.start()].lstrip().startswith("%")
+            if b.start() not in runs and not hidden and (b.group(2) or "csharp").lower() == "csharp":
+                P.append({"where": f"{name}:{t[:b.start()].count(chr(10)) + 1}", "code": b.group(3)})
+    if os.path.exists(os.path.join(d, "slides.html")):
+        P += deck.programs(os.path.join(d, "slides.html"), run=False)
+    return P + [{"where": f"lab {x['id']}", "code": x["code"]} for x in (lab or {}).get("exercises", []) if x.get("code") and x["type"] in ("debug", "choice")]
 
 
 def run_python(P):
@@ -388,13 +433,9 @@ def check_programs(P, rep, simulator=True):
     for p, r, m in zip(P, real, mine):
         compare(p, r, rep)
         if m and p.get("engine", True):
-            same = m["kind"] == "compile" if r["compile"] else (m["kind"] != "compile" and m["out"] == r["out"] and (m["kind"] == "runtime") == bool(r["error"]))
-            if "Timeout" in (r["error"], p.get("fails")):  # how much was printed until then does not matter
-                same = r["error"] == "Timeout" and m["code"] == "tooLong"
-            if r["error"] == "StackOverflowException":
-                same = m["code"] == "stackOverflow"
-            if re.search(r"\bRandom\b", dotnet._blank(p["code"])) and not r["compile"]:  # other numbers in every run
-                same = m["kind"] != "compile"
+            # What was printed is not compared when it is different in every run, or when the program never ends by itself
+            free = re.search(r"\bRandom\b", dotnet._blank(p["code"])) or r["error"] in ("Timeout", "StackOverflowException")
+            same = m["kind"] == "compile" if r["compile"] else codes.same_end(r, m) and (bool(free) or m["out"] == r["out"])
             if m["code"] == "noMain" and not r["compile"]:  # only methods, and nothing that runs
                 same = True
             if not same:
@@ -546,8 +587,9 @@ def main():
         with cf.ThreadPoolExecutor(3) as ex:
             P = programs(d, plan, lab, rep)
             allow = set(plan.get("allow", []))
-            originality.check_reuse(P, ROOT, allow, rep)
-            originality.check_stage(P, plan.get("stage"), allow, rep)
+            seen = P + shown_code(d, lab)
+            originality.check_reuse(seen, ROOT, allow, rep)
+            originality.check_stage(seen, plan.get("stage"), allow, rep)
             jobs = [ex.submit(check_programs, P, rep, bool(lab))]
             if lab:
                 labtool.write_html(lab, html)

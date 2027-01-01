@@ -5,7 +5,7 @@
   "footer": "مثال للفحص.",
   "goals": ["تميّز بين النمط الساكن والنمط الفعلي", "تحدّد أيّ نسخة من العملية تعمل"],
   "routes": {
-    "guided": {"text": "ابدأ من:", "exercises": ["print"]},
+    "guided": {"text": "ابدأ من:", "exercises": ["print", "valid"]},
     "regular": {"text": "ابدأ من:", "exercises": ["print", "valid"]},
     "challenge": {"text": "ابدأ من:", "exercises": ["valid", "flute"]}
   },

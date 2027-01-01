@@ -19,7 +19,12 @@ def right_reason(engine_code, compiler_text):
 
 EXCEPTIONS = {"argument": "ArgumentException", "argumentNull": "ArgumentNullException", "arrayRange": "IndexOutOfRangeException", "stringRange": "IndexOutOfRangeException", "arrayStore": "ArrayTypeMismatchException",
     "divZero": "DivideByZeroException", "format": "FormatException", "invalidCast": "InvalidCastException", "negativeSize": "OverflowException", "overflow": "OverflowException", "nullRef": "NullReferenceException",
-    "randomRange": "ArgumentOutOfRangeException", "startRange": "ArgumentOutOfRangeException", "roundDigits": "ArgumentOutOfRangeException", "substringRange": "ArgumentOutOfRangeException", "stackOverflow": "StackOverflowException", "tooLong": "Timeout", "tooBig": "OutOfMemoryException"}
+    "randomRange": "ArgumentOutOfRangeException", "startRange": "ArgumentOutOfRangeException", "roundDigits": "ArgumentOutOfRangeException", "substringRange": "ArgumentOutOfRangeException", "stackOverflow": "StackOverflowException", "tooLong": "Timeout", "typeInit": "TypeInitializationException", "tooBig": "OutOfMemoryException"}
+
+
+def same_end(real, mine):
+    """The program runs in both, and ends in the same way: without an error, or with the same exception."""
+    return mine["kind"] != "compile" and (EXCEPTIONS.get(mine["code"]) if mine["kind"] else "") == real["error"]
 
 
 def agree(real, mine):
@@ -27,5 +32,5 @@ def agree(real, mine):
     if real["compile"]:
         return mine["kind"] == "compile" and right_reason(mine["code"], real["compile"])
     if real["error"] in ("StackOverflowException", "Timeout"):  # what was printed until then is lost
-        return EXCEPTIONS.get(mine["code"]) == real["error"]
-    return mine["kind"] != "compile" and mine["out"] == real["out"] and (EXCEPTIONS.get(mine["code"]) if mine["kind"] else "") == real["error"]
+        return same_end(real, mine)
+    return same_end(real, mine) and mine["out"] == real["out"]

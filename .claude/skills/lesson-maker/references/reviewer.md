@@ -11,6 +11,6 @@ Prompt for one new agent (general-purpose), after `lesson.py reader <folder>`. F
 > Return two lists: **Answers**, and **Problems** (place, a quotation of the words, what is unclear, how you understood it). If something is fine, do not mention it. Do not praise, do not suggest a new design and do not edit anything.
 
 What to do with the result:
-- Compare every answer with the solutions of the lesson. A difference is either a mistake of the reader, a mistake of the lesson or an unclear question. Find out which, with real C# if needed.
+- Compare every answer with the solutions of the lesson, also the right letter of every vote and the right option of every `choice`: no script can know whether they are true. A difference is either a mistake of the reader, a mistake of the lesson or an unclear question. Find out which, with real C# if needed.
 - An answer that is right but different from yours means that the question has more than one answer. Say so in the solution, or make the question precise.
 - Fix only problems that a real student of this class would have.

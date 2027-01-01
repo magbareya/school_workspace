@@ -322,3 +322,11 @@ int x = 3000000000;
 int x = 2147483648;
 ### cs=CS1525
 int[] a = {,};
+### in= err=NullReferenceException
+int[] a = null; Console.WriteLine("x"); a[0]++;
+### in= err=NullReferenceException
+double[] a = null; a[0] += 1;
+### in= err=NullReferenceException
+int[,] m = null; m[0, 0]--;
+### in= err=IndexOutOfRangeException
+int[] a = new int[2]; a[2] += 1;

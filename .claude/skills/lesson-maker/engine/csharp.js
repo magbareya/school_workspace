@@ -679,7 +679,8 @@ function checker(prog) {
     m.body.b.forEach(st); if (m.type !== 'ctor' && m.ret !== 'void' && goesOn(m.body)) cerr('notAllPaths', m.line, m.name); m.body.b.reduce((q, x) => fs(x, q), S);
   }
   function program() {
-    hierarchy(); W.list.forEach(members); prog.loose.base = null; prog.loose.ifaces = []; W.list.forEach(family);
+    hierarchy(); W.list.forEach(members); prog.loose.base = null; prog.loose.ifaces = []; const deep = c => W.chain(c.name).length;
+    [...W.list].sort((a, b) => deep(a) - deep(b)).forEach(family); prog.warn.sort((a, b) => a.line - b.line); // a base class first, also when it is written later: its overrides must be known
     prog.loose.methods.forEach(m => { if (m.ret !== 'void') typeOk(m.ret, m.line); m.ps.forEach(q => typeOk(q.ty, m.line)); if (!m.body) cerr('noBody', m.line, m.name); if (prog.loose.methods.some(q => q !== m && q.name === m.name && same(q.ps, m.ps))) cerr('duplicateMethod', m.line, m.name); });
     [...W.list, prog.loose].forEach(c => {
       c.fields.forEach(f => { if (f.fixed) constOf(f); else if (f.init) { me = c; inStatic = true; scopes = [dict()]; want(f.init, f.ty, f.line); } });
@@ -743,7 +744,7 @@ function start(prog, inputs) {
       return { get: () => { nothing(o, at, x.line); return o.f[f.key]; }, set: v => { nothing(o, at, x.line); o.f[f.key] = v; } };
     }
     const A = yield ev(x.x), idx = []; for (const i of x.idx) idx.push(yield ev(i));
-    return { get: () => A.a[slot(A, idx, x)], set: v => { const k = slot(A, idx, x); if (v !== null && !isVal(elOf(A.ty)) && !isA(v, elOf(A.ty))) rerr('arrayStore', x.line, typeOf(v), elOf(A.ty)); A.a[k] = v; } };
+    return { get: () => { const k = slot(A, idx, x); return A.a[k]; }, set: v => { const k = slot(A, idx, x); if (v !== null && !isVal(elOf(A.ty)) && !isA(v, elOf(A.ty))) rerr('arrayStore', x.line, typeOf(v), elOf(A.ty)); A.a[k] = v; } };
   }
   function slot(A, idx, x) {
     nothing(A, x.x, x.line); idx.forEach((i, d) => need(i >= 0 && i < A.d[d], 'arrayRange', x.line, i, A.d[d] - 1));
@@ -900,15 +901,23 @@ function start(prog, inputs) {
       case 'return': { const v = s.x ? yield ev(s.x) : undefined; yield step('return', s, { value: v, ty: s.x ? s.x.ty : 'void' }); return { v }; }
     }
   }
-  // The static fields of a class get their values when the class is used for the first time (not shown as steps)
+  // The static fields of a class get their values when one of them is used for the first time, as in C# (not shown as steps).
+  // Where nobody can see the difference (only written values), this happens before the program starts, so the drawing shows them.
+  const written = e => ['lit', 'null', 'newrnd'].includes(e.type) || !!e.field && !!e.field.fixed || (e.type === 'paren' || e.type === 'unary' || e.type === 'cast' && e.mode === 'number') && written(e.x)
+    || e.type === 'bin' && !['/', '%'].includes(e.op) && written(e.a) && written(e.b) || e.type === 'newarr' && e.dims.every(d => d.type === 'lit' && d.v <= 1000) || e.type === 'arrlit' && e.items.flat().every(written);
   function* warm(c) {
     if (!vm.cold.delete(c)) return; vm.frames.push({ name: c.name, scopes: [dict()], self: null, cls: c, static: true });
-    for (const f of c.fields) if (f.static && f.init) vm.statics[f.key].v = f.fixed ? f.k : yield ev(f.init); vm.frames.pop();
+    for (const f of c.fields) if (f.static && f.init && !f.fixed) vm.statics[f.key].v = yield ev(f.init); vm.frames.pop();
   }
-  function* fixed(f) { if (vm.cold && vm.cold.has(f.cls)) yield warm(f.cls); return vm.statics[f.key].v; }
+  function first(c) {
+    const g = drive(warm(c)); let n = 0;
+    try { while (!g.next().done) need(++n < 100000, 'tooLong', c.line); }
+    catch (e) { if (!(e instanceof CsError) || e.kind !== 'runtime' || ['tooLong', 'stackOverflow', 'noInput', 'stringPointers', 'tooBig', 'typeInit'].includes(e.code)) throw e; throw new CsError('runtime', 'typeInit', e.line, [c.name, e.code, ...e.args]); }
+  }
+  function* fixed(f) { if (!f.fixed && vm.cold && vm.cold.has(f.cls)) first(f.cls); return vm.statics[f.key].v; }
   function* main() {
-    const all = W.list.flatMap(c => c.fields).filter(f => f.static); all.forEach(f => { vm.statics[f.key] = { ty: f.ty, v: zero(f.ty), field: f }; });
-    let n = 0; vm.cold = new Set(W.list); for (const c of W.list) { const g = drive(warm(c)); while (!g.next().done) need(++n < 100000, 'tooLong', c.line); }
+    const all = W.list.flatMap(c => c.fields).filter(f => f.static); all.forEach(f => { vm.statics[f.key] = { ty: f.ty, v: f.fixed ? f.k : zero(f.ty), field: f }; });
+    vm.cold = new Set(W.list); W.list.filter(c => c.fields.every(f => !f.static || !f.init || written(f.init))).forEach(first);
     const m = prog.entry; vm.frames.push({ name: 'Main', scopes: [dict()], self: null, cls: m ? m.cls : prog.loose, static: true, at: m ? [m.s, m.body.e] : prog.main.length ? [prog.main[0].s, prog.main[prog.main.length - 1].e] : [0, 0] });
     if (m) { m.ps.forEach(q => { vm.frames[0].scopes[0][q.name] = { ty: q.ty, v: arr('string[]', [0], []), hide: true }; }); yield seq(m.body.b); }
     else if (prog.main.length) yield seq(prog.main);
@@ -953,5 +962,9 @@ function watch(vm, src) {
     return { ok: true, v: r.value, ty, text: lit(r.value, ty) };
   } catch (err) { if (!(err instanceof CsError) && !(err instanceof RangeError)) throw err; return { ok: false, text: '' }; }
 }
-root.CS = { endless, compile, start, run, watch, show, lit, typeOf, label, CsError };
+// The methods that a code defines: {name of class.name of method: return type and types of the values}. null if it cannot be read.
+function headers(src) {
+  try { const p = parse(src); return Object.fromEntries([p.loose, ...p.classes].flatMap(c => (c.methods || []).map(m => [`${c.name ? c.name + '.' : ''}${m.name}(${m.ps.map(q => q.ty).join(', ')})`, (m.static && c.name ? 'static ' : '') + m.ret]))); } catch (e) { if (!(e instanceof CsError)) throw e; return null; }
+}
+root.CS = { headers, endless, compile, start, run, watch, show, lit, typeOf, label, CsError };
 })(typeof window !== 'undefined' ? window : module.exports);

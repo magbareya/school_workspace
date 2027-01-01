@@ -97,6 +97,40 @@ if __name__ == "__main__":
         check("operators need no spaces around them", page.evaluate("has('if(n%10==0)', '%') && has('a&&b', '&&') && has('for(;;)', 'for') && !has('before(1)', 'for') && !has('force', 'for')"))
         check("Python colours", page.evaluate("hlPy('x = n // 10 # half')") == '<span class="c"># half</span>'.join(["x = n // <span class=\"n\">10</span> ", ""]))
 
+        # Grading: the value must be exact, the given definition stays, and "solved" belongs to the answer that was checked
+        show(dict(LAB, id="t2", routes=LAB["routes"]))
+        name = page.evaluate("L.exercises.findIndex(x => x.id === 'first')")
+        grade = lambda i, code: page.evaluate("([i, c]) => { LAB[i].set(c); return LAB[i].click(); }", [i, code])  # noqa: E731
+        good = {x["id"]: x["solution"] for x in LAB["exercises"] if x["type"] == "write"}
+        check("a space too much in a returned text", grade("stretch", good["stretch"].replace("return res;", 'return res + " ";')) == "fb no" and grade("stretch", good["stretch"]) == "fb ok")
+        check("another type in the given definition", grade("first", good["first"].replace("static int", "static string").replace("return count;", 'return "" + count;')) == "fb no" and "int CountLikeFirst(string)" in page.inner_text("#x-first .fb"))
+        check("a pointer without an array", grade("first", good["first"].replace("int count = 0;", "int count = 0; int[] a = null; a[0]++;")) == "fb no" and "NullReferenceException" in page.inner_text("#x-first .fb"))
+        check("the correct answer", grade("first", good["first"]) == "fb ok" and page.evaluate("P.first.ok"))
+        page.fill("#wfirst", good["first"] + " ")
+        check("a changed answer is not solved any more", not page.evaluate("P.first.ok") and "ok" not in page.get_attribute("#x-first .fb", "class"))
+        page.click("#copy")
+        check("the summary does not call it solved", AR["solved"] not in page.input_value("#report").split(f"{name + 1}. ")[1].split("\n")[0])
+        page.fill("#wfirst", good["first"])
+        check("the old answer is solved again", page.evaluate("P.first.ok"))
+        page.reload()
+        check("solved after a reload", page.evaluate("P.first.ok && !P.pin.ok"))
+        stricter = copy.deepcopy(LAB)
+        next(x for x in stricter["exercises"] if x["id"] == "first")["tests"].append({"call": 'CountLikeFirst("bcb")', "output": "2"})
+        show(dict(stricter, id="t2"))
+        check("new tests: check again, and the code is still there", not page.evaluate("P.first.ok") and page.input_value("#wfirst") == good["first"])
+        page.evaluate("() => { LAB.lost.set([7, 'res = s[i] + res;']); LAB.lost.click(); }")
+        page.click(f"#x-lost button:has-text('{AR["simulator"]}')")
+        check("the simulator opens the test that failed", 'NoDots("a.b")' in page.input_value("#src"))
+        page.click("#routes button >> nth=2")
+        check("the two rounds of a route", page.locator("#routeText a").count() == len(LAB["routes"]["challenge"]["exercises"] + LAB["routes"]["challenge"]["second"]))
+        page.evaluate("() => { toSim('Console.WriteLine(Console.ReadLine() + \"|\" + Console.ReadLine().Length);', ['a', '']); }")
+        page.click("#run")
+        check("an empty last input", page.inner_text("#out").strip() == "a|0")
+        page.fill("#inp", "b\ncd\n")
+        page.click("#reset")
+        page.click("#run")
+        check("the end of the last line is not an input", page.inner_text("#out").strip() == "b|2")
+
         # String cells are chars, as in C#; a char field is drawn as a char
         page.evaluate("""() => { toSim('string s = "\\u{1F600}X"; int i = 1; i = 2; Console.WriteLine(s[i]);', []); }""")
         for _ in range(3):
