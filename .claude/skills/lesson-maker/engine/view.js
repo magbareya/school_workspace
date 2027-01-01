@@ -23,7 +23,7 @@ const errText = e => rich(MSG.error(e)), out1 = s => s.replace(/\r/g, '').split(
 class Trace {
   constructor(src, watch, loopLine, prog) { this.oop = !!(prog && prog.oop); this.watch = watch || []; this.rows = []; this.loop = null; this.loopLine = loopLine; this.cond = null; this.src = src; this.told = 0;
     // Is there a loop in Main, or (without objects) in a method that Main calls? Not in a comment, a text or a method that nobody calls.
-    const seen = new Set(), loop = x => Array.isArray(x) ? x.some(loop) : !!x && typeof x === 'object' && !!x.type && (x.type === 'while' || x.type === 'for' || Object.keys(x).some(k => !['cls', 'm', 'field', 'slot', 'up'].includes(k) && loop(x[k])) || !this.oop && !!x.m && !!x.m.body && !seen.has(x.m) && !!seen.add(x.m) && loop(x.m.body));
+    const seen = new Set(), loop = x => Array.isArray(x) ? x.some(loop) : !!x && typeof x === 'object' && !!x.type && (x.type === 'while' || x.type === 'for' || x.type === 'decl' && x.vars.some(v => loop(v.init)) || Object.keys(x).some(k => !['cls', 'm', 'field', 'slot', 'up'].includes(k) && loop(x[k])) || !this.oop && !!x.m && !!x.m.body && !seen.has(x.m) && !!seen.add(x.m) && loop(x.m.body));
     this.hasLoop = this.oop && !!loopLine || loop(prog.entry ? prog.entry.body : prog.main); }
   names(e) { return new Set((e.match(/[A-Za-z_]\w*/g) || [])); }
   see(vm, st) {
@@ -45,7 +45,8 @@ class Trace {
   html(cell) {
     const showOut = this.rows.some(r => r.out), H = this.hasLoop ? `<th class="g">${esc(this.cond || '')}</th>` : '<th class="g">line</th>';
     const c = cell || ((r, i, w, v) => esc(v === '' ? '—' : v));
-    const first = this.hasLoop ? this.watch.filter(w => this.rows[0] && this.rows[0].lock[w]) : [], rest = this.watch.filter(w => !first.includes(w));
+    const flat = w => w.replace(/\s/g, ''), early = w => !w.includes('[') || flat(this.cond || '').includes(flat(w)); // a cell that the condition does not read comes after the condition that protects it
+    const first = this.hasLoop ? this.watch.filter(w => this.rows[0] && this.rows[0].lock[w] && early(w)) : [], rest = this.watch.filter(w => !first.includes(w));
     return `<table class="trace"><thead><tr class="mono">${first.map(w => `<th class="g">${esc(w)}</th>`).join('')}${H}${rest.map(w => `<th class="o">${esc(w)}</th>`).join('')}${showOut ? '<th class="o">output</th>' : ''}</tr></thead><tbody>` + this.rows.map((r, i) => `<tr class="mono">${first.map(w => `<td class="g">${c(r, i, w, r.v[w])}</td>`).join('')}<td class="g">${this.hasLoop ? c(r, i, '?', r.cond) : r.line}</td>${rest.map(w => `<td class="o">${c(r, i, w, r.v[w])}</td>`).join('')}${showOut ? `<td class="o">${esc(r.out.trimEnd().replace(/\n/g, ' ')) || '—'}</td>` : ''}</tr>`).join('') + '</tbody></table>';
   }
 }

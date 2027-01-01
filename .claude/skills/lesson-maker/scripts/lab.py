@@ -9,11 +9,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.path.join(HERE, "..", "engine")
 TYPES = {"predict", "trace", "fill", "parsons", "debug", "choice", "write", "verdict"}
 ROUTES = ("guided", "regular", "challenge")
-SECRET = ("solution", "bad", "distractors", "output")  # never copied into the student's file; the page finds the output by running the code
+SECRET = ("solution", "bad", "distractors", "output", "fails")  # never copied into the student's file; the page finds the output by running the code
 
 
 def text(v):
-    return "\n".join(v) if isinstance(v, list) else (v or "")
+    return "\n".join(map(str, v)) if isinstance(v, list) else "" if v is None else str(v)  # an output may be written as a number
 
 
 def used(d, names):
@@ -62,6 +62,9 @@ def gives_away(x, said, own=False):
     if x["type"] == "fill":
         return next((p for p in parts if len(tight(p)) > (2 if own else 4) and (own or re.search(r"\W", tight(p))) and tight(p) in map(tight, x["solution"].values())), None)
     if x["type"] == "write":
+        body = [q for q in map(tight, x["solution"].split("\n")[1:]) if len(q) > 1]
+        if len(body) > 2 and sum(q in tight(said) for q in body) >= len(body) - 1:  # the lines of the method, also with one line written in another way
+            return said
         return next((p for p in [said] if len(tight(x["solution"])) > 20 and tight(x["solution"]) in tight(p)), None)
     return None
 
@@ -123,6 +126,8 @@ def load(d, goals, rep, lint_words, lint_code):
             lint_code(w, x["code"], 1, rep)
         if x["type"] == "parsons":
             lint_code(w, "\n".join(x["lines"]), 1, rep)
+        for t in x.get("tests", []):
+            t["output"] = text(t.get("output"))
         if x["type"] in ("debug", "fill") and "solution" in x:
             lint_code(w + " solution", solved(x, x["solution"]), 1, rep)
         shown = [x[k] for k in ("code", "starter", "lines", "distractors", "solution", "tests", "watch", "output") if k in x and not (k == "lines" and x["type"] == "verdict")]
@@ -145,6 +150,9 @@ def load(d, goals, rep, lint_words, lint_code):
                 rep.error(w, "exactly one correct option is needed")
             if any(not o.get("say") for o in x["options"]):
                 rep.error(w, "every option needs 'say' (feedback)")
+        for s in strings(x):
+            if part := next((q for q in re.findall(r"`([^`]*)`", s) if re.search("[\u0600-\u06ff]", q)), None):
+                rep.error(w, f"Arabic text inside code: {part[:60]}")
         for i, h in enumerate(x["hints"], 1):
             if part := gives_away(x, h, own=True):
                 rep.error(w, f"hint {i} contains the solution: {part[:80]}")
@@ -206,26 +214,32 @@ def programs(lab):
             P.append({"where": w, "code": whole, "own": x["code"], "input": x.get("input", []), "expect": x.get("output"), "fails": x.get("fails")})
         elif x["type"] in ("write", "fill", "parsons", "debug"):
             code = solved(x, x["lines"] if x["type"] == "parsons" else x["solution"])
+            if x["type"] == "debug" and x.get("tests"):  # the code with the mistake must fail in the way that the lesson says
+                t = x["tests"][0]
+                P.append({"where": f"{w} (the given code)", "code": (t["before"] + "\n" if t.get("before") else "") + x["code"] + (f"\nConsole.WriteLine({t['call']});" if t.get("call") else "") + ("\n" + t["after"] if t.get("after") else ""), "own": x["code"], "input": t.get("input", []), "expect": None, "fails": x.get("fails")})
             for i, t in enumerate(x.get("tests", []), 1):
                 full = (t["before"] + "\n" if t.get("before") else "") + code + (f"\nConsole.WriteLine({t['call']});" if t.get("call") else "") + ("\n" + t["after"] if t.get("after") else "")
                 P.append({"where": f"{w} test {i}", "code": full, "own": code, "input": t.get("input", []), "expect": text(t["output"]), "fails": None, "exact": bool(t.get("call")) and not t.get("after")})
     return P
 
 
-def returned(lab):
+def returned(lab, rep=None):
     """The output of a test does not say what the method returns (it may print something itself, and null prints nothing), so the page also gets the value."""
-    T = [(t, (t["before"] + "\n" if t.get("before") else "") + solved(x, x["lines"] if x["type"] == "parsons" else x["solution"]) + f"\nConsole.WriteLine({t['call']});")
+    T = [(x, t, (t["before"] + "\n" if t.get("before") else "") + solved(x, x["lines"] if x["type"] == "parsons" else x["solution"]) + f"\nConsole.WriteLine({t['call']});")
          for x in lab["exercises"] if x["type"] in ("write", "fill", "parsons", "debug") for t in x.get("tests", []) if t.get("call")]
     if not shutil.which("node"):
         return  # check_programs reports it
-    for (t, _), r in zip(T, dotnet.run_engine([{"code": code, "input": t.get("input", [])} for t, code in T])):
+    for (x, t, code), r in zip(T, dotnet.run_engine([{"code": code, "input": t.get("input", [])} for _, t, code in T])):
         if not r["kind"]:
             t["returns"] = r.get("last")
+            inside = {q.strip() for q in re.split(r"[{},]", re.sub(r'"[^"]*"', "", t["returns"] or ""))}
+            if rep and not t.get("after") and inside & set(re.findall(r"\bclass\s+(\w+)", code)):
+                rep.error(f"lab {x['id']}", f"{t['call']} gives objects, and the lab compares only their class: print what is in them in 'after', or call a method of the object")
 
 
-def write_html(lab, path):
+def write_html(lab, path, rep=None):
     lesson = json.loads(json.dumps(lab))
-    returned(lesson)
+    returned(lesson, rep)
     for x in lesson["exercises"]:
         if x["type"] == "parsons":
             all_lines = x["lines"] + x.get("distractors", [])
@@ -360,7 +374,7 @@ def check_width(lab, path, rep, name, width):
                 page.evaluate("document.querySelector('#step').click()")
             page.uncheck("#guess")
         for q in lab.get("demos", []) + [x for x in lab["exercises"] if x["type"] == "trace"] if name == "computer" else []:
-            for c in page.evaluate(EMPTY, [(q["classes"] + "\n\n" if q.get("classes") else "") + q["code"], q.get("input", []), q.get("watch") or [], q.get("loop"), q.get("type") == "trace"]):
+            for c in page.evaluate(EMPTY, [(q["classes"] + "\n\n" if q.get("classes") else "") + q["code"], q.get("input", []), q.get("watch") or [], q["loop"] + (q["classes"].count("\n") + 2 if q.get("classes") else 0) if q.get("loop") else None, q.get("type") == "trace"]):
                 rep.error(f"lab {q.get('id') or q['title']}", c)
         for x in lab["exercises"]:
             w = f"lab {x['id']} ({name})"
@@ -383,8 +397,8 @@ def check_width(lab, path, rep, name, width):
                 good, bad = x["lines"], [x["lines"][::-1]]
             else:
                 good, bad = x["solution"], x["bad"]
-                if x["type"] == "debug" and page.evaluate("id => { const x = L.exercises.find(q => q.id === id); return grade(x.code, x).ok; }", x["id"]):
-                    rep.error(w, "the code that is given passes all tests, so there is no mistake to find")
+                if x["type"] == "debug" and page.evaluate("id => { const x = L.exercises.find(q => q.id === id); return grade(x.code, Object.assign({}, x, { tests: x.tests.slice(0, 1) })).ok; }", x["id"]):
+                    rep.error(w, "the code that is given passes the first test, so there is no mistake to find in it")
             for b in bad:
                 cls, msg = go("answer", b)
                 if cls != "fb no" or len(msg) < 15:

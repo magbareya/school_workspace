@@ -23,7 +23,7 @@ All: `id`, `type`, `title`, `goal`, `where` (`class`/`home`), `level` (`guided`/
 | `trace` | `code`, `input`, `output`, `watch`, `given` (rows already filled in) |
 | `fill` | `code` with `__1__` (every gap its own number), `sizes`, `tests`, `solution` {"1": ...}, `bad[]` |
 | `parsons` | `lines` in the right order, `distractors[]`, `tests`. A list inside `lines` is one piece of several lines: keep a brace with its statement, and give at most about ten pieces, because each click moves a piece by one place |
-| `debug` | `code` with one wrong line, `tests`, `solution` {line, text}, `bad[]` |
+| `debug` | `code` with one wrong line, `tests` (the first one shows the mistake), `fails` if the given code does not compile (`compile`) or stops (the name of the exception) and not only gives a wrong result, `solution` {line, text}, `bad[]` |
 | `choice` | `options[]` (`text`, `correct`, `say` for **every** option), optional `code` |
 | `verdict` | `code`, `lines[]` (`text`, `answer`: `ok`, `compile` or the name of the exception, `output` of this line, `say`: a hint for a wrong decision). Each line is judged alone after `code` |
 | `write` | `starter`, `tests`, `solution`, `bad[]`, `require[]`/`forbid[]` (words of code) |

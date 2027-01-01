@@ -27,7 +27,7 @@ A lesson is good when students spend most of it thinking and doing, when every g
 - Mark each program with a `%RUN` line in a `.tex` file, or `<pre run>` in `slides.html`, so that it runs in real C# and its output is compared with what you wrote. Never write an output from memory.
 - Time does not change when you rename things: if the user asks for a shorter lesson, take an activity out and say which one.
 - A changed goal or activity must change everywhere: plan, slides, worksheet, lab, exit ticket.
-- The simulator knows the C# of the basics **and** the OOP course (`references/lab.md` lists what it rejects), but no Python and no generics. For such lessons delete `lab.json` and use the worksheet and files in `code/` for practice, and say so to the user.
+- The simulator knows the C# of the basics **and** the OOP course (`references/lab.md` lists what it rejects), but no Python and no generics. For such lessons delete `lab.json`, make its parts in `lesson.json` `solo` or `pair` work with the worksheet and files in `code/`, take the lab out of the slides, the homework and the guide, and say so to the user.
 - Each fact has one place: minutes in `lesson.json`, answers and notes in `slides.html`, classes in `code/`. The rest is generated.
 
 ## Commands

@@ -146,6 +146,13 @@ if __name__ == "__main__":
         show(dict(LAB, id="t4", routes=None, exercises=[one("write", id="arr", starter="", solution=pair, bad=[], tests=[{"call": "F()", "output": "System.Int32[]"}]), one("write", id="after", starter="", solution='public static string G()\n{\n    return "a";\n}', bad=[], tests=[{"call": "G()", "after": 'Console.WriteLine("c");', "output": "a\nc"}])]))
         check("the contents of an array", [grade("arr", q) for q in (pair, pair.replace("1, 2", "3, 4"))] == ["fb ok", "fb no"] and "{ 3, 4 }" in page.inner_text("#x-arr .fb"))
         check("printing before other code of the test", [grade("after", q) for q in ('public static string G() { return "a"; }', 'public static string G() { Console.Write("a"); return ""; }')] == ["fb ok", "fb no"])
+        show(dict(LAB, id="t6", routes=None, exercises=[next(x for x in LAB["exercises"] if x["id"] == "zoom"), one("trace", id="lines", classes="class A\n{\n}", code="int x = 1;\nx = x + 1;", watch=["x"], loop=None, given=1, output=""), one("write", id="hid", starter="", solution="public static int F(int c)\n{\n    return 1;\n}", bad=[], tests=[{"call": "F('A')", "output": "1"}, {"call": "F(503)", "output": "1", "hidden": True}])]))
+        head = [q.strip() for q in page.locator("#x-zoom table.trace th").all_inner_texts()]
+        check("the condition comes before the cell that it protects", head[:3] == ["i", "i < s.Length", "s[i]"])
+        fill = lambda a, b: page.evaluate("([a, b]) => { const t = LAB.zoom; t.set(t.answers.map(v => v === '' ? '-' : v.split(a).join(b))); return t.click(); }", [a, b])  # noqa: E731
+        check("a char is not a string", [fill("'", '"'), fill("'", "\u2019"), fill("'", "")] == ["fb no", "fb ok", "fb ok"])
+        check("lines are counted in the code that is shown", page.locator("#x-lines table.trace tbody tr td:first-child").all_inner_texts() == ["1", "2"])
+        check("a hidden call that does not compile stays hidden", grade("hid", "public static int F(char c)\n{\n    return 1;\n}") == "fb no" and "503" not in page.inner_text("#x-hid .fb"))
         cls = "public class Flute : Tool\n{\n    private int n;\n    public Flute(int n)\n    {\n        this.n = n;\n    }\n}"
         show(dict(LAB, id="t5", routes=None, exercises=[one("write", id="cls", starter=cls, solution=cls, bad=[], tests=[{"before": "public class Tool { }", "after": "Flute f = new Flute(3); Console.WriteLine(1);", "output": "1"}])]))
         check("the given class stays as it is", [grade("cls", q) for q in (cls + "\n// done", cls.replace("public class", "class"), cls.replace(" : Tool", ""), cls.replace("private int n", "public int n"), cls.replace("}\n}", "}\n    public int Get()\n    {\n        return this.n;\n    }\n}"))] == ["fb ok", "fb no", "fb no", "fb no", "fb ok"])
@@ -172,7 +179,10 @@ if __name__ == "__main__":
         browser.close()
     with tempfile.TemporaryDirectory() as tmp:  # two live programs on one slide, and lines that end with a space
         body = lesson.read(os.path.join(EXAMPLE, "slides.html"))
-        two = '<section>\n<h2>' + AR["two programs"] + '</h2>\n<pre run live out="1 2 |3 ">\nConsole.WriteLine("1 2 ");\nConsole.WriteLine("3 ");\n</pre>\n<pre run live out="second">\nConsole.WriteLine("second");\n</pre>\n</section>\n'
+        objects = lesson.Report()
+        labtool.write_html(dict(LAB, routes=None, exercises=[one("write", id="objs", starter="", solution="public static P[] F()\n{\n    return new P[] { new P(1) };\n}", bad=[], tests=[{"before": "class P { public int x; public P(int x) { this.x = x; } }", "call": "F()", "output": "P[]"}])]), os.path.join(tmp, "lab.html"), objects)
+        check("a test that returns objects", objects.errors == 1)
+        two = '<section>\n<h2>' + AR["two programs"] + '</h2>\n<pre run live out="1 2 |3 ">\nConsole.WriteLine("1 2 ");\nConsole.WriteLine("3 ");\n</pre>\n<pre run live out="second|">\nConsole.WriteLine("second");\nConsole.WriteLine("");\n</pre>\n</section>\n'
         same = "".join(f'<pre run live{s} in="{v}" out="{v}">\nConsole.WriteLine(Console.ReadLine());\n</pre>\n' for v, s in (("A", ""), ("B", ""), ("C", ""), ("D", " step")))
         two += '<section>\n<h2>' + AR["two programs"] + "</h2>\n" + same + "</section>\n"
         at = body.rindex("<section")

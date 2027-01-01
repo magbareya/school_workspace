@@ -436,3 +436,6 @@ class Program { static void Main() { A a = new C(); Console.WriteLine(a.F()); Co
 ### in=
 class A { internal virtual int F() { return 1; } protected internal virtual int G() { return 2; } } class B : A { internal override int F() { return 3; } protected internal override int G() { return 4; } } class C { public const object N = null; public const string S = null; }
 class Program { static void Main() { A a = new B(); Console.WriteLine(a.F() + a.G()); Console.WriteLine(C.N == null && C.S == null); } }
+### in=
+class P { private int x; public P(int x) { this.x = x; } public override bool Equals(object o) { return o is P && ((P)o).x == this.x; } }
+class Program { static void Main() { P a = new P(1), b = new P(1); Console.WriteLine(object.Equals(null, null)); Console.WriteLine(object.Equals(a, null)); Console.WriteLine(Object.Equals(null, a)); Console.WriteLine(object.Equals(a, b)); Console.WriteLine(object.Equals(3, 3)); Console.WriteLine(object.Equals("a", "a")); Console.WriteLine(object.Equals(3, 3.0)); } }

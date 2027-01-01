@@ -133,7 +133,7 @@ def guide(path, tex, rep):
         if T.bad:
             rep.error(f"slide {n}", f"the notes may use p, br, b, ul, ol, li and table, not <{T.bad[0]}>")
         L += [f"\\setcounter{{enumi}}{{{n - 1}}}", f"\\item \\textbf{{{head}}}\\par", body, "\\filbreak"]
-    return "\n".join(L + ["\\end{enumerate}"])
+    return "\n".join(L + ["\\end{enumerate}"]) if len(L) > 1 else ""  # a list without items is an error in LaTeX
 
 
 # ------------------------------------------------------------------ the second reader
@@ -169,8 +169,12 @@ def student_tex(t):
     return re.sub("\x02(\\d+)\x02", lambda m: code[int(m.group(1))], t)
 
 
+def texts(v):
+    return [v] if isinstance(v, str) else [s for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else []) for s in texts(x)]
+
+
 def student_text(d, plan, lab):
-    """Everything a student gets, without answers, outputs, hints or notes."""
+    """Everything a student gets, without answers, outputs or notes. The hints of the lab are at the end, to be read after the work."""
     L = ["# Slides"]
     for n, s in enumerate(deck.SECTION.findall(deck.read(os.path.join(d, "slides.html"))), 2) if os.path.exists(os.path.join(d, "slides.html")) else []:
         s = deck.NOTES.sub("", s)
@@ -211,4 +215,8 @@ def student_text(d, plan, lab):
         if x["type"] == "choice":
             y["options"] = [q["text"] for q in x["options"]]
         L.append(f"\n# Lab exercise {i}: {x['title']} ({x['type']})\n" + "\n".join(f"{k}: " + (v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)) for k, v in y.items()))
+    if lab:
+        L.append("\n# PART 2: hints of the lab. Read this only after you have answered everything above")
+        L += [f"\nLab exercise {i}: " + " / ".join(f"{k}. {h}" for k, h in enumerate(x["hints"], 1)) for i, x in enumerate(lab.get("exercises", []), 1)]
+        L += ["\n" + " ".join(texts(t)) for t in lab.get("trouble", [])]
     return "\n".join(L) + "\n"

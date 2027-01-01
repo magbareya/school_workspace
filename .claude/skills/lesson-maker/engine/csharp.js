@@ -79,7 +79,8 @@ function lex(src) {
 
 // ---------------------------------------------------------------- parser
 const PRIM = ['int', 'double', 'bool', 'char', 'string'], VALUE = ['int', 'double', 'bool', 'char'];
-const BANNED = ['break', 'continue', 'switch', 'do', 'goto', 'foreach', 'ref', 'out', 'try', 'throw', 'var', 'long', 'float', 'decimal', 'typeof', 'enum', 'struct', 'params', 'sealed', 'readonly'];
+const BANNED = ['break', 'continue', 'switch', 'do', 'goto', 'foreach', 'ref', 'out', 'try', 'throw', 'var', 'long', 'float', 'decimal', 'typeof', 'enum', 'struct', 'params', 'sealed', 'readonly',
+  'byte', 'sbyte', 'short', 'ushort', 'uint', 'ulong', 'checked', 'unchecked', 'delegate', 'event', 'explicit', 'implicit', 'extern', 'catch', 'finally', 'fixed', 'lock', 'operator', 'sizeof', 'stackalloc', 'unsafe', 'volatile'];
 const MODS = ['public', 'private', 'protected', 'internal', 'static', 'abstract', 'virtual', 'override', 'new', 'const', 'sealed', 'readonly'];
 const WORDS = new Set([...PRIM, ...BANNED, ...MODS, 'object', 'void', 'class', 'interface', 'if', 'else', 'while', 'for', 'return', 'true', 'false', 'null', 'this', 'base', 'is', 'as', 'using', 'namespace', 'case', 'default', 'in']);
 const ALIAS = dict({ String: 'string', Object: 'object' });
@@ -462,7 +463,7 @@ function checker(prog) {
       }
       case 'newarr': typeOk(e.el, e.line); e.dims.forEach(d => { want(d, 'int'); if (d.k < 0) cerr('negConst', e.line); }); return e.el + (e.dims.length === 2 ? '[,]' : '[]');
       case 'arrlit': {
-        const two = e.items.length ? Array.isArray(e.items[0]) : e.rank === 2; if (e.rank && two !== (e.rank === 2)) cerr('arrayRank', e.line); let el = e.el; const all = two ? e.items.flat() : e.items;
+        const two = e.items.length ? Array.isArray(e.items[0]) : e.rank === 2; if (e.rank && two !== (e.rank === 2) || e.items.some(r => Array.isArray(r) !== two || two && r.some(Array.isArray))) cerr('arrayRank', e.line); let el = e.el; const all = two ? e.items.flat() : e.items;
         if (!el) { const ts = [...new Set(all.map(ex))]; el = ts.find(q => ts.every(z => W.fits(z, q))); if (!el || el === 'null') cerr('arrayType', e.line); } typeOk(el, e.line);
         all.forEach(x => want(x, el)); if (two && e.items.some(r => r.length !== e.items[0].length)) cerr('raggedArray', e.line);
         (e.dims || []).forEach((d, i) => { want(d, 'int'); if (d.k === undefined) cerr('constSize', e.line); const n = i ? (e.items[0] || []).length : e.items.length; if (d.k !== n) cerr('arraySize', e.line, d.k, n); });
@@ -554,6 +555,7 @@ function checker(prog) {
         e.lib = name; if (e.args.length > 1) cerr('unsupported', e.line, name + '(..., ...)'); if (!e.args.length && f.name === 'Write') cerr('argCount', e.line, name);
         if (args()[0] === 'null') cerr('ambiguous', e.line, name, 'null'); e.pt = e.args.map(a => a.ty); return 'void';
       }
+      if (r === 'object' && f.name === 'Equals' && e.args.length === 2) { const tys = args(); e.lib = 'object.Equals'; e.pt = ['object', 'object']; e.args.forEach((a, i) => convert(a, tys[i], 'object', a.line)); return 'bool'; }
       if ((r === 'Convert' || r === 'Array') && !W.has(r) || isReal(r, f.name) && !W.has(r)) cerr('unsupported', e.line, name);
       if (LIB[name]) { list = LIB[name]; e.lib = name; }
       else if (W.has(r)) { const m = methodOf(r, f.name, args(), e.line, null); if (!m) missing(Object.assign({}, f, { line: e.line }), r, true); if (!m.static) cerr('viaClass', e.line, f.name, r); return user(m, e.args.map(a => a.ty)); }
@@ -617,16 +619,18 @@ function checker(prog) {
     if (e.type === 'bin' && e.op === '&&') { const [a, b] = fc(e.a, S), [c, d] = fc(e.b, a); return [c, join(b, d)]; } if (e.type === 'bin' && e.op === '||') { const [a, b] = fc(e.a, S), [c, d] = fc(e.b, b); return [join(a, c), d]; }
     const s = fe(e, S); return [s, s];
   }
+  // A name ends with its block: after for (int i = ...) { } another i has no value yet
+  const names = b => b.flatMap(x => x.type === 'decl' ? x.vars.map(v => v.name) : []), leave = (S, b) => { const q = names(b); return S === ALL || !q.length ? S : new Set([...S].filter(n => !q.includes(n))); };
   function fs(s, S) {
     switch (s.type) {
-      case 'block': return s.b.reduce((q, x) => fs(x, q), S);
+      case 'block': return leave(s.b.reduce((q, x) => fs(x, q), S), s.b);
       case 'decl': return s.vars.reduce((q, v) => v.init ? plus(fe(v.init, q), v.name) : minus(q, v.name), S);
       case 'assign': { let x = s.x; while (x.type === 'paren') x = x.x; if (s.op === '=' && x.type === 'name') return x.local ? plus(fe(s.v, S), x.name) : fe(s.v, S); return fe(s.v, fe(x, S)); }
       case 'expr': return fe(s.x, S);
       case 'if': { const [a, b] = fc(s.c, S); return join(fs(s.a, a), s.b ? fs(s.b, b) : b); }
       case 'while': { const [a, b] = fc(s.c, S); fs(s.b, a); return b; }
       case 'several': return s.b.reduce((q, x) => fs(x, q), S);
-      case 'for': { const q = s.init ? fs(s.init, S) : S, [a, b] = s.c ? fc(s.c, q) : [q, ALL], z = fs(s.b, a); if (s.inc) fs(s.inc, z); return b; }
+      case 'for': { const q = s.init ? fs(s.init, S) : S, [a, b] = s.c ? fc(s.c, q) : [q, ALL], z = fs(s.b, a); if (s.inc) fs(s.inc, z); return s.init ? leave(b, [s.init]) : b; }
       case 'return': fe(s.x, S); return ALL;
       default: return S;
     }
@@ -875,6 +879,7 @@ function start(prog, inputs) {
     switch (e.lib) {
       case 'Console.WriteLine': { const s = a.length ? yield printed(a[0], e.args[0]) : ''; write(s + '\n', e.line); vm.last = a.length ? whole(a[0], e.args[0].ty, s) : ''; return; }
       case 'Console.Write': { const s = yield printed(a[0], e.args[0]); write(s, e.line); return; }
+      case 'object.Equals': return a[0] === a[1] || a[0] !== null && a[1] !== null && (yield send(a[0], W.K.object.methods[1], [a[1]], e, {}));
       case 'Console.ReadLine': if (vm.used >= vm.inputs.length) rerr('noInput', e.line); return vm.inputs[vm.used++];
       case 'int.Parse': { const s = a[0].trim(); if (!/^[+-]?\d+$/.test(s)) bad('int'); const n = Number(s); need(n >= -2147483648 && n <= 2147483647, 'overflow', e.line, s); return n; }
       case 'double.Parse': { const s = a[0].trim(); if (!/^[+-]?(\d[\d,]*(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s)) bad('double'); return Number(s.replace(/,/g, '')); } // 1,234.5: C# reads the comma as a separator of thousands

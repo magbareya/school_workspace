@@ -62,11 +62,16 @@ def lint(path, rep, lint_words, lint_code):
             lint_code("slides.html", str(a.get(k) or ""), line(m.start()), rep, a.get("lang", "csharp"))
         if a.get("live") and (not a.get("run") or a.get("lang") == "python"):
             rep.error(f"slides.html:{line(m.start())}", "'live' needs 'run' and C#")
+    for m in re.finditer(r"<cells\b[^>]*>(.*?)</cells>", t, re.S):
+        if any(ord(c) > 0xffff for c in html.unescape(m.group(1))):
+            rep.error(f"slides.html:{line(m.start())}", "a symbol in <cells> takes two places in a C# string, so the indexes of the drawing would be wrong")
     if len(re.findall(r"<pre\b", t)) != len(PRE.findall(t)):
         rep.error("slides.html", "a <pre> has attributes that cannot be read (write them as name=\"value\", with \\\" for a quote inside)")
     prose = PRE.sub(lambda m: "\n" * m.group(0).count("\n"), t)
     lint_words("slides.html", prose, rep)
     for n, s in enumerate(prose.split("\n"), 1):
+        if part := next((q for q in re.findall(r"`([^`]*)`", s) if re.search("[\u0600-\u06ff]", q)), None):
+            rep.error(f"slides.html:{n}", f"Arabic text inside code: {part[:60]}")
         s = re.sub(r"`[^`]*`|\$[^$]*\$|<[^<>]*>", " \\\\ ", s)
         for m in re.finditer(r"(?<![\w.])(\d+)(?![\w.])", s):
             if re.search("[\u0600-\u06ff]", s):
@@ -205,6 +210,11 @@ SIZE = r"""() => slides.map((s, i) => {
 LEAK = r"""() => [...document.querySelectorAll('pre .ln.on')].some(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)') || [...document.querySelectorAll('.answer,.notes')].some(e => e.offsetParent) || [...document.querySelectorAll('ol.vote')].some(v => new Set([...v.children].map(e => { const c = getComputedStyle(e), b = getComputedStyle(e.firstChild); return [c.backgroundColor, c.borderTopColor, c.opacity, b.backgroundColor].join(); })).size > 1)"""
 
 
+def same(s):
+    """An output as it is compared: without spaces at the end of a line and empty lines at the end."""
+    return "\n".join(q.rstrip() for q in s.split("\n")).rstrip("\n")
+
+
 def check_browser(path, expected, rep):
     """expected: the programs of the file, to compare what the live runs print. Also writes slides.pdf beside the HTML file."""
     try:
@@ -257,10 +267,10 @@ def check_browser(path, expected, rep):
                         page.screenshot(path=os.path.join(shots, f"live-{i + 1}{f'-{j + 1}' if j else ''}.png"))
                 if not page.evaluate("live.done"):  # a long program: with the button, to the end or to the limit of the page
                     page.evaluate("live.many(() => false)")
-                r = page.evaluate("({out: live.out.trimEnd(), fail: live.fail, wide: live.box.querySelector('.src').scrollWidth - live.box.querySelector('.src').clientWidth, tall: Math.max(live.box.querySelector('.left').scrollHeight - 588, live.box.querySelector('.trace') ? live.box.querySelector('.trace').offsetHeight - live.box.querySelector('.tr').clientHeight : 0)})")
+                r = page.evaluate("({out: live.out, fail: live.fail, wide: live.box.querySelector('.src').scrollWidth - live.box.querySelector('.src').clientWidth, tall: Math.max(live.box.querySelector('.left').scrollHeight - 588, live.box.querySelector('.trace') ? live.box.querySelector('.trace').offsetHeight - live.box.querySelector('.tr').clientHeight : 0)})")
                 if n < 24:
                     page.screenshot(path=os.path.join(shots, f"live-{i + 1}{f'-{j + 1}' if j else ''}.png"))
-                if r["fail"] != bool(want["fails"]) or (want["fails"] not in ("Timeout", "StackOverflowException") and want["expect"] is not None and [q.rstrip() for q in r["out"].split("\n")] != [q.rstrip() for q in want["expect"]]):
+                if r["fail"] != bool(want["fails"]) or (want["fails"] not in ("Timeout", "StackOverflowException") and want["expect"] is not None and same(r["out"]) != same("\n".join(map(str, want["expect"])))):
                     rep.error(f"slide {i + 1}", f"the live run printed {r['out']!r}")
                 if r["wide"] > 2 or r["tall"] > 2 or tight:
                     rep.error(f"slide {i + 1}", "the live run does not fit on the slide")
@@ -283,10 +293,10 @@ def check_browser(path, expected, rep):
         if not pop.value.inner_text("#t").startswith("2."):
             rep.error("slides", "the teacher's window does not follow the slides")
         # a lesson of known length: two parts, one of them late, and then the line for LOG.md
-        line = page.evaluate("""() => { R = null; const M = 60e3, now = Date.now(); go(1); R.start = now - 40 * M; R.last = now - 7 * M; go(2); R.last = Date.now() - 33 * M; real(); clock();
+        line = page.evaluate("""() => { R = null; const M = 60e3, now = Date.now(); go(1); R.start = now - ((D.plan[3] || { to: 33 }).to + 7) * M; /* seven minutes late, in every plan */ R.last = now - 7 * M; go(2); R.last = Date.now() - 33 * M; real(); clock();
           const late = tw.document.getElementById('pace').textContent; endLesson(); tw.document.getElementById('hard').value = 'a|b'; tw.document.getElementById('hard').oninput(); const out = [late, tw.document.getElementById('line').value, ...[2, 3].map(i => `${D.parts[D.plan[i].part].kind} ${D.parts[D.plan[i].part].min}←`)]; localStorage.removeItem(RKEY); R = null; return out; }""")
         want = [line[2] + "7", line[3] + "33"] if line[2] != line[3] or page.evaluate("D.plan[2].part !== D.plan[3].part") else [line[2] + "40"]
-        if any(w not in line[1] for w in want) or "a/b" not in line[1] or line[1].count("|") != 6 or not re.search(r"\d", line[0]):
+        if any(w not in line[1] for w in want) or "a/b" not in line[1] or line[1].count("|") != 6 or "7" not in line[0]:
             rep.error("slides", f"the time of the lesson is not measured correctly: {line}")
         pop.value.close()
         # the PDF goes to students: the answers must not be in it, also when they were just shown on the screen

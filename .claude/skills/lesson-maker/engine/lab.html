@@ -195,9 +195,9 @@ function grade(code, x) {
   for (const t of T) {
     const r = CS.run(full(code, t), t.input || [], 60000);
     const src = t.call ? `عند الاستدعاء \`${t.call}\`` : (t.input && t.input.length ? `للمُدخلات \`${t.input.join(' , ')}\`` : 'عند التشغيل');
-    if (r.error && t.hidden && r.error.kind !== 'compile') return { ok: false, msg: STOPS };
     if (r.error) { // lines are counted in the student's code; an error in the code around it has no line number
       const skip = t.before ? t.before.split('\n').length : 0, line = r.error.line - skip, own = line >= 1 && line <= code.split('\n').length; r.error.line = own ? line : 0;
+      if (t.hidden) return r.error.kind === 'compile' && own ? { ok: false, line, msg: errText(r.error) } : { ok: false, msg: STOPS }; // the call itself stays hidden
       return { ok: false, line: r.error.line, msg: (r.error.kind === 'compile' && own ? '' : rich(src) + ': ') + errText(r.error), t };
     }
     const want = Array.isArray(t.output) ? t.output.join('\n') : String(t.output);
@@ -216,7 +216,8 @@ function grade(code, x) {
 }
 
 // ---------- exercise types. Each returns {check, get, set}: get/set save the student's work
-const norm = s => String(s).trim().replace(/^(['"])(.*)\1$/, '$2').replace(/^(true|false)$/i, q => q.toLowerCase()); // 'A' and 'a' are different symbols
+const straight = s => String(s).trim().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"'), quotes = (a, b) => /^['"]/.test(a) && /^['"]/.test(b) && a[0] !== b[0]; // 'a' is a char and "a" is a string; a phone writes curved quotes
+const norm = s => straight(s).replace(/^(['"])(.*)\1$/, '$2').replace(/^(true|false)$/i, q => q.toLowerCase()); // 'A' and 'a' are different symbols
 const whole = x => (x.classes ? x.classes + '\n\n' : '') + (x.code || ''); // with the classes of the lesson, which are shown once, above
 const TYPES = {
   predict(x, b) {
@@ -232,13 +233,14 @@ const TYPES = {
     } };
   },
   trace(x, b) {
-    const T = fullTrace(whole(x), x.input || [], x.watch, x.loop); let q = 0; const ans = [];
+    const before = whole(x).split('\n').length - x.code.split('\n').length, T = fullTrace(whole(x), x.input || [], x.watch, x.loop ? x.loop + before : x.loop); T.rows.forEach(r => { if (r.line) r.line -= before; }); // lines are counted in the code that is shown
+    let q = 0; const ans = [];
     const cell = (r, i, w, v) => { if (i < (x.given === undefined ? 1 : x.given)) return esc(v === '' ? '—' : v); ans.push(v); return `<input id="t${x.id}_${q++}" aria-label="${esc((w === '?' ? 'الشرط' : w) + '، سطر ' + (i + 1))}" autocapitalize="off" autocomplete="off" spellcheck="false">`; };
     b.innerHTML = `<pre>${codeHTML(x.code)}</pre>` + ((x.input || []).length ? `<p>المُدخلات: ${x.input.map(i => `<code>${esc(i)}</code>`).join('، ')}</p>` : '') + `<p>أكمل جدول المتابعة. في خانة لا قيمة لها اكتب <code>-</code>.</p><div class="scroll ltr" tabindex="0" role="region" aria-label="جدول المتابعة للإكمال">${T.html(cell)}</div>`;
     const I = [...b.querySelectorAll('input')];
     return { get: () => I.map(i => i.value), set: v => I.forEach((i, j) => { i.value = v[j] || ''; }), answers: ans, check() {
-      const e = I.filter(i => !i.value.trim()).length; const bad = I.findIndex((i, j) => i.value.trim() && norm(i.value) !== norm(ans[j] === '' ? '-' : ans[j]) && !(ans[j] === '' && /^[-—–]$/.test(i.value.trim())));
-      I.forEach((i, j) => i.setAttribute('aria-invalid', String(j === bad))); if (bad >= 0) { I[bad].focus(); return { ok: false, msg: `أوّل خانة غير صحيحة: ${I[bad].getAttribute('aria-label')}. كلّ ما قبلها صحيح.` }; }
+      const e = I.filter(i => !i.value.trim()).length; const bad = I.findIndex((i, j) => i.value.trim() && (quotes(straight(i.value), ans[j]) || norm(i.value) !== norm(ans[j] === '' ? '-' : ans[j])) && !(ans[j] === '' && /^[-—–]$/.test(i.value.trim())));
+      I.forEach((i, j) => i.setAttribute('aria-invalid', String(j === bad))); if (bad >= 0) { I[bad].focus(); return { ok: false, msg: `أوّل خانة غير صحيحة: ${I[bad].getAttribute('aria-label')}. كلّ ما قبلها صحيح.${quotes(straight(I[bad].value), ans[bad]) ? " الرمز يُكتب بين علامتين مفردتين مثل 'A'، والنصّ بين علامتين مزدوجتين مثل \"A\"." : ''}` }; }
       return e ? { ok: null, msg: e === I.length ? 'الجدول ما زال فارغًا.' : `كلّ ما كتبته صحيح. بقي ${e} من الخانات.` } : { ok: true };
     } };
   },

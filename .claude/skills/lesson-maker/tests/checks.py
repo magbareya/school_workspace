@@ -209,6 +209,16 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("a prediction that is really zzz", ex("last2", lambda x: x.update(code=['for (int i = 0; i < 3; i++)', '{', '    Console.Write("z");', '}'], output=["zzz"], wrong=[])), "", "browser"),
     ("a symbol of a string before strings are taught", lambda d: early_index(d), "uses the symbols and methods of a string", "reuse"),
     ("a part with negative minutes", plan(lambda j, s: (s[7].update(min=21), s[8].update(min=-5))), "needs a whole number of minutes", "plan"),
+    ("a plan without free minutes", plan(lambda j, s: s[7].update(min=13)), "0 minutes are free", "plan"),
+    ("a double lesson without a plan for being late", plan(lambda j, s: j["sessions"][0].pop("late")), "'late' is missing", "plan"),
+    ("90 minutes of teaching", plan(lambda j, s: j.update(net=90)), "45 minutes are 40", "plan"),
+    ("a lab part without a lab", lambda d: os.remove(os.path.join(d, LAB)), "there is no lab.json", "plan"),
+    ("an answer in a table of the worksheet", swap(WS, "\\ifwithsols\\outCode{'4'}\\fi", "\\outCode{'4'}"), "students see the result", "lint"),
+    ("the given code fails in another way", ex("double", lambda x: x.update(code=[q.replace("i <= s.Length;", "i = s.Length;") for q in x["code"]])), "should fail with IndexOutOfRangeException", "run"),
+    ("a hint with the lines of the solution", ex("first", lambda x: x["hints"].append(x["hints"].pop() + " int count = 0; for (int i = 0; i <= s.Length - 1; i++) { if (s[i] == s[0]) { count++; } } return count;")), "hint 3 contains the solution", "lab"),
+    ("outputs written as numbers", ex("capitals", lambda x: [t.update(output=int(t["output"])) for t in x["tests"]]), "", "run"),
+    ("Arabic in the code of an option", ex("stop", lambda x: x["options"][0].update(text='`Console.WriteLine("' + AR["solved"] + '");`')), "Arabic text inside code", "lab"),
+    ("a symbol of two places in a drawing", swap(SL, "</cells>", chr(0x1f600) + "</cells>"), "takes two places", "lint"),
     ("half a minute", plan(lambda j, s: s[7].update(min=3.5)), "needs a whole number of minutes", "plan"),
     ("a solution that students can see", swap(WS, "\\ifwithsols\n\\begin{boxSolution}", "\\iftrue\n\\begin{boxSolution}"), "a boxSolution is visible to students", "lint"),
     ("a gap number twice", ex("capitals", lambda x: x.update(code=x["code"] + ["// __1__"])), "the same gap number is used twice", "lab"),
@@ -273,7 +283,7 @@ def run(i):
                     deck.check_browser(os.path.join(tmp, f"deck{i}", "slides.html"), deck.programs(os.path.join(d, SL)), rep)
         except SystemExit as e:  # the script refuses to go on
             stop = str(e)
-        errors = [f"ERROR {stop}"] if stop else [q for q in out.getvalue().split("\n") if q.startswith("ERROR") or stage in ("reuse", "all", "plan", "warnings") and q.startswith("WARN")]
+        errors = [f"ERROR {stop}"] if stop else [q for q in out.getvalue().split("\n") if q.startswith("ERROR") or (stage in ("reuse", "all", "plan", "warnings") or stage == "lint" and want) and q.startswith("WARN")]
         good = any(want in q for q in errors) if want else not errors
         return name, good, errors
 

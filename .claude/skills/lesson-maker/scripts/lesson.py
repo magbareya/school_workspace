@@ -57,7 +57,7 @@ def read(path):
 
 
 def text_of(value):
-    return "\n".join(value) if isinstance(value, list) else (value or "")
+    return labtool.text(value)
 
 
 # ------------------------------------------------------------------ writing rules (AGENTS.md)
@@ -118,6 +118,8 @@ def lint_tex(path, rep):
         lint_code(where, m.group(3).rstrip("\n"), raw[:m.start(3)].count("\n") + 1, rep, lang)  # text of the console: only Arabic is searched
     if os.path.basename(path).startswith(("worksheet", "summary")) and "\\begin{boxSolution}" in notes.student_tex(raw):
         rep.error(where, "a boxSolution is visible to students: put it inside \\ifwithsols ... \\fi")
+    if os.path.basename(path).startswith("worksheet") and (m := re.search(r"\\(?:outCode|resVal)\{[^{}]*\}*|\\res(?:True|False)\b", notes.student_tex(raw))):
+        rep.warn(where, f"students see the result {m.group(0)}: an answer belongs inside \\ifwithsols ... \\fi, and a value that is given is written with \\inCode or \\inBool")
     prose = CODE_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     lint_words(where, prose, rep)
     for n, line in enumerate(prose.split("\n"), 1):
@@ -145,6 +147,8 @@ def check_plan(d, rep):
     if not 2 <= len(goals) <= 4 * len(plan["sessions"]):
         rep.warn("plan", f"{len(goals)} goals: two to four per session are realistic")
     checks = {}  # goal -> the slides on which it is checked
+    if net not in (40, 80):
+        rep.warn("plan", f"'net' is {net}: 45 minutes are 40 minutes of teaching, and 90 are 80")
     practised, sure, tested, safe, shown = set(), set(), set(), set(), set()  # sure, safe: not only in a part that may be left out
     has_slides = os.path.exists(os.path.join(d, "slides.html"))
     for s, ses in enumerate(plan["sessions"], 1):
@@ -156,9 +160,15 @@ def check_plan(d, rep):
         print(f"      session {s}: {total} of {net} minutes")
         if total > net:
             rep.error(where, f"{total} minutes do not fit into {net}: move content out, do not shorten the numbers")
+        elif total > net - 2:
+            rep.warn(where, f"{net - total} minutes are free: leave 2-4, because something always takes longer")
         elif total < 0.8 * net:
             rep.warn(where, f"only {total} of {net} minutes are planned")
+        if net >= 80 and not ses.get("late"):
+            rep.warn(where, "'late' is missing: what is shortened in a double lesson when the class is behind?")
         for x in seg:
+            if x["kind"] == "lab" and not os.path.exists(os.path.join(d, "lab.json")):
+                rep.error(where, f"'{x['title']}' is work in the lab, but there is no lab.json: make it 'solo' with the worksheet or code/, and take the lab out of the slides, the homework and the guide")
             if x["kind"] not in KINDS:
                 rep.error(where, f"unknown kind '{x['kind']}' ({', '.join(sorted(KINDS))})")
             wrong = [g for g in x["goals"] if g not in range(1, len(goals) + 1)]
@@ -632,7 +642,7 @@ def main():
                 p["engine"] = p.get("engine", True) and (bool(lab) or p.get("live", False))
             jobs = [ex.submit(check_programs, P, rep, any(p["engine"] and p.get("lang") != "python" for p in P))]
             if lab:
-                labtool.write_html(lab, html)
+                labtool.write_html(lab, html, rep)
                 jobs.append(ex.submit(labtool.check_browser, lab, html, rep))
             if os.path.exists(slides):
                 show = os.path.join(ROOT, "out", rel, "slides.html")

@@ -21,6 +21,7 @@ const table = code => { const m = CS.start(CS.compile(code), []), t = new Trace(
 const inner = table('static int F() { Console.WriteLine(5); return 2; } Console.WriteLine(F());').rows.map(r => r.out.trim()).filter(Boolean).join(' '); if (inner !== '5 2') { same = false; console.log('output of a method inside a print: ' + inner); }
 for (const [code, loop] of [['int x = 1; // for (int i = 0; i < 3; i++)\nx++;', false], ['string x = "while (true)"; Console.WriteLine(x);', false], ['static void F() { while (true) { } } int x = 1;', false], ['static void F() { for (int i = 0; i < 2; i++) { } } int x = 1; F();', true], ['int x = 3; if (x > 1) { while (x > 0) { x--; } }', true]])
   if (table(code).hasLoop !== loop || !table(code).rows.length) { same = false; console.log('loop or not: ' + code); }
+if (!table('static int F(int n) { int c = 0; while (c < n) { c++; } return c; } int x = F(2); Console.WriteLine(x);').hasLoop) { same = false; console.log('a loop in a method that gives a first value'); }
 // The value of a return step is the one that the caller gets; an array inside itself can be shown.
 const vm3 = CS.start(CS.compile("class P { static int Code(char c) { return c; } static void Main() { Console.WriteLine(Code('A')); object[] a = new object[1]; a[0] = a; a[0] = null; } }"), []);
 for (const s of vm3.steps) { if (s.kind === 'return' && s.ty !== 'int') same = false; CS.watch(vm3, 'a'); }
