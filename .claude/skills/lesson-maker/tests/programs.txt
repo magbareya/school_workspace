@@ -367,3 +367,13 @@ int a = 0; const a = 1; Console.WriteLine(a);
 int a = 0; const a++; Console.WriteLine(a);
 ### in=
 double x = .5; double y = 1d / 2; Console.WriteLine(x + y); Console.WriteLine(2D); Console.WriteLine(-.25 * 2); Console.WriteLine(1.5d + 1e1d); const double Z = .1; Console.WriteLine(Z);
+### in=
+string s = "a}b:c"; Console.WriteLine($"{s.IndexOf('}')} and {s.IndexOf(':')} {{x}}"); Console.WriteLine($"{s.IndexOf("}")}");
+### in=
+char[] chars = { 'a', 'b', 'c' }; string t = new string(chars); Console.WriteLine(t + t.Length); Console.WriteLine(new string('x', 3)); char[] no = null; Console.WriteLine(new string(no) + "|"); Console.WriteLine(new string('x', 0) + "|");
+### in= err=ArgumentOutOfRangeException
+Console.WriteLine(new string('x', -1));
+### in=
+int i = 0; while (i++ < 3) { Console.WriteLine(i); }
+### cs=CS0120
+Console.WriteLine(string.Length);

@@ -27,7 +27,9 @@ const rerr = (code, line, ...args) => { throw new CsError('runtime', code, line,
 // ---------------------------------------------------------------- lexer
 const OPS = ['&&', '||', '==', '!=', '<=', '>=', '++', '--', '+=', '-=', '*=', '/=', '%=', '=>'];
 const ESC = { n: '\n', t: '\t', '\\': '\\', '"': '"', "'": "'", 0: '\0', r: '\r' };
+const QUOTED = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])+'/g; // a text or a character inside code
 function lex(src) {
+  const hole = a => { for (let j = a, q; j < src.length && src[j] !== '\n'; j++) { QUOTED.lastIndex = j; if (src[j] === '}') return j; if (/["']/.test(src[j]) && (q = QUOTED.exec(src)) && q.index === j) j += q[0].length - 1; } return -1; }; // the } that closes {...} in $"..."
   const T = []; let i = 0, line = 1;
   const push = (k, v, s) => T.push({ k, v, line, s, e: i });
   while (i < src.length) {
@@ -52,7 +54,7 @@ function lex(src) {
         if (d === '"') { i++; break; }
         if (d === '\\') { if (!(src[i + 1] in ESC)) cerr('badEscape', line, '\\' + src[i + 1]); buf += ESC[src[i + 1]]; i += 2; continue; }
         if (interp && d === '{' && src[i + 1] !== '{') {
-          const j = src.indexOf('}', i); if (j < 0) cerr('openString', line);
+          const j = hole(i + 1); if (j < 0) cerr('openString', line);
           parts.push(buf, { code: src.slice(i + 1, j), at: i + 1 }); buf = ''; i = j + 1; continue;
         }
         if (interp && d === '}' && src[i + 1] !== '}') cerr('loneBrace', line);
@@ -135,7 +137,7 @@ function parse(src) {
     cerr(a.k === 'eof' ? 'unexpectedEnd' : 'unexpected', a.line, String(a.v));
   }
   function sub(part, line) { // an expression inside $"{...}"
-    if (/:/.test(part.code)) cerr('unsupported', line, '{' + part.code + '}');
+    if (/:/.test(part.code.replace(QUOTED, ''))) cerr('unsupported', line, '{' + part.code + '}');
     const saveT = T.splice(0), saveP = p; const L = lex(part.code); L.forEach(x => { x.line = line; x.s += part.at; x.e += part.at; }); T.push(...L); p = 0;
     const e = expr(); if (t().k !== 'eof') cerr('unexpected', line, String(t().v));
     T.length = 0; T.push(...saveT); p = saveP; return e;
@@ -244,7 +246,7 @@ function parse(src) {
     cls.e = prevEnd(); eat('{'); while (!is('}')) { if (t().k === 'eof') cerr('needBrace', t().line); member(cls); } eat('}'); classes.push(cls);
   }
   function member(cls) {
-    const s = t(), m = mods(); if (opt(';')) return;
+    const s = t(), m = mods(); if (is(';')) cerr('strayMember', t().line);
     if (is('class') || is('interface')) cerr('unsupported', s.line, 'class { class { } }');
     if (t().k === 'id' && isAt(p + 1, '(') && !WORDS.has(t().v)) {
       const name = t().v; if (name !== cls.name) cerr(s === t() ? 'codeOutside' : 'ctorName', s.line, name, cls.name); p++; only(m, 'ctor', 'virtual', 'override', 'abstract', 'new', 'const');
@@ -458,6 +460,10 @@ function checker(prog) {
       }
       case 'newrnd': return 'Random';
       case 'new': {
+        if (e.cls === 'string') {
+          const q = e.args.map(ex), good = q.length === 1 ? q[0] === 'char[]' : q.length === 2 && q[0] === 'char' && W.fits(q[1], 'int');
+          if (!good) cerr('unsupported', e.line, `new string(${q.join(', ')})`); return 'string';
+        }
         typeOk(e.cls, e.line); const c = K[e.cls]; if (!c) cerr('unsupported', e.line, 'new ' + e.cls + '(...)'); if (c.kind === 'interface' || c.abs) cerr('newAbstract', e.line, c.name, c.kind);
         if (c.builtin) cerr('unsupported', e.line, 'new ' + c.name + '()');
         e.ctor = ctorOf(c, e.args, e.line, 'new'); return c.name;
@@ -496,7 +502,7 @@ function checker(prog) {
       case 'member': {
         const r = typeName(e.x);
         if (r) {
-          const c = CONST[r + '.' + e.name]; if (c) { e.constant = c[1]; return c[0]; } if (!W.has(r)) cerr(isReal(r, e.name) ? 'unsupported' : LIB[r + '.' + e.name] || /^Console\.Write(Line)?$/.test(r + '.' + e.name) ? 'needParens' : 'noMember', e.line, isReal(r, e.name) ? r + '.' + e.name : e.name, r);
+          const c = CONST[r + '.' + e.name]; if (c) { e.constant = c[1]; return c[0]; } if (r === 'string' && e.name === 'Length') cerr('viaClass', e.line, e.name, r); if (!W.has(r)) cerr(isReal(r, e.name) ? 'unsupported' : LIB[r + '.' + e.name] || /^Console\.Write(Line)?$/.test(r + '.' + e.name) ? 'needParens' : 'noMember', e.line, isReal(r, e.name) ? r + '.' + e.name : e.name, r);
           const f = field(r, e.name, e.line, null); if (!f) { if (W.chain(r).some(q => q.methods.some(m => m.name === e.name))) cerr('needParens', e.line, e.name); missing(e, r, false); }
           if (!f.static) cerr('viaClass', e.line, e.name, r); e.field = f; return f.ty;
         }
@@ -727,7 +733,7 @@ const typeOf = v => v === null || v === undefined ? null : typeof v === 'string'
 const show = (v, ty) => v === null || v === undefined ? '' : v.box ? show(v.v, v.ty) : v.a ? (NET[elOf(v.ty)] ? 'System.' + NET[elOf(v.ty)] : elOf(v.ty)) + rankOf(v.ty) : v.rnd ? 'System.Random' : v.cls ? v.cls.name : ty === 'double' ? dbl(v) : ty === 'bool' ? (v ? 'True' : 'False') : ty === 'char' ? String.fromCharCode(v) : String(v);
 const lit = (v, ty, around = []) => v === undefined ? '' : v === null ? 'null' : v.box ? lit(v.v, v.ty, around) : v.a ? around.includes(v) ? '{ ... }' : '{ ' + v.a.map(x => lit(x, elOf(v.ty), [...around, v])).join(', ') + ' }' : v.rnd ? 'Random' : v.cls ? '#' + v.id : typeof v === 'string' ? '"' + v + '"' : ty === 'char' ? "'" + String.fromCharCode(v) + "'" : ty === 'bool' ? String(v) : show(v, ty);
 // A value as the lab compares it: null is not an empty text, 5, 5.0 and '5' in an object are different, and an array is its contents (s: what is printed)
-const whole = (v, ty, s, around = []) => v === null ? 'null' : typeof v === 'string' ? `"${v}"` : v.box ? (v.ty === 'char' ? lit(v.v, 'char') : v.ty === 'double' ? show(v.v, 'double').replace(/^(-?\d+)$/, '$1.0') : show(v.v, v.ty)) : v.a ? around.includes(v) ? '{ ... }' : (v.d.length > 1 ? v.d.join(' x ') + ' ' : '') + '{ ' + v.a.map(x => whole(x, elOf(v.ty), null, [...around, v])).join(', ') + ' }' : s === null ? show(v, ty) : s;
+const whole = (v, ty, s, around = []) => v === null ? 'null' : typeof v === 'string' ? `"${around.length ? v.replace(/[\\"]/g, '\\$&') : v}"` : v.box ? (v.ty === 'char' ? lit(v.v, 'char') : v.ty === 'double' ? show(v.v, 'double').replace(/^(-?\d+)$/, '$1.0') : show(v.v, v.ty)) : v.a ? around.includes(v) ? '{ ... }' : (v.d.length > 1 ? v.d.join(' x ') + ' ' : '') + '{ ' + v.a.map(x => whole(x, elOf(v.ty), null, [...around, v])).join(', ') + ' }' : ty === 'char' ? lit(v, ty) : s === null ? show(v, ty) : s;
 const zero = ty => ty === 'bool' ? false : isVal(ty) ? 0 : null;
 function even(x) { const r = half(x); return r === 0 && x < 0 ? -0 : r; } // C# prints -0 for Math.Round(-0.3)
 function half(x) { const f = Math.floor(x), d = x - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : f % 2 === 0 ? f : f + 1; }
@@ -776,7 +782,7 @@ function start(prog, inputs) {
       case 'interp': { let s = ''; for (let i = 0; i < e.parts.length; i++) s += i % 2 ? yield str(yield ev(e.parts[i]), e.parts[i]) : e.parts[i]; return s; }
       case 'name': { if (e.field) return e.field.static ? yield fixed(e.field) : top().self.f[e.field.key]; const c = look(e.name); if (c.v === undefined) throw new CsError('compile', 'unassigned', e.line, [e.name]); return c.v; }
       case 'newrnd': return { rnd: true };
-      case 'new': { const a = []; for (const x of e.args) a.push(yield ev(x)); return yield create(W.K[e.cls], e.ctor, a, e); }
+      case 'new': { const a = []; for (const x of e.args) a.push(yield ev(x)); if (e.cls === 'string') { if (a.length === 1) return a[0] === null ? '' : String.fromCharCode(...a[0].a); need(a[1] >= 0, 'repeatRange', e.line, a[1]); need(a[1] <= LONG, 'tooBig', e.line); return String.fromCharCode(a[0]).repeat(a[1]); } return yield create(W.K[e.cls], e.ctor, a, e); }
       case 'newarr': { const d = []; for (const x of e.dims) d.push(yield ev(x)); need(d.every(n => n >= 0), 'negativeSize', e.line); need(d.reduce((a, b) => a * b, 1) <= 10 * LONG, 'tooBig', e.line); return arr(e.ty, d, new Array(d.reduce((a, b) => a * b, 1)).fill(zero(e.el))); }
       case 'arrlit': { const two = Array.isArray(e.items[0]), all = two ? e.items.flat() : e.items, a = []; for (const x of all) a.push(yield ev(x)); return arr(e.ty, e.ty.endsWith('[,]') ? [e.items.length, two ? e.items[0].length : 0] : [a.length], a); }
       case 'cast': {
@@ -894,7 +900,7 @@ function start(prog, inputs) {
   const step = (kind, n, f) => Object.assign({ kind, line: n.line, s: n.s, e: n.e, node: n }, f);
   function* scoped(fn) { const f = top(); f.scopes.push(dict()); const r = yield fn(); f.scopes.pop(); return r; }
   function* seq(b) { for (const s of b) { const r = yield st(s); if (r) return r; } return null; }
-  function* cond(c, loop) { const around = vm.reads, reads = new Set(); reads.depth = vm.frames.length; vm.reads = reads; const v = yield ev(c); vm.reads = around; yield step('cond', c, { value: v, loop, reads }); return v; }
+  function* cond(c, loop) { const around = vm.reads, reads = new Set(); reads.depth = vm.frames.length; vm.reads = reads; const before = loop && vm.peek ? vm.peek(text(c)) : null, v = yield ev(c); vm.reads = around; yield step('cond', c, { value: v, loop, reads, before }); return v; }
   function seen(e) { if (vm.reads && vm.reads.depth === vm.frames.length) vm.reads.add(text(e).replace(/\s/g, '')); } // the cells that a condition really read, for the tracing table
   function* st(s) {
     switch (s.type) {

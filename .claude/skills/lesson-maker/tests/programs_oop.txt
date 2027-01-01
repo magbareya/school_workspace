@@ -439,3 +439,12 @@ class Program { static void Main() { A a = new B(); Console.WriteLine(a.F() + a.
 ### in=
 class P { private int x; public P(int x) { this.x = x; } public override bool Equals(object o) { return o is P && ((P)o).x == this.x; } }
 class Program { static void Main() { P a = new P(1), b = new P(1); Console.WriteLine(object.Equals(null, null)); Console.WriteLine(object.Equals(a, null)); Console.WriteLine(Object.Equals(null, a)); Console.WriteLine(object.Equals(a, b)); Console.WriteLine(object.Equals(3, 3)); Console.WriteLine(object.Equals("a", "a")); Console.WriteLine(object.Equals(3, 3.0)); } }
+### cs=CS1597
+class A { public int F() { return 1; }; }
+class P { static void Main() { Console.WriteLine(new A().F()); } }
+### cs=CS1519
+class A { ; public int F() { return 1; } }
+class P { static void Main() { Console.WriteLine(new A().F()); } }
+### in=
+class A { public int F() { return 1; } };
+class P { static void Main() { Console.WriteLine(new A().F()); } }

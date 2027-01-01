@@ -188,6 +188,10 @@ def load(d, goals, rep, lint_words, lint_code):
     goal_of = {x["id"]: x["goal"] for x in lab["exercises"]}
     plan = os.path.join(d, "lesson.json")
     rounds = [set(s["goals"]) for ses in json.load(open(plan, encoding="utf-8-sig"))["sessions"] for s in ses["segments"] if s["kind"] == "lab"] if os.path.exists(plan) else []
+    if rounds and not lab.get("routes"):
+        rep.error("lab routes", f"'routes' is missing: {', '.join(ROUTES)}, with the exercises of every round")
+    if len(rounds) == 1 and (two := [k for k, r in (lab.get("routes") or {}).items() if r.get("second")]):
+        rep.error("lab routes", f"the route '{two[0]}' has a second round, but lesson.json has only one lab part")
     for name, r in (lab.get("routes") or {}).items():
         for part, goals_now in zip(("exercises", "second"), rounds):
             if early := [i for i in r.get(part, []) if i in goal_of and goal_of[i] not in goals_now]:
@@ -260,6 +264,9 @@ def returned(lab, rep=None):
     for (x, t, code), r in zip(T, dotnet.run_engine([{"code": code, "input": t.get("input", [])} for _, t, code in T])):
         if not r["kind"]:
             t["returns"] = r.get("last")
+            said, got = text(t.get("output")).split("\n"), r["out"][:-1].split("\n")  # with 'after' the output goes on, but the value is compared exactly here too
+            if rep and t.get("after") and len(said) >= len(got) and got[-1] != said[len(got) - 1] and got[-1].rstrip() == said[len(got) - 1].rstrip():
+                rep.error(f"lab {x['id']}", f"{t['call']} returns {got[-1]!r}, with other spaces at its end than the lesson says")
             inside = {q.strip() for q in re.split(r"[{},]", re.sub(r'"[^"]*"', "", t["returns"] or ""))}
             if rep and not t.get("after") and inside & set(re.findall(r"\bclass\s+(\w+)", code)):
                 rep.error(f"lab {x['id']}", f"{t['call']} gives objects, and the lab compares only their class: print what is in them in 'after', or call a method of the object")
@@ -427,6 +434,8 @@ def check_width(lab, path, rep, name, width):
                 good, bad = x["solution"], x["bad"]
                 if x["type"] == "debug" and page.evaluate("id => { const x = L.exercises.find(q => q.id === id); return grade(x.code, Object.assign({}, x, { tests: x.tests.slice(0, 1) })).ok; }", x["id"]):
                     rep.error(w, "the code that is given passes the first test, so there is no mistake to find in it")
+            if x["type"] == "write" and x.get("starter") and page.evaluate("s => !(CS.headers(s) || CS.headers(s + '\\n{\\n}'))", text(x["starter"])):
+                rep.error(w, "the code in 'starter' has a mistake, so the lab cannot check that the definition stays as it is")
             for b in bad:
                 cls, msg = go("answer", b)
                 if cls != "fb no" or len(msg) < 15:

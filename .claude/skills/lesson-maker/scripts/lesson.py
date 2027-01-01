@@ -106,14 +106,15 @@ def lint_code(where, code, first, rep, lang="csharp"):
         for m in BANNED.finditer(real[i]):
             rep.error(at, f"'{m.group(1)}' is not used in this course")
         for m in re.finditer(r"(\w*)\s*\.(Replace|Insert|Remove)\s*\(", real[i]):
-            if m.group(1) and not re.search(rf"\bstring\s+(?:\w+\s*(?:=[^;]*)?,\s*)*{m.group(1)}\b", code):
+            left = line[:m.start()].rstrip()
+            if not (re.search(rf"\bstring\s+(?:\w+\s*(?:=[^;]*)?,\s*)*{m.group(1)}\b", code) if m.group(1) else left.endswith('"') or re.search(r"\b(ToLower|ToUpper|Trim|ReadLine|ToString)\s*\(\s*\)$", left)):
                 continue  # a method of another class may have this name
             rep.error(at, f"'{m.group(2)}' is not one of the string operations of the Bagrut")
         if re.search(r'\bConsole\s*\.\s*Write(?:Line)?\s*\(\s*"[^"]*\{\d+[^"{}]*\}', line) and "Console" in real[i]:
             rep.error(at, "the old way with {0} is not used in this course: join the texts with +, or write $\"...{x}...\"")
     if lang == "csharp":
         seen = dotnet._blank(code)
-        for at, name in without_this(seen):
+        for at, name in without_this(dotnet._blank(code, holes=True)):
             rep.warn(f"{where}:{first + seen[:at].count(chr(10))}", f"the field '{name}' is used without 'this.'")
         for m in re.finditer(r"(?<!\?)\?(?![.?\[])[^?:;{}]*:", seen):
             rep.error(f"{where}:{first + seen[:m.start()].count(chr(10))}", "the ?: operator is not used in this course")
@@ -502,9 +503,11 @@ def check_programs(P, rep, simulator=True):
         if m and p.get("engine", True):
             # What was printed is not compared when it is different in every run, or when the program never ends by itself
             free = re.search(r"\bRandom\b", dotnet._blank(p["code"])) or r["error"] in ("Timeout", "StackOverflowException")
-            same = m["kind"] == "compile" if r["compile"] else codes.same_end(r, m) and (bool(free) or m["out"] == r["out"])
+            same = m["kind"] == "compile" and codes.right_reason(m["code"], r["compile"]) if r["compile"] else codes.same_end(r, m) and (bool(free) or m["out"] == r["out"])
             if m["code"] == "noMain" and not r["compile"]:  # only methods, and nothing that runs
                 same = True
+            if m["code"] == "noMain" and p["where"].startswith("code/") and re.search(r"\bmain\s*\(", dotnet._blank(p["code"]), re.I):
+                rep.error(p["where"], "nothing in this file runs: Main must be written 'static void Main()'")
             if not same:
                 rep.error(p["where"], f"the lab simulator disagrees with C#: simulator {m['kind']} {m['code']} {m['args']} {m['out']!r}, C# {r}")
     print(f"      {len(P)} programs ran in real C#" + (" and in the lab simulator" if simulator else ""))

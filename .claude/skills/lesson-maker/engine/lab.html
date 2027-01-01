@@ -210,7 +210,7 @@ function grade(code, x) {
     if (out1(r.out) !== out1(want)) { if (t.hidden) return { ok: false, msg: SECRET }; return { ok: false, t, msg: rich(`${src} ${t.call ? 'يجب أن تكون النتيجة' : 'يجب أن يُطبع'}:\n\`${out1(want).replace(/\n/g, '`\n`') || ' '}\`\n${t.call ? 'ولكنّ النتيجة هي' : 'ولكن طُبع'}:\n\`${out1(r.out).replace(/\n/g, '`\n`') || '(لا شيء)'}\``) }; }
   }
   for (const w of x.require || []) if (!has(clean, w)) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ المطلوب استعمال \`${w}\`.`) };
-  const given = x.type === 'write' && x.starter ? CS.headers(x.starter) : null, mine = given && CS.headers(code); // the definition that was given stays as it is
+  const given = x.type === 'write' && x.starter ? CS.headers(x.starter) || CS.headers(x.starter + '\n{\n}') : null, mine = given && CS.headers(code); // the definition that was given stays as it is
   for (const k in given) if (!mine || mine[k] !== given[k]) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ التعريف المعطى تغيّر. يجب أن يبقى: \`${(given[k] + ' ' + k).trim()}\`.`) };
   return other || { ok: true };
 }

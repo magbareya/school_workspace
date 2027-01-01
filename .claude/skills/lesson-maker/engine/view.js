@@ -29,10 +29,11 @@ class Trace {
   see(vm, st) {
     if (this.oop && (!this.watch.length || (!this.loopLine && vm.frames.length > 1))) return; // with objects: only what the lesson asks for, one row for each step of Main
     const val = w => { const r = CS.watch(vm, w); return r.ok ? r.text : ''; };
+    vm.peek = c => { const q = {}; this.watch.forEach(w => { if ([...this.names(w)].some(n => new RegExp('\\b' + n + '\\s*(\\+\\+|--)').test(c))) q[w] = val(w); }); return q; }; // while (i++ < 3) compares the value of i before it grows
     if (this.hasLoop) {
       if (st.kind === 'cond' && st.loop && (!this.loop || st.loop === this.loop) && (this.loopLine ? st.loop.line === this.loopLine : true)) {
         this.loop = st.loop; this.cond = this.src.slice(st.s, st.e); this.frame = vm.frames.length; const cn = this.names(this.cond), row = { cond: String(st.value), v: {}, lock: {}, out: '', mark: vm.out.length };
-        this.watch.forEach(w => { const own = this.names(w), dep = [...own].some(n => cn.has(n) && this.changes(n)); row.v[w] = !st.value && dep && !this.read(w, st.reads) ? '' : val(w); if (dep) row.lock[w] = true; }); this.rows.push(row); return;
+        this.watch.forEach(w => { const own = this.names(w), dep = [...own].some(n => cn.has(n) && this.changes(n)); row.v[w] = !st.value && dep && !this.read(w, st.reads) ? '' : st.before && w in st.before ? st.before[w] : val(w); if (dep) row.lock[w] = true; }); this.rows.push(row); return;
       }
       const row = this.rows[this.rows.length - 1]; if (!row) return; if (row.cond === 'true') row.out = vm.out.slice(row.mark);
       if (vm.frames.length === this.frame && row.cond === 'true') this.watch.forEach(w => { if (!row.lock[w]) { const x = val(w); if (x !== '') row.v[w] = x; } });

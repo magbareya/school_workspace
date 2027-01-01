@@ -1,7 +1,7 @@
 """Which C# compiler errors correspond to an error of the simulator. The first error of the simulator must be one of the
 errors that .NET reports, so that a student reads the right reason and not only "does not compile"."""
 CODES = {k: set(v.split()) for k, v in {
-    "divConst": "CS0020", "overflowConst": "CS0220", "negConst": "CS0248", "constSize": "CS0150", "arraySize": "CS0847 CS0248", "ambiguousMath": "CS0121", "castConst": "CS0221", "notConst": "CS0133 CS0134 CS0623", "constCircle": "CS0110", "openComment": "CS1035", "arrayRank": "CS0623 CS0846 CS0847", "declAlone": "CS1023", "noAccess": "CS0122", "protectedVia": "CS1540", "noMember": "CS1061 CS0117 CS0103", "onlyDerived": "CS1061 CS0117", "needCast": "CS0266 CS1503", "needUnbox": "CS0266 CS1503",
+    "divConst": "CS0020", "strayMember": "CS1597 CS1519", "overflowConst": "CS0220", "negConst": "CS0248", "constSize": "CS0150", "arraySize": "CS0847 CS0248", "ambiguousMath": "CS0121", "castConst": "CS0221", "notConst": "CS0133 CS0134 CS0623", "constCircle": "CS0110", "openComment": "CS1035", "arrayRank": "CS0623 CS0846 CS0847", "declAlone": "CS1023", "noAccess": "CS0122", "protectedVia": "CS1540", "noMember": "CS1061 CS0117 CS0103", "onlyDerived": "CS1061 CS0117", "needCast": "CS0266 CS1503", "needUnbox": "CS0266 CS1503",
     "cannotConvert": "CS0029 CS1503 CS0266", "doubleToInt": "CS0266 CS1503", "intToChar": "CS0266 CS1503 CS0029", "nullToValue": "CS0037 CS1503", "badCast": "CS0030 CS0039 CS0037", "asValue": "CS0077", "newAbstract": "CS0144",
     "mustOverride": "CS0534", "forgotOverride": "CS0534", "mustImplement": "CS0535", "interfaceAccess": "CS0737", "interfaceReturn": "CS0738", "nothingToOverride": "CS0115", "notVirtual": "CS0506", "overrideAccess": "CS0507", "overrideReturn": "CS0508",
     "abstractInConcrete": "CS0513", "abstractBody": "CS0500", "noBody": "CS0501", "privateVirtual": "CS0621", "circular": "CS0146 CS0516 CS0768", "duplicateClass": "CS0101 CS0528", "duplicateField": "CS0102", "duplicateMethod": "CS0111",
@@ -19,7 +19,7 @@ def right_reason(engine_code, compiler_text):
 
 EXCEPTIONS = {"argument": "ArgumentException", "argumentNull": "ArgumentNullException", "arrayRange": "IndexOutOfRangeException", "stringRange": "IndexOutOfRangeException", "arrayStore": "ArrayTypeMismatchException",
     "divZero": "DivideByZeroException", "format": "FormatException", "invalidCast": "InvalidCastException", "negativeSize": "OverflowException", "overflow": "OverflowException", "nullRef": "NullReferenceException",
-    "randomRange": "ArgumentOutOfRangeException", "startRange": "ArgumentOutOfRangeException", "roundDigits": "ArgumentOutOfRangeException", "substringRange": "ArgumentOutOfRangeException", "stackOverflow": "StackOverflowException", "tooLong": "Timeout", "typeInit": "TypeInitializationException", "tooBig": "OutOfMemoryException"}
+    "randomRange": "ArgumentOutOfRangeException", "startRange": "ArgumentOutOfRangeException", "repeatRange": "ArgumentOutOfRangeException", "roundDigits": "ArgumentOutOfRangeException", "substringRange": "ArgumentOutOfRangeException", "stackOverflow": "StackOverflowException", "tooLong": "Timeout", "typeInit": "TypeInitializationException", "tooBig": "OutOfMemoryException"}
 
 
 def same_end(real, mine):

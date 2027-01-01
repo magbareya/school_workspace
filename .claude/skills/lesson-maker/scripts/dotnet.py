@@ -57,8 +57,11 @@ def _sdk():
     return max(int(x) for x in re.findall(r"^(\d+)\.", out, re.M))
 
 
-def _blank(code):
-    """The code with comments and texts blanked out (same length), so that searches find only real code."""
+def _blank(code, holes=False):
+    """The code with comments and texts blanked out (same length), so that searches find only real code. holes: {x} in $"..." is code too."""
+    if holes:
+        inside = lambda m: re.sub(r"\{\{|\}\}|\{([^{}]*)\}|[^\n]", lambda q: f" {q.group(1)} " if q.group(1) is not None else " " * len(q.group(0)), m.group(0))  # noqa: E731
+        code = re.sub(r'//[^\n]*|/\*.*?\*/|\$"(?:\\.|[^"\\\n])*"|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'', lambda m: inside(m) if m.group(0)[0] == "$" else m.group(0), code, flags=re.S)
     keep = lambda m: re.sub(r"[^\n]", " ", m.group(0))  # noqa: E731
     return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'', keep, code, flags=re.S)
 

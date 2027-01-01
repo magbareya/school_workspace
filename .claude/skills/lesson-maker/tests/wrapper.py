@@ -78,6 +78,9 @@ if __name__ == "__main__":
         print(bad[-1])
     fields = lambda q: [n for _, n in lesson.without_this(lesson.dotnet._blank(q))]  # noqa: E731
     good = "class A {\n private int count, sum;\n private static int all = 0;\n public A(int count) { this.count = count; sum = 0; }\n public int GetCount() { return count; }\n public int Twice(int sum) { int k = sum; return this.count * 2 + k; }\n public static int All() { return all; }\n public bool Same(A other) { return other.count == this.count; }\n}"
+    if [n for _, n in lesson.without_this(lesson.dotnet._blank('class A {\n private string name;\n public string F() { return $"{name} {{name}} name"; }\n}', holes=True))] != ["name"]:
+        bad.append("a field in an interpolated text")
+        print(bad[-1])
     if fields(good) != ["sum", "count"]:
         bad.append("fields without this")
         print(bad[-1], fields(good))
