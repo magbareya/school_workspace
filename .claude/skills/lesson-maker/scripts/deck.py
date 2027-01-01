@@ -58,6 +58,8 @@ def lint(path, rep, lint_words, lint_code):
     for m in PRE.finditer(t):
         a = attrs(m.group(1))
         lint_code("slides.html", m.group(2).rstrip("\n"), line(m.start(2)), rep, a.get("lang", "csharp"))
+        for k in ("before", "call"):  # a live run shows them too
+            lint_code("slides.html", str(a.get(k) or ""), line(m.start()), rep, a.get("lang", "csharp"))
         if a.get("live") and (not a.get("run") or a.get("lang") == "python"):
             rep.error(f"slides.html:{line(m.start())}", "'live' needs 'run' and C#")
     if len(re.findall(r"<pre\b", t)) != len(PRE.findall(t)):
@@ -151,7 +153,7 @@ def write_html(d, plan, path):
     times, timer, parts, sessions = {}, {}, [], []
     for ses in plan["sessions"]:
         at = 0
-        sessions.append({"title": plain(ses["title"]), "stop": plain(ses.get("stop", ""))})
+        sessions.append({"title": plain(ses["title"]), "stop": plain(ses.get("stop", "")), "late": plain(ses.get("late", ""))})
         for i, x in enumerate(ses["segments"]):
             for a, b in re.findall(r"(\d+)(?:-(\d+))?", str(x.get("slides") or "")):
                 for s in range(int(a), int(b or a) + 1):
@@ -200,7 +202,7 @@ SIZE = r"""() => slides.map((s, i) => {
 })"""
 
 
-LEAK = r"""() => [...document.querySelectorAll('.answer,.notes')].some(e => e.offsetParent) || [...document.querySelectorAll('ol.vote')].some(v => new Set([...v.children].map(e => { const c = getComputedStyle(e), b = getComputedStyle(e.firstChild); return [c.backgroundColor, c.borderTopColor, c.opacity, b.backgroundColor].join(); })).size > 1)"""
+LEAK = r"""() => [...document.querySelectorAll('pre .ln.on')].some(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)') || [...document.querySelectorAll('.answer,.notes')].some(e => e.offsetParent) || [...document.querySelectorAll('ol.vote')].some(v => new Set([...v.children].map(e => { const c = getComputedStyle(e), b = getComputedStyle(e.firstChild); return [c.backgroundColor, c.borderTopColor, c.opacity, b.backgroundColor].join(); })).size > 1)"""
 
 
 def check_browser(path, expected, rep):
@@ -290,10 +292,10 @@ def check_browser(path, expected, rep):
         # the PDF goes to students: the answers must not be in it, also when they were just shown on the screen
         page.evaluate("slides.forEach((s, i) => go(i, 'end'))")
         page.evaluate("slides.forEach(s => s.querySelectorAll('.answer').forEach(e => e.classList.add('show')))")
-        page.evaluate("document.querySelectorAll('ol.vote').forEach(v => v.classList.add('shown'))")
+        page.evaluate("document.querySelectorAll('ol.vote').forEach(v => v.classList.add('shown')); document.querySelectorAll('pre[data-focus] .ln').forEach(e => e.classList.add('on'))")
         page.emulate_media(media="print")
         if page.evaluate(LEAK):
-            rep.error("slides.pdf", "an answer or a teacher's note can be seen in the PDF")
+            rep.error("slides.pdf", "an answer, a marked line or a teacher's note can be seen in the PDF")
         page.emulate_media(media="null")  # not "screen": then only one slide would be printed
         page.evaluate("go(0)")
         pdf = os.path.splitext(path)[0] + ".pdf"

@@ -335,3 +335,13 @@ int x = x + 1; Console.WriteLine(x);
 ### in=
 public static int Code(char c) { return c; }
 Console.WriteLine(Code('A'));
+### cs=CS8086
+Console.WriteLine($"a}b");
+### in=
+int n = 3; Console.WriteLine($"{{{n}}} }}");
+### cs=CS1525
+int i = 0; for (; i < 3; int q = 1) { i++; }
+### cs=CS0841
+Console.WriteLine(x); int x = 1;
+### in=
+for (int i = 0; i < 2; i++) { int t = i; Console.WriteLine(t); } int k = 5; Console.WriteLine(k);

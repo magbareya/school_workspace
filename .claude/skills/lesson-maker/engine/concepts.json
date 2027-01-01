@@ -10,7 +10,7 @@
     {"id": "method", "name": "a method of our own", "from": "ch04", "find": "\\bstatic\\s+[\\w\\[\\],]+\\s+(?!Main\\b)\\w+\\s*\\("},
     {"id": "loop", "name": "a loop", "from": "ch05", "find": "\\b(for|while)\\s*\\("},
     {"id": "nested", "name": "a loop inside a loop", "from": "ch06", "find": "(found by nested() in scripts/originality.py)"},
-    {"id": "string", "name": "the symbols and methods of a string", "from": "ch07", "find": "\\.(Length|Substring|IndexOf|Contains|ToUpper|ToLower)\\b"},
+    {"id": "string", "name": "the symbols and methods of a string", "from": "ch07", "find": "\\.(Length|Substring|IndexOf|Contains|ToUpper|ToLower)\\b|\\bstring\\s+(\\w+)\\b(?=.*?\\b\\2\\s*\\[)|\"\\s*\\["},
     {"id": "array", "name": "an array", "from": "ch08", "find": "\\b(int|double|bool|char|string)\\s*\\[\\s*\\w*\\s*\\](?!\\s*args\\b)"},
     {"id": "array2d", "name": "a two-dimensional array", "from": "ch10", "find": "\\[\\s*,\\s*\\]|\\.GetLength\\("},
     {"id": "class", "name": "a class with objects", "from": "ch11", "find": "\\bthis\\.|\\b(private|public)\\s+(?!static|class|abstract|override|virtual|interface)[\\w\\[\\]]+\\s+\\w+\\s*[;(]"},

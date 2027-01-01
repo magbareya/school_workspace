@@ -183,7 +183,7 @@ def run_engine(progs):
         return []
     js = ("const {CS}=require(process.argv[1]);const P=JSON.parse(require('fs').readFileSync(0,'utf8'));"
           "console.log(JSON.stringify(P.map(p=>{const r=CS.run(p.code,p.input||[]);"
-          "return {out:r.out,kind:r.error&&r.error.kind,code:r.error&&r.error.code,line:r.error&&r.error.line,args:r.error&&r.error.args}})))")
+          "return {out:r.out,last:r.last,kind:r.error&&r.error.kind,code:r.error&&r.error.code,line:r.error&&r.error.line,args:r.error&&r.error.args}})))")
     r = subprocess.run(["node", "-e", js, os.path.abspath(ENGINE)], input=json.dumps(progs), capture_output=True, text=True, encoding="utf-8")
     if r.returncode:
         raise RuntimeError(r.stderr)

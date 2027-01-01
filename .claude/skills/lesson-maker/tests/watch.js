@@ -14,6 +14,7 @@ if (vm2.out.trim().replace(/\s+/g, ' ') !== '0 1') same = false;
 const fs = require('fs'), view = fs.readFileSync(__dirname + '/../engine/view.js', 'utf8'), { Trace } = new Function('CS', 'MSG', view + '; return { Trace };')(CS, {});
 const lastRow = (code, w) => { const m = CS.start(CS.compile(code), []), t = new Trace(code, [w], null, m.prog); for (const s of m.steps) t.see(m, s); return t.rows[t.rows.length - 1].v[w]; };
 for (const [code, w, want] of [['int[] a = {2, 0}; int i = 0; while (a[i] != 0) { i++; }', 'a[i]', '0'], ['int[] a = {2, 5}; int i = 0; while (i < a.Length && a[i] != 0) { i++; }', 'a[i]', ''],
+  ['int[] a = {2, 0, 7}; int i = 0; while ((i < a.Length && a[i] != 0)) { i++; }', 'a[i]', '0'], ['int[] b = {1, 0}; int[] a = {2, 0}; int i = 0; while (a[b[i]] == 0) { i++; }', 'a[b[i]]', '2'],
   ['int[] a = {2, 5, 7}; for (int i = 0; i < a.Length - 1; i++) { }', 'a[i]', ''], ['int[] a = {2, 0, 7}; int i = 0; while (i < a.Length && a[i] != 0) { i++; }', 'a[i]', '0']]) if (lastRow(code, w) !== want) { same = false; console.log('last row of ' + code + ': ' + lastRow(code, w)); }
 // The value of a return step is the one that the caller gets; an array inside itself can be shown.
 const vm3 = CS.start(CS.compile("class P { static int Code(char c) { return c; } static void Main() { Console.WriteLine(Code('A')); object[] a = new object[1]; a[0] = a; a[0] = null; } }"), []);

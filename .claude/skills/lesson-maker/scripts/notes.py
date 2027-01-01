@@ -156,6 +156,14 @@ def student_tex(t):
         elif all(v for _, v in stack):
             out.append(part)
     t = "".join(out)
+    while (a := t.find("\\rotatebox{180}")) >= 0:  # answers that are printed upside down
+        k, depth = a + len("\\rotatebox{180}"), 0
+        while k < len(t):
+            depth += {"{": 1, "}": -1}.get(t[k], 0) if t[k - 1] != "\\" else 0
+            k += 1
+            if depth == 0:
+                break
+        t = t[:a] + "(the answers are printed here upside down)" + t[k:]
     m = re.search(r"\\begin\{document\}(.*)\\end\{document\}", t, re.S)
     t = re.sub(r"\n{3,}", "\n\n", m.group(1) if m else t).strip()
     return re.sub("\x02(\\d+)\x02", lambda m: code[int(m.group(1))], t)
@@ -177,12 +185,13 @@ def student_text(d, plan, lab):
             more += [f"Console.WriteLine({c});" for c in deck.bars(a.get("call") or "") if c]
             blocks.append("\n```\n" + use + m.group(2).strip("\n") + "\n```\n" + ("(Not on the slide. Students see it only if the teacher runs the program step by step: " + " ".join(more) + ")\n" if more and a.get("live") else ""))
             return f"\x01{len(blocks) - 1}\x01"
+        s = re.sub(r"<cells\b([^>]*)>(.*?)</cells>", lambda m: f"\n(drawing of {deck.attrs(m.group(1)).get('var') or 'a string'}: " + ", ".join(f"{i} '{c}'" for i, c in enumerate(html.unescape(m.group(2)))) + ")\n", s, flags=re.S)
         letters = iter("ABCDEFGH")
         s = re.sub(r"<ol\b[^>]*class=\"[^\">]*\bvote\b.*?</ol>", lambda m: re.sub(r"<li\b[^>]*>", lambda _: f"\n{next(letters)}. ", m.group(0)), deck.PRE.sub(pre, s), flags=re.S)
         s = html.unescape(re.sub(r"</?[a-z][a-z0-9]*\b[^<>]*>", " ", re.sub(r"</?(?:p|li|tr|h2|div|br)\b[^<>]*>", "\n", s)))
         s = re.sub(r"\n\s*\n+", "\n", re.sub("\x01(\\d+)\x01", lambda m: blocks[int(m.group(1))], s)).strip()
         L.append(f"\n## Slide {n}\n{s}")
-    for f, name in (("worksheet.tex", "Worksheet"),):
+    for f, name in (("worksheet.tex", "Worksheet"), ("summary.tex", "Summary")):
         if os.path.exists(os.path.join(d, f)):
             L.append(f"\n# {name}\n" + student_tex(open(os.path.join(d, f), encoding="utf-8-sig").read()))
     code = os.path.join(d, "code")
@@ -191,6 +200,8 @@ def student_text(d, plan, lab):
         given |= {f for m in deck.PRE.finditer(deck.read(os.path.join(d, "slides.html"))) for f in str(deck.attrs(m.group(1)).get("use", "")).split("|")}
     for f in sorted(q for q in os.listdir(code) if f"code/{q}" in given) if os.path.isdir(code) else []:  # the others may be solutions
         L.append(f"\n# File code/{f}\n```\n{open(os.path.join(code, f), encoding='utf-8-sig').read().strip()}\n```")
+    for i, q in enumerate((lab or {}).get("demos", []), 1):
+        L.append(f"\n# Lab, program {i} of the simulator: {q['title']}\n{q.get('text', '')}\n```\n{q['code'].strip()}\n```" + (f"\ninput: {json.dumps(q['input'], ensure_ascii=False)}" if q.get("input") else ""))
     for i, x in enumerate((lab or {}).get("exercises", []), 1):
         y = {k: v for k, v in x.items() if k in ("text", "code", "starter", "input", "lines", "options", "watch")}
         if x["type"] == "parsons":

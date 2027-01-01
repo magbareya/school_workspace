@@ -160,7 +160,8 @@ def nested(code):
 
 def concepts(code):
     """The ids of everything in concepts.json that the code uses."""
-    code = re.sub(r'\$"(?:\\.|[^"\\\n])*"', '$""', bare(code))
+    inside = lambda m: '$"" ' + "".join(f";{q};" for q in re.findall(r"\{([^{}]*)\}", re.sub(r"\{\{|\}\}", "", m.group(0))))  # noqa: E731  the expressions of $"{...}" are code
+    code = re.sub(r'\$"(?:\\.|[^"\\\n])*"', inside, bare(code))
     code = re.sub(r'(?<!\$)"(?:\\.|[^"\\\n])*"', '""', re.sub(r"'(?:\\.|[^'\\\n])+'", "'c'", code))
     return {c["id"] for c in STAGES["concepts"] if (nested(code) if c["id"] == "nested" else re.search(c["find"], code, re.S))}
 

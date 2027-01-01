@@ -67,11 +67,11 @@ public static int CountLetter(string s, char c)
 \filbreak
 \subsection*{$3$. بناء نصّ جديد}
 \textbf{الفكرة:} رموز النصّ للقراءة فقط. نبدأ بنصّ فارغ، ونضيف إليه في كلّ دورة رمزًا إذا حقّق الشرط.
-%RUN call="KeepDigits(\"04-61-7\")" out="04617"
+%RUN call="RemoveDashes(\"04-61-7\")" out="04617"
 \begin{boxCode}
 \begin{english}
 \begin{minted}{csharp}
-public static string KeepDigits(string phone)
+public static string RemoveDashes(string phone)
 {
     string res = "";
     for (int i = 0; i < phone.Length; i++)
@@ -83,11 +83,11 @@ public static string KeepDigits(string phone)
     }
     return res;
 }
-// Usage in Main: KeepDigits("04-61-7") returns "04617"
+// Usage in Main: RemoveDashes("04-61-7") returns "04617"
 \end{minted}
 \end{english}
 \end{boxCode}
-\textbf{تنبيه:} \textenglish{res = "" + phone[i];} يمسح ما جمعناه، فيبقى الرمز الأخير فقط.
+\textbf{تنبيه:} \textenglish{res = "" + phone[i];} يمسح ما جمعناه، فيبقى فقط آخر رمز يحقّق الشرط.
 
 \filbreak
 \subsection*{$4$. أخطاء شائعة}

@@ -1,5 +1,5 @@
 """The interactive lab: reads lab.json, lists its programs, writes one offline HTML file and tests it in Chrome."""
-import json, os, random, re, tempfile
+import json, os, random, re, shutil, tempfile
 from html import escape
 from concurrent.futures import ThreadPoolExecutor
 
@@ -120,6 +120,8 @@ def load(d, goals, rep, lint_words, lint_code):
             lint_code(w, x["code"], 1, rep)
         if x["type"] == "parsons":
             lint_code(w, "\n".join(x["lines"]), 1, rep)
+        if x["type"] in ("debug", "fill") and "solution" in x:
+            lint_code(w + " solution", solved(x, x["solution"]), 1, rep)
         shown = [x[k] for k in ("code", "starter", "lines", "distractors", "solution", "tests", "watch", "output") if k in x and not (k == "lines" and x["type"] == "verdict")]
         if x["type"] == "verdict":
             shown.append([[q.get("text"), q.get("output")] for q in x.get("lines", [])])
@@ -200,12 +202,14 @@ def programs(lab):
 
 
 def returned(lab):
-    """Where something is also printed, the output of a test does not say what the method returns: the page gets the value of the solution."""
-    T = [(x, t) for x in lab["exercises"] if x["type"] in ("write", "fill", "parsons", "debug") for t in x.get("tests", []) if t.get("call") and not t.get("after")]
-    T = [(t, (t.get("before") or "") + "\n" + solved(x, x["lines"] if x["type"] == "parsons" else x["solution"])) for x, t in T]
-    T = [(t, code) for t, code in T if re.search(r"\bConsole\s*\.\s*Write", dotnet._blank(code))]
-    for (t, _), r in zip(T, dotnet.run_engine([{"code": f'{code}\nConsole.WriteLine("\x01" + ({t["call"]}));', "input": t.get("input", [])} for t, code in T])):
-        t["returns"] = r["out"].split("\x01")[-1][:-1]
+    """The output of a test does not say what the method returns (it may print something itself, and null prints nothing), so the page also gets the value."""
+    T = [(t, (t["before"] + "\n" if t.get("before") else "") + solved(x, x["lines"] if x["type"] == "parsons" else x["solution"]) + f"\nConsole.WriteLine({t['call']});")
+         for x in lab["exercises"] if x["type"] in ("write", "fill", "parsons", "debug") for t in x.get("tests", []) if t.get("call")]
+    if not shutil.which("node"):
+        return  # check_programs reports it
+    for (t, _), r in zip(T, dotnet.run_engine([{"code": code, "input": t.get("input", [])} for t, code in T])):
+        if not r["kind"]:
+            t["returns"] = r.get("last")
 
 
 def write_html(lab, path):
@@ -246,6 +250,10 @@ SOLVE = r"""([x, kind, value]) => {
     a.order(r.concat(left.map(i => [i, true])));
   }
   return [a.click(), a.box.querySelector('.fb').textContent];
+}"""
+EMPTY = r"""([code, input, watch, loop]) => { // the columns of a tracing table that never have a value
+  let t; try { const vm = CS.start(CS.compile(code), input); t = new Trace(code, watch, loop, vm.prog); let n = 0; for (const s of vm.steps) { t.see(vm, s); if (++n > 3000) break; } } catch (e) { if (!t) return []; }
+  return t.rows.length ? watch.filter(w => t.rows.every(r => !r.v[w])) : [];
 }"""
 CONTRAST = r"""() => {
   const lum = c => { const v = c.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
@@ -337,6 +345,9 @@ def check_width(lab, path, rep, name, width):
                     break
                 page.evaluate("document.querySelector('#step').click()")
             page.uncheck("#guess")
+        for q in lab.get("demos", []) + [x for x in lab["exercises"] if x["type"] == "trace"] if name == "computer" else []:
+            for c in page.evaluate(EMPTY, [(q["classes"] + "\n\n" if q.get("classes") else "") + q["code"], q.get("input", []), q.get("watch") or [], q.get("loop")]):
+                rep.error(f"lab {q.get('id') or q['title']}", f"the column {c} of the tracing table is always empty: is it written correctly?")
         for x in lab["exercises"]:
             w = f"lab {x['id']} ({name})"
             go = lambda kind, v=None: page.evaluate(SOLVE, [{"id": x["id"], "type": x["type"]}, kind, v])  # noqa: E731,B023
@@ -349,7 +360,7 @@ def check_width(lab, path, rep, name, width):
             elif x["type"] == "predict":
                 good = page.evaluate("([c, i]) => CS.run(c, i).out", [(x["classes"] + "\n\n" if x.get("classes") else "") + x["code"], x.get("input", [])])
                 good = good if good.strip() else "-"
-                bad = [text(b["answer"]) for b in x.get("wrong", [])] + ["zzz"]
+                bad = [text(b["answer"]) for b in x.get("wrong", [])] + ["zzz" if good.strip() != "zzz" else "yyy"]
             elif x["type"] == "verdict":
                 good, bad = None, list(range(len(x["lines"])))
             elif x["type"] == "trace":

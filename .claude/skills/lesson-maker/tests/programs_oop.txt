@@ -376,3 +376,12 @@ class Program { static void Main(int n) { Console.WriteLine(n); } static void Ma
 class Program { static void Main() { Console.WriteLine("static void Main()"); } }
 ### in=
 class Program { static void Main() { object[] a = new object[1]; a[0] = a; Console.WriteLine(a.Length); } }
+### cs=CS0709
+static class A { } class B : A { }
+class Program { static void Main() { B b = new B(); Console.WriteLine(1); } }
+### cs=CS0844
+class A { private int x = 3; public void F() { Console.WriteLine(x); int x = 1; } }
+class Program { static void Main() { new A().F(); } }
+### in=
+class A { private int x = 3; public void F() { Console.WriteLine(this.x); int x = 1; Console.WriteLine(x); } public void G() { Console.WriteLine(x); if (x > 2) { int y = x; Console.WriteLine(y); } } }
+class Program { static void Main() { A a = new A(); a.F(); a.G(); } }

@@ -98,6 +98,14 @@ def command(d):
             pass
 
 
+def early_index(d):
+    plan(lambda j, s: j.update(stage="ch06"))(d)
+    for f in (LAB, WS, "summary.tex"):
+        os.remove(os.path.join(d, f))
+    with open(os.path.join(d, SL), "w", encoding="utf-8") as f:
+        f.write('<section>\n<h2>x</h2>\n<pre run out="a">\nstring s = "abc";\nConsole.WriteLine(s[0]);\n</pre>\n</section>\n')
+
+
 def solution_on_slide(d):
     t = lesson.read(os.path.join(d, WS))
     block = t[t.index("public static", t.index("%RUN call=\"EvenPlaces")):]
@@ -190,6 +198,12 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("a route with an unknown name", swap(LAB, '"regular": {', '"normal": {'), "there is no route 'normal'", "lab"),
     ("live slides without a lab are compared too", without_lab, "simulator disagrees", "command"),
     ("a class that is only in use", shared_class, "if / else / for / while without braces", "command"),
+    ("a column of the tracing table without values", ex("zoom", lambda x: x.update(watch=["s[j]" if w == "s[i]" else w for w in x["watch"]])), "is always empty", "browser"),
+    ("a prediction that is really zzz", ex("last2", lambda x: x.update(code=['for (int i = 0; i < 3; i++)', '{', '    Console.Write("z");', '}'], output=["zzz"], wrong=[])), "", "browser"),
+    ("a symbol of a string before strings are taught", lambda d: early_index(d), "uses the symbols and methods of a string", "reuse"),
+    ("a part with negative minutes", plan(lambda j, s: (s[7].update(min=21), s[8].update(min=-5))), "needs more than 0 minutes", "plan"),
+    ("a corrected line without braces", ex("double", lambda x: x.update(solution={"line": 4, "text": "    for (int k = 0; k < 1; k++) s = s + \"\"; for (int i = 0; i < s.Length; i++)"})), "without braces", "lab"),
+    ("Arabic in the code before a live program", swap(SL, '<pre run out="04617"', '<pre run before="string q = \\"' + AR["solved"] + '\\";" out="04617"'), "Arabic text inside code", "lint"),
     ("input that is missing is not an exception of C#", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run fails="ArgumentNullException">\nint x = int.Parse(Console.ReadLine());\n</pre>'), "simulator disagrees", "run"),
     ("an option of a vote that appears later", swap(SL, "<li>`res = res + s[i];`</li>", '<li class="step">`res = res + s[i];`</li>'), "", "slides"),
     ("words with the ending of the accusative", swap(G, AR["text"], AR["word4"]), AR["method"], "lint"),

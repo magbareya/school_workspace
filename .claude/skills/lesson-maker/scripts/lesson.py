@@ -9,7 +9,7 @@
 
 Every message starts with ERROR (must be fixed) or WARN (look at it and decide)."""
 import concurrent.futures as cf
-import glob, json, os, re, shutil, subprocess, sys, tempfile, zipfile
+import glob, json, os, re, shutil, subprocess, sys, tempfile, time, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
@@ -145,6 +145,9 @@ def check_plan(d, rep):
     practised, sure, tested, safe, shown = set(), set(), set(), set(), set()  # sure, safe: not only in a part that may be left out
     has_slides = os.path.exists(os.path.join(d, "slides.html"))
     for s, ses in enumerate(plan["sessions"], 1):
+        for x in ses["segments"]:
+            if not isinstance(x.get("min"), (int, float)) or x["min"] <= 0:
+                raise SystemExit(f"plan, session {s}: '{x['title']}' needs more than 0 minutes ('min')")
         seg, total = ses["segments"], sum(x["min"] for x in ses["segments"])
         where = f"plan, session {s}"
         print(f"      session {s}: {total} of {net} minutes")
@@ -307,7 +310,7 @@ def sync_guide(d, plan, rep):
             opt = " " + T["optional"] if x.get("optional") else ""
             L.append(f"${x['min']}$ & {tex(x['title'])}{opt} & {tex(x['students'])} & {sl} & {COMMA.join(f'${g}$' for g in x['goals']) or '—'} \\\\ \\hline")
         L += [f"\\resVal{{${total}$}} & \\textbf{{{T['total']}}} & & & \\\\ \\hline", "\\end{longtable}}",
-              f"\\noindent\\textbf{{{T['stop']}}} {tex(ses['stop'])}\\par", f"\\noindent\\textbf{{{T['extra']}}} {tex(ses['extra'])}\\par"]
+              f"\\noindent\\textbf{{{T['stop']}}} {tex(ses['stop'])}\\par", *([f"\\noindent\\textbf{{{T['late']}}} {tex(ses['late'])}\\par"] if ses.get("late") else []), f"\\noindent\\textbf{{{T['extra']}}} {tex(ses['extra'])}\\par"]
     t = read(path)
     new, n = re.subn(r"(?s)(%<plan>[^\n]*\n).*?(%</plan>)", lambda m: m.group(1) + "\n".join(L) + "\n" + m.group(2), t)
     if n != 1:
@@ -386,13 +389,26 @@ def run_python(P):
             path = os.path.join(tmp, "program.py")
             with open(path, "w", encoding="utf-8") as f:
                 f.write(p["code"])
-            try:
-                r = subprocess.run([sys.executable, "-X", "utf8", "-I", path], input="".join(f"{q}\n" for q in p["input"]), capture_output=True, text=True, encoding="utf-8", timeout=10, cwd=tmp)
-            except subprocess.TimeoutExpired:
-                return {"compile": "", "error": "Timeout", "out": ""}
-        last = (r.stderr.strip().split("\n") or [""])[-1]
+            o, e = (open(os.path.join(tmp, n), "w+", encoding="utf-8", errors="replace") for n in ("out", "err"))
+            with o, e:
+                r = subprocess.Popen([sys.executable, "-X", "utf8", "-I", path], stdin=subprocess.PIPE, stdout=o, stderr=e, text=True, encoding="utf-8", cwd=tmp)
+                try:
+                    r.stdin.write("".join(f"{q}\n" for q in p["input"]))
+                    r.stdin.close()
+                except OSError:  # the program ended before it read everything
+                    pass
+                end = time.time() + 10
+                while r.poll() is None:  # a loop that never ends may also print without end
+                    if time.time() > end or max(os.path.getsize(f.name) for f in (o, e)) > 2_000_000:
+                        r.kill()
+                        r.wait()
+                        return {"compile": "", "error": "Timeout", "out": ""}
+                    time.sleep(0.02)
+                o.seek(0), e.seek(0)
+                said, wrong = o.read(), e.read()
+        last = (wrong.strip().split("\n") or [""])[-1]
         kind = (re.match(r"\w*", last).group(0) or f"exit code {r.returncode}") if r.returncode else ""
-        return {"compile": last if kind in ("SyntaxError", "IndentationError", "TabError") else "", "error": kind, "out": r.stdout}
+        return {"compile": last if kind in ("SyntaxError", "IndentationError", "TabError") else "", "error": kind, "out": said}
     with cf.ThreadPoolExecutor(6) as ex:
         return list(ex.map(one, P))
 

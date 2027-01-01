@@ -724,10 +724,10 @@ Maintain clear separation of concerns across book appendices (no duplicated temp
 
 Once a PR/branch is merged, delete its branch on GitHub **and** locally, and delete its worktree if there is one:
 
-1. **Check that it is really merged:** the PR state is `MERGED`, and after `git fetch --prune`, `git log origin/main..<branch>` is empty (no commits were added after the merge).
+1. **Check that it is really merged:** the PR state is `MERGED`, and after `git fetch --prune`, both `git log origin/main..<branch>` and `git log origin/main..origin/<branch>` are empty (nobody added commits after the merge, here or on GitHub; the second one is not needed if GitHub already deleted the branch).
 2. **Switch the main folder to `main` and update it:** `git switch main`, then `git pull --ff-only`.
 3. **Remove the worktree, if there is one** (`git worktree list` shows it): `git worktree remove <path>`. This must come before deleting the local branch.
-4. **Delete the branch:** `git push origin --delete <branch>` (skip it if GitHub already deleted the branch), then `git branch -d <branch>`.
+4. **Delete the branch:** `git push --force-with-lease=<branch>:<last commit that was checked> origin --delete <branch>`, which refuses if somebody pushed in the meantime (skip it if GitHub already deleted the branch), then `git branch -d <branch>`.
 
 - Never force the cleanup (`git branch -D`, `git worktree remove --force`). If Git refuses, there is work that was not merged or committed: stop and ask.
 - Do not delete branches that were not merged, including those of closed PRs, unless the instructor asks for it.

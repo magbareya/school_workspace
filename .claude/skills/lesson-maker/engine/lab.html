@@ -162,16 +162,17 @@ function advance() { // runs one step and returns it, or null at the end
 const END = 'انتهى البرنامج. انظر إلى جدول المتابعة: كم مرّة فُحص الشرط، وكم مرّة تنفّذ جسم الحلقة؟';
 function step() {
   const old = S.vm ? snap() : null; const st = advance(); if (st === undefined) return; if (!st) { say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); return; }
-  const ask = $('#guess').checked && question(st, S.src);
-  if (ask) {
-    S.pend = { st, old, ask }; const hidden = S.tr.rows[S.tr.rows.length - 1], isRow = st.loop && hidden && S.tr.loop === st.loop; if (isRow) S.tr.rows.pop(); if (ask.call) { $('#view').innerHTML = codeHTML(S.src, ask.at); follow($('#view')); } else paint(st, old); if (isRow) S.tr.rows.push(hidden);
-    btns(true); $('#ask').hidden = false; $('#askText').innerHTML = rich(ask.text); $('#askBtns').innerHTML = ''; ask.options.forEach(o => { const b = el('button', {}, o.html); b.onclick = () => answer(o.right); $('#askBtns').append(b); }); say('قرّر أنت، ثمّ نكشف النتيجة.'); $('#ask button').focus(); return;
-  }
+  if (asked(st, old)) return;
   paint(st, old); say(rich(explain(st, S.vm, S.src)));
 }
+function asked(st, old) { // in prediction mode: shows the question of this step and hides its result
+  const ask = $('#guess').checked && question(st, S.src); if (!ask) return false;
+    S.pend = { st, old, ask }; const hidden = S.tr.rows[S.tr.rows.length - 1], isRow = st.loop && hidden && S.tr.loop === st.loop; if (isRow) S.tr.rows.pop(); if (ask.call) { $('#view').innerHTML = codeHTML(S.src, ask.at); follow($('#view')); } else paint(st, old); if (isRow) S.tr.rows.push(hidden);
+    btns(true); $('#ask').hidden = false; $('#askText').innerHTML = rich(ask.text); $('#askBtns').innerHTML = ''; ask.options.forEach(o => { const b = el('button', {}, o.html); b.onclick = () => answer(o.right); $('#askBtns').append(b); }); say('قرّر أنت، ثمّ نكشف النتيجة.'); $('#ask button').focus(); return true;
+}
 function answer(hit) { const { st, old } = S.pend; S.pend = null; S.all++; if (hit) S.good++; $('#ask').hidden = true; btns(false); paint(st, old); say((hit ? '✓ توقّع صحيح. ' : '✗ ليس هذه المرّة. ') + rich(explain(st, S.vm, S.src)), hit ? 'ok' : 'no'); $('#score').textContent = `توقّعات صحيحة: ${S.good} من ${S.all}`; $('#step').focus(); }
-function many(stop) { let st, last = null, n = 0; const old = S.vm ? snap() : null; do { st = advance(); if (st === undefined) { if (last) { const v = $('#view').innerHTML; paint(last, old); $('#view').innerHTML = v; follow($('#view')); } return; } if (st) last = st; n++; } while (st && !stop(st)); if (last && S.vm) paint(last, old); if (!st) say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); else say(rich(explain(st, S.vm, S.src))); }
-$('#step').onclick = () => { if (ready()) step(); }; $('#round').onclick = () => { if (!ready()) return; const d = S.vm.frames.length; many(S.vm.prog.oop ? s => s.kind !== 'call' && S.vm.frames.length <= d : s => s.kind === 'cond'); }; $('#run').onclick = () => { if (ready()) many(() => false); }; $('#reset').onclick = () => { editing(false); restart(); };
+function many(stop, ask) { let st, last = null, n = 0; const old = S.vm ? snap() : null; do { st = advance(); if (st === undefined) { if (last) { const v = $('#view').innerHTML; paint(last, old); $('#view').innerHTML = v; follow($('#view')); } return; } if (st && ask && asked(st, old)) return; if (st) last = st; n++; } while (st && !stop(st)); if (last && S.vm) paint(last, old); if (!st) say(S.tr.hasLoop ? END : 'انتهى البرنامج.', 'ok'); else say(rich(explain(st, S.vm, S.src))); }
+$('#step').onclick = () => { if (ready()) step(); }; $('#round').onclick = () => { if (!ready()) return; const d = S.vm.frames.length; many(S.vm.prog.oop ? s => s.kind !== 'call' && S.vm.frames.length <= d : s => s.kind === 'cond', true); }; $('#run').onclick = () => { if (ready()) many(() => false); }; $('#reset').onclick = () => { editing(false); restart(); };
 $('#edit').onclick = () => { const on = $('#editor').hidden; editing(on); if (!on) restart(); }; $('#inp').onchange = restart;
 function tabs(t) { t.addEventListener('keydown', e => { // Tab indents; Escape then Tab leaves the editor
   if (e.key === 'Escape') { t.dataset.free = '1'; return; } if (e.key === 'Tab' && !e.shiftKey && !t.dataset.free) { e.preventDefault(); t.setRangeText('    ', t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
@@ -184,10 +185,12 @@ function toSim(code, input) { $('#sim').hidden = false; load({ id: 'mine', text:
 const full = (code, t) => (t.before ? t.before + '\n' : '') + code + (t.call ? '\nConsole.WriteLine(' + t.call + ');' : '') + (t.after ? '\n' + t.after : '');
 // Is this word or operator in the code? A word must stand alone, but n%10 has the operator % in it.
 const has = (code, w) => new RegExp((/^\w/.test(w) ? '(^|[^\\w])' : '') + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/\w$/.test(w) ? '(?!\\w)' : '')).test(code);
+const SECRET = 'الكود يعمل على الأمثلة، ولكنّه يفشل في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية.';
 function grade(code, x) {
   const clean = code.replace(/\/\/.*|\/\*[\s\S]*?\*\/|\$?"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'/g, m => m[0] === '/' ? ' ' : m[0] === "'" ? m : '""' + (m[0] === '$' ? (m.match(/\{[^{}]*\}/g) || []).join(' ') : ''));
   for (const w of x.forbid || []) if (has(clean, w)) return { ok: false, msg: rich(`في هذا التمرين لا نستعمل \`${w}\`.`) };
   const T = x.tests && x.tests.length ? x.tests : [{ output: '' }];
+  let other = null;
   for (const t of T) {
     const r = CS.run(full(code, t), t.input || [], 60000);
     const src = t.call ? `عند الاستدعاء \`${t.call}\`` : (t.input && t.input.length ? `للمُدخلات \`${t.input.join(' , ')}\`` : 'عند التشغيل');
@@ -196,16 +199,18 @@ function grade(code, x) {
       return { ok: false, line: r.error.line, msg: (r.error.kind === 'compile' && own ? '' : rich(src) + ': ') + errText(r.error), t };
     }
     const want = Array.isArray(t.output) ? t.output.join('\n') : String(t.output);
-    if (t.call && !t.after && out1(r.out) === out1(want)) { // the returned value alone, without what the method prints, and exact: "ab " is not "ab"
-      const MARK = '\u0001', got = CS.run(full(code, Object.assign({}, t, { call: `"${MARK}" + (${t.call})` })), t.input || [], 60000).out.split(MARK).pop().slice(0, -1), value = t.returns === undefined ? want : t.returns;
-      if (got !== value) return Object.assign({ ok: false, msg: rich(out1(got) === out1(value) ? `${src} الرموز صحيحة، ولكن في القيمة المُعادة فراغ أو سطر زائد أو ناقص في النهاية.` : `${src} العملية تطبع النتيجة ولا تعيدها. المطلوب إعادتها بواسطة \`return\`.`) }, t.hidden ? {} : { t });
+    if (t.returns !== undefined && out1(r.out) === out1(want)) { // the returned value alone, without what the method or the test prints, and exact: "ab " is not "ab", and null is not ""
+      const got = t.after ? CS.run(full(code, Object.assign({}, t, { after: '' })), t.input || [], 60000).last : r.last, text = s => String(s).replace(/^"([^]*)"$/, '$1'), bare = s => text(s).trim();
+      if (got !== t.returns && text(got) === text(t.returns) && got !== 'null') other = { ok: false, msg: rich(`${src} القيمة تبدو صحيحة، ولكنّها من نمط آخر.`) }; // "5" and 5: the definition is compared below and says more
+      else if (got !== t.returns && t.hidden) return { ok: false, msg: SECRET };
+      else if (got !== t.returns) return { ok: false, t, msg: rich(/^\d* ?x? ?\d* ?\{/.test(t.returns) ? `${src} يجب أن تعيد العملية المصفوفة \`${t.returns}\`، ولكنّها أعادت \`${got}\`.` : got === 'null' ? `${src} تعيد العملية \`null\` ولا تعيد نصًّا.` : bare(got) === bare(t.returns) ? `${src} الرموز صحيحة، ولكن في القيمة المُعادة فراغ أو سطر زائد أو ناقص في النهاية.` : `${src} العملية تطبع النتيجة ولا تعيدها. المطلوب إعادتها بواسطة \`return\`.`) };
     }
-    if (out1(r.out) !== out1(want)) { if (t.hidden) return { ok: false, msg: 'الكود يعمل على الأمثلة، ولكنّه يفشل في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية.' }; return { ok: false, t, msg: rich(`${src} ${t.call ? 'يجب أن تكون النتيجة' : 'يجب أن يُطبع'}:\n\`${out1(want).replace(/\n/g, '`\n`') || ' '}\`\n${t.call ? 'ولكنّ النتيجة هي' : 'ولكن طُبع'}:\n\`${out1(r.out).replace(/\n/g, '`\n`') || '(لا شيء)'}\``) }; }
+    if (out1(r.out) !== out1(want)) { if (t.hidden) return { ok: false, msg: SECRET }; return { ok: false, t, msg: rich(`${src} ${t.call ? 'يجب أن تكون النتيجة' : 'يجب أن يُطبع'}:\n\`${out1(want).replace(/\n/g, '`\n`') || ' '}\`\n${t.call ? 'ولكنّ النتيجة هي' : 'ولكن طُبع'}:\n\`${out1(r.out).replace(/\n/g, '`\n`') || '(لا شيء)'}\``) }; }
   }
   for (const w of x.require || []) if (!has(clean, w)) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ المطلوب استعمال \`${w}\`.`) };
   const given = x.type === 'write' && x.starter ? CS.headers(x.starter) : null, mine = given && CS.headers(code); // the definition that was given stays as it is
   for (const k in given) if (!mine || mine[k] !== given[k]) return { ok: false, msg: rich(`النتيجة صحيحة، ولكنّ تعريف العملية تغيّر. التعريف المعطى: \`${given[k]} ${k}\`.`) };
-  return { ok: true };
+  return other || { ok: true };
 }
 
 // ---------- exercise types. Each returns {check, get, set}: get/set save the student's work

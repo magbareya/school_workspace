@@ -34,6 +34,10 @@ if __name__ == "__main__":
     if lesson.place(os.path.join(os.path.dirname(os.path.abspath(__file__)), "oop_lesson")) != os.path.join("samples", "oop_lesson") or lesson.place(os.path.join(lesson.ROOT, "src", "a", "lessons", "x")) != os.path.join("a", "lessons", "x"):
         bad.append("the pages of a lesson would go to a wrong folder")
         print(bad[-1])
+    told = notes.student_text(lesson.ROOT + "/src/basics/lessons/07-strings_scan", {}, {"demos": [{"title": "Demo", "code": "int demo = 1;"}]})
+    if "RemoveDashes" not in told or "int demo = 1;" not in told or "0 '" not in told or "s[i] != c" in told.split("# Summary")[1]:
+        bad.append("the second reader does not get everything, or gets answers")
+        print(bad[-1])
     slide = '<h2>x</h2><ol right="B" class="vote"><li>1</li></ol><div class="card answer">one <div>two</div> three</div><table class="answer"><tr><td>four</td></tr></table>'
     if notes.answer(slide) != ("B", "one <div>two</div> three") or [q[2] for q in notes.of_class(slide, "answer")][1:] != ["<tr><td>four</td></tr>"]:
         bad.append("the answers of a slide are not found")
@@ -61,6 +65,12 @@ if __name__ == "__main__":
         print(bad[-1])
     if lesson.run_python([{"code": "print(input())", "input": []}])[0]["error"] != "EOFError" or lesson.run_python([{"code": "print(len(input()))", "input": [""]}])[0]["out"].strip() != "0":
         bad.append("the input of a Python program")
+        print(bad[-1])
+    if lesson.run_python([{"code": "while True:\n    print('x' * 1000)", "input": []}])[0]["error"] != "Timeout":
+        bad.append("a Python program that prints without end")
+        print(bad[-1])
+    if "string" not in originality.concepts('string w = "a"; Console.WriteLine($"{{x}} {w.Length}");') or "string" in originality.concepts('Console.WriteLine($".Length {{.Length}}");'):
+        bad.append("what an expression inside a text uses")
         print(bad[-1])
     one = originality.parts("def sum_even(n):\n    s = 0\n    for i in range(n):\n        if i % 2 == 0:\n            s += i  # add\n    return s\n", "python")
     two = originality.parts("x = 1\ndef other(k):\n  t = 0\n  for j in range(k):\n\n    if j % 2 == 0:\n      t += j\n  return t\nprint(other(4))", "python")

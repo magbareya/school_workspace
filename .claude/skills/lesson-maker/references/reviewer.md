@@ -12,5 +12,6 @@ Prompt for one new agent (general-purpose), after `lesson.py reader <folder>`. F
 
 What to do with the result:
 - Compare every answer with the solutions of the lesson, also the right letter of every vote and the right option of every `choice`: no script can know whether they are true. A difference is either a mistake of the reader, a mistake of the lesson or an unclear question. Find out which, with real C# if needed.
+- Compare every result that is printed in the tables and texts of the worksheet, its solutions, the guide and the summary with the program it belongs to. The script compares only `%RUN` and `<pre run>`, not the copies of the results in the text.
 - An answer that is right but different from yours means that the question has more than one answer. Say so in the solution, or make the question precise.
 - Fix only problems that a real student of this class would have.

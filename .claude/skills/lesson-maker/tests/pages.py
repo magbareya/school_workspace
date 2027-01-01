@@ -104,6 +104,7 @@ if __name__ == "__main__":
         good = {x["id"]: x["solution"] for x in LAB["exercises"] if x["type"] == "write"}
         check("a space too much in a returned text", grade("stretch", good["stretch"].replace("return res;", 'return res + " ";')) == "fb no" and grade("stretch", good["stretch"]) == "fb ok")
         check("the method prints the text and returns nothing", grade("stretch", good["stretch"].replace("return res;", 'Console.Write(res); return "";')) == "fb no" and "return" in page.inner_text("#x-stretch .fb"))
+        check("null is not an empty text", grade("stretch", good["stretch"].replace('string res = "";', "string res = null;")) == "fb no" and "Stretch(" not in page.inner_text("#x-stretch .fb"))  # found by a hidden test, which is not shown
         check("another type in the given definition", grade("first", good["first"].replace("static int", "static string").replace("return count;", 'return "" + count;')) == "fb no" and "int CountLikeFirst(string)" in page.inner_text("#x-first .fb"))
         check("a pointer without an array", grade("first", good["first"].replace("int count = 0;", "int count = 0; int[] a = null; a[0]++;")) == "fb no" and "NullReferenceException" in page.inner_text("#x-first .fb"))
         check("the correct answer", grade("first", good["first"]) == "fb ok" and page.evaluate("P.first.ok"))
@@ -140,6 +141,17 @@ if __name__ == "__main__":
         show(dict(LAB, id="t3", routes={"guided": LAB["routes"]["guided"]}, exercises=[one("predict", id="tri", code="\n".join(right), output=["  *", " *", "*"], wrong=[]), one("write", id="both", starter="", solution=both, bad=[], tests=[{"call": "F(4)", "output": "4\n8"}]), *[x for x in LAB["exercises"] if x["id"] in str(LAB["routes"]["guided"])]]))
         check("the spaces of a triangle", [grade("tri", q) for q in ("*\n*\n*", "  *\n *\n*")] == ["fb no", "fb ok"])
         check("a method that prints and returns", [grade("both", q) for q in (both, both.replace("return n * 2;", "Console.WriteLine(n * 2);\n    return 0;"), both.replace("return n * 2;", "Console.Write(n * 2);\n    return 0;"))] == ["fb ok", "fb no", "fb no"])
+        pair = 'public static int[] F()\n{\n    return new int[] { 1, 2 };\n}'
+        show(dict(LAB, id="t4", routes=None, exercises=[one("write", id="arr", starter="", solution=pair, bad=[], tests=[{"call": "F()", "output": "System.Int32[]"}]), one("write", id="after", starter="", solution='public static string G()\n{\n    return "a";\n}', bad=[], tests=[{"call": "G()", "after": 'Console.WriteLine("c");', "output": "a\nc"}])]))
+        check("the contents of an array", [grade("arr", q) for q in (pair, pair.replace("1, 2", "3, 4"))] == ["fb ok", "fb no"] and "{ 3, 4 }" in page.inner_text("#x-arr .fb"))
+        check("printing before other code of the test", [grade("after", q) for q in ('public static string G() { return "a"; }', 'public static string G() { Console.Write("a"); return ""; }')] == ["fb ok", "fb no"])
+        page.check("#guess")
+        page.click("#round")
+        rows = page.locator("#trace tbody tr").count()
+        check("the next condition is a question too", page.is_visible("#ask") and rows == 0)
+        page.click("#ask button")
+        check("and then its row appears", page.is_hidden("#ask") and page.locator("#trace tbody tr").count() == 1)
+        show(dict(LAB, id="t3", routes={"guided": LAB["routes"]["guided"]}))
         check("only the routes that exist", [b.is_visible() for b in page.query_selector_all("#routes button")] == [True, False, False])
 
         # String cells are chars, as in C#; a char field is drawn as a char

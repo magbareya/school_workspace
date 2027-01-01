@@ -5,7 +5,7 @@ All paths in the templates fit `src/<subject>/lessons/<name>/`. Boxes, columns a
 ## lesson.json - the plan
 - `net`: 40 or 80. `stage`: how far the class is, `ch01`-`ch12` (basics book) or `oop1`-`oop5` (the topics of `src/oop`), including what this lesson teaches; Python lessons have none. The script warns when a program uses something that comes later. `goals[]`: `text`, `check` (where it is checked).
 - `sessions[].segments[]`: `min`, `kind` (`open recall explain demo check solo pair lab exit`), `title`, `students` (what **students** do), `slides` (`"4"`, `"4-6"`; every part needs slides of its own, and no slide belongs to two parts, because the slides measure the time), `goals` (numbers), `optional`.
-- `stop`, `extra` for each session, `moved` (what was left out and when it comes).
+- `stop`, `extra` for each session, `late` for a double lesson (what to shorten when the class is behind after the stopping point; the teacher's window shows it), `moved` (what was left out and when it comes).
 - `code[]`: `file`, `input`, `output`, or `fails` (`compile` or the exception, for bug hunts), `student` (goes into `student.zip`), `engine: false` for C# that the simulator does not know. `.cs` and `.py` files are both run.
 - `allow[]`: names of methods or concepts for which you checked a warning about reused or untaught material, and decided that it is fine.
 - In all texts: `` `code` ``, `**bold**`, `$5$`. `عملية` and `مؤشر` are written without a shadda, as in AGENTS.md: one spelling everywhere, so that a search finds every place. The script reports the other spelling on purpose.

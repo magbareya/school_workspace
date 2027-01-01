@@ -58,7 +58,7 @@ body.blank #stage,body.blank #bar{opacity:0} /* not visibility: a part that is a
 body.over{overflow:auto}body.over #stage{position:static;transform:none!important;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:16px;padding:20px;direction:rtl;justify-content:center}body.over .slide{display:block;zoom:.24;cursor:pointer}body.over .slide.on{outline:20px solid var(--gold)}body.over .step{visibility:visible}body.over #live{display:none}
 #help{position:fixed;inset:0;margin:auto;width:640px;height:max-content;background:#fff;color:var(--ink);border-radius:14px;padding:22px 34px;font:22px/1.7 Calibri,"Segoe UI",Arial;direction:rtl;box-shadow:0 10px 60px #0008}#help kbd{font:700 18px Consolas,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 8px;direction:ltr;unicode-bidi:isolate}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{@page{size:1280px 720px;margin:0}html,body{height:auto;overflow:visible;background:none}#stage{position:static;transform:none!important}.slide{display:block;break-after:page}.step{visibility:visible}.answer,.timer,.golive,#live,#bar,#menu,#help{display:none!important}pre.focus .ln{opacity:1!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:1280px 720px;margin:0}html,body{height:auto;overflow:visible;background:none}#stage{position:static;transform:none!important}.slide{display:block;break-after:page}.step{visibility:visible}.answer,.timer,.golive,#live,#bar,#menu,#help{display:none!important}pre .ln.on{background:none!important}pre.focus .ln{opacity:1!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -140,7 +140,7 @@ function teacher() {
 function pace() { // early, on time or late; when late, where the plan says to stop
   if (!tw || tw.closed) return; const q = x => tw.document.getElementById(x), p = D.plan[cur + 1], t = Math.floor(spent() / 60e3), late = p ? t - p.to : 0, early = p ? p.from - t : 0; if (!q('time')) return;
   q('time').textContent = mmss(Math.floor(spent() / 1000)); q('pace').textContent = !p || !R ? '' : late > 0 ? `متأخّرون ${late} د.` : early > 2 ? `متقدّمون ${early} د.` : 'في الوقت.'; q('pace').className = late > 0 ? 'late' : 'ok';
-  const stop = p && late >= 3 ? D.sessions[p.session].stop : ''; q('cut').hidden = !stop; q('cut').textContent = stop ? 'إذا لم يتّسع الوقت، نتوقّف هنا: ' + stop : '';
+  const S = p && late >= 3 ? D.sessions[p.session] : {}; q('cut').hidden = !(S.late || S.stop); q('cut').textContent = S.late ? 'ماذا نختصر؟ ' + S.late : S.stop ? 'إذا لم يتّسع الوقت، نتوقّف هنا: ' + S.stop : '';
 }
 
 // ---------- running the program of the slide with the simulator of the lab; before each condition the class is asked first
