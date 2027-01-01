@@ -1,6 +1,7 @@
 """Does the checker catch mistakes? Breaks the example lesson in many ways; each time the right message must appear."""
 import contextlib, io, json, os, shutil, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
@@ -49,7 +50,7 @@ def reuse(d):
     path = os.path.join(lesson.ROOT, "src", "basics", "book", "ch07-strings_chars.tex")
     text = lesson.read(path)
     text = text[text.index("\\begin{chapterExs}"):]
-    code = next(c for c in originality.CODE.findall(text) if len(list(originality.methods(c))) == 1 and len(originality.shape(c)) > 60 and "Main" not in c)
+    code = next(c for lang, c in originality.CODE.findall(text) if len(list(originality.methods(c))) == 1 and len(originality.shape(c)) > 60 and "Main" not in c)
     swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + "</h2>\n<pre run>\n" + re.sub(r"\bi\b", "place", code) + "</pre>")(d)
 
 
@@ -65,6 +66,36 @@ def troubles(text):
         j["trouble"][0]["do"] += " " + text
         open(p, "w", encoding="utf-8").write(json.dumps(j, ensure_ascii=False))
     return f
+
+
+def demo(change):
+    def f(d):
+        p = os.path.join(d, LAB)
+        j = json.loads(lesson.read(p))
+        change(j["demos"][0])
+        open(p, "w", encoding="utf-8").write(json.dumps(j, ensure_ascii=False))
+    return f
+
+
+def without_lab(d):
+    os.remove(os.path.join(d, LAB))
+    swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run live fails="ArgumentNullException">\nint x = int.Parse(Console.ReadLine());\n</pre>')(d)
+
+
+def shared_class(d):
+    with open(os.path.join(d, "code", "Shared.cs"), "w", encoding="utf-8") as f:
+        f.write("public class Shared\n{\n    public static void Show()\n    {\n        for (int i = 0; i < 3; i++)\n            Console.WriteLine(i);\n    }\n}\n")
+    swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run use="code/Shared.cs" out="0|1|2">\nShared.Show();\n</pre>')(d)
+
+
+def command(d):
+    """The whole command "lesson.py check", without the browser."""
+    nothing = lambda *q, **k: None  # noqa: E731
+    with mock.patch.object(deck, "check_browser", nothing), mock.patch.object(deck, "write_html", nothing), mock.patch.object(labtool, "check_browser", nothing), mock.patch.object(labtool, "write_html", nothing), mock.patch.object(sys, "argv", ["lesson.py", "check", d]):
+        try:
+            lesson.main()
+        except SystemExit:
+            pass
 
 
 def solution_on_slide(d):
@@ -111,7 +142,7 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("two hints", ex("pin", lambda x: x["hints"].pop()), "three hints", "lab"),
     ("two correct options", ex("stop", lambda x: x["options"][0].update(correct=True)), "one correct option", "lab"),
     ("nothing wrong to test", ex("lost", lambda x: x.pop("bad")), "'bad'", "lab"),
-    ("unknown route", swap(LAB, '"zoom", "capitals"]', '"zoom", "capital"]'), "does not exist", "lab"),
+    ("unknown route", swap(LAB, '"last2", "capitals"]', '"last2", "capital"]'), "does not exist", "lab"),
     ("a wrong answer is accepted", ex("first", lambda x: x.update(bad=[x["solution"]])), "a wrong answer got 'fb ok'", "browser"),
     ("a note with a tag that has no LaTeX", swap(SL, AR["note"], "<img>" + AR["note"]), "the notes may use", "guide"),
     ("no place for the notes", swap(G, "%<notes>", "%"), "one block %<notes>", "guide"),
@@ -146,9 +177,19 @@ CASES = [  # what is broken, how, a part of the expected message ("" = no error 
     ("the table of problems shows a solution", troubles("`res = res + s[i];`"), "gives away the solution of exercise lost", "lab"),
     ("the table of problems shows a part of a solution", troubles("`i < s.Length`"), "gives away the solution of exercise double", "lab"),
     ("a hint shows the corrected line", ex("double", lambda x: x["hints"].append(x["hints"].pop() + " `i < s.Length`")), "hint 3 contains the solution", "lab"),
-    ("a route without one of the goals", swap(LAB, '"second": ["double", "stretch"]', '"second": ["stretch"]'), "no exercise for goal 4", "warnings"),
+    ("a route without one of the goals", swap(LAB, '"second": ["pin", "double"], "more": ["first"', '"second": ["pin"], "more": ["double", "first"'), "no exercise for goal 4", "warnings"),
     ("a solution of the worksheet in the summary, without %RUN", lambda d: solution_in_summary(d, ""), "is the same code as in worksheet.tex", "reuse"),
     ("a solution of the worksheet on a slide, without run", solution_on_slide, "is the same code as in worksheet.tex", "reuse"),
+    ("a goal that is checked only in an optional part", plan(lambda j, s: s[3].update(optional=True)), "goal 1 is checked only in an optional part", "plan"),
+    ("a hint with the text of a blank", ex("capitals", lambda x: x["hints"].append(x["hints"].pop() + " `s[i]`")), "hint 3 contains the solution", "lab"),
+    ("a hint with the solution of another exercise", ex("double", lambda x: x["hints"].append(x["hints"].pop() + " `res = res + s[i];`")), "a hint of double gives away the solution of exercise lost", "lab"),
+    ("string methods in the tracing table", demo(lambda q: q["watch"].append("s.ToUpper()")), "", "lab"),
+    ("a short solution of the worksheet with another name", swap("summary.tex", "%RUN", "\\begin{minted}{csharp}\npublic static bool Matches(string t)\n{\n    return t[0] == t[t.Length - 1];\n}\n\\end{minted}\n%RUN"), "'Matches' is the same code as in worksheet.tex", "reuse"),
+    ("an empty line as input", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run in="" out="0">\nConsole.WriteLine(Console.ReadLine().Length);\n</pre>'), "", "run"),
+    ("Arabic in the text of a console", swap(WS, "\\begin{minted}{text}\n", "\\begin{minted}{text}\n" + AR["first"] + "\n"), "Arabic text inside code", "lint"),
+    ("a route with an unknown name", swap(LAB, '"regular": {', '"normal": {'), "there is no route 'normal'", "lab"),
+    ("live slides without a lab are compared too", without_lab, "simulator disagrees", "command"),
+    ("a class that is only in use", shared_class, "if / else / for / while without braces", "command"),
     ("input that is missing is not an exception of C#", swap(SL, "<h2>" + AR["title"] + "</h2>", "<h2>" + AR["title"] + '</h2>\n<pre run fails="ArgumentNullException">\nint x = int.Parse(Console.ReadLine());\n</pre>'), "simulator disagrees", "run"),
     ("an option of a vote that appears later", swap(SL, "<li>`res = res + s[i];`</li>", '<li class="step">`res = res + s[i];`</li>'), "", "slides"),
     ("words with the ending of the accusative", swap(G, AR["text"], AR["word4"]), AR["method"], "lint"),
@@ -169,9 +210,12 @@ def run(i):
         shutil.copytree(source[0] if source else EXAMPLE, d)
         change(d)
         out, rep = io.StringIO(), lesson.Report()
+        out.reconfigure = lambda **k: None  # the command sets the encoding of the console
         stop = ""
         try:
             with contextlib.redirect_stdout(out):
+                if stage == "command":
+                    command(d)
                 p = lesson.check_plan(d, rep)
                 lab = labtool.load(d, len(p["goals"]), rep, lesson.lint_words, lesson.lint_code)
                 if stage in ("lint", "all"):

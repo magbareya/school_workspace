@@ -30,11 +30,15 @@ class Trace {
     if (this.hasLoop) {
       if (st.kind === 'cond' && st.loop && (!this.loop || st.loop === this.loop) && (this.loopLine ? st.loop.line === this.loopLine : true)) {
         this.loop = st.loop; this.cond = this.src.slice(st.s, st.e); this.frame = vm.frames.length; const cn = this.names(this.cond), row = { cond: String(st.value), v: {}, lock: {}, out: '', mark: vm.out.length };
-        this.watch.forEach(w => { const own = this.names(w), dep = [...own].some(n => cn.has(n) && this.changes(n)); row.v[w] = !st.value && w.includes('[') && dep ? '' : val(w); if (dep) row.lock[w] = true; }); this.rows.push(row); return;
+        this.watch.forEach(w => { const own = this.names(w), dep = [...own].some(n => cn.has(n) && this.changes(n)); row.v[w] = !st.value && dep && !this.read(w, val) ? '' : val(w); if (dep) row.lock[w] = true; }); this.rows.push(row); return;
       }
       const row = this.rows[this.rows.length - 1]; if (!row) return; if (row.cond === 'true') row.out = vm.out.slice(row.mark);
       if (vm.frames.length === this.frame && row.cond === 'true') this.watch.forEach(w => { if (!row.lock[w]) { const x = val(w); if (x !== '') row.v[w] = x; } });
     } else if (st.kind !== 'call' && st.kind !== 'return') { const row = { line: st.line, v: {}, out: st.printed || '', cond: st.kind === 'cond' ? String(st.value) : '' }; this.watch.forEach(w => { row.v[w] = val(w); }); this.rows.push(row); }
+  }
+  read(w, val) { // the last row: was every cell in w read by the condition? In i < n && a[i] > 0 the cell a[i] is read only if i < n
+    const flat = s => s.replace(/\s/g, ''), parts = flat(this.cond).split('&&');
+    return (flat(w).match(/\w+\[[^\]]*\]/g) || []).every(q => { const k = parts.findIndex(s => s.includes(q)); return k >= 0 && parts.slice(0, k).every(s => val(s) === 'true'); });
   }
   changes(n) { return new RegExp('\\b' + n + '\\s*(\\+\\+|--|[-+*/%]?=(?!=))|(\\+\\+|--)\\s*' + n + '\\b').test(this.src.replace(/\b(int|double|char|string|bool)\s+\w+\s*=/g, '')); }
   html(cell) {

@@ -3,10 +3,11 @@ and does it use something that the class has not learned yet (engine/concepts.js
 import collections, glob, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CODE = re.compile(r"\\begin\{minted\}(?:\[[^\]]*\])?\{csharp\}\n?(.*?)\\end\{minted\}", re.S)
+CODE = re.compile(r"\\begin\{minted\}(?:\[[^\]]*\])?\{(csharp|python)\}\n?(.*?)\\end\{minted\}", re.S)
 METHOD = re.compile(r"\b(?:public|private|protected|static)\b[\w\s\[\],]*?\b(\w+)\s*\([^(){};]*\)\s*(?::\s*(?:base|this)\s*\([^{}]*\)\s*)?\{")
 TOKEN = re.compile(r'\$?"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'|\d+(?:\.\d+)?|[A-Za-z_]\w*|\+\+|--|[-+*/%<>=!]=|&&|\|\||\S')
 KEEP = set("int double bool char string void static public private protected class interface if else while for return new true false null this base const virtual override abstract is as object Console WriteLine Write ReadLine Math Length Parse Substring IndexOf ToString Equals CompareTo GetLength Abs Max Min Pow Sqrt Random Next".split())
+KEEP_PY = set("int float str bool list def return if elif else while for in range and or not True False None is len print input append sum max min abs round".split())
 COMMON = {"Main", "ToString", "Equals", "CompareTo", "Print", "Add", "Sum", "Max", "Min", "Count", "Average", "Swap", "Run", "Show", "Foo", "Test"}
 
 
@@ -32,6 +33,38 @@ def shape(code):
     return out
 
 
+def py_lines(code):
+    """(indentation, text) of every line of a Python program, without comments and empty lines."""
+    code = re.sub(r'("(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\')|#[^\n]*', lambda m: m.group(1) or "", code)
+    return [(len(s) - len(s.lstrip()), s.strip()) for s in code.expandtabs(4).split("\n") if s.strip()]
+
+
+def py_shape(lines):
+    """As shape(), for Python: the indentation is a part of the program."""
+    names, out, deep = {}, ["python"], [lines[0][0]] if lines else []
+    for ind, s in lines:
+        if ind > deep[-1]:
+            deep.append(ind)
+            out.append(">")
+        while ind < deep[-1] and len(deep) > 1:
+            deep.pop()
+            out.append("<")
+        out += [names.setdefault(t, f"v{len(names)}") if re.match(r"[A-Za-z_]", t) and t not in KEEP_PY else t for t in TOKEN.findall(s)] + [";"]
+    return out
+
+
+def parts(code, lang):
+    """([(name, shape) of every method], shape of the whole code)"""
+    if lang != "python":
+        return [(n, tuple(shape(b))) for n, b in methods(code)], tuple(shape(code))
+    lines, found = py_lines(code), []
+    for i, (ind, s) in enumerate(lines):
+        if m := re.match(r"def\s+(\w+)", s):
+            end = next((k for k in range(i + 1, len(lines)) if lines[k][0] <= ind), len(lines))
+            found.append((m.group(1), tuple(py_shape([(ind, s[m.end():]), *lines[i + 1:end]]))))
+    return found, tuple(py_shape(lines))
+
+
 def methods(code):
     code = bare(code)
     for m in METHOD.finditer(code):
@@ -40,49 +73,46 @@ def methods(code):
 
 def simple(name):
     """Names that say nothing about the task."""
-    return name in COMMON or re.match(r"(Get|Set|Is|Has)[A-Z]", name) or not re.match(r"[A-Z][a-z0-9]+[A-Z]", name)
+    return name in COMMON or re.match(r"(Get|Set|Is|Has)[A-Z]|(get|set|is|has)_", name) or not re.match(r"[A-Z][a-z0-9]+[A-Z]|[a-z0-9]+_[a-z]", name)
 
 
 def questions(root):
-    """(place, code) of every program that is a question or a solution. The explanations of the book do not count."""
+    """(place, code, language) of every program that is a question or a solution. The explanations of the book do not count."""
     for p in glob.glob(os.path.join(root, "src", "**", "*.*"), recursive=True) + glob.glob(os.path.join(root, "bagrut_questions", "**", "*.tex"), recursive=True):
         q = os.path.relpath(p, root).replace("\\", "/")
-        if not p.endswith((".tex", ".cs")) or "/lessons/" in q or "/lessonNotes/" in q or "/topicPlans/" in q:
+        if not p.endswith((".tex", ".cs", ".py")) or "/lessons/" in q or "/lessonNotes/" in q or "/topicPlans/" in q:
             continue
         with open(p, encoding="utf-8-sig", errors="replace") as f:
             t = f.read()
-        if p.endswith(".cs"):
-            yield q, t
+        if not p.endswith(".tex"):
+            yield q, t, "python" if p.endswith(".py") else "csharp"
             continue
         t = re.sub(r"(?m)^[ \t]*%.*$", "", t)
         spans = [(0, len(t))] if "/book/" not in q else [m.span() for m in re.finditer(r"\\begin\{chapterExs\}.*?\\end\{chapterExs\}", t, re.S)]
         for a, b in spans:
             for m in CODE.finditer(t, a, b):
-                yield f"{q}:{t[:m.start(1)].count(chr(10)) + 1}", m.group(1)
-            for m in re.finditer(r"\\textenglish\{(\w+)(?:\([^{}]*\))?\}", t[a:b]):  # names in the text of a question
-                yield f"{q}:{t[:a + m.start()].count(chr(10)) + 1}", ("name", m.group(1))
+                yield f"{q}:{t[:m.start(2)].count(chr(10)) + 1}", m.group(2), m.group(1)
+            for m in re.finditer(r"\\textenglish\{((?:\w|\\_)+)(?:\([^{}]*\))?\}", t[a:b]):  # names in the text of a question
+                yield f"{q}:{t[:a + m.start()].count(chr(10)) + 1}", m.group(1).replace("\\_", "_"), "name"
 
 
 def check_reuse(programs, root, allow, rep):
     names, shapes = collections.defaultdict(list), collections.defaultdict(list)
-    for at, code in questions(root):
-        if isinstance(code, tuple):
-            names[code[1]].append(at)
-            continue
-        found = list(methods(code))
-        for n, b in found:
+    def learn(at, code, lang):
+        found, whole = parts(code, lang)
+        for n, s in found:
             names[n].append(at)
-            shapes[tuple(shape(b))].append(at)
+            shapes[s].append(at)
         if not found:
-            shapes[tuple(shape(code))].append(at)
+            shapes[whole].append(at)
+    for at, code, lang in questions(root):
+        if lang == "name":
+            names[code].append(at)
+        else:
+            learn(at, code, lang)
     for p in programs:  # the questions of this lesson
-        if p["where"].startswith("worksheet.tex") and p.get("lang") != "python":
-            found = list(methods(p["code"]))
-            for n, b in found:
-                names[n].append(p["where"])
-                shapes[tuple(shape(b))].append(p["where"])
-            if not found:
-                shapes[tuple(shape(p["code"]))].append(p["where"])
+        if p["where"].startswith("worksheet.tex"):
+            learn(p["where"], p["code"], p.get("lang", "csharp"))
     said = set()
 
     def warn(where, key, text):
@@ -90,21 +120,17 @@ def check_reuse(programs, root, allow, rep):
             said.add(key)
             rep.warn(where, text)
     for p in programs:
-        if p.get("lang") == "python":
-            continue
-        code = p.get("own", p["code"])
         mine = p["where"].startswith("worksheet.tex")  # a question is not compared with itself
+        near = lambda s: len(s) >= 30 or len(s) >= 12 and any(q.startswith("worksheet.tex") for q in shapes.get(s, []))  # noqa: E731  a short method may look like another one by chance, but not in the same lesson
         at = lambda places: next((q for q in places if not (mine and q.startswith("worksheet.tex"))), None)  # noqa: E731,B023
-        found = list(methods(code))
-        for n, b in found:
-            s = tuple(shape(b))
-            if len(s) >= 30 and s in shapes and at(shapes[s]):
+        found, whole = parts(p.get("own", p["code"]), p.get("lang", "csharp"))
+        for n, s in found:
+            if near(s) and s in shapes and at(shapes[s]):
                 warn(p["where"], n, f"'{n}' is the same code as in {at(shapes[s])}. Change the example, or add \"{n}\" to 'allow' in lesson.json")
             elif not simple(n) and n in names and at(names[n]):
                 warn(p["where"], n, f"the name '{n}' is used in {at(names[n])}: is it the same question? If not, add \"{n}\" to 'allow' in lesson.json")
-        s = tuple(shape(code))
-        if not found and len(s) >= 30 and s in shapes and at(shapes[s]):
-            warn(p["where"], p["where"], f"the same code is in {at(shapes[s])}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
+        if not found and near(whole) and whole in shapes and at(shapes[whole]):
+            warn(p["where"], p["where"], f"the same code is in {at(shapes[whole])}. Change the example, or add \"{p['where']}\" to 'allow' in lesson.json")
 
 
 # ------------------------------------------------------------------ what the class has learned

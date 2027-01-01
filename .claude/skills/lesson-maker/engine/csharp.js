@@ -221,15 +221,16 @@ function parse(src) {
   // ---- classes, interfaces and their members
   const classes = [], loose = { name: '', kind: 'class', loose: true, bases: [], fields: [], methods: [], ctors: [], line: 1 }, main = [];
   function mods() {
-    const m = {}; while (t().k === 'id' && MODS.includes(t().v)) { if (t().v === 'sealed' || t().v === 'readonly') cerr('unsupported', t().line, t().v); m[t().v] = true; p++; }
-    m.acc = m.public ? 'public' : m.protected ? 'protected' : m.internal && !m.private ? 'public' : 'private'; return m; // one program: internal is as open as public
+    const m = {}; while (t().k === 'id' && MODS.includes(t().v)) { if (t().v === 'sealed' || t().v === 'readonly') cerr('unsupported', t().line, t().v); if (m[t().v]) cerr('twoWords', t().line, t().v + ' ' + t().v); m[t().v] = true; p++; }
+    const open = ['public', 'private', 'protected', 'internal'].filter(w => m[w]); if (open.length > 2 || open.length === 2 && !(m.protected && !m.public)) cerr('twoWords', t().line, open.join(' ')); m.said = open.join(' ');
+    m.acc = m.public || m.internal && !m.private ? 'public' : m.protected ? 'protected' : 'private'; return m; // one program: internal is as open as public
   }
   const params = () => { eat('('); const ps = []; if (!is(')')) do { const ty = parseType(); ps.push({ ty, name: ident() }); if (is('=')) cerr('unsupported', t().line, `(${ty} ${ps[ps.length - 1].name} = ...)`); } while (opt(',')); eat(')'); return ps; };
   function method(s, m, ret, cls) {
     const name = ident(), ps = params(); let body = null;
     if (is('=>')) cerr('unsupported', t().line, '=>');
     const he = prevEnd(); if (!opt(';')) body = block();
-    cls.methods.push(node('method', s, { ret, name, ps, body, cls, he, acc: m.acc, static: !!m.static, virt: !!m.virtual, ovr: !!m.override, abs: !!m.abstract, hide: !!m.new }));
+    cls.methods.push(node('method', s, { ret, name, ps, body, cls, he, acc: m.acc, said: m.said, static: !!m.static, virt: !!m.virtual, ovr: !!m.override, abs: !!m.abstract, hide: !!m.new }));
   }
   function classDecl(m, s) {
     const kind = T[p++].v, name = ident(); if (is('<')) cerr('unsupported', t().line, name + '<...>');
@@ -570,7 +571,7 @@ function checker(prog) {
     switch (s.type) {
       case 'block': inner(() => s.b.forEach(st)); break;
       case 'several': s.b.forEach(st); break;
-      case 'decl': typeOk(s.ty, s.line); s.vars.forEach(v => { if (v.init) { if (find(v.name)) cerr('duplicate', v.line, v.name); s.fixed ? constant(v, s.ty) : want(v.init, s.ty, v.line); } declare(v.name, s.ty, v.line); if (s.fixed) { const q = scopes[scopes.length - 1]; (q[FIXED] = q[FIXED] || new Map()).set(v.name, v.init.k); } }); break;
+      case 'decl': typeOk(s.ty, s.line); s.vars.forEach(v => { declare(v.name, s.ty, v.line); if (v.init) s.fixed ? constant(v, s.ty) : want(v.init, s.ty, v.line); /* the name already means the new variable: int x = x; */ if (s.fixed) { const q = scopes[scopes.length - 1]; (q[FIXED] = q[FIXED] || new Map()).set(v.name, v.init.k); } }); break;
       case 'assign': {
         const g = ex(s.x); target(s.x);
         if (s.op === '=') { want(s.v, g, s.line); if (s.x.type === 'name' && s.v.type === 'name' && s.x.name === s.v.name) prog.warn.push({ code: 'selfAssign', line: s.line, args: [s.x.name, !!(me && me.name && s.x.local && W.chain(me.name).some(c => c.fields.some(q => q.name === s.x.name)))] }); }
@@ -582,7 +583,7 @@ function checker(prog) {
       case 'while': cond(s.c); inner(() => st(s.b)); break;
       case 'for': inner(() => { if (s.init) st(s.init); if (s.c) cond(s.c); if (s.inc) st(s.inc); inner(() => st(s.b)); }); break;
       case 'return':
-        if (ret === 'void') { if (s.x) cerr('returnInVoid', s.line); } else { if (!s.x) cerr('returnNeedsValue', s.line, ret); want(s.x, ret, s.line); } break;
+        if (ret === 'void') { if (s.x) cerr('returnInVoid', s.line); } else { if (!s.x) cerr('returnNeedsValue', s.line, ret); want(s.x, ret, s.line); } s.ty = ret; break;
     }
   }
   // Can the program go on after this statement? As in C#, only constant conditions are taken into account.
@@ -689,7 +690,7 @@ function checker(prog) {
     });
     W.list.forEach(c => c.ctors.forEach(m => { const seen = [m]; for (let q = m; q.init && q.init.to === 'this' && q.init.ctor; ) { q = q.init.ctor; if (seen.includes(q)) cerr('circular', m.init.line, c.name); seen.push(q); } }));
     me = prog.loose; inStatic = true; scopes = [dict()]; ret = 'void'; prog.main.forEach(st); prog.main.reduce((q, x) => fs(x, q), new Set());
-    const mains = [...prog.loose.methods, ...W.list.flatMap(c => c.methods)].filter(m => m.name === 'Main' && m.static); if (!prog.main.length && mains.length > 1) cerr('twoMains', mains[1].line);
+    const mains = [...prog.loose.methods, ...W.list.flatMap(c => c.methods)].filter(m => m.name === 'Main' && m.static && ['void', 'int'].includes(m.ret) && (!m.ps.length || m.ps.length === 1 && m.ps[0].ty === 'string[]')); if (!prog.main.length && mains.length > 1) cerr('twoMains', mains[1].line);
     prog.entry = prog.main.length ? null : mains[0] || null;
     prog.oop = W.list.some(c => c.kind === 'interface' || c.ctors.length || c.fields.some(f => !f.static) || c.methods.some(m => !m.static) || c.base !== 'object');
     return prog;
@@ -711,7 +712,7 @@ function dbl(v) {
 const NET = { int: 'Int32', double: 'Double', bool: 'Boolean', char: 'Char', string: 'String', object: 'Object' };
 const typeOf = v => v === null || v === undefined ? null : typeof v === 'string' ? 'string' : v.box || v.a ? v.ty : v.rnd ? 'Random' : v.cls.name; // the actual type of what a pointer points to
 const show = (v, ty) => v === null || v === undefined ? '' : v.box ? show(v.v, v.ty) : v.a ? (NET[elOf(v.ty)] ? 'System.' + NET[elOf(v.ty)] : elOf(v.ty)) + rankOf(v.ty) : v.rnd ? 'System.Random' : v.cls ? v.cls.name : ty === 'double' ? dbl(v) : ty === 'bool' ? (v ? 'True' : 'False') : ty === 'char' ? String.fromCharCode(v) : String(v);
-const lit = (v, ty) => v === undefined ? '' : v === null ? 'null' : v.box ? lit(v.v, v.ty) : v.a ? '{ ' + v.a.map(x => lit(x, elOf(v.ty))).join(', ') + ' }' : v.rnd ? 'Random' : v.cls ? '#' + v.id : typeof v === 'string' ? '"' + v + '"' : ty === 'char' ? "'" + String.fromCharCode(v) + "'" : ty === 'bool' ? String(v) : show(v, ty);
+const lit = (v, ty, around = []) => v === undefined ? '' : v === null ? 'null' : v.box ? lit(v.v, v.ty, around) : v.a ? around.includes(v) ? '{ ... }' : '{ ' + v.a.map(x => lit(x, elOf(v.ty), [...around, v])).join(', ') + ' }' : v.rnd ? 'Random' : v.cls ? '#' + v.id : typeof v === 'string' ? '"' + v + '"' : ty === 'char' ? "'" + String.fromCharCode(v) + "'" : ty === 'bool' ? String(v) : show(v, ty);
 const zero = ty => ty === 'bool' ? false : isVal(ty) ? 0 : null;
 function even(x) { const r = half(x); return r === 0 && x < 0 ? -0 : r; } // C# prints -0 for Math.Round(-0.3)
 function half(x) { const f = Math.floor(x), d = x - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : f % 2 === 0 ? f : f + 1; }
@@ -898,7 +899,7 @@ function start(prog, inputs) {
         for (let n = 0; s.c ? yield cond(s.c, s) : true;) { if (!s.c && ++n > 100000) throw endless(vm, s.line); const r = yield scoped(() => st(s.b)); if (r) return r; if (s.inc) yield st(s.inc); }
         return null;
       });
-      case 'return': { const v = s.x ? yield ev(s.x) : undefined; yield step('return', s, { value: v, ty: s.x ? s.x.ty : 'void' }); return { v }; }
+      case 'return': { const v = s.x ? yield ev(s.x) : undefined; yield step('return', s, { value: v, ty: s.ty }); return { v }; }
     }
   }
   // The static fields of a class get their values when one of them is used for the first time, as in C# (not shown as steps).
@@ -962,9 +963,9 @@ function watch(vm, src) {
     return { ok: true, v: r.value, ty, text: lit(r.value, ty) };
   } catch (err) { if (!(err instanceof CsError) && !(err instanceof RangeError)) throw err; return { ok: false, text: '' }; }
 }
-// The methods that a code defines: {name of class.name of method: return type and types of the values}. null if it cannot be read.
+// The methods that a code defines: {name of class.name of method(types of the values): the words before the name}. null if it cannot be read.
 function headers(src) {
-  try { const p = parse(src); return Object.fromEntries([p.loose, ...p.classes].flatMap(c => (c.methods || []).map(m => [`${c.name ? c.name + '.' : ''}${m.name}(${m.ps.map(q => q.ty).join(', ')})`, (m.static && c.name ? 'static ' : '') + m.ret]))); } catch (e) { if (!(e instanceof CsError)) throw e; return null; }
+  try { const p = parse(src); return Object.fromEntries([p.loose, ...p.classes].flatMap(c => (c.methods || []).map(m => [`${c.name ? c.name + '.' : ''}${m.name}(${m.ps.map(q => q.ty).join(', ')})`, [m.said !== 'private' && m.said, m.static && 'static', m.virt && 'virtual', m.ovr && 'override', m.abs && 'abstract', m.ret].filter(Boolean).join(' ')]))); } catch (e) { if (!(e instanceof CsError)) throw e; return null; }
 }
 root.CS = { headers, endless, compile, start, run, watch, show, lit, typeOf, label, CsError };
 })(typeof window !== 'undefined' ? window : module.exports);

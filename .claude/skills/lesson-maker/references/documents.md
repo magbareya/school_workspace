@@ -24,6 +24,7 @@ One `<section>` for each slide, starting with slide 2; `scripts/deck.py` makes t
 | `<h2>` (exactly one) | the title, one line |
 | `` `code` ``, `$5$`, `**bold**` | as in `lesson.json`; `$` knows `\text{}`, `\leq`, `\rightarrow` and similar |
 | `<pre run out="3">` | a program: the attributes are those of `%RUN` (`in out before use call fails`), `\"` for a quote inside a value. Write C# as it is, also `<` |
+| `<pre run lang="python" out="3">` | a Python program. Without `lang` the block is read as C#. `live` does not work with Python, so replace the `live` block of the template |
 | `<pre ... focus="3\|5-8">` | on each click these lines are marked, the others fade |
 | `<pre ... live watch="i\|s[i]\|count">` | a button that runs the program step by step on the slide: variables, string cells, tracing table; the class is asked before each condition. `before` and `call` are shown too, so at most about 16 lines together. With classes the slide shows the memory instead: variables, objects and arrows; put the classes into `code/` and write `use="code/Animals.cs"`, then only the short main part stands on the slide |
 | `<pre ... live memory="objects">` | the same drawing for a program without classes, to show two variables that point to one array |
@@ -43,7 +44,7 @@ One `<section>` for each slide, starting with slide 2; `scripts/deck.py` makes t
 - Every slide after the title belongs to a segment of the plan. The script checks it, and that nothing is too tall or too wide.
 
 ## worksheet.tex
-Like every worksheet (AGENTS.md 5.1, 6, 8), built in two versions: `worksheet.pdf` for students and `worksheet_sols.pdf`. There is no `_printable` version of a lesson (the exception in AGENTS.md 2.2). First section for class, usable without a computer. Second section for home. Every question ends with `\filbreak`. If an item has code **and** a `longtable`, put `\tablekeep{n}` before the `\item` (n = lines of both), otherwise the table is torn away and leaves an empty page.
+Like every worksheet (AGENTS.md 5.1, 6, 8), built in two versions: `worksheet.pdf` for students and `worksheet_sols.pdf`. There is no `_printable` version of a lesson (the exception in AGENTS.md 2.2). First section for class, usable without a computer. Second section for home. Say in one place what the homework is, for every route and for students without a computer. Every question ends with `\filbreak`. If an item has code **and** a `longtable`, put `\tablekeep{n}` before the `\item` (n = lines of both), otherwise the table is torn away and leaves an empty page.
 
 ## summary.tex
 Two pages, so that it is printed on one sheet: goals to tick, for each topic *idea - short code - warning*, table of common mistakes, three questions with upside-down answers.

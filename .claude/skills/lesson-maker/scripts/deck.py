@@ -41,14 +41,14 @@ def full(a, code, d):
 
 
 def programs(path, run=True):
-    """The programs that run, or (run=False) the C# that is only shown."""
+    """The programs that run, or (run=False) the code that is only shown."""
     t, P = read(path), []
     if not run:
-        return [{"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": m.group(2)} for m in PRE.finditer(t) for a in [attrs(m.group(1))] if not a.get("run") and a.get("lang", "csharp") == "csharp"]
+        return [{"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": m.group(2), "lang": a.get("lang", "csharp")} for m in PRE.finditer(t) for a in [attrs(m.group(1))] if not a.get("run") and a.get("lang", "csharp") in ("csharp", "python")]
     for m in PRE.finditer(t):
         a = attrs(m.group(1))
         if a.get("run"):
-            P.append({"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": full(a, m.group(2), os.path.dirname(path)), "input": bars(a["in"]) if a.get("in") else [], "expect": bars(a["out"]) if "out" in a else None, "fails": a.get("fails"), "engine": True, "lang": a.get("lang", "csharp")})
+            P.append({"where": f"slides.html:{t[:m.start()].count(chr(10)) + 1}", "code": full(a, m.group(2), os.path.dirname(path)), "input": bars(a["in"]) if "in" in a else [], "expect": bars(a["out"]) if "out" in a else None, "fails": a.get("fails"), "engine": True, "live": bool(a.get("live")), "lang": a.get("lang", "csharp")})
     return P
 
 
@@ -117,7 +117,7 @@ def pre(m, d):
     if a.get("focus"):
         o += f' data-focus="{a["focus"]}"'
     if a.get("live"):
-        o += f' data-full="{q(full(a, code, d))}" data-in="{q(json.dumps(bars(a["in"]) if a.get("in") else []))}"' + (f' data-watch="{q(a["watch"])}"' if a.get("watch") else "") + (f' data-memory="{a["memory"]}"' if a.get("memory") else "")
+        o += f' data-full="{q(full(a, code, d))}" data-in="{q(json.dumps(bars(a["in"]) if "in" in a else []))}"' + (f' data-watch="{q(a["watch"])}"' if a.get("watch") else "") + (f' data-memory="{a["memory"]}"' if a.get("memory") else "")
     return f"<pre{o}></pre>" + (f'<button class="golive">{WORDS["live"]}</button>' if a.get("live") else "")
 
 

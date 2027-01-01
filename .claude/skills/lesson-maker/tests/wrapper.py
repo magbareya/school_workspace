@@ -59,5 +59,14 @@ if __name__ == "__main__":
     if lesson.run_python([{"code": "raise SystemExit(1)", "input": []}])[0]["error"] != "exit code 1":
         bad.append("a Python program that fails without a message")
         print(bad[-1])
+    if lesson.run_python([{"code": "print(input())", "input": []}])[0]["error"] != "EOFError" or lesson.run_python([{"code": "print(len(input()))", "input": [""]}])[0]["out"].strip() != "0":
+        bad.append("the input of a Python program")
+        print(bad[-1])
+    one = originality.parts("def sum_even(n):\n    s = 0\n    for i in range(n):\n        if i % 2 == 0:\n            s += i  # add\n    return s\n", "python")
+    two = originality.parts("x = 1\ndef other(k):\n  t = 0\n  for j in range(k):\n\n    if j % 2 == 0:\n      t += j\n  return t\nprint(other(4))", "python")
+    flat = originality.parts("def other(k):\n    t = 0\n    for j in range(k):\n        if j % 2 == 0:\n            t += j\n        return t\n", "python")
+    if one[0][0][1] != two[0][0][1] or one[0][0][1] == flat[0][0][1]:
+        bad.append("the same Python method with other names")
+        print(bad[-1])
     print(f"{len(FILES)} files, {len(bad)} wrong")
     sys.exit(bool(bad))

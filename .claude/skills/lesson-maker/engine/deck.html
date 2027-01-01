@@ -54,7 +54,7 @@ button{font:700 20px Calibri,"Segoe UI",Arial;color:var(--navy);background:#fff;
 #live.oop{grid-template-columns:minmax(0,1fr) 544px;gap:12px 20px}#live.oop .src{min-width:0;max-width:none;width:544px;max-height:452px;overflow:hidden;position:relative}#live.oop .say{white-space:pre-line;font-size:24px;line-height:1.35}#live.oop .src .ln{white-space:pre-wrap;padding:0 4px 0 46px;text-indent:-42px}#live.oop .src .ln::before{margin-right:.5em}#live.oop .in{display:inline-block;width:2ch;height:1em;overflow:hidden;vertical-align:top;text-indent:0}#live .mem{font-size:22px;gap:2.2em;padding-right:2.2em;width:100%}#live .mem .lvs{gap:2.2em}
 #bar{position:fixed;inset:auto 0 0 0;height:5px;direction:rtl}#bar i{display:block;height:100%;background:var(--gold);width:0}
 #menu{position:fixed;left:8px;bottom:8px;display:flex;gap:6px;direction:rtl;opacity:0;transition:opacity .2s}#menu button{font-size:16px;min-height:34px;padding:2px 10px}#menu:hover,#menu:focus-within{opacity:1}
-body.blank #stage,body.blank #bar{visibility:hidden}
+body.blank #stage,body.blank #bar{opacity:0} /* not visibility: a part that is already shown would stay on the screen */
 body.over{overflow:auto}body.over #stage{position:static;transform:none!important;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:16px;padding:20px;direction:rtl;justify-content:center}body.over .slide{display:block;zoom:.24;cursor:pointer}body.over .slide.on{outline:20px solid var(--gold)}body.over .step{visibility:visible}body.over #live{display:none}
 #help{position:fixed;inset:0;margin:auto;width:640px;height:max-content;background:#fff;color:var(--ink);border-radius:14px;padding:22px 34px;font:22px/1.7 Calibri,"Segoe UI",Arial;direction:rtl;box-shadow:0 10px 60px #0008}#help kbd{font:700 18px Consolas,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 8px;direction:ltr;unicode-bidi:isolate}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -80,8 +80,8 @@ document.querySelectorAll('pre[data-src]').forEach(p => { p.innerHTML = codeHTML
 
 // ---------- steps: .step and .answer appear one by one; focus="2|4-6" on a program marks lines in the same steps
 const last = slides.map(s => {
-  let n = 0; s.querySelectorAll('.step,.answer').forEach(e => { n = +e.dataset.step || n + 1; e.dataset.step = n; });
-  s.querySelectorAll('pre[data-focus]').forEach(p => { n = Math.max(n, p.dataset.focus.split('|').length); });
+  let n = 0; const all = [...s.querySelectorAll('.step,.answer')], late = all.filter(e => e.matches('.answer') && !e.dataset.step); all.filter(e => !late.includes(e)).forEach(e => { n = +e.dataset.step || n + 1; e.dataset.step = n; });
+  n = Math.max(0, n, ...all.map(e => +e.dataset.step || 0), ...[...s.querySelectorAll('pre[data-focus]')].map(p => p.dataset.focus.split('|').length)); late.forEach(e => { e.dataset.step = ++n; }); // an answer comes after everything else
   return Math.max(n, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step), 0);
 });
 function draw() {

@@ -103,6 +103,7 @@ if __name__ == "__main__":
         grade = lambda i, code: page.evaluate("([i, c]) => { LAB[i].set(c); return LAB[i].click(); }", [i, code])  # noqa: E731
         good = {x["id"]: x["solution"] for x in LAB["exercises"] if x["type"] == "write"}
         check("a space too much in a returned text", grade("stretch", good["stretch"].replace("return res;", 'return res + " ";')) == "fb no" and grade("stretch", good["stretch"]) == "fb ok")
+        check("the method prints the text and returns nothing", grade("stretch", good["stretch"].replace("return res;", 'Console.Write(res); return "";')) == "fb no" and "return" in page.inner_text("#x-stretch .fb"))
         check("another type in the given definition", grade("first", good["first"].replace("static int", "static string").replace("return count;", 'return "" + count;')) == "fb no" and "int CountLikeFirst(string)" in page.inner_text("#x-first .fb"))
         check("a pointer without an array", grade("first", good["first"].replace("int count = 0;", "int count = 0; int[] a = null; a[0]++;")) == "fb no" and "NullReferenceException" in page.inner_text("#x-first .fb"))
         check("the correct answer", grade("first", good["first"]) == "fb ok" and page.evaluate("P.first.ok"))
@@ -122,7 +123,9 @@ if __name__ == "__main__":
         page.click(f"#x-lost button:has-text('{AR["simulator"]}')")
         check("the simulator opens the test that failed", 'NoDots("a.b")' in page.input_value("#src"))
         page.click("#routes button >> nth=2")
-        check("the two rounds of a route", page.locator("#routeText a").count() == len(LAB["routes"]["challenge"]["exercises"] + LAB["routes"]["challenge"]["second"]))
+        check("the two rounds of a route", page.locator("#routeText a").count() == len(LAB["routes"]["challenge"]["exercises"] + LAB["routes"]["challenge"]["second"] + LAB["routes"]["challenge"]["more"]))
+        check("private instead of public in the given definition", grade("first", good["first"].replace("public static", "private static")) == "fb no")
+        check("no outputs in the file", page.evaluate("L.exercises.every(x => x.output === undefined)"))
         page.evaluate("() => { toSim('Console.WriteLine(Console.ReadLine() + \"|\" + Console.ReadLine().Length);', ['a', '']); }")
         page.click("#run")
         check("an empty last input", page.inner_text("#out").strip() == "a|0")
@@ -130,6 +133,14 @@ if __name__ == "__main__":
         page.click("#reset")
         page.click("#run")
         check("the end of the last line is not an input", page.inner_text("#out").strip() == "b|2")
+
+        # Spaces at the beginning of a line belong to the output; a method that prints and returns; only the routes that exist
+        right = ['for (int i = 2; i >= 0; i--)', '{', '    for (int k = 0; k < i; k++)', '    {', '        Console.Write(" ");', '    }', '    Console.WriteLine("*");', '}']
+        both = "public static int F(int n)\n{\n    Console.WriteLine(n);\n    return n * 2;\n}"
+        show(dict(LAB, id="t3", routes={"guided": LAB["routes"]["guided"]}, exercises=[one("predict", id="tri", code="\n".join(right), output=["  *", " *", "*"], wrong=[]), one("write", id="both", starter="", solution=both, bad=[], tests=[{"call": "F(4)", "output": "4\n8"}]), *[x for x in LAB["exercises"] if x["id"] in str(LAB["routes"]["guided"])]]))
+        check("the spaces of a triangle", [grade("tri", q) for q in ("*\n*\n*", "  *\n *\n*")] == ["fb no", "fb ok"])
+        check("a method that prints and returns", [grade("both", q) for q in (both, both.replace("return n * 2;", "Console.WriteLine(n * 2);\n    return 0;"), both.replace("return n * 2;", "Console.Write(n * 2);\n    return 0;"))] == ["fb ok", "fb no", "fb no"])
+        check("only the routes that exist", [b.is_visible() for b in page.query_selector_all("#routes button")] == [True, False, False])
 
         # String cells are chars, as in C#; a char field is drawn as a char
         page.evaluate("""() => { toSim('string s = "\\u{1F600}X"; int i = 1; i = 2; Console.WriteLine(s[i]);', []); }""")
@@ -156,5 +167,26 @@ if __name__ == "__main__":
         found = lesson.Report()
         deck.check_browser(out, deck.programs(os.path.join(tmp, "slides.html")), found)
         check("two live programs on one slide, each with its own button", not found.errors)
+        with open(os.path.join(tmp, "slides.html"), "w", encoding="utf-8") as f:
+            f.write('<section>\n<h2>' + AR["two programs"] + '</h2>\n<div class="card answer">3</div>\n<pre run out="3" focus="1|2|3">\nint a = 1;\nint b = 2;\nConsole.WriteLine(a + b);\n</pre>\n<div class="card step">1</div>\n</section>\n')
+        deck.write_html(tmp, PLAN, out)
+        with sync_playwright() as p:
+            browser = labtool.launch(p)
+            page = browser.new_page(viewport={"width": 1280, "height": 720})
+            page.goto("file:///" + out.replace("\\", "/") + "#2")
+            seen = []
+            for _ in range(5):
+                seen.append(page.evaluate("getComputedStyle(document.querySelector('.slide.on .answer')).visibility"))
+                page.keyboard.press("PageDown")
+            page.keyboard.press("PageUp")
+            check("the answer appears after the last marked line", seen == ["hidden"] * 4 + ["visible"])
+            page.goto("file:///" + out.replace("\\", "/") + "#2")
+            for _ in range(4):
+                page.keyboard.press("PageDown")
+            page.keyboard.press("b")
+            dark = page.screenshot()
+            page.evaluate("document.querySelector('#stage').remove()")
+            check("nothing stays on a black screen", page.evaluate("document.body.classList.contains('blank')") and dark == page.screenshot())
+            browser.close()
     print(f"{len(BAD)} wrong")
     sys.exit(bool(BAD))

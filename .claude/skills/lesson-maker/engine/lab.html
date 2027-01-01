@@ -196,9 +196,9 @@ function grade(code, x) {
       return { ok: false, line: r.error.line, msg: (r.error.kind === 'compile' && own ? '' : rich(src) + ': ') + errText(r.error), t };
     }
     const want = Array.isArray(t.output) ? t.output.join('\n') : String(t.output);
-    if (t.call && !t.after && out1(r.out) === out1(want)) { // a value that is returned must be exact: "ab " is not "ab". In what the method prints itself, a space at the end of a line does not matter
-      const prints = /\bConsole\s*\.\s*Write/.test((t.before || '') + clean), last = s => s.slice(s.lastIndexOf('\n') + 1), got = r.out.slice(0, -1);
-      if (prints ? last(got) !== last(want) : got !== want) return Object.assign({ ok: false, msg: rich(`${src} الرموز صحيحة، ولكن في القيمة المُعادة فراغ أو سطر زائد أو ناقص في النهاية.`) }, t.hidden ? {} : { t });
+    if (t.call && !t.after && out1(r.out) === out1(want)) { // the returned value alone, without what the method prints, and exact: "ab " is not "ab"
+      const MARK = '\u0001', got = CS.run(full(code, Object.assign({}, t, { call: `"${MARK}" + (${t.call})` })), t.input || [], 60000).out.split(MARK).pop().slice(0, -1), value = t.returns === undefined ? want : t.returns;
+      if (got !== value) return Object.assign({ ok: false, msg: rich(out1(got) === out1(value) ? `${src} الرموز صحيحة، ولكن في القيمة المُعادة فراغ أو سطر زائد أو ناقص في النهاية.` : `${src} العملية تطبع النتيجة ولا تعيدها. المطلوب إعادتها بواسطة \`return\`.`) }, t.hidden ? {} : { t });
     }
     if (out1(r.out) !== out1(want)) { if (t.hidden) return { ok: false, msg: 'الكود يعمل على الأمثلة، ولكنّه يفشل في حالة خاصّة لم نذكرها. فكّر في الحالات الحدّية.' }; return { ok: false, t, msg: rich(`${src} ${t.call ? 'يجب أن تكون النتيجة' : 'يجب أن يُطبع'}:\n\`${out1(want).replace(/\n/g, '`\n`') || ' '}\`\n${t.call ? 'ولكنّ النتيجة هي' : 'ولكن طُبع'}:\n\`${out1(r.out).replace(/\n/g, '`\n`') || '(لا شيء)'}\``) }; }
   }
@@ -216,9 +216,10 @@ const TYPES = {
     b.innerHTML = `<pre>${codeHTML(x.code)}</pre>` + ((x.input || []).length ? `<p>المُدخلات: ${x.input.map(i => `<code>${esc(i)}</code>`).join('، ')}</p>` : '') + `<label for="p${x.id}">ماذا يُطبع؟ اكتب كلّ سطر في سطر. إن لم يُطبع شيء اكتب -</label><textarea class="code" id="p${x.id}" rows="${x.rows || 4}" spellcheck="false" autocapitalize="off"></textarea>`;
     const t = b.querySelector('textarea');
     return { get: () => t.value, set: v => { t.value = v; }, check() {
-      const a = out1(t.value).split('\n').map(q => q.trim()); if (a.join('') === '') return { ok: null, msg: 'لم تكتب شيئًا بعد.' };
-      const r = CS.run(whole(x), x.input || []), w = out1(r.out).split('\n').map(q => q.trim()); if (a.join('\n') === (w.join('\n') || '-')) return { ok: true }; if (/^[-—–]$/.test(a.join('\n'))) return { ok: false, msg: 'البرنامج يطبع شيئًا. تابع الكود خطوة بخطوة.' };
+      const a = out1(t.value).split('\n'); if (a.length === 1) a[0] = a[0].replace(/^\s*([-—–])$/, '$1'); if (a.join('').trim() === '') return { ok: null, msg: 'لم تكتب شيئًا بعد.' };
+      const r = CS.run(whole(x), x.input || []), w = out1(r.out).split('\n'), bare = q => q.map(s => s.trim()).join('\n'); if (a.join('\n') === (w.join('\n') || '-')) return { ok: true }; if (/^[-—–]$/.test(a.join('\n'))) return { ok: false, msg: 'البرنامج يطبع شيئًا. تابع الكود خطوة بخطوة.' };
       const k = (x.wrong || []).find(q => out1([].concat(q.answer).join('\n')) === a.join('\n')); if (k) return { ok: false, msg: rich(k.say) };
+      if (bare(a) === bare(w)) return { ok: false, msg: 'الرموز صحيحة، ولكنّ عدد الفراغات في بداية أحد الأسطر غير صحيح.' };
       const i = a.findIndex((q, j) => q !== w[j]); if (i < 0) return { ok: false, msg: 'ما كتبته صحيح حتّى الآن، ولكنّ البرنامج يطبع أسطرًا أخرى.' };
       return { ok: false, msg: i >= w.length ? `كتبت أسطرًا أكثر ممّا يطبعه البرنامج.` : `السطر ${i + 1} غير صحيح${i ? '، وما قبله صحيح' : ''}. تابع الكود خطوة بخطوة.` };
     } };
@@ -242,7 +243,7 @@ const TYPES = {
   parsons(x, b) {
     let O = x.lines.map((t, i) => ({ t, i, off: false })); const first = JSON.stringify(O);
     const u = el('ol', { class: 'pars', 'aria-label': 'أسطر الكود بالترتيب' }); b.append(u); if (x.extra) b.prepend(el('p', {}, `انتبه: يوجد ${x.extra === 1 ? 'سطر زائد واحد' : x.extra + ' أسطر زائدة'}. أخرِج السطر الزائد بالزرّ ✕.`));
-    const text = () => { let d = 0; return O.filter(o => !o.off).map(o => { const s = o.t.trim(); if (s.startsWith('}')) d = Math.max(0, d - 1); const r = '    '.repeat(d) + s; if (s.endsWith('{')) d++; return r; }); };
+    const text = () => { let d = 0; return O.filter(o => !o.off).map(o => o.t.split('\n').map(q => { const s = q.trim(); if (s.startsWith('}')) d = Math.max(0, d - 1); const r = '    '.repeat(d) + s; if (s.endsWith('{')) d++; return r; }).join('\n')); }; // one piece may have several lines
     const live = el('p', { role: 'status', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)' }); b.append(live);
     function draw(fp, fb) {
       u.innerHTML = ''; const T = text(); let k = 0;
@@ -303,7 +304,7 @@ L.exercises.forEach((x, n) => {
   hb.onclick = () => { st.hints++; hints(); save(); }; chk.onclick = () => { const r = w.check(); if (r.ok !== null) st.tries++; failed = r.ok ? null : r.ok === false ? r.t || null : failed; if (r.ok) { st.v = w.get(); st.good = JSON.stringify(st.v); st.rules = rules; st.ok = true; } keep(); fb.className = 'fb' + (r.ok === null ? '' : r.ok ? ' ok' : ' no'); fb.innerHTML = r.ok === null ? r.msg : r.ok ? '✓ صحيح. ' + rich(x.done || '') + (r.msg ? ' ' + r.msg : '') : '✗ ليس بعد. ' + (r.msg || ''); mark(); };
   API[x.id] = Object.assign({ x, box, click: () => { chk.click(); return fb.className; } }, w); hints(); mark();
 });
-document.querySelectorAll('#routes button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.onclick = () => { document.querySelectorAll('#routes button').forEach(q => q.setAttribute('aria-pressed', String(q === b))); const r = L.routes[b.dataset.r], links = a => a.map(i => { const k = L.exercises.findIndex(x => x.id === i); return `<a href="#x-${i}">تمرين ${k + 1}</a>`; }).join('، '); $('#routeText').innerHTML = rich(r.text) + ' ' + links(r.exercises) + '. ' + (r.second ? 'في الجولة الثانية: ' + links(r.second) + '. ' : '') + 'يمكنك تغيير المسار في كلّ لحظة.'; if (b.dataset.r === 'guided') [...r.exercises, ...(r.second || [])].forEach(i => { const q = API[i].box.querySelectorAll('.hint').length; if (!q) [...API[i].box.querySelectorAll('button')].find(z => /^تلميح 1/.test(z.textContent)).click(); }); }; });
+document.querySelectorAll('#routes button').forEach(b => { b.hidden = !(L.routes || {})[b.dataset.r]; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { document.querySelectorAll('#routes button').forEach(q => q.setAttribute('aria-pressed', String(q === b))); const r = L.routes[b.dataset.r], links = a => a.map(i => { const k = L.exercises.findIndex(x => x.id === i); return `<a href="#x-${i}">تمرين ${k + 1}</a>`; }).join('، '); $('#routeText').innerHTML = rich(r.text) + ' ' + links(r.exercises) + '. ' + (r.second ? 'في الجولة الثانية: ' + links(r.second) + '. ' : '') + (r.more ? 'من أنهى مبكّرًا: ' + links(r.more) + '. ' : '') + 'يمكنك تغيير المسار في كلّ لحظة.'; if (b.dataset.r === 'guided') [...r.exercises, ...(r.second || []), ...(r.more || [])].forEach(i => { const q = API[i].box.querySelectorAll('.hint').length; if (!q) [...API[i].box.querySelectorAll('button')].find(z => /^تلميح 1/.test(z.textContent)).click(); }); }; });
 if (!L.routes) $('#routes').hidden = true;
 $('#trb').innerHTML = (L.trouble || []).map(t => `<tr><td data-l="ماذا أرى؟">${rich(t.see)}</td><td data-l="لماذا؟">${rich(t.why)}</td><td data-l="ماذا أفعل؟">${rich(t.do)}</td></tr>`).join(''); if (!(L.trouble || []).length) $('#ts').hidden = true;
 $('#copy').onclick = async () => { const T = [L.title.replace(/`/g, '')]; L.exercises.forEach((x, i) => { const s = P[x.id]; T.push(`${i + 1}. ${x.title.replace(/`/g, '')}: ${s.ok ? 'حُلّ' : s.tries ? 'محاولات بلا حلّ بعد' : s.v !== undefined ? 'بدأ ولم يفحص بعد' : 'لم يبدأ'} (محاولات: ${s.tries}، تلميحات: ${s.hints})`); if (['write', 'fill', 'debug', 'parsons'].includes(x.type) && (s.tries || s.v !== undefined)) T.push(API[x.id].code()); }); const t = $('#report'); t.hidden = false; t.value = T.join('\n'); t.select(); try { await navigator.clipboard.writeText(t.value); $('#copied').textContent = 'نُسخ.'; } catch (e) { $('#copied').textContent = 'انسخ النصّ من المربّع.'; } };

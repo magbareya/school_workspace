@@ -10,9 +10,9 @@
     "تكتشف خطأً في حدود المؤشر أو في بناء النصّ وتصلحه."
   ],
   "routes": {
-    "guided": {"text": "شغّل المثال الأوّل في المحاكي حتّى النهاية، ثمّ انتقل إلى التمارين التالية. التلميح الأوّل فيها مفتوح:", "exercises": ["last2", "stop", "zoom"], "second": ["pin", "double"]},
-    "regular": {"text": "ابدأ من:", "exercises": ["last2", "zoom", "capitals"], "second": ["pin", "double"]},
-    "challenge": {"text": "إن كان مسح النصّ واضحًا لك، فابدأ من:", "exercises": ["stop", "capitals", "first"], "second": ["double", "stretch"]}
+    "guided": {"text": "شغّل المثال الأوّل في المحاكي حتّى النهاية، ثمّ انتقل إلى التمارين التالية. التلميح الأوّل فيها مفتوح:", "exercises": ["last2", "zoom"], "second": ["pin", "double"], "more": ["stop"]},
+    "regular": {"text": "ابدأ من:", "exercises": ["last2", "capitals"], "second": ["pin", "double"], "more": ["zoom"]},
+    "challenge": {"text": "إن كان مسح النصّ واضحًا لك، فابدأ من:", "exercises": ["stop", "capitals"], "second": ["pin", "double"], "more": ["first", "stretch"]}
   },
   "demos": [
     {
@@ -78,11 +78,11 @@
     },
     {
       "id": "pin", "type": "parsons", "title": "إخفاء كلمة السرّ", "goal": 3, "where": "class", "level": "regular",
-      "text": "العملية تتلقّى كلمة سرّ وتعيد نصًّا بنفس الطول: نجمة مكان كلّ رمز، ما عدا الرمزين الأخيرين. مثلًا `HidePin(\"482917\")` تعيد `\"****17\"`. رتّب الأسطر. انتبه: يوجد سطر زائد.",
-      "lines": ["public static string HidePin(string pin)", "{", "string res = \"\";", "for (int i = 0; i < pin.Length; i++)", "{", "if (i < pin.Length - 2)", "{", "res = res + '*';", "}", "else", "{", "res = res + pin[i];", "}", "}", "return res;", "}"],
+      "text": "العملية تتلقّى كلمة سرّ وتعيد نصًّا بنفس الطول: نجمة مكان كلّ رمز، ما عدا الرمزين الأخيرين. مثلًا `HidePin(\"482917\")` تعيد `\"****17\"`. رتّب القطع. انتبه: توجد قطعة زائدة.",
+      "lines": [["public static string HidePin(string pin)", "{"], "string res = \"\";", ["for (int i = 0; i < pin.Length; i++)", "{"], ["if (i < pin.Length - 2)", "{", "res = res + '*';", "}"], ["else", "{", "res = res + pin[i];", "}"], "}", "return res;", "}"],
       "distractors": ["pin[i] = '*';"],
       "tests": [{"call": "HidePin(\"482917\")", "output": "****17"}, {"call": "HidePin(\"5030\")", "output": "**30"}, {"call": "HidePin(\"71\")", "output": "71"}],
-      "hints": ["ابدأ بتعريف العملية، واترك `return` إلى النهاية.", "النصّ الجديد يبدأ فارغًا قبل الحلقة، ويكبر داخلها.", "سطر واحد يحاول تغيير النصّ الأصلي في مكانه، وهذا ممنوع، فأخرجه. داخل الحلقة `if` ثمّ `else`، ولكلّ منهما قوسان."]
+      "hints": ["ابدأ بتعريف العملية، واترك `return` إلى النهاية.", "النصّ الجديد يبدأ فارغًا قبل الحلقة، ويكبر داخلها.", "قطعة واحدة تحاول تغيير النصّ الأصلي في مكانه، وهذا ممنوع، فأخرِجها. داخل الحلقة `if` ثمّ `else`، وبعدهما يُغلق قوس الحلقة."]
     },
     {
       "id": "double", "type": "debug", "title": "رمز مضاعف", "goal": 4, "where": "class", "level": "regular",
@@ -106,9 +106,9 @@
       "id": "first", "type": "write", "title": "كم رمزًا يشبه الأوّل؟", "goal": 2, "where": "home", "level": "regular",
       "text": "اكتب عملية خارجية `CountLikeFirst` تتلقّى نصًّا غير فارغ وتعيد عدد الرموز المساوية للرمز الأوّل، بما يشمل الرمز الأوّل نفسه. مثلًا `CountLikeFirst(\"abracadabra\")` تعيد `5`.",
       "starter": ["public static int CountLikeFirst(string s)", "{", "    ", "}"],
-      "tests": [{"call": "CountLikeFirst(\"abracadabra\")", "output": "5"}, {"call": "CountLikeFirst(\"moon\")", "output": "1"}, {"call": "CountLikeFirst(\"aab\")", "output": "2"}, {"call": "CountLikeFirst(\"111\")", "output": "3", "hidden": true}, {"call": "CountLikeFirst(\"x\")", "output": "1", "hidden": true}],
+      "tests": [{"call": "CountLikeFirst(\"abracadabra\")", "output": "5"}, {"call": "CountLikeFirst(\"moon\")", "output": "1"}, {"call": "CountLikeFirst(\"banana\")", "output": "1"}, {"call": "CountLikeFirst(\"111\")", "output": "3", "hidden": true}, {"call": "CountLikeFirst(\"x\")", "output": "1", "hidden": true}],
       "solution": ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"],
-      "bad": [["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[s.Length - 1])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 1; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "        return count;", "    }", "}"]],
+      "bad": [["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] <= s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[s.Length - 1])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 1; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "    }", "    return count;", "}"], ["public static int CountLikeFirst(string s)", "{", "    int count = 0;", "    for (int i = 0; i < s.Length; i++)", "    {", "        if (s[i] == s[0])", "        {", "            count++;", "        }", "        return count;", "    }", "}"]],
       "forbid": ["break"],
       "hints": ["هذا هو قالب العدّ نفسه. ما الذي يتغيّر في الشرط؟", "الرمز الأوّل موجود دائمًا في المؤشر `0`.", "عدّاد قبل الحلقة، مسح من المؤشر `0`، مقارنة الرمز الحالي بالرمز الأوّل، و `return` بعد الحلقة."]
     },

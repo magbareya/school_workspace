@@ -24,7 +24,7 @@ if __name__ == "__main__":
     for stage, p in places():
         t = re.sub(r"(?m)^[ \t]*%.*$", "", open(p, encoding="utf-8").read())
         for m in o.CODE.finditer(t):
-            for i in o.concepts(m.group(1)):
+            for i in o.concepts(m.group(2)):
                 first.setdefault(i, {}).setdefault(stage, []).append(f"{os.path.basename(p)}:{t[:m.start(1)].count(chr(10)) + 1}")
     bad = 0
     for c in o.STAGES["concepts"]:

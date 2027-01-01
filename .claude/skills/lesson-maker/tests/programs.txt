@@ -330,3 +330,8 @@ double[] a = null; a[0] += 1;
 int[,] m = null; m[0, 0]--;
 ### in= err=IndexOutOfRangeException
 int[] a = new int[2]; a[2] += 1;
+### cs=CS0165
+int x = x + 1; Console.WriteLine(x);
+### in=
+public static int Code(char c) { return c; }
+Console.WriteLine(Code('A'));

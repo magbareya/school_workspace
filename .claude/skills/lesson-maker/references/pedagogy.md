@@ -6,6 +6,7 @@
 - Rough values: recall question 4, new idea with one example 5-7, vote with discussion 4, tracing table with four rows 6-8, filling blanks in one method 3, writing one easy method 7-10, finding one bug 4, pair activity at least 8, exit ticket 4.
 - A single lesson carries **one** new idea. A double lesson carries two that build on each other.
 - After at most 15 minutes of listening (`open`, `explain`, `demo`), students must do something.
+- Add up what stands before the stopping point and the shortened exit ticket: for half of a double lesson they fit into 40 minutes.
 - Always write where to stop when time runs out and what to do when time is left.
 
 ## Order of a session

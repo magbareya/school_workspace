@@ -10,4 +10,12 @@ let same = got === want && vm.out.trim() === '25';
 const vm2 = CS.start(CS.compile('class P { static int n = 0; static int Next() { n++; return 0; } static void Main() { int[] a = new int[1]; Console.WriteLine(a[Next()]); Console.WriteLine(n); } }'), []);
 for (const s of vm2.steps) if (vm2.frames.length && CS.watch(vm2, 'a[Next()]').ok) same = false;
 if (vm2.out.trim().replace(/\s+/g, ' ') !== '0 1') same = false;
+// The last row of a tracing table: a cell that the condition read is shown, a cell that it did not read is empty.
+const fs = require('fs'), view = fs.readFileSync(__dirname + '/../engine/view.js', 'utf8'), { Trace } = new Function('CS', 'MSG', view + '; return { Trace };')(CS, {});
+const lastRow = (code, w) => { const m = CS.start(CS.compile(code), []), t = new Trace(code, [w], null, m.prog); for (const s of m.steps) t.see(m, s); return t.rows[t.rows.length - 1].v[w]; };
+for (const [code, w, want] of [['int[] a = {2, 0}; int i = 0; while (a[i] != 0) { i++; }', 'a[i]', '0'], ['int[] a = {2, 5}; int i = 0; while (i < a.Length && a[i] != 0) { i++; }', 'a[i]', ''],
+  ['int[] a = {2, 5, 7}; for (int i = 0; i < a.Length - 1; i++) { }', 'a[i]', ''], ['int[] a = {2, 0, 7}; int i = 0; while (i < a.Length && a[i] != 0) { i++; }', 'a[i]', '0']]) if (lastRow(code, w) !== want) { same = false; console.log('last row of ' + code + ': ' + lastRow(code, w)); }
+// The value of a return step is the one that the caller gets; an array inside itself can be shown.
+const vm3 = CS.start(CS.compile("class P { static int Code(char c) { return c; } static void Main() { Console.WriteLine(Code('A')); object[] a = new object[1]; a[0] = a; a[0] = null; } }"), []);
+for (const s of vm3.steps) { if (s.kind === 'return' && s.ty !== 'int') same = false; CS.watch(vm3, 'a'); }
 console.log(same ? 'the watched values are right' : 'wrong values: ' + seen.join(', ') + ' ' + vm.out); process.exit(same ? 0 : 1);

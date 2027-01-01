@@ -3,10 +3,13 @@ import json, os, random, re, tempfile
 from html import escape
 from concurrent.futures import ThreadPoolExecutor
 
+import dotnet
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.path.join(HERE, "..", "engine")
 TYPES = {"predict", "trace", "fill", "parsons", "debug", "choice", "write", "verdict"}
-SECRET = ("solution", "bad", "distractors", "correct_order")  # never copied into the student's file
+ROUTES = ("guided", "regular", "challenge")
+SECRET = ("solution", "bad", "distractors", "output")  # never copied into the student's file; the page finds the output by running the code
 
 
 def text(v):
@@ -54,7 +57,7 @@ def gives_away(x, said, own=False):
     if x["type"] == "debug":  # a piece of the corrected line that is not in the code with the mistake
         return next((p for p in parts if len(tight(p)) > 2 and tight(p) in tight(x["solution"]["text"]) and tight(p) not in tight(x["code"])), None)
     if x["type"] == "fill":
-        return next((p for p in parts if len(tight(p)) > 4 and (own or re.search(r"\W", tight(p))) and tight(p) in map(tight, x["solution"].values())), None)
+        return next((p for p in parts if len(tight(p)) > (2 if own else 4) and (own or re.search(r"\W", tight(p))) and tight(p) in map(tight, x["solution"].values())), None)
     if x["type"] == "write":
         return next((p for p in [said] if len(tight(x["solution"])) > 20 and tight(x["solution"]) in tight(p)), None)
     return None
@@ -78,7 +81,7 @@ def load(d, goals, rep, lint_words, lint_code):
             q["code"] = used(d, q["use"]) + "\n\n" + q["code"]
     for q in lab.get("demos", []) + lab["exercises"]:
         for c in re.findall(r"(\w+)\s*\(", " ".join(q.get("watch") or [])):
-            if c not in ("GetLength", "Substring", "IndexOf", "Contains", "Abs", "Max", "Min", "Pow", "Sqrt", "Round"):
+            if c not in ("GetLength", "Substring", "IndexOf", "Contains", "LastIndexOf", "StartsWith", "EndsWith", "ToUpper", "ToLower", "Trim", "Abs", "Max", "Min", "Pow", "Sqrt", "Round", "Floor", "Ceiling"):
                 rep.error("lab.json", f"'watch' cannot call {c}: it might change the program")
     for x in lab["exercises"]:
         w = f"lab {x.get('id')}"
@@ -97,6 +100,8 @@ def load(d, goals, rep, lint_words, lint_code):
         for k in ("code", "starter"):
             if k in x:
                 x[k] = text(x[k])
+        if x["type"] == "parsons":  # a piece of several lines is a list
+            x["lines"], x["distractors"] = [text(q) for q in x["lines"]], [text(q) for q in x.get("distractors", [])]
         if x.get("use"):  # the classes are shown above the exercise and added to every program and test
             x["classes"] = used(d, x["use"])
             for t in x.get("tests", []):
@@ -136,17 +141,20 @@ def load(d, goals, rep, lint_words, lint_code):
             if part := gives_away(x, h, own=True):
                 rep.error(w, f"hint {i} contains the solution: {part[:80]}")
     said = [("trouble", " ".join(strings(t))) for t in lab.get("trouble", [])] + [(f"demo '{q['title']}'", q.get("text", "")) for q in lab.get("demos", [])] + [(f"route {k}", r["text"]) for k, r in (lab.get("routes") or {}).items()] + [(f"the text of {x['id']}", x["text"]) for x in lab["exercises"]]
+    said += [(f"a hint of {x['id']}", " ".join(x["hints"])) for x in lab["exercises"]]
     for at, s in said:  # students read these before they solve anything
         for x in lab["exercises"]:
-            if part := gives_away(x, s):
+            if (part := gives_away(x, s)) and at != f"a hint of {x['id']}":
                 rep.error("lab", f"{at} gives away the solution of exercise {x['id']}: {part[:80]}")
     for g in range(1, goals + 1):
         if not any(x["goal"] == g for x in lab["exercises"]):
             rep.warn("lab", f"no exercise for goal {g}")
     in_class = {x["goal"] for x in lab["exercises"] if x["where"] == "class"}
     for name, r in (lab.get("routes") or {}).items():
-        way = r["exercises"] + r.get("second", [])
-        for i in way:
+        if name not in ROUTES:
+            rep.error("lab routes", f"there is no route '{name}' (only {', '.join(ROUTES)})")
+        way = r["exercises"] + r.get("second", [])  # the exercises for students who finish early do not count
+        for i in way + r.get("more", []):
             if i not in seen:
                 rep.error("lab routes", f"exercise {i} does not exist")
         for g in sorted(in_class - {x["goal"] for x in lab["exercises"] if x["id"] in way}):
@@ -191,8 +199,18 @@ def programs(lab):
     return P
 
 
+def returned(lab):
+    """Where something is also printed, the output of a test does not say what the method returns: the page gets the value of the solution."""
+    T = [(x, t) for x in lab["exercises"] if x["type"] in ("write", "fill", "parsons", "debug") for t in x.get("tests", []) if t.get("call") and not t.get("after")]
+    T = [(t, (t.get("before") or "") + "\n" + solved(x, x["lines"] if x["type"] == "parsons" else x["solution"])) for x, t in T]
+    T = [(t, code) for t, code in T if re.search(r"\bConsole\s*\.\s*Write", dotnet._blank(code))]
+    for (t, _), r in zip(T, dotnet.run_engine([{"code": f'{code}\nConsole.WriteLine("\x01" + ({t["call"]}));', "input": t.get("input", [])} for t, code in T])):
+        t["returns"] = r["out"].split("\x01")[-1][:-1]
+
+
 def write_html(lab, path):
     lesson = json.loads(json.dumps(lab))
+    returned(lesson)
     for x in lesson["exercises"]:
         if x["type"] == "parsons":
             all_lines = x["lines"] + x.get("distractors", [])
@@ -201,7 +219,7 @@ def write_html(lab, path):
             while len(order) > 1 and (order == sorted(order) or order[0] == 0):
                 rnd.shuffle(order)
             x["extra"] = len(x.get("distractors", []))
-            x["lines"] = [all_lines[i].strip() for i in order]
+            x["lines"] = ["\n".join(s.strip() for s in all_lines[i].split("\n")) for i in order]
         for k in SECRET:
             x.pop(k, None)
         for q in x["lines"] if x["type"] == "verdict" else []:
@@ -224,7 +242,7 @@ SOLVE = r"""([x, kind, value]) => {
   if (x.type === 'trace') a.set(value === null ? a.answers.map(v => v === '' ? '-' : v) : a.answers.map((v, i) => i === value ? (/^'?[a-z]'?$/i.test(v) ? (v === v.toLowerCase() ? v.toUpperCase() : v.toLowerCase()) : '999') : v));
   if (x.type === 'parsons') {
     const left = a.get().map(q => q[0]), page = a.x.lines, r = [];
-    value.forEach(t => { const i = left.findIndex(j => page[j] === t.trim()); r.push([left[i], false]); left.splice(i, 1); });
+    value.forEach(t => { const i = left.findIndex(j => page[j] === t.split('\n').map(s => s.trim()).join('\n')); r.push([left[i], false]); left.splice(i, 1); });
     a.order(r.concat(left.map(i => [i, true])));
   }
   return [a.click(), a.box.querySelector('.fb').textContent];

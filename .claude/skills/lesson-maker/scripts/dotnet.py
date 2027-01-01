@@ -98,6 +98,14 @@ def _open_namespaces(code):
     return code
 
 
+MAIN = re.compile(r"\b((?:(?:public|private|protected|internal|static)\s+)+)(void|int)\s+Main\s*\(\s*(string\s*\[\s*\]\s*\w+\s*)?\)")
+
+
+def _main(code):
+    """The first method that C# accepts as the start of a program, or None."""
+    return next((m for m in MAIN.finditer(_blank(code)) if "static" in m.group(1).split()), None)
+
+
 def _wrap(i, code):
     """Puts one program in its own namespace. Statements and methods outside a class go into a class of their own."""
     lines = {"using System;"}
@@ -109,18 +117,20 @@ def _wrap(i, code):
     classes, rest = _take(code, TYPE_DEF)
     methods, rest = _take(rest, METHOD_DEF)
     seen = _blank(classes)
-    main = re.search(r"static\s+void\s+Main\s*\(", seen)
+    main = _main(classes)
     if main and not _blank(rest).strip():
         call = re.findall(r"\bclass\s+(\w+)", seen[: main.start()])[-1]
     else:
         call = "Top__"
     loose = ""
     if methods or _blank(rest).strip() or not main:
-        body = "" if re.search(r"static\s+void\s+Main\s*\(", _blank(methods)) and not _blank(rest).strip() else "public static void Main() {\n" + rest + "\n}"
+        body = "" if _main(methods) and not _blank(rest).strip() else "public static void Main() {\n" + rest + "\n}"
         loose = "static class Top__ {\n" + methods + body + "\n}\n"
     body = classes + loose
-    args = "new string[0]" if re.search(r"\bMain\s*\(\s*string\s*\[\s*\]", _blank(body)) else ""
-    body = re.sub(r"(?:\b(?:public|private|internal)\s+)?\bstatic\s+void\s+Main\s*\(", "public static void Main(", body)
+    main = _main(body) if call != "Top__" else _main(loose)
+    args = "new string[0]" if main.group(3) else ""
+    for m in reversed([m for m in MAIN.finditer(_blank(body)) if "static" in m.group(1).split()]):  # the runner must reach it
+        body = body[:m.start(1)] + "public static " + body[m.end(1):]
     return f"{using}namespace Lab__{i} {{\n{body}\npublic static class Entry_{i} {{ public static void Go() {{ {call}.Main({args}); }} }}\n}}\n"
 
 

@@ -353,3 +353,26 @@ class Program { static int k = Ask(); static int Ask() { Console.WriteLine("init
 ### in=
 class U { public static int n = 5; public static int[] a = new int[3]; public static int b = Two(); static int Two() { return n * 2; } public int id; public U() { n++; this.id = n; } }
 class Program { static void Main() { U u = new U(); Console.WriteLine(u.id); Console.WriteLine(U.b); Console.WriteLine(U.a.Length); } }
+### cs=CS0165
+class A { private int x = 3; public int F() { int x = x; return x; } }
+class Program { static void Main() { Console.WriteLine(new A().F()); } }
+### in=
+class A { private int x = 3; public int F() { int x = this.x + 1; return x; } }
+class Program { static void Main() { Console.WriteLine(new A().F()); } }
+### cs=CS0107
+class Program { public private static string F() { return "a"; } static void Main() { Console.WriteLine(F()); } }
+### cs=CS1004
+class Program { static static string F() { return "a"; } static void Main() { Console.WriteLine(F()); } }
+### in=
+class A { protected internal int x = 4; internal int F() { return this.x; } }
+class Program { static void Main() { A a = new A(); Console.WriteLine(a.x + a.F()); } }
+### in=
+class Program { static int Main() { Console.WriteLine("ok"); return 0; } }
+### in=
+class Program { static public int Main(string[] args) { Console.WriteLine(args.Length); return 1; } }
+### in=
+class Program { static void Main(int n) { Console.WriteLine(n); } static void Main() { Console.WriteLine("start"); Main(5); } }
+### in=
+class Program { static void Main() { Console.WriteLine("static void Main()"); } }
+### in=
+class Program { static void Main() { object[] a = new object[1]; a[0] = a; Console.WriteLine(a.Length); } }

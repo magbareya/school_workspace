@@ -115,8 +115,7 @@ def lint_tex(path, rep):
         if raw[raw.rfind("\n", 0, m.start()) + 1:m.start()].lstrip().startswith("%"):
             continue
         lang = (m.group(2) or "csharp").lower()
-        if m.group(1) == "lstlisting" or lang in ("csharp", "python"):
-            lint_code(where, m.group(3).rstrip("\n"), raw[:m.start(3)].count("\n") + 1, rep, lang)
+        lint_code(where, m.group(3).rstrip("\n"), raw[:m.start(3)].count("\n") + 1, rep, lang)  # text of the console: only Arabic is searched
     prose = CODE_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     lint_words(where, prose, rep)
     for n, line in enumerate(prose.split("\n"), 1):
@@ -143,7 +142,7 @@ def check_plan(d, rep):
     net, goals = plan["net"], plan["goals"]
     if not 2 <= len(goals) <= 4 * len(plan["sessions"]):
         rep.warn("plan", f"{len(goals)} goals: two to four per session are realistic")
-    practised, sure, tested, shown = set(), set(), set(), set()
+    practised, sure, tested, safe, shown = set(), set(), set(), set(), set()  # sure, safe: not only in a part that may be left out
     has_slides = os.path.exists(os.path.join(d, "slides.html"))
     for s, ses in enumerate(plan["sessions"], 1):
         seg, total = ses["segments"], sum(x["min"] for x in ses["segments"])
@@ -164,6 +163,7 @@ def check_plan(d, rep):
                 sure |= set() if x.get("optional") else set(x["goals"])
             if x["kind"] in TEST:
                 tested |= set(x["goals"])
+                safe |= set() if x.get("optional") else set(x["goals"])
             if x["kind"] == "pair" and x["min"] < 8:
                 rep.error(where, f"'{x['title']}': pair work needs at least 8 minutes")
             own = frames(x.get("slides"))
@@ -193,6 +193,8 @@ def check_plan(d, rep):
             rep.warn("plan", f"goal {i} is practised only in an optional part")
         if i not in tested:
             rep.error("plan", f"goal {i} is never checked")
+        elif i not in safe:
+            rep.warn("plan", f"goal {i} is checked only in an optional part")
     T, seen = read_log(os.path.join(os.path.dirname(d), "LOG.md")), {x["kind"] for ses in plan["sessions"] for x in ses["segments"]}
     for kind, (n, planned, real) in T.items():
         if kind in seen and n >= 3 and real >= 1.25 * planned:
@@ -258,14 +260,14 @@ def routes_table(lab):
     if not R:
         return ""
     number = {x.get("id"): i for i, x in enumerate(lab["exercises"], 1)}
-    two = any(r.get("second") for r in R.values())
-    cell = "o{%s\\textwidth}|" % ("0.3" if two else "0.6")
-    L = ["{\\renewcommand{\\arraystretch}{1.25}\\small\\tablekeep{6}", "\\begin{longtable}{|g{0.3\\textwidth}I " + cell * (2 if two else 1) + "}", "\\hline",
-         " & ".join([f"\\inHead{{{T['routes_head'][0]}}}"] + [f"\\outHead{{{h}}}" for h in T["routes_head"][1:3 if two else 2]]) + " \\\\ \\hline\\endhead"]
+    keys = [k for k in ("exercises", "second", "more") if k == "exercises" or any(r.get(k) for r in R.values())]
+    cell = "o{%s\\textwidth}|" % {1: 0.6, 2: 0.3, 3: 0.2}[len(keys)]
+    L = ["{\\renewcommand{\\arraystretch}{1.25}\\small\\tablekeep{6}", "\\begin{longtable}{|g{0.3\\textwidth}I " + cell * len(keys) + "}", "\\hline",
+         " & ".join([f"\\inHead{{{T['routes_head']['name']}}}"] + [f"\\outHead{{{h}}}" for h in [T["routes_head"][k] for k in keys]]) + " \\\\ \\hline\\endhead"]
     for key, name in T["routes"].items():
         if key in R:
-            cells = [COMMA.join(f"${number[i]}$" for i in R[key].get(k, []) if i in number) or "—" for k in ("exercises", "second")]
-            L.append(" & ".join([name, *cells[:2 if two else 1]]) + " \\\\ \\hline")
+            cells = [COMMA.join(f"${number[i]}$" for i in R[key].get(k, []) if i in number) or "—" for k in keys]
+            L.append(" & ".join([name, *cells]) + " \\\\ \\hline")
     return "\n".join(L + ["\\end{longtable}}", ""])
 
 
@@ -349,7 +351,7 @@ def programs(d, plan, lab, rep):
             py = b.group(2) == "python"
             un = lambda s: s.replace('\\"', '"')  # noqa: E731
             code = labtool.used(d, o.get("use")) + "\n" + un(o.get("before", "")) + "\n" + b.group(3) + "".join((f"\nprint({un(c)})" if py else f"\nConsole.WriteLine({un(c)});") for c in deck.bars(o.get("call", "")) if c)
-            P.append({"where": at, "code": code, "input": deck.bars(un(o["in"])) if o.get("in") else [], "expect": deck.bars(un(o["out"])) if "out" in o else None, "fails": o.get("fails"), "engine": True, "lang": "python" if py else "csharp"})
+            P.append({"where": at, "code": code, "input": deck.bars(un(o["in"])) if "in" in o else [], "expect": deck.bars(un(o["out"])) if "out" in o else None, "fails": o.get("fails"), "engine": True, "lang": "python" if py else "csharp"})
     if os.path.exists(os.path.join(d, "slides.html")):
         P += deck.programs(os.path.join(d, "slides.html"))
     if lab:
@@ -358,7 +360,7 @@ def programs(d, plan, lab, rep):
 
 
 def shown_code(d, lab):
-    """The C# that students see and that is not in programs(): blocks without %RUN or 'run', and code with a mistake in the lab.
+    """The code that students see and that is not in programs(): blocks without %RUN or 'run', and code with a mistake in the lab.
     It does not run, but it must not be a solution of a worksheet either, or use something that was not taught yet."""
     P = []
     for name in ("summary.tex", "worksheet.tex", "guide.tex"):
@@ -369,8 +371,9 @@ def shown_code(d, lab):
         runs = {b.start() for b in (CODE_RE.search(t, m.end()) for m in RUN_RE.finditer(t)) if b}
         for b in CODE_RE.finditer(t):
             hidden = t[t.rfind("\n", 0, b.start()) + 1:b.start()].lstrip().startswith("%")
-            if b.start() not in runs and not hidden and (b.group(2) or "csharp").lower() == "csharp":
-                P.append({"where": f"{name}:{t[:b.start()].count(chr(10)) + 1}", "code": b.group(3)})
+            lang = (b.group(2) or "csharp").lower()
+            if b.start() not in runs and not hidden and lang in ("csharp", "python"):
+                P.append({"where": f"{name}:{t[:b.start()].count(chr(10)) + 1}", "code": b.group(3), "lang": lang})
     if os.path.exists(os.path.join(d, "slides.html")):
         P += deck.programs(os.path.join(d, "slides.html"), run=False)
     return P + [{"where": f"lab {x['id']}", "code": x["code"]} for x in (lab or {}).get("exercises", []) if x.get("code") and x["type"] in ("debug", "choice")]
@@ -384,7 +387,7 @@ def run_python(P):
             with open(path, "w", encoding="utf-8") as f:
                 f.write(p["code"])
             try:
-                r = subprocess.run([sys.executable, "-X", "utf8", "-I", path], input="\n".join(p["input"]) + "\n", capture_output=True, text=True, encoding="utf-8", timeout=10, cwd=tmp)
+                r = subprocess.run([sys.executable, "-X", "utf8", "-I", path], input="".join(f"{q}\n" for q in p["input"]), capture_output=True, text=True, encoding="utf-8", timeout=10, cwd=tmp)
             except subprocess.TimeoutExpired:
                 return {"compile": "", "error": "Timeout", "out": ""}
         last = (r.stderr.strip().split("\n") or [""])[-1]
@@ -505,7 +508,12 @@ def build(d, plan, lab, rep):
             p = os.path.join(ROOT, t)
             if not os.path.exists(p):
                 continue
-            pages = [q.get_pixmap(dpi=54 if "slides" in t else 70) for q in fitz.open(p)]
+            doc = fitz.open(p)
+            pages = [q.get_pixmap(dpi=54 if "slides" in t else 70) for q in doc]
+            if len(doc) > 1 and "slides" not in t:  # without the line with the number of the page
+                end = max((b[3] for b in doc[-1].get_text("blocks") if b[3] < 0.92 * doc[-1].rect.height), default=0)
+                if end < 0.2 * doc[-1].rect.height:
+                    rep.warn(t, f"the last page ({len(doc)}) is almost empty: shorten the page before it")
             for k in range(0, len(pages), 6):
                 ims = [Image.frombytes("RGB", (q.width, q.height), q.samples) for q in pages[k:k + 6]]
                 w, h, cols = ims[0].width + 8, ims[0].height + 8, 3
@@ -576,11 +584,14 @@ def main():
         for f in sorted(os.listdir(d)):
             if f.endswith(".tex"):
                 lint_tex(os.path.join(d, f), rep)
+        codes_of = set()
         slides = os.path.join(d, "slides.html")
         if os.path.exists(slides):
             deck.lint(slides, rep, lint_words, lint_code)
         for c in plan.get("code", []):
-            lint_code(c["file"], read(os.path.join(d, c["file"])), 1, rep, "csharp" if c["file"].endswith(".cs") else "python")
+            codes_of.add(os.path.normpath(c["file"]))
+        for f in sorted(codes_of | {os.path.relpath(f, d) for k in ("cs", "py") for f in glob.glob(os.path.join(d, "**", f"*.{k}"), recursive=True)}):  # also the classes that are only in use="..."
+            lint_code(f.replace("\\", "/"), read(os.path.join(d, f)), 1, rep, "csharp" if f.endswith(".cs") else "python")
         lab = labtool.load(d, len(plan["goals"]), rep, lint_words, lint_code)
         rel = place(d)
         html = os.path.join(ROOT, "out", rel, "lab.html")
@@ -590,7 +601,9 @@ def main():
             seen = P + shown_code(d, lab)
             originality.check_reuse(seen, ROOT, allow, rep)
             originality.check_stage(seen, plan.get("stage"), allow, rep)
-            jobs = [ex.submit(check_programs, P, rep, bool(lab))]
+            for p in P:  # the simulator runs in the lab and in the live programs of the slides
+                p["engine"] = p.get("engine", True) and (bool(lab) or p.get("live", False))
+            jobs = [ex.submit(check_programs, P, rep, any(p["engine"] and p.get("lang") != "python" for p in P))]
             if lab:
                 labtool.write_html(lab, html)
                 jobs.append(ex.submit(labtool.check_browser, lab, html, rep))
